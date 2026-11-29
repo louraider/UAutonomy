@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
@@ -31,7 +33,8 @@ class WelcomeScreen extends StatelessWidget {
             children: [
               const TabHeader(title: 'Вітаємо в «Автономії»'),
               Text(
-                'Термінові картки (кровотеча, опіки, укриття) вже на телефоні й '
+                'Термінові картки (кровотеча, опіки, укриття) вже на '
+                '${Platform.isAndroid || Platform.isIOS ? 'телефоні' : 'комп’ютері'} й '
                 'працюють без інтернету.',
                 style: t.bodyLarge,
               ),

@@ -398,6 +398,10 @@ class DownloadPrefs {
   String? get region => _read()['region'] as String?;
   set region(String? v) => _write({..._read(), 'region': v});
 
-  bool get welcomeDone => _read()['welcome_done'] == true;
-  void markWelcomeDone() => _write({..._read(), 'welcome_done': true});
+  /// Ключ новий («welcome_shown», а не «welcome_done»): старі збірки
+  /// позначали привітання показаним, щойно на пристрої був хоч один пакет,
+  /// і людина, що ставила застосунок повторно чи на ПК з даними, так і не
+  /// бачила вибору області.
+  bool get welcomeDone => _read()['welcome_shown'] == true;
+  void markWelcomeDone() => _write({..._read(), 'welcome_shown': true});
 }

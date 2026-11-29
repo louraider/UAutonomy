@@ -13,7 +13,6 @@ import 'package:uautonomy/screens/settings_screen.dart';
 import 'package:uautonomy/screens/share_screen.dart';
 import 'package:uautonomy/screens/welcome_screen.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
-import 'package:uautonomy/src/rust/api/packs.dart' show installedPacks;
 import 'package:uautonomy/src/rust/frb_generated.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:uautonomy/theme.dart';
@@ -102,14 +101,11 @@ class _HomeScreenState extends State<HomeScreen> {
     // Перший запуск: одразу пропонуємо завантажити карту, енциклопедію й
     // модель. Тести застосунку (без dataDir) цей екран не бачать.
     final prefs = _prefs;
+    // Показуємо раз, доки область не вибрано, навіть якщо якісь пакети вже
+    // є (повторне встановлення, ZIP на ПК з даними): там видно галочки
+    // встановленого, і одна кнопка докачує решту.
     if (prefs != null && !prefs.welcomeDone && widget.startupError == null) {
-      bool fresh;
-      try {
-        fresh = installedPacks().isEmpty;
-      } catch (_) {
-        fresh = false;
-      }
-      if (fresh) {
+      if (prefs.region == null) {
         _welcomePending = true;
       } else {
         prefs.markWelcomeDone();
