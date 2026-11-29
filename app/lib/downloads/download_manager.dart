@@ -398,6 +398,9 @@ class DownloadPrefs {
   String? get region => _read()['region'] as String?;
   set region(String? v) => _write({..._read(), 'region': v});
 
-  bool get welcomeDone => _read()['welcome_done'] == true;
-  void markWelcomeDone() => _write({..._read(), 'welcome_done': true});
+  /// Людина вже бачила екран «Вітаємо». Ключ `welcome_seen`, а не старий
+  /// `welcome_done`: той ставився й без показу, якщо пакети вже були, і такі
+  /// люди (з картою, але без вибраної області) так і не бачили вибору.
+  bool get welcomeDone => _read()['welcome_seen'] == true;
+  void markWelcomeDone() => _write({..._read(), 'welcome_seen': true});
 }

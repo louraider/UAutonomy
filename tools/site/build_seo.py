@@ -27,6 +27,7 @@ PAGES = [
     ("/", "index.html"),
     ("/privacy", "privacy.html"),
     ("/terms", "terms.html"),
+    ("/code-signing", "code-signing.html"),
 ]
 
 # Кожна відповідь має бути зрозумілою без решти сторінки: її цитують пошук і ШІ.

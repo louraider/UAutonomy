@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Цифровий підпис · Автономія</title>
+<meta name="description" content="Як підписано файли «Автономії» для Windows: хто збирає, хто перевіряє й затверджує підпис, що застосунок надсилає в мережу. Code signing policy.">
+<link rel="canonical" href="https://uautonomy.app/code-signing">
+<meta name="theme-color" content="#1F4FD1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/ga.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">До змісту</a>
+<header class="doc-top">
+  <div class="wrap top">
+    <a class="brand" href="/"><img src="/mark-on-blue.svg" alt=""><span>автономія</span></a>
+  </div>
+</header>
+<main id="main" class="wrap doc">
+<h1>Цифровий підпис файлів для Windows</h1>
+<p>Інсталятор і програму «Автономія» для Windows підписано цифровим підписом. Так Windows знає, від кого файл, і що його ніхто не змінив після збирання.</p>
+<p>Безкоштовний підпис надає <a href="https://signpath.io">SignPath.io</a>, сертифікат видано <a href="https://signpath.org">SignPath Foundation</a>. Тому у вікні Windows видавцем указано «SignPath Foundation».</p>
+
+<h2>Що підписуємо</h2>
+<ul>
+  <li>Інсталятор <code>avtonomiia-windows-setup.exe</code>.</li>
+  <li>У ZIP-архіві й після встановлення: <code>uautonomy.exe</code>, ядро <code>rust_lib_uautonomy.dll</code> і бібліотеки плагінів, зібрані з цього репозиторію.</li>
+</ul>
+<p>Усе збирає відкритий CI на GitHub з коду в <a href="https://github.com/louraider/UAutonomy">github.com/louraider/UAutonomy</a> (ліцензія Apache-2.0). Підписуємо лише збірки з гілки <code>main</code>. Сторонні бібліотеки (Microsoft Visual C++, llama.cpp, Flutter) лишаються з підписами їхніх авторів або без підпису, ми їх не переписуємо.</p>
+
+<h2>Хто за це відповідає</h2>
+<ul>
+  <li>Автори змін і рецензенти: <a href="https://github.com/louraider/UAutonomy/graphs/contributors">учасники репозиторію</a>. Кожна зміна потрапляє в <code>main</code> лише через pull request.</li>
+  <li>Затверджує підпис: власник проєкту, <a href="https://github.com/louraider">louraider</a>.</li>
+</ul>
+
+<h2>Що програма надсилає в мережу</h2>
+<p>Програма не передає нічого на інші комп’ютери, якщо користувач цього не попросив. Вона виходить в інтернет лише щоб завантажити каталог, пакети й моделі, які людина вибрала, перевірити оновлення і, тільки за згодою, надіслати анонімну статистику. Деталі в <a href="/privacy">політиці приватності</a>.</p>
+
+<h2 lang="en">Code signing policy (English)</h2>
+<div lang="en">
+<p>Free code signing provided by <a href="https://signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
+<p>Signed artifacts: the Windows installer <code>avtonomiia-windows-setup.exe</code>, and <code>uautonomy.exe</code>, <code>rust_lib_uautonomy.dll</code> and Flutter plugin DLLs built from this repository. Only builds of the <code>main</code> branch made by GitHub Actions from <a href="https://github.com/louraider/UAutonomy">github.com/louraider/UAutonomy</a> (Apache-2.0) are signed. Third-party binaries are not re-signed.</p>
+<p>Committers and reviewers: <a href="https://github.com/louraider/UAutonomy/graphs/contributors">repository contributors</a>; every change reaches <code>main</code> through a pull request. Approvers: <a href="https://github.com/louraider">louraider</a> (project owner).</p>
+<p>Privacy: this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. It connects to the internet only to download the catalog, packs and models the user chooses, to check for updates, and, only with the user's opt-in consent, to send anonymous usage statistics. See the <a href="/privacy">privacy policy</a>.</p>
+</div>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="">автономія</a>
+    <span><a href="/privacy">Приватність</a> · <a href="/terms">Умови використання</a></span>
+  </div>
+</footer>
+</body>
+</html>
