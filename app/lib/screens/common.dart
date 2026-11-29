@@ -45,6 +45,10 @@ class UnreviewedBadge extends StatelessWidget {
   }
 }
 
+/// «телефоні» чи «комп'ютері»: де саме лежать дані (місцевий відмінок).
+String deviceWord() =>
+    Platform.isAndroid || Platform.isIOS ? 'телефоні' : 'комп\'ютері';
+
 const emergencyNote = 'У небезпеці телефонуйте 112 (103 швидка, 101 ДСНС).';
 
 String formatBytes(num bytes) {

@@ -156,4 +156,27 @@ void main() {
     expect(q.welcomeDone, isTrue);
     await dir.delete(recursive: true);
   });
+
+  test('вітальний екран: старий welcome_done не ховає, карта ховає', () async {
+    final dir = await Directory.systemTemp.createTemp('uaut-prefs');
+    File('${dir.path}/downloads.json')
+        .writeAsStringSync('{"welcome_done":true,"region":"kyivska"}');
+    expect(DownloadPrefs(dir.path).welcomeDone, isFalse);
+    await dir.delete(recursive: true);
+
+    final enc = pack(recommendedEncyclopediaId, 'content', installed: true);
+    final map = pack('map-kyiv', 'map', region: 'kyiv', installed: true);
+    final bad = pack(
+      'map-lviv',
+      'map',
+      region: 'lvivska',
+      title: '⚠ Карта — не підписаний',
+      installed: true,
+    );
+    expect(needsWelcome(() => []), isTrue);
+    expect(needsWelcome(() => [enc]), isTrue);
+    expect(needsWelcome(() => [enc, bad]), isTrue);
+    expect(needsWelcome(() => [enc, map]), isFalse);
+    expect(needsWelcome(() => throw StateError('no core')), isFalse);
+  });
 }

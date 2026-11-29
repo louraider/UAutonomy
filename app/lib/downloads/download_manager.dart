@@ -372,6 +372,16 @@ class DownloadManager extends ChangeNotifier {
   }
 }
 
+/// Чи пропонувати вітальний екран: на пристрої ще немає жодної робочої
+/// карти. Непідписані пакети (позначені «⚠») не рахуємо.
+bool needsWelcome(List<PackView> Function() installed) {
+  try {
+    return !installed().any((p) => p.kind == 'map' && !p.title.startsWith('⚠'));
+  } catch (_) {
+    return false;
+  }
+}
+
 /// Невеликі налаштування завантажень: обрана область і чи показано
 /// перший запуск. Звичайний JSON у теці даних.
 class DownloadPrefs {
@@ -398,6 +408,9 @@ class DownloadPrefs {
   String? get region => _read()['region'] as String?;
   set region(String? v) => _write({..._read(), 'region': v});
 
-  bool get welcomeDone => _read()['welcome_done'] == true;
-  void markWelcomeDone() => _write({..._read(), 'welcome_done': true});
+  /// Людина вже бачила вітальний екран. Старий ключ `welcome_done`
+  /// не враховуємо: його ставили й тоді, коли екран мовчки пропускали
+  /// (на ПК з пакетами від попередніх версій), і людина його так і не бачила.
+  bool get welcomeDone => _read()['welcome_shown'] == true;
+  void markWelcomeDone() => _write({..._read(), 'welcome_shown': true});
 }

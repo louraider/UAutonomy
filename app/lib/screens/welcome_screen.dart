@@ -31,8 +31,8 @@ class WelcomeScreen extends StatelessWidget {
             children: [
               const TabHeader(title: 'Вітаємо в «Автономії»'),
               Text(
-                'Термінові картки (кровотеча, опіки, укриття) вже на телефоні й '
-                'працюють без інтернету.',
+                'Термінові картки (кровотеча, опіки, укриття) вже на '
+                '${deviceWord()} й працюють без інтернету.',
                 style: t.bodyLarge,
               ),
               const SizedBox(height: 8),

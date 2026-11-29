@@ -4,15 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/distribution.dart';
 import 'package:uautonomy/legal/terms.dart';
+import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const privacyUrl = 'https://uautonomy.app/privacy';
 const playStoreUrl =
     'https://play.google.com/store/apps/details?id=org.uautonomy.app';
-
-String get _device =>
-    Platform.isAndroid || Platform.isIOS ? 'телефоні' : 'комп\'ютері';
 
 /// Що саме надсилає статистика. Той самий перелік є на uautonomy.app/privacy:
 /// міняючи одне, міняйте й друге.
@@ -40,7 +38,7 @@ Future<void> askStatsConsent(BuildContext context, {Stats? stats}) async {
           'відкривають, на які запитання помічник не знайшов відповіді, чи '
           'встановились пакети. Так ми бачимо, що дописати й виправити.\n\n'
           'Тексту ваших запитань, імені, контактів і номера пристрою ми не '
-          'отримуємо. Без інтернету статистика чекає на $_device і '
+          'отримуємо. Без інтернету статистика чекає на ${deviceWord()} і '
           'надсилається пізніше.\n\n'
           'Передумаєте — вимкніть у налаштуваннях: значок шестерні у вкладці «Довідка».',
         ),

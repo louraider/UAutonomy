@@ -99,21 +99,13 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _downloads.onInstalled = () => libraryVersion.value++;
-    // Перший запуск: одразу пропонуємо завантажити карту, енциклопедію й
-    // модель. Тести застосунку (без dataDir) цей екран не бачать.
+    // Перший запуск: одразу пропонуємо вибрати область і завантажити карту,
+    // енциклопедію й модель. Показуємо, доки немає жодної карти: пакети від
+    // старих версій чи тестів (часто так на ПК) не мають ховати цей екран.
+    // Тести застосунку (без dataDir) цей екран не бачать.
     final prefs = _prefs;
     if (prefs != null && !prefs.welcomeDone && widget.startupError == null) {
-      bool fresh;
-      try {
-        fresh = installedPacks().isEmpty;
-      } catch (_) {
-        fresh = false;
-      }
-      if (fresh) {
-        _welcomePending = true;
-      } else {
-        prefs.markWelcomeDone();
-      }
+      _welcomePending = needsWelcome(() => installedPacks());
     }
     // Перший запуск: спершу питаємо згоду на статистику (раз), потім
     // пропонуємо завантаження.
