@@ -89,7 +89,9 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "UAutonomy" "\0"
+            // CompanyName і ProductName задають теку даних (%APPDATA%\org.uautonomy\UAutonomy,
+            // path_provider). Не змінювати: інакше люди «втратять» завантажені пакети.
+            VALUE "CompanyName", "org.uautonomy" "\0"
             VALUE "FileDescription", "UAutonomy offline library" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "uautonomy" "\0"
