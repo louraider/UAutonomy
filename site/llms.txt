@@ -14,6 +14,7 @@
 
 - [Android, APK для більшості телефонів (64-біт)](https://uautonomy.app/android)
 - [Android, APK для старих 32-бітних телефонів, без ШІ](https://uautonomy.app/android-32)
+- [Windows 10 і 11, Microsoft Store](https://uautonomy.app/store)
 - [Windows 10 і 11, інсталятор без прав адміністратора](https://uautonomy.app/windows)
 - [Контрольні суми SHA-256](https://uautonomy.app/sha256)
 - [Усі релізи на GitHub](https://github.com/louraider/UAutonomy/releases)
