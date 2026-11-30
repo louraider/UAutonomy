@@ -10,7 +10,7 @@
 | ЮНІСЕФ (мінна безпека) | факти своїми словами | © UNICEF; ілюстрації та тексти лише за згодою. |
 | OpenStreetMap | ODbL 1.0 | Обов'язкове зазначення «© учасники OpenStreetMap». |
 | Gemma 4 | Apache-2.0 | Ваги моделі завантажуються окремо. |
-| MamayLM 12B | Gemma Terms of Use | Пакет містить NOTICE, умови і Prohibited Use Policy; обмеження використання входять в [умови застосунку](app/assets/legal/terms_uk.md). |
+| MamayLM 12B | Gemma Terms of Use | Пакет містить NOTICE, умови і Prohibited Use Policy; обмеження використання входять в [умови застосунку](app/assets/legal/terms_uk.md). Перевірка ліцензії: [docs/licenses/mamaylm.md](docs/licenses/mamaylm.md). |
 | Lapa | уточнюється | На етапі тестування. |
 
 Нічого з цієї таблиці не входить у репозиторій без підтвердженої ліцензії.
