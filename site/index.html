@@ -67,6 +67,7 @@
    },
    "downloadUrl": [
     "https://uautonomy.app/android",
+    "https://uautonomy.app/store",
     "https://uautonomy.app/windows"
    ],
    "license": "https://www.apache.org/licenses/LICENSE-2.0",
@@ -183,9 +184,9 @@
           <strong>Завантажити для Android</strong>
           <span id="size-android">APK-файл</span>
         </a>
-        <a class="dl secondary" id="dl-windows" href="/windows">
+        <a class="dl secondary" id="dl-windows" href="/store">
           <strong>Для Windows</strong>
-          <span id="size-windows">Інсталятор, Windows 10 і 11</span>
+          <span>Microsoft Store, Windows 10 і 11</span>
         </a>
       </div>
       <p class="release-note" id="release-note">Тестова версія. iPhone поки що не підтримується (<a href="#install">див. нижче</a>).</p>
@@ -279,9 +280,9 @@
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
           <h3>Windows 10 і 11</h3>
           <ol class="steps">
-            <li>Завантажте <a href="/windows">інсталятор</a> і відкрийте його. Права адміністратора не потрібні.</li>
-            <li>Збірка поки без цифрового підпису, тож Windows може показати попередження. Натисніть «Докладніше», потім «Однаково запустити».</li>
-            <li>Після встановлення «Автономія» з’явиться в меню «Пуск» і на робочому столі. Можна й без встановлення: <a href="/windows-zip">ZIP-архів</a>, розпакуйте й запустіть <code>uautonomy.exe</code>.</li>
+            <li>Відкрийте <a href="/store">«Автономію» в Microsoft Store</a> і натисніть «Отримати». Store сам оновлюватиме застосунок.</li>
+            <li>Після встановлення «Автономія» з’явиться в меню «Пуск».</li>
+            <li>Без Store: <a href="/windows">інсталятор</a> (права адміністратора не потрібні) або <a href="/windows-zip">ZIP-архів</a>. Ця збірка без цифрового підпису, тож Windows може показати попередження. Натисніть «Докладніше», потім «Однаково запустити».</li>
           </ol>
         </div>
         <div class="card">
@@ -392,14 +393,13 @@
     .then(function (rel) {
       (rel.assets || []).forEach(function (a) {
         if (a.name === 'avtonomiia.apk') document.getElementById('size-android').textContent = 'APK-файл, ' + mb(a.size);
-        if (a.name === 'avtonomiia-windows-setup.exe') document.getElementById('size-windows').textContent = 'Інсталятор, Windows 10 і 11, ' + mb(a.size);
       });
       var d = new Date(rel.published_at || rel.created_at);
       note.textContent = 'Тестова версія від ' + d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) + '. iPhone поки що не підтримується (див. нижче).';
     })
     .catch(function (e) {
       if (e.message !== 'none') return;
-      ['dl-android', 'dl-windows'].forEach(function (id) { document.getElementById(id).setAttribute('aria-disabled', 'true'); });
+      ['dl-android'].forEach(function (id) { document.getElementById(id).setAttribute('aria-disabled', 'true'); });
       note.textContent = 'Перша публічна збірка ще готується. Посилання з'являться тут, щойно вона вийде.';
     });
 })();
