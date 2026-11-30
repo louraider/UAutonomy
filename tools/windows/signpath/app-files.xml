@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath: artifact configuration «app-files». Вхід: ZIP теки
+     build/windows/x64/runner/Release. Підписуємо лише те, що збирається
+     з нашого коду: exe, Rust-ядро і dll плагінів Flutter. Чужі бібліотеки
+     (Microsoft VC++, llama.cpp, flutter_windows.dll) не чіпаємо. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="uautonomy.exe">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file path="rust_lib_uautonomy.dll">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file-set>
+      <include path="*_plugin.dll" min-matches="0" max-matches="unbounded" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

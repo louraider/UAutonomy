@@ -156,4 +156,12 @@ void main() {
     expect(q.welcomeDone, isTrue);
     await dir.delete(recursive: true);
   });
+
+  test('старий welcome_done без показу екрана не ховає «Вітаємо»', () async {
+    final dir = await Directory.systemTemp.createTemp('uaut-prefs-old');
+    File('${dir.path}/downloads.json')
+        .writeAsStringSync('{"welcome_done": true}');
+    expect(DownloadPrefs(dir.path).welcomeDone, isFalse);
+    await dir.delete(recursive: true);
+  });
 }
