@@ -366,6 +366,14 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
   String? _region;
   final Set<String> _skipped = {};
 
+  /// Необов'язкові пакети (модель на слабкому телефоні), які людина
+  /// позначила сама. Без цього вони в наборі, але не вибрані.
+  final Set<String> _picked = {};
+
+  bool _off(DownloadManager m, PackView p) =>
+      _skipped.contains(p.id) ||
+      (p.kind == 'model' && !m.modelByDefault && !_picked.contains(p.id));
+
   @override
   void initState() {
     super.initState();
@@ -439,7 +447,7 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
     final set = m.recommendedSet(regionId: region);
     final chosen = [
       for (final p in set)
-        if (!_skipped.contains(p.id)) p,
+        if (!_off(m, p)) p,
     ];
     final todo = [
       for (final p in chosen)
@@ -482,15 +490,18 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
         for (final p in set)
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
-            value:
-                m.stateOf(p.id) == PackState.installed ||
-                !_skipped.contains(p.id),
+            value: m.stateOf(p.id) == PackState.installed || !_off(m, p),
             onChanged: m.stateOf(p.id) == PackState.installed
                 ? null
-                : (v) => setState(
-                    () =>
-                        v == true ? _skipped.remove(p.id) : _skipped.add(p.id),
-                  ),
+                : (v) => setState(() {
+                    if (v == true) {
+                      _skipped.remove(p.id);
+                      _picked.add(p.id);
+                    } else {
+                      _skipped.add(p.id);
+                      _picked.remove(p.id);
+                    }
+                  }),
             secondary: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
             title: Text(_label(p)),
             subtitle: Column(

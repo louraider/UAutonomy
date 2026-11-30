@@ -131,6 +131,40 @@ void main() {
     expect(b.started, ['map-kyivska']);
   });
 
+  testWidgets('Слабкий телефон: модель у наборі, але не позначена', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-weak');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final b = FakeBackend(sampleCatalog)..modelDefault = false;
+    final m = DownloadManager(b);
+    final prefs = DownloadPrefs(dir.path)..region = 'kyivska';
+    await _pump(
+      tester,
+      Scaffold(
+        body: ListView(
+          children: [RecommendedSetCard(manager: m, prefs: prefs)],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Gemma 4 E2B'), findsOneWidget);
+    // Без моделі: 108 + 21 + 423 МБ.
+    expect(find.text('Завантажити все · 552 МБ'), findsOneWidget);
+    final gemma = find.descendant(
+      of: find.widgetWithText(
+        CheckboxListTile,
+        'Помічник ШІ: Gemma 4 E2B (телефон)',
+      ),
+      matching: find.byType(Checkbox),
+    );
+    await tester.ensureVisible(gemma);
+    await tester.pumpAndSettle();
+    await tester.tap(gemma);
+    await tester.pump();
+    expect(find.text('Завантажити все · 3.7 ГБ'), findsOneWidget);
+  });
+
   testWidgets('Черга: прогрес, пауза, помилка без мережі', (tester) async {
     final b = FakeBackend(sampleCatalog);
     final m = DownloadManager(b);
