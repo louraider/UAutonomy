@@ -132,7 +132,7 @@ def jsonld() -> str:
                 "inLanguage": "uk",
                 "isAccessibleForFree": True,
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "UAH"},
-                "downloadUrl": [f"{BASE}/android", f"{BASE}/windows"],
+                "downloadUrl": [f"{BASE}/android", f"{BASE}/store", f"{BASE}/windows"],
                 "license": "https://www.apache.org/licenses/LICENSE-2.0",
                 "codeRepository": "https://github.com/louraider/UAutonomy",
                 "featureList": FEATURES,
