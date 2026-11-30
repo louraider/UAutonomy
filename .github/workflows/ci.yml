@@ -109,8 +109,11 @@ jobs:
         run: |
           if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
             echo "::warning::Секрети ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD не задані: APK буде з debug-ключем"
-            if [ "${{ github.event_name }}" = "push" ]; then
-              echo "::error::На main реліз без постійного ключа не збираємо"; exit 1
+            # Лише PR (зокрема з форку) може зібратися з debug-ключем. Push у main
+            # і ручний запуск (реліз через SignPath) без ключа падають: інакше
+            # люди отримали б APK, який не оновлює вже встановлений застосунок.
+            if [ "${{ github.event_name }}" != "pull_request" ]; then
+              echo "::error::Реліз без постійного ключа не збираємо"; exit 1
             fi
             exit 0
           fi
@@ -141,14 +144,26 @@ jobs:
             echo "::warning::спроба $i не вдалася, повтор"; sleep 60
           done
           exit 1
+      # Поза PR кожен APK має бути підписаний саме постійним ключем проєкту
+      # (відбиток із docs/signing.md), а не будь-яким: інший ключ зламав би
+      # оновлення в людей.
       - name: Сертифікат підпису і розмір APK
         working-directory: app/build/app/outputs/flutter-apk
+        env:
+          RELEASE_CERT_SHA256: 667ff3725388911f7088daae87a6551c833dfa2ab1b8a9f5ba5f60bafafd56ba
+          STRICT: ${{ github.event_name != 'pull_request' }}
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           mkdir -p dist
           for abi in arm64-v8a armeabi-v7a x86_64; do
             "$APKSIGNER" verify --print-certs "app-$abi-release.apk" | tee "cert-$abi.txt"
-            if grep -q "CN=Android Debug" "cert-$abi.txt"; then echo "::warning::APK $abi підписано debug-ключем"; fi
+            if grep -qi "certificate SHA-256 digest: $RELEASE_CERT_SHA256" "cert-$abi.txt"; then
+              echo "APK $abi підписано ключем проєкту"
+            elif [ "$STRICT" = "true" ]; then
+              echo "::error::APK $abi підписано не ключем проєкту"; exit 1
+            else
+              echo "::warning::APK $abi підписано не ключем проєкту (debug-збірка PR)"
+            fi
             cp "app-$abi-release.apk" "dist/avtonomiia-$abi.apk"
           done
           ls -l dist

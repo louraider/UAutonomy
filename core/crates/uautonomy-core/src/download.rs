@@ -139,6 +139,28 @@ pub fn download_pack(
     Ok(pack.clone())
 }
 
+/// Скільки байтів пакета вже лежить у теці завантаження (готові файли і
+/// `.part`). Встановлення переносить теку без копіювання, тож для докачки
+/// потрібне місце лише під решту: `pack.size_bytes() - downloaded_bytes`.
+/// Хеш тут не рахуємо (це гігабайти); розмір не більший за очікуваний.
+pub fn downloaded_bytes(store: &PackStore, pack: &PackManifest) -> u64 {
+    let dl = store.download_dir(&pack.id);
+    pack.files
+        .iter()
+        .map(|f| {
+            let path = dl.join(&f.path);
+            let part = path.with_file_name(format!(
+                "{}.part",
+                path.file_name()
+                    .map(|n| n.to_string_lossy())
+                    .unwrap_or_default()
+            ));
+            let len = |p: &std::path::Path| fs::metadata(p).map(|m| m.len()).unwrap_or(0);
+            len(&path).max(len(&part)).min(f.size)
+        })
+        .sum()
+}
+
 fn fetch_resumable(
     agent: &ureq::Agent,
     url: &str,
@@ -217,6 +239,8 @@ mod tests {
         fs::create_dir_all(&dl).unwrap();
         let cards = fs::read(src.join("cards.json")).unwrap();
         fs::write(dl.join("cards.json.part"), &cards[..10]).unwrap();
+        // Для перевірки місця враховуємо вже скачане.
+        assert_eq!(downloaded_bytes(&b, &pack), 10);
 
         let cancel = AtomicBool::new(false);
         let mut last = Progress { done: 0, total: 0 };

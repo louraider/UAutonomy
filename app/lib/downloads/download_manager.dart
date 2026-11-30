@@ -25,6 +25,10 @@ abstract class PackBackend {
 
   /// Модель, яку радимо для цього пристрою, з урахуванням каталогу.
   Future<String?> recommendedModelId();
+
+  /// Чи вмикати модель за замовчуванням. На слабкому телефоні модель
+  /// запуститься, але повільно, тож у наборі вона лишається невибраною.
+  Future<bool> modelByDefault();
   Future<int> freeDiskBytes();
 }
 
@@ -47,6 +51,10 @@ class RustPackBackend implements PackBackend {
   @override
   Future<String?> recommendedModelId() async =>
       (await device.recommendation()).modelId;
+
+  @override
+  Future<bool> modelByDefault() async =>
+      (await device.recommendation()).aiByDefault;
 
   @override
   Future<int> freeDiskBytes() async =>
@@ -91,6 +99,9 @@ class DownloadManager extends ChangeNotifier {
   String? catalogError;
   List<PackView> catalog = const [];
   String? recommendedModelId;
+
+  /// false: модель у рекомендованому наборі є, але не позначена.
+  bool modelByDefault = true;
   int? freeDisk;
 
   final List<String> _queue = [];
@@ -191,6 +202,7 @@ class DownloadManager extends ChangeNotifier {
     // Рекомендація залежить від моделей у каталозі й вільного місця.
     try {
       recommendedModelId = await _backend.recommendedModelId();
+      modelByDefault = await _backend.modelByDefault();
       freeDisk = await _backend.freeDiskBytes();
     } catch (_) {}
     notifyListeners();

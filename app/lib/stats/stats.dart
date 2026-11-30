@@ -54,11 +54,15 @@ enum StatsConsent { unknown, yes, no }
 
 /// Одна подія в черзі.
 class StatsEvent {
-  StatsEvent(this.name, this.props, this.time);
+  StatsEvent(this.name, this.props, this.time, [this.session]);
 
   final String name;
   final Map<String, Object> props;
   final DateTime time;
+
+  /// Сеанс, у якому подія сталася (запуск і година). Зберігається з подією,
+  /// щоб події з різних днів, які чекали на мережу, не отримали один сеанс.
+  final String? session;
 
   Map<String, Object?> toJson(String sessionId) => {
     'timestamp': time.toUtc().toIso8601String(),
@@ -72,16 +76,23 @@ class StatsEvent {
     'n': name,
     'p': props,
     't': time.toUtc().millisecondsSinceEpoch,
+    if (session != null) 's': session!,
   };
 
   static StatsEvent? fromStore(Object? j) {
     if (j is! Map) return null;
-    final n = j['n'], p = j['p'], t = j['t'];
+    final n = j['n'], p = j['p'], t = j['t'], s = j['s'];
     if (n is! String || p is! Map || t is! int) return null;
-    return StatsEvent(n, {
-      for (final e in p.entries)
-        if (e.value is String || e.value is num) '${e.key}': e.value as Object,
-    }, DateTime.fromMillisecondsSinceEpoch(t, isUtc: true));
+    return StatsEvent(
+      n,
+      {
+        for (final e in p.entries)
+          if (e.value is String || e.value is num)
+            '${e.key}': e.value as Object,
+      },
+      DateTime.fromMillisecondsSinceEpoch(t, isUtc: true),
+      s is String ? s : null,
+    );
   }
 }
 
@@ -231,7 +242,12 @@ class Stats {
   /// Записує подію, якщо людина погодилась. Значення лише рядки й числа.
   void track(String name, [Map<String, Object> props = const {}]) {
     if (!enabled) return;
-    _queue.add(StatsEvent(name, Map.of(props), DateTime.now()));
+    final now = DateTime.now();
+    if (now.difference(_sessionStart) > const Duration(hours: 1)) {
+      _session = _newSession();
+      _sessionStart = now;
+    }
+    _queue.add(StatsEvent(name, Map.of(props), now, _session));
     if (_queue.length > maxQueue) {
       _queue.removeRange(0, _queue.length - maxQueue);
     }
@@ -245,16 +261,22 @@ class Stats {
     final url = endpoint;
     if (!enabled || url == null || _sending) return;
     _sending = true;
+    // Події старого формату (без сеансу): окремий випадковий сеанс на
+    // кожну годину, щоб різні дні не зшивалися.
+    final byHour = <int, String>{};
+    String sessionOf(StatsEvent e) =>
+        e.session ??
+        byHour.putIfAbsent(
+          e.time.millisecondsSinceEpoch ~/ Duration.millisecondsPerHour,
+          _newSession,
+        );
     try {
       _dropOld();
       while (_queue.isNotEmpty && enabled) {
-        if (DateTime.now().difference(_sessionStart) >
-            const Duration(hours: 1)) {
-          _session = _newSession();
-          _sessionStart = DateTime.now();
-        }
         final batch = _queue.take(batchSize).toList();
-        final body = jsonEncode([for (final e in batch) e.toJson(_session)]);
+        final body = jsonEncode([
+          for (final e in batch) e.toJson(sessionOf(e)),
+        ]);
         final code = await _sender(url, key, body);
         // Немає мережі чи сервер не відповідає: спробуємо пізніше.
         if (code == null || code >= 500 || code == 429) break;

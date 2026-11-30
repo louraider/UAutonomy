@@ -175,8 +175,11 @@ def hub_rows(hub: Path, questions: list[dict]) -> dict:
 
 
 def hub_found(row: dict) -> list[str]:
-    """Що застосунок показав би першим: картки маршруту, далі джерела пошуку."""
+    """Що застосунок покаже читачеві. На маршруті «картки» лише картки маршруту:
+    джерела пошуку там не показуються, тож і зараховувати їх не можна."""
     ids = list(row["route"].get("card_ids", []))
+    if row["route"].get("route") == "cards":
+        return ids
     for s in row["sources"]:
         k = s["key"].split(":", 1)[1] if s["key"].startswith(("card:", "article:")) else s["key"]
         if k not in ids:

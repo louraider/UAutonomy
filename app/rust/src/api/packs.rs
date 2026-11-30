@@ -127,7 +127,11 @@ pub fn download_pack(id: String, sink: StreamSink<ProgressView>) -> anyhow::Resu
         .find(|p| p.id == id)
         .cloned()
         .ok_or_else(|| anyhow::anyhow!("пакета {id} немає в каталозі"))?;
-    let need = pack.size_bytes();
+    let store = a.shared.read().unwrap().store.clone();
+    // Докачка: місце потрібне лише під те, чого ще немає на диску.
+    let need = pack
+        .size_bytes()
+        .saturating_sub(download::downloaded_bytes(&store, &pack));
     let hw = uautonomy_core::hardware::detect(&a.data_dir);
     if hw.free_disk_mb > 0 && need / 1_048_576 + 200 > hw.free_disk_mb {
         anyhow::bail!(
@@ -137,7 +141,6 @@ pub fn download_pack(id: String, sink: StreamSink<ProgressView>) -> anyhow::Resu
         );
     }
     CANCEL.store(false, Ordering::Relaxed);
-    let store = a.shared.read().unwrap().store.clone();
     let mut last = 0u64;
     let m = download::download_pack(&store, &cat, &pack, &CANCEL, &mut |p| {
         // Не засипаємо UI: оновлення кожні ~256 КБ.

@@ -77,6 +77,11 @@ class FakeBackend implements PackBackend {
   @override
   Future<String?> recommendedModelId() async => 'gemma-e2b';
 
+  bool modelDefault = true;
+
+  @override
+  Future<bool> modelByDefault() async => modelDefault;
+
   @override
   Future<int> freeDiskBytes() async => 10 * 1000 * 1000 * 1000;
 }
