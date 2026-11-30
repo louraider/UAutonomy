@@ -320,6 +320,12 @@ fn word_hits(norm: &str, prefixes: &[&str], words: &[&str]) -> bool {
 /// («кров б'є фонтаном» не знаходить «Сильна кровотеча»), а тут помилка
 /// коштує дорого. Підказані картки йдуть першими, далі результати пошуку.
 const CARD_HINTS: &[(&str, &str)] = &[
+    // Око першим: «засіб для чищення потрапив в око» це промивання ока,
+    // а не отруєння.
+    ("в око", "fa-eye"),
+    ("в очі", "fa-eye"),
+    ("у око", "fa-eye"),
+    ("в оці", "fa-eye"),
     ("кров", "fa-bleeding"),
     ("джгут", "fa-bleeding"),
     ("турнікет", "fa-bleeding"),
@@ -336,7 +342,13 @@ const CARD_HINTS: &[(&str, &str)] = &[
     ("хаймліх", "fa-choking"),
     ("протишок", "fa-shock"),
     ("шок", "fa-shock"),
-    ("невідом", "fa-poisoning"),
+    // Лише «випив/з'їв невідоме» (апостроф normalize прибирає): просте «невідом» ловило «невідомо скільки
+    // часу» під завалом і давало картку отруєння.
+    ("випив невідом", "fa-poisoning"),
+    ("випила невідом", "fa-poisoning"),
+    ("зїв невідом", "fa-poisoning"),
+    ("зїла невідом", "fa-poisoning"),
+    ("проковтн", "fa-poisoning"),
     ("засіб для чищення", "fa-poisoning"),
     ("хімія потрапила", "fa-poisoning"),
     ("замерз", "fa-hypothermia"),
@@ -371,6 +383,8 @@ const CARD_HINTS: &[(&str, &str)] = &[
     ("аед", "fa-aed"),
     ("не дихає", "fa-cpr-adult"),
     ("бокове положення", "fa-recovery-position"),
+    ("під завалом", "fa-crush"),
+    ("під уламками", "fa-crush"),
     ("притисн", "fa-crush"),
     ("придавил", "fa-crush"),
     ("здавл", "fa-crush"),
@@ -390,17 +404,83 @@ const CARD_HINTS: &[(&str, &str)] = &[
     ("розтяж", "ms-where-mines"),
 ];
 
+/// Початки слів про дитину. Реанімація дитини інша (спершу 5 вдихів,
+/// інша глибина натискань), тож на «дитина не дихає» має йти дитяча
+/// картка, а не доросла.
+const CHILD_PREFIXES: &[&str] = &[
+    "дитин",
+    "дитя",
+    "дитич",
+    "діти",
+    "дітей",
+    "немовл",
+    "малюк",
+    "малят",
+    "немовлят",
+    "новонарод",
+    "грудничк",
+    "доньк",
+    "дочк",
+    "донечк",
+    "синоч",
+    "синок",
+    "синку",
+    "хлопчик",
+    "хлопчин",
+    "дівчинк",
+    "дівчат",
+    "школяр",
+    "дошкільн",
+    "підліт",
+    "малеч",
+];
+/// Цілі слова: «син» як префікс ловив би «синій» (сині губи).
+const CHILD_WORDS: &[&str] = &["син", "сина", "сину", "сином", "сини", "дочка", "донька"];
+
+/// Чи йдеться про дитину: за словами або за віком («5 років», «8 місяців»).
+fn is_about_child(words: &[&str]) -> bool {
+    if words
+        .iter()
+        .any(|w| CHILD_WORDS.contains(w) || CHILD_PREFIXES.iter().any(|p| w.starts_with(p)))
+    {
+        return true;
+    }
+    // «5 років», «12 рік», «3-річний», «8 місяців». До 12 років включно
+    // діє дитячий алгоритм; «70 років» лишається дорослим.
+    words.iter().enumerate().any(|(i, w)| {
+        let (num, rest) = w.split_at(w.find(|c: char| !c.is_ascii_digit()).unwrap_or(w.len()));
+        let Ok(n) = num.parse::<u32>() else {
+            return false;
+        };
+        let unit = if rest.is_empty() {
+            words.get(i + 1).copied().unwrap_or("")
+        } else {
+            rest
+        };
+        if unit.starts_with("міс") || unit.starts_with("тиж") || unit.starts_with("дн") {
+            return true;
+        }
+        n <= 12 && (unit.starts_with("рок") || unit.starts_with("рік") || unit.starts_with("річн"))
+    })
+}
+
 fn hinted_cards(norm: &str) -> Vec<&'static str> {
     let words: Vec<&str> = norm
         .split(|c: char| !c.is_alphanumeric())
         .filter(|w| !w.is_empty())
         .collect();
+    let child = is_about_child(&words);
     let mut out: Vec<&'static str> = Vec::new();
     for (p, id) in CARD_HINTS {
         let hit = if p.contains(' ') {
             norm.contains(p)
         } else {
             words.iter().any(|w| w.starts_with(p) || w == p)
+        };
+        let id: &&'static str = if child && *id == "fa-cpr-adult" {
+            &"fa-cpr-child"
+        } else {
+            id
         };
         if hit && !out.contains(id) {
             out.push(id);
@@ -571,6 +651,84 @@ mod tests {
                 r => panic!("{q}: {r:?}"),
             }
         }
+    }
+
+    /// Що бачить читач: картки маршруту в тому порядку, в якому їх покаже застосунок.
+    fn shown(lib: &Library, q: &str) -> Vec<String> {
+        match route(lib, q) {
+            Route::Cards { card_ids, .. } => card_ids,
+            r => panic!("{q}: очікували картки, а маємо {r:?}"),
+        }
+    }
+
+    #[test]
+    fn child_cpr_questions_get_child_card() {
+        let lib = crate::content::builtin_base();
+        for q in [
+            "дитина не дихає 5 років",
+            "Дитина не дихає, з чого починати?",
+            "дитина втратила свідомість і не дихає що робити",
+            "Дитина раптово знепритомніла під час бігу, не дихає. Робити спочатку 5 вдихів?",
+            "реанімація немовляти",
+            "немовля не дихає",
+            "синочок не дихає",
+            "хлопчику 7 років, не дихає",
+            "3-річна не дихає",
+            "малюк 8 місяців не дихає",
+            "донька не реагує і не дихає",
+        ] {
+            let ids = shown(&lib, q);
+            assert_eq!(
+                ids.first().map(String::as_str),
+                Some("fa-cpr-child"),
+                "{q}: {ids:?}"
+            );
+            assert!(!ids.iter().any(|c| c == "fa-cpr-adult"), "{q}: {ids:?}");
+        }
+    }
+
+    #[test]
+    fn adult_cpr_questions_keep_adult_card() {
+        let lib = crate::content::builtin_base();
+        for q in [
+            "людина впала і не дихає що робити",
+            "чоловік без свідомості не дихає на вулиці",
+            "Людину витягли з води, не дихає.",
+            "дідусь 70 років не дихає",
+            "губи сині, не дихає",
+        ] {
+            let ids = shown(&lib, q);
+            assert_eq!(
+                ids.first().map(String::as_str),
+                Some("fa-cpr-adult"),
+                "{q}: {ids:?}"
+            );
+            assert!(!ids.iter().any(|c| c == "fa-cpr-child"), "{q}: {ids:?}");
+        }
+    }
+
+    #[test]
+    fn unrelated_words_do_not_pick_wrong_card() {
+        let lib = crate::content::builtin_base();
+        let ids = shown(
+            &lib,
+            "Людина під завалом без свідомості, невідомо скільки часу. Як рахувати?",
+        );
+        assert!(!ids.iter().any(|c| c == "fa-poisoning"), "{ids:?}");
+        let ids = shown(&lib, "В око потрапив засіб для чищення. Що робити?");
+        assert_eq!(ids.first().map(String::as_str), Some("fa-eye"), "{ids:?}");
+        let ids = shown(&lib, "випив невідому рідину");
+        assert_eq!(
+            ids.first().map(String::as_str),
+            Some("fa-poisoning"),
+            "{ids:?}"
+        );
+        let ids = shown(&lib, "Дитина випила засіб для чищення. Що робити?");
+        assert_eq!(
+            ids.first().map(String::as_str),
+            Some("fa-poisoning"),
+            "{ids:?}"
+        );
     }
 
     #[test]
