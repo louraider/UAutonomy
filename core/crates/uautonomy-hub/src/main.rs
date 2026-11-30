@@ -11,6 +11,8 @@
 //!                       [--release-url https://github.com/.../releases/download/<tag> --stage <тека>]
 //!                       [--merge зовнішні-пакети.json]...   (додає лише відсутні id)
 //!                       [--sign-key-env PACK_SIGNING_KEY]  (підписати пакети й каталог)
+//!                       [--previous catalog.json]  (попередній каталог: поруч має бути
+//!                        catalog.json.sig; пакети переносяться лише з дійсними підписами)
 //! uautonomy-hub keygen  <файл-приватного-ключа>            (новий ключ; друкує публічний)
 //! uautonomy-hub sign    <тека-пакета> --key-env PACK_SIGNING_KEY
 //! uautonomy-hub verify  <тека-пакета | catalog.json>     (перевірка вбудованими ключами)
@@ -355,6 +357,18 @@ fn catalog(args: &[String]) -> R {
             }
         }
     }
+    // Попередній опублікований каталог: його пакети переносимо лише після
+    // перевірки підпису каталогу і кожного пакета довіреними ключами.
+    // Інакше підмінений файл у випуску отримав би свіжий підпис проєкту.
+    let mut carried: Vec<String> = Vec::new();
+    if let Some(prev) = opt(args, "--previous") {
+        for m in verified_previous(Path::new(&prev), &trust()?)? {
+            if !packs.iter().any(|p| p.id == m.id) {
+                carried.push(m.id.clone());
+                packs.push(m);
+            }
+        }
+    }
     packs.sort_by(|a, b| a.id.cmp(&b.id));
     let key = match opt(args, "--sign-key-env") {
         Some(env) => Some(signing_key(&env)?),
@@ -366,6 +380,9 @@ fn catalog(args: &[String]) -> R {
         let own = Trust::from_keys(&[key.verifying_key()]);
         let issued = now();
         for p in &mut packs {
+            if carried.contains(&p.id) {
+                continue;
+            }
             if own.verify_pack(p).is_err() {
                 sign::sign_pack(p, key, issued);
             }
@@ -389,6 +406,37 @@ fn catalog(args: &[String]) -> R {
         println!("{}: {} пакетів (без підпису)", out.display(), c.packs.len());
     }
     Ok(())
+}
+
+/// Читає попередній каталог і повертає його пакети, лише якщо підпис
+/// каталогу (`<файл>.sig`) і кожного пакета дійсний для `trust`.
+fn verified_previous(
+    path: &Path,
+    trust: &Trust,
+) -> Result<Vec<PackManifest>, Box<dyn std::error::Error>> {
+    if trust.is_empty() {
+        return Err("немає довірених ключів для перевірки попереднього каталогу".into());
+    }
+    let bytes = std::fs::read(path)?;
+    let sig_path = PathBuf::from(format!("{}.sig", path.display()));
+    let sig_text = std::fs::read_to_string(&sig_path).map_err(|e| {
+        format!(
+            "{}: немає підпису попереднього каталогу ({e})",
+            sig_path.display()
+        )
+    })?;
+    let sig: sign::DetachedSignature = serde_json::from_str(&sig_text)?;
+    trust
+        .verify_bytes(&bytes, &sig)
+        .map_err(|e| format!("{}: підпис каталогу недійсний: {e}", path.display()))?;
+    let c = Catalog::from_json(std::str::from_utf8(&bytes)?)?;
+    for m in &c.packs {
+        m.validate()?;
+        trust
+            .verify_pack(m)
+            .map_err(|e| format!("{}: підпис пакета {} недійсний: {e}", path.display(), m.id))?;
+    }
+    Ok(c.packs)
 }
 
 /// Відкриває справжній ZIM (наприклад, з Kiwix) нашим читачем: метадані,
@@ -586,4 +634,68 @@ fn rag(args: &[String]) -> R {
         println!("{}", serde_json::to_string(&out)?);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn manifest(id: &str) -> PackManifest {
+        PackManifest::from_json(&format!(
+            r#"{{"id":"{id}","tier":"pocket","title":"Т","version":"1","content_license":"CC0-1.0",
+                "files":[{{"path":"cards.json","size":2,"sha256":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}}]}}"#
+        ))
+        .unwrap()
+    }
+
+    /// Пише підписаний каталог у тимчасову теку; `tamper` змінює пакет після підпису.
+    fn write_catalog(name: &str, tamper: bool, with_sig: bool) -> (PathBuf, Trust) {
+        let key = ed25519_dalek::SigningKey::from_bytes(&[9u8; 32]);
+        let mut a = manifest("a");
+        sign::sign_pack(&mut a, &key, 1);
+        if tamper {
+            a.title = "Підмінений".into();
+        }
+        let c = Catalog {
+            base_url: String::new(),
+            packs: vec![a],
+        };
+        let dir =
+            std::env::temp_dir().join(format!("uautonomy-prev-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("catalog.json");
+        let json = serde_json::to_string(&c).unwrap();
+        std::fs::write(&path, &json).unwrap();
+        if with_sig {
+            let sig = sign::sign_bytes(json.as_bytes(), &key);
+            std::fs::write(
+                dir.join("catalog.json.sig"),
+                serde_json::to_string(&sig).unwrap(),
+            )
+            .unwrap();
+        }
+        (path, Trust::from_keys(&[key.verifying_key()]))
+    }
+
+    #[test]
+    fn previous_catalog_must_be_signed() {
+        let (ok, trust) = write_catalog("ok", false, true);
+        assert_eq!(verified_previous(&ok, &trust).unwrap().len(), 1);
+
+        let (tampered, trust) = write_catalog("tampered", true, true);
+        assert!(verified_previous(&tampered, &trust).is_err());
+
+        let (unsigned, trust) = write_catalog("unsigned", false, false);
+        assert!(verified_previous(&unsigned, &trust).is_err());
+
+        // Чужий ключ: каталог підписано, але не тим, кому довіряємо.
+        let other =
+            Trust::from_keys(&[ed25519_dalek::SigningKey::from_bytes(&[3u8; 32]).verifying_key()]);
+        assert!(verified_previous(&ok, &other).is_err());
+        assert!(verified_previous(&ok, &Trust::from_keys(&[])).is_err());
+
+        for p in [ok, tampered, unsigned] {
+            let _ = std::fs::remove_dir_all(p.parent().unwrap());
+        }
+    }
 }

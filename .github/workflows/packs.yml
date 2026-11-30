@@ -142,8 +142,12 @@ jobs:
           merge=()
           [ -f out/zims.json ] && merge+=(--merge out/zims.json)
           # Попередній каталог: області, які зараз не перезбирали, лишаються.
+          # Переносимо їх лише з дійсним підписом каталогу й кожного пакета
+          # (--previous), інакше підмінений файл у випуску отримав би свіжий
+          # підпис. Каталог без підпису - помилка, а не тихий пропуск.
           if gh release download "$TAG" -p catalog.json -O out/previous.json 2>/dev/null; then
-            merge+=(--merge out/previous.json)
+            gh release download "$TAG" -p catalog.json.sig -O out/previous.json.sig
+            merge+=(--previous out/previous.json)
           fi
           # Кожен пакет і сам каталог підписуються ключем проєкту з секрету
           # PACK_SIGNING_KEY (docs/signing.md). Без підпису застосунок пакети
