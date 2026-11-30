@@ -105,6 +105,33 @@ void main() {
     next.dispose();
   });
 
+  test('події з різних днів без мережі не отримують один сеанс', () async {
+    final server = _FakeServer();
+    final day = Duration.millisecondsPerDay;
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final consent = File('${dir.path}/stats_consent');
+    consent.writeAsStringSync('yes $statsConsentVersion');
+    // Черга з минулих запусків: два дні, у старому форматі й у новому.
+    final queue = jsonEncode([
+      {'n': 'app_open', 'p': {}, 't': now - 3 * day},
+      {'n': 'app_open', 'p': {}, 't': now - 2 * day},
+      {'n': 'card_open', 'p': {}, 't': now - day, 's': 'x1'},
+      {'n': 'tab_open', 'p': {}, 't': now - day, 's': 'x1'},
+    ]);
+    File('${dir.path}/stats_queue.json').writeAsStringSync(queue);
+    final s = _stats(server);
+    await s.init(dir.path);
+    await s.flush();
+    final sent = server.bodies.expand((b) => b).cast<Map<String, dynamic>>();
+    final ids = sent.map((e) => e['sessionId']).toList();
+    expect(ids, hasLength(4));
+    expect(ids[0], isNot(ids[1]));
+    expect(ids[1], isNot(ids[2]));
+    expect(ids[2], 'x1');
+    expect(ids[3], ids[2]);
+    s.dispose();
+  });
+
   test('відкликана згода стирає чергу', () async {
     final server = _FakeServer()..code = null;
     final s = _stats(server);
