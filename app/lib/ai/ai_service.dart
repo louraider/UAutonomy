@@ -18,6 +18,14 @@ Set<int> citedNumbers(String text) {
 }
 
 /// Одна відповідь помічника: текст, що надходить потоком, і джерела.
+/// Відповідь, коли в бібліотеці не знайшлося жодного фрагмента. Модель
+/// тоді не викликаємо: без джерела вона відповідала б своїми словами, а
+/// примітка про це з'являлася лише після відповіді.
+const noSourceAnswer =
+    'У бібліотеці про це немає матеріалу, тож помічник не відповідатиме '
+    'своїми словами. Спробуйте сформулювати інакше або пошукайте в '
+    'бібліотеці. Якщо є загроза життю, телефонуйте 112.';
+
 class AiAnswer {
   AiAnswer(this.question, this.sources);
 
@@ -195,6 +203,15 @@ class AiService {
       contextTokens: _model?.contextSize ?? 4096,
     );
     final answer = AiAnswer(question, rag.sources);
+    if (rag.sources.isEmpty) {
+      answer
+        ..text.write(noSourceAnswer)
+        ..done = true;
+      controller
+        ..add(answer)
+        ..close();
+      return;
+    }
     if (engine == null) {
       answer
         ..error = 'Модель не завантажено'
