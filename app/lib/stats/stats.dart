@@ -76,7 +76,7 @@ class StatsEvent {
     'n': name,
     'p': props,
     't': time.toUtc().millisecondsSinceEpoch,
-    if (session != null) 's': session!,
+    's': ?session,
   };
 
   static StatsEvent? fromStore(Object? j) {

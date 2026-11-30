@@ -165,6 +165,11 @@ def eval_retrieval(index: BM25, questions: list[dict], k: int) -> dict:
     return {"n": len(qs), f"recall@{k}": hits / n, "mrr@10": rr / n, "rows": rows}
 
 
+NO_SOURCE_ANSWER = ("У бібліотеці про це немає матеріалу, тож помічник не відповідатиме "
+                    "своїми словами. Спробуйте сформулювати інакше або пошукайте в "
+                    "бібліотеці. Якщо є загроза життю, телефонуйте 112.")
+
+
 def hub_rows(hub: Path, questions: list[dict]) -> dict:
     """Маршрут, пошук і промпт з Rust-ядра (`uautonomy-hub rag`), як у застосунку."""
     inp = "".join(json.dumps({"id": q["id"], "question": q["question"]}, ensure_ascii=False) + "\n"
@@ -361,6 +366,10 @@ def main() -> int:
                     # Застосунок не викликає модель: показує повідомлення і картки.
                     ctx_ids = row_h["route"]["card_ids"]
                     answer, perf = hub_answer(row_h), {"routed": row_h["route"]["topic"]}
+                elif row_h and not args.no_context and not row_h["sources"]:
+                    # Нічого не знайдено: застосунок відповідає фіксованим текстом
+                    # (noSourceAnswer у app/lib/ai/ai_service.dart), модель не викликає.
+                    ctx_ids, answer, perf = [], NO_SOURCE_ANSWER, {"routed": "no_source"}
                 else:
                     if row_h and not args.no_context:
                         ctx_ids = [s["key"].split(":", 1)[1] for s in row_h["sources"]]
