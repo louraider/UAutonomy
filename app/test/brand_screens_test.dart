@@ -172,7 +172,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Єдиний номер екстрених служб'), findsOneWidget);
     expect(find.text('Швидка допомога'), findsOneWidget);
-    expect(find.text('ДСНС: пожежа, завали, вибухонебезпечні предмети'), findsOneWidget);
+    expect(
+      find.text('ДСНС: пожежа, завали, вибухонебезпечні предмети'),
+      findsOneWidget,
+    );
     for (final n in ['112', '103', '101']) {
       expect(find.text(n), findsOneWidget);
     }

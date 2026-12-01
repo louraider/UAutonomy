@@ -610,11 +610,7 @@ class _CardScreenState extends State<CardScreen> {
             ],
             if (card.sourceQuote != null) ...[
               const SizedBox(height: 16),
-              _SourceQuote(
-                key: _quoteKey,
-                card: card,
-                controller: _quote,
-              ),
+              _SourceQuote(key: _quoteKey, card: card, controller: _quote),
             ],
             const SizedBox(height: 20),
             Text('Джерело: ${card.source}', style: t.bodySmall),

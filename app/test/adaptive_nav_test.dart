@@ -3,7 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/adaptive_nav.dart';
 
-Future<void> _pump(WidgetTester tester, double width, ValueChanged<int> go) async {
+Future<void> _pump(
+  WidgetTester tester,
+  double width,
+  ValueChanged<int> go,
+) async {
   tester.view.physicalSize = Size(width, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

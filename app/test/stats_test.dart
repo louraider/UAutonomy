@@ -207,7 +207,9 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Ні'), findsOneWidget);
     // Без автофокусу: на ПК Enter чи пробіл не дає випадкового «Так».
     expect(
-      tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Так')).autofocus,
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Так'))
+          .autofocus,
       isFalse,
     );
     expect(find.textContaining('які картки відкривають'), findsOneWidget);

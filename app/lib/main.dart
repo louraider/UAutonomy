@@ -194,9 +194,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return AdaptiveNav(
       selected: _tab,
       onSelect: _goTo,
-      onSettings: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-      ),
+      onSettings: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
       body: SafeArea(
         child: Column(
           children: [

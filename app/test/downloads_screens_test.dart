@@ -91,7 +91,10 @@ void main() {
       ),
     );
     // Першою дією — довідка, набір пакетів чекає на окреме рішення.
-    expect(find.widgetWithText(FilledButton, 'Відкрити довідку'), findsOneWidget);
+    expect(
+      find.widgetWithText(FilledButton, 'Відкрити довідку'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Вікіпедія: медицина'), findsNothing);
     await _save(tester, 'welcome-0');
     await tester.tap(find.text('Підготувати до роботи без інтернету'));
@@ -178,7 +181,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (final title in ['Карта: Київська', 'Карта: Київ', 'Вікіпедія: медицина']) {
+    for (final title in [
+      'Карта: Київська',
+      'Карта: Київ',
+      'Вікіпедія: медицина',
+    ]) {
       final box = find.descendant(
         of: find.widgetWithText(CheckboxListTile, title),
         matching: find.byType(Checkbox),

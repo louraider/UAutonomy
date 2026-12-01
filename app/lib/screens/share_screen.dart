@@ -266,10 +266,7 @@ class _ShareScreenState extends State<ShareScreen> {
               Center(child: SelectableText(other, style: t.bodySmall)),
             const SizedBox(height: 16),
           ],
-          if (!running) ...[
-            Text(_howTo),
-            const SizedBox(height: 16),
-          ],
+          if (!running) ...[Text(_howTo), const SizedBox(height: 16)],
           _toggleButton(),
           if (running) ...[
             const SizedBox(height: 8),
