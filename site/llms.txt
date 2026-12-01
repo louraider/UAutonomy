@@ -28,6 +28,7 @@
 - [Калькулятор: скільки пропрацює зарядна станція чи павербанк](https://uautonomy.app/kalkuliator)
 - [Найближчі укриття й пункти незламності за відкритими даними громад](https://uautonomy.app/ukryttia-poruch)
 - [Пам'ятка A4 на тривогу і блекаут для друку](https://uautonomy.app/pamiatka)
+- [Для громад і організацій: безкоштовні пілоти](https://uautonomy.app/orhanizatsiiam)
 - [Підтримати проєкт: банка monobank](https://uautonomy.app/pidtrymaty)
 - [Увесь текст сайту одним файлом](https://uautonomy.app/llms-full.txt)
 - [Telegram-канал проєкту](https://t.me/uatonomy)
