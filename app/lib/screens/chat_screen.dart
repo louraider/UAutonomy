@@ -106,7 +106,9 @@ class _ChatScreenState extends State<ChatScreen> {
       final layers = _ai.gpuLayers;
       _diag = [
         'Завантажено за ${(_ai.lastLoadTime!.inMilliseconds / 1000).toStringAsFixed(1)} с',
-        'зайняло ≈${(used / 1024).toStringAsFixed(1)} ГБ ОЗП',
+        // Модель відображена в пам'ять (mmap): Android рахує її сторінки як
+        // кеш, тож «зайняло» буває ≈0.0 ГБ. Таке число лише плутає.
+        if (used >= 100) 'зайняло ≈${(used / 1024).toStringAsFixed(1)} ГБ ОЗП',
         'вільно ${(after.availableMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
         if (backend != null)
           layers == null || layers <= 0
@@ -191,6 +193,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     value: m.path,
                     child: Text(
                       '${m.title} · ${formatBytes(m.sizeBytes.toInt())}',
+                      // Довга назва файлу на вузькому екрані переносилась
+                      // і налазила на лінію під списком.
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
               ],
