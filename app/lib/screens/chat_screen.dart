@@ -174,33 +174,85 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  Widget _modelBar() {
-    final current = _ai.model;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: DropdownButton<String>(
-              isExpanded: true,
-              value: (current ?? _selected)?.path,
-              hint: const Text('Оберіть модель'),
-              items: [
-                for (final m in _models)
-                  DropdownMenuItem(
-                    value: m.path,
-                    child: Text(
-                      '${m.title} · ${formatBytes(m.sizeBytes.toInt())}',
-                    ),
+  /// Модель, умови й технічні дані в окремій панелі: у розмові їм не
+  /// місце, особливо на телефоні з відкритою клавіатурою.
+  Future<void> _showModelSheet() async {
+    final current = (_ai.model ?? _selected)?.path;
+    final last = _answers.where((a) => a.done && a.firstTokenMs != null);
+    final speed = last.isEmpty
+        ? null
+        : [
+            'Остання відповідь: перше слово за '
+                '${(last.first.firstTokenMs! / 1000).toStringAsFixed(1)} с',
+            if (last.first.tokensPerSecond != null)
+              '≈${last.first.tokensPerSecond!.toStringAsFixed(1)} токен/с',
+          ].join(' · ');
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) {
+        final t = Theme.of(ctx).textTheme;
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            children: [
+              Text('Модель і діагностика', style: t.titleLarge),
+              const SizedBox(height: 8),
+              for (final m in _models)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    m.path == current
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
                   ),
+                  title: Text(m.title),
+                  subtitle: Text(formatBytes(m.sizeBytes.toInt())),
+                  onTap: _loading || m.path == current
+                      ? null
+                      : () {
+                          Navigator.of(ctx).pop();
+                          _load(m);
+                        },
+                ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.upload_file),
+                title: const Text('Додати свою модель з файлу'),
+                onTap: _loading
+                    ? null
+                    : () {
+                        Navigator.of(ctx).pop();
+                        _importModel();
+                      },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.gavel),
+                title: const Text('Умови використання'),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TermsScreen(),
+                    ),
+                  );
+                },
+              ),
+              if (_diag != null || speed != null) ...[
+                const Divider(),
+                if (_diag != null) Text(_diag!, style: t.bodySmall),
+                if (speed != null) ...[
+                  const SizedBox(height: 4),
+                  Text(speed, style: t.bodySmall),
+                ],
               ],
-              onChanged: _loading
-                  ? null
-                  : (p) => _load(_models.firstWhere((m) => m.path == p)),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -253,18 +305,22 @@ class _ChatScreenState extends State<ChatScreen> {
           TabHeader(
             title: 'Помічник',
             trailing: [
-              IconButton(
-                tooltip: 'Умови використання',
-                icon: const Icon(Icons.gavel),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const TermsScreen()),
+              if (_models.isNotEmpty)
+                IconButton(
+                  tooltip: 'Модель і діагностика',
+                  icon: const Icon(Icons.tune),
+                  onPressed: _showModelSheet,
+                )
+              else
+                IconButton(
+                  tooltip: 'Умови використання',
+                  icon: const Icon(Icons.gavel),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TermsScreen(),
+                    ),
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Додати свою модель з файлу',
-                icon: const Icon(Icons.upload_file),
-                onPressed: _loading ? null : _importModel,
-              ),
             ],
           ),
           Expanded(child: _body()),
@@ -277,7 +333,6 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_models.isEmpty) return _noModel();
     return Column(
       children: [
-        _modelBar(),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Text(
@@ -285,12 +340,13 @@ class _ChatScreenState extends State<ChatScreen> {
             style: TextStyle(fontSize: 12.5, height: 1.35),
           ),
         ),
-        if (_loading) const LinearProgressIndicator(),
-        if (_diag != null && !_loading)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(_diag!, style: const TextStyle(fontSize: 12)),
+        if (_loading) ...[
+          const LinearProgressIndicator(),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Text('Готуємо модель…', style: TextStyle(fontSize: 12.5)),
           ),
+        ],
         Expanded(
           child: ListView.builder(
             reverse: true,
@@ -382,20 +438,6 @@ class _AnswerTile extends StatelessWidget {
             )
           else
             MarkdownView(data: cleanAiText(answer.text.toString())),
-          if (answer.done &&
-              answer.error == null &&
-              answer.firstTokenMs != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                [
-                  'перше слово за ${(answer.firstTokenMs! / 1000).toStringAsFixed(1)} с',
-                  if (answer.tokensPerSecond != null)
-                    '≈${answer.tokensPerSecond!.toStringAsFixed(1)} токен/с',
-                ].join(' · '),
-                style: t.bodySmall,
-              ),
-            ),
           if (answer.shownSources.isNotEmpty) ...[
             const SizedBox(height: 8),
             Wrap(

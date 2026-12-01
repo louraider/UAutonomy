@@ -176,56 +176,64 @@ class _ShareScreenState extends State<ShareScreen> {
     }
   }
 
+  String get _howTo => Platform.isIOS
+      ? '1. Увімкніть на цьому iPhone «Режим модема» або підключіться до спільного Wi-Fi.\n'
+            '2. Натисніть «Увімкнути обмін» і не закривайте застосунок: iPhone зупиняє '
+            'обмін, щойно застосунок іде у фон. Поки обмін увімкнено, екран не гасне.\n'
+            '3. Інший телефон сканує QR-код камерою, відкриває бібліотеку в браузері '
+            'і може завантажити пакети. У браузері працюють пошук, картки й офлайн-карти '
+            'завантажених областей. Сам застосунок для Android можна отримати лише з Android-телефона чи комп\'ютера.'
+      : Platform.isAndroid
+      ? '1. Увімкніть точку доступу на цьому телефоні або підключіться до спільного Wi-Fi.\n'
+            '2. Натисніть «Увімкнути обмін».\n'
+            '3. Інший телефон сканує QR-код камерою, відкриває бібліотеку в браузері '
+            '${isStoreBuild ? 'і може завантажити пакети' : 'і може завантажити застосунок і пакети'}. На iPhone і ноутбуках у браузері '
+            'працюють пошук, картки й офлайн-карти завантажених областей.'
+      : '1. Підключіть цей комп\'ютер і телефон до одного Wi-Fi чи роутера '
+            '(або підключіть комп\'ютер до точки доступу телефона).\n'
+            '2. Натисніть «Увімкнути обмін». Якщо Windows запитає дозвіл для '
+            'брандмауера, позначте обидві галочки (приватні й загальнодоступні '
+            'мережі), інакше телефон може не відкрити сторінку.\n'
+            '3. Телефон сканує QR-код камерою, відкриває бібліотеку в браузері '
+            'і може завантажити застосунок і пакети. На iPhone у браузері працюють '
+            'пошук, картки й офлайн-карти завантажених областей.';
+
+  Widget _toggleButton() => FilledButton.icon(
+    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+    onPressed: _busy ? null : _toggle,
+    icon: Icon(_info.running ? Icons.stop : Icons.wifi_tethering),
+    label: Text(_info.running ? 'Вимкнути обмін' : 'Увімкнути обмін'),
+  );
+
+  /// Коли обмін увімкнено, першим іде QR-код: екран можна просто
+  /// повернути до іншої людини. Інструкція згортається нижче.
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final url = _info.urls.isEmpty ? null : _info.urls.first;
+    final running = _info.running;
     return ContentWidth(
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text('Обмін', style: t.headlineMedium),
           const SizedBox(height: 4),
-          Text('Поділитися без інтернету', style: t.titleMedium),
-          const SizedBox(height: 12),
           Text(
-            Platform.isIOS
-                ? '1. Увімкніть на цьому iPhone «Режим модема» або підключіться до спільного Wi-Fi.\n'
-                      '2. Натисніть «Увімкнути обмін» і не закривайте застосунок: iPhone зупиняє '
-                      'обмін, щойно застосунок іде у фон. Поки обмін увімкнено, екран не гасне.\n'
-                      '3. Інший телефон сканує QR-код камерою, відкриває бібліотеку в браузері '
-                      'і може завантажити пакети. У браузері працюють пошук, картки й офлайн-карти '
-                      'завантажених областей. Сам застосунок для Android можна отримати лише з Android-телефона чи комп\'ютера.'
-                : Platform.isAndroid
-                ? '1. Увімкніть точку доступу на цьому телефоні або підключіться до спільного Wi-Fi.\n'
-                      '2. Натисніть «Увімкнути обмін».\n'
-                      '3. Інший телефон сканує QR-код камерою, відкриває бібліотеку в браузері '
-                      '${isStoreBuild ? 'і може завантажити пакети' : 'і може завантажити застосунок і пакети'}. На iPhone і ноутбуках у браузері '
-                      'працюють пошук, картки й офлайн-карти завантажених областей.'
-                : '1. Підключіть цей комп\'ютер і телефон до одного Wi-Fi чи роутера '
-                      '(або підключіть комп\'ютер до точки доступу телефона).\n'
-                      '2. Натисніть «Увімкнути обмін». Якщо Windows запитає дозвіл для '
-                      'брандмауера, позначте обидві галочки (приватні й загальнодоступні '
-                      'мережі), інакше телефон може не відкрити сторінку.\n'
-                      '3. Телефон сканує QR-код камерою, відкриває бібліотеку в браузері '
-                      'і може завантажити застосунок і пакети. На iPhone у браузері працюють '
-                      'пошук, картки й офлайн-карти завантажених областей.',
+            running ? 'Обмін увімкнено' : 'Поділитися без інтернету',
+            style: t.titleMedium,
           ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _busy ? null : _toggle,
-            icon: Icon(_info.running ? Icons.stop : Icons.wifi_tethering),
-            label: Text(_info.running ? 'Вимкнути обмін' : 'Увімкнути обмін'),
-          ),
-          if (_info.running && _firewall != null) ...[
-            const SizedBox(height: 16),
+          const SizedBox(height: 12),
+          if (running && _firewall != null) ...[
             _firewallNote(context),
+            const SizedBox(height: 12),
           ],
-          const SizedBox(height: 24),
-          if (_info.running && url == null)
-            const Text(
-              'Обмін увімкнено, але пристрій не підключений до жодної мережі. '
-              'Увімкніть точку доступу, Wi-Fi чи кабель.',
+          if (running && url == null)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: Text(
+                'Обмін увімкнено, але пристрій не підключений до жодної мережі. '
+                'Увімкніть точку доступу, Wi-Fi чи кабель.',
+              ),
             ),
           if (url != null) ...[
             Center(
@@ -235,16 +243,52 @@ class _ShareScreenState extends State<ShareScreen> {
                 child: QrImageView(data: url, size: 240),
               ),
             ),
-            const SizedBox(height: 12),
-            Center(child: SelectableText(url, style: t.titleMedium)),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(child: SelectableText(url, style: t.titleMedium)),
+                IconButton(
+                  tooltip: 'Копіювати адресу',
+                  icon: const Icon(Icons.copy),
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: url));
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Адресу скопійовано')),
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
             for (final other in _info.urls.skip(1))
               Center(child: SelectableText(other, style: t.bodySmall)),
-            const SizedBox(height: 12),
-            const Text(
-              'Якщо QR-код не відкривається, спробуйте іншу адресу зі списку. Найімовірніше '
-              'спрацює перша, віртуальні адаптери (WSL, VPN) стоять у кінці.\n'
-              'На іншому пристрої з «Автономією» відкрийте вкладку «Пакети», вставте цю адресу '
-              'в поле «Адреса каталогу або іншого пристрою», натисніть стрілку і завантажте потрібне.',
+            const SizedBox(height: 16),
+          ],
+          if (!running) ...[
+            Text(_howTo),
+            const SizedBox(height: 16),
+          ],
+          _toggleButton(),
+          if (running) ...[
+            const SizedBox(height: 8),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              shape: const Border(),
+              title: const Text('Телефон не відкриває сторінку?'),
+              childrenPadding: const EdgeInsets.only(bottom: 8),
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_howTo),
+                const SizedBox(height: 8),
+                const Text(
+                  'Якщо QR-код не відкривається, спробуйте іншу адресу зі списку. Найімовірніше '
+                  'спрацює перша, віртуальні адаптери (WSL, VPN) стоять у кінці.\n'
+                  'На іншому пристрої з «Автономією» відкрийте вкладку «Пакети», вставте цю адресу '
+                  'в поле «Адреса каталогу або іншого пристрою», натисніть стрілку і завантажте потрібне.',
+                ),
+              ],
             ),
           ],
         ],
