@@ -1,0 +1,103 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/maps/poi_data.dart';
+import 'package:uautonomy/maps/poi_layer.dart';
+
+final _json = jsonEncode({
+  'v': 1,
+  'source': '© учасники OpenStreetMap, ODbL-1.0',
+  'items': [
+    [
+      30.52,
+      50.45,
+      'shelter',
+      '',
+      'Укриття',
+      'вулиця Хрещатик, 1',
+      '',
+      '',
+      'місткість 200',
+    ],
+    [
+      30.53,
+      50.46,
+      'resilience',
+      'Пункт незламності №3',
+      'Пункт незламності',
+      '',
+      '',
+      '',
+      '',
+    ],
+    [30.54, 50.47, 'fuel', 'WOG', 'АЗС', '', '24/7', '', ''],
+    [24.03, 49.84, 'medical', 'Лікарня', 'Лікарня', '', '', '', ''],
+    [30.5, 50.4, 'future_kind', 'x', '', '', '', '', ''],
+    ['bad', 50.4, 'water'],
+  ],
+});
+
+void main() {
+  test('pois.json: розбір, невідомі види й биті рядки пропускаються', () {
+    final s = PoiSet.parse(_json);
+    expect(s.items, hasLength(4));
+    expect(s.counts, {'shelter': 1, 'resilience': 1, 'fuel': 1, 'medical': 1});
+    expect(s.items.first.title, 'Укриття');
+    expect(s.items[1].title, 'Пункт незламності №3');
+    expect(s.items.first.note, 'місткість 200');
+  });
+
+  test('інша версія формату - порожньо', () {
+    expect(PoiSet.parse('{"v":2,"items":[]}').isEmpty, isTrue);
+  });
+
+  test('видимі: лише увімкнені види в рамці, важливіші першими', () {
+    final s = PoiSet.parse(_json);
+    final kyiv = s.visible(
+      enabled: {'fuel', 'shelter', 'medical', 'resilience'},
+      west: 30.4,
+      south: 50.3,
+      east: 30.7,
+      north: 50.6,
+    );
+    expect(kyiv.map((p) => p.category), ['shelter', 'resilience', 'fuel']);
+    final cut = s.visible(
+      enabled: {'fuel', 'shelter', 'resilience'},
+      west: 30.4,
+      south: 50.3,
+      east: 30.7,
+      north: 50.6,
+      limit: 1,
+    );
+    expect(cut.single.category, 'shelter');
+  });
+
+  test('АЗС за замовчуванням сховані, решта видима', () {
+    final off = poiCategories.where((c) => !c.onByDefault).map((c) => c.id);
+    expect(off, ['fuel']);
+  });
+
+  testWidgets('фільтри показують лише види, що є в області', (tester) async {
+    final s = PoiSet.parse(_json);
+    Set<String>? changed;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PoiFilterBar(
+            pois: s,
+            enabled: const {'shelter'},
+            onChanged: (v) => changed = v,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Укриття'), findsOneWidget);
+    expect(find.text('Пункти незламності'), findsOneWidget);
+    expect(find.text('Вода'), findsNothing);
+    await tester.tap(find.text('Пункти незламності'));
+    expect(changed, {'shelter', 'resilience'});
+    await tester.tap(find.text('Укриття'));
+    expect(changed, <String>{});
+  });
+}

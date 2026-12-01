@@ -4,7 +4,7 @@
 #   tools/maps/build_maps.sh <ukraine.osm.pbf> <hub> <regions.json> <ids|all> <out-dir>
 #
 # Кроки: вирізати область → tilemaker (схема OpenMapTiles) → PMTiles →
-# маніфест пакета. Карти повні, як у відкритому OSM. FILTER_INFRA=1 вмикає
+# важливі місця (pois.py → pois.json) → маніфест пакета. Карти повні, як у відкритому OSM. FILTER_INFRA=1 вмикає
 # необов'язковий фільтр об'єктів за списком exclude-tags.txt.
 # Потрібні: osmium-tool, docker (образ tilemaker), python3.
 set -euo pipefail
@@ -50,6 +50,8 @@ for r in regions:
 PY
 [ -s "$WORK/selected.tsv" ] || { echo "Не вибрано жодної області: $IDS" >&2; exit 1; }
 
+python3 "$HERE/pois.py" --filters "$WORK/poi-filters.txt"
+
 DATE=$(date -u +%Y.%m.%d)
 while IFS=$'\t' read -r id title bbox; do
   echo "::group::$title ($id)"
@@ -60,10 +62,16 @@ while IFS=$'\t' read -r id title bbox; do
   dir="$OUT/map-$id"
   rm -rf "$dir" && mkdir -p "$dir"
   mv "$WORK/$id.pmtiles" "$dir/$id.pmtiles"
-  rm -f "$WORK/$id.osm.pbf"
+  # Важливі місця (укриття, лікарні, вода...) окремим файлом поруч із
+  # тайлами: застосунок малює їх своїми значками з фільтрами.
+  osmium tags-filter --overwrite "$WORK/$id.osm.pbf" -e "$WORK/poi-filters.txt" -o "$WORK/$id-poi.osm.pbf"
+  osmium export --overwrite "$WORK/$id-poi.osm.pbf" -f geojsonseq \
+    --geometry-types=point,polygon --add-unique-id=type_id -o "$WORK/$id-poi.geojsonseq"
+  python3 "$HERE/pois.py" "$WORK/$id-poi.geojsonseq" "$dir/pois.json"
+  rm -f "$WORK/$id.osm.pbf" "$WORK/$id-poi.osm.pbf" "$WORK/$id-poi.geojsonseq"
   "$HUB" pack "$dir" --id "map-$id" --kind map --tier family --region "$id" \
     --title "Карта: $title" --version "$DATE" --license "ODbL-1.0" \
-    --description "$NOTE. © учасники OpenStreetMap"
+    --description "$NOTE: тайли й важливі місця (укриття, лікарні, вода). © учасники OpenStreetMap"
   echo "::endgroup::"
 done < "$WORK/selected.tsv"
 ls -la "$OUT"/*/

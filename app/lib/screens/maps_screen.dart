@@ -4,6 +4,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/maps/poi_data.dart';
+import 'package:uautonomy/maps/poi_layer.dart';
 import 'package:uautonomy/src/rust/api/maps.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -37,6 +39,15 @@ class _MapsScreenState extends State<MapsScreen> {
   RegionView? _region;
   Future<MapHeader>? _header;
   final _theme = mapTheme();
+
+  /// Важливі місця вибраної області (укриття, лікарні, вода...).
+  PoiSet _pois = PoiSet.empty;
+  late Set<String> _layers =
+      widget.prefs?.mapLayers ??
+      {
+        for (final c in poiCategories)
+          if (c.onByDefault) c.id,
+      };
 
   /// Колір тла світлої теми OpenMapTiles (шар `background`).
   static const _background = Color(0xFFEFEFEF);
@@ -81,6 +92,18 @@ class _MapsScreenState extends State<MapsScreen> {
   void _select(RegionView r) {
     _region = r;
     _header = r.mapPath == null ? null : mapHeader(path: r.mapPath!);
+    _pois = PoiSet.empty;
+    final path = r.mapPath;
+    if (path != null) {
+      PoiSet.loadBeside(path).then((p) {
+        if (mounted && _region?.mapPath == path) setState(() => _pois = p);
+      });
+    }
+  }
+
+  void _setLayers(Set<String> v) {
+    setState(() => _layers = v);
+    widget.prefs?.mapLayers = v;
   }
 
   Widget _missing(RegionView? r) => Center(
@@ -150,6 +173,8 @@ class _MapsScreenState extends State<MapsScreen> {
           }),
           maximumZoom: 18,
         ),
+        PoiMarkers(pois: _pois, enabled: _layers),
+        if (!_pois.isEmpty && _layers.isNotEmpty) const PoiZoomHint(),
         // TextSourceAttribution сам додає «©».
         const RichAttributionWidget(
           attributions: [TextSourceAttribution('учасники OpenStreetMap')],
@@ -182,6 +207,8 @@ class _MapsScreenState extends State<MapsScreen> {
                 setState(() => _select(_regions.firstWhere((x) => x.id == id))),
           ),
         ),
+        if (!_pois.isEmpty)
+          PoiFilterBar(pois: _pois, enabled: _layers, onChanged: _setLayers),
         Expanded(
           child: r == null || _header == null
               ? _missing(r)
