@@ -6,7 +6,10 @@
   (між позначками <!-- faq:start -->…<!-- faq:end --> та
   <!-- jsonld:start -->…<!-- jsonld:end -->);
 - пише site/sitemap.xml;
-- пише site/llms-full.txt: увесь видимий текст сайту одним файлом для ШІ-агентів.
+- пише site/llms-full.txt: увесь видимий текст сайту одним файлом для ШІ-агентів;
+- збирає сторінки карток site/kartky/ з content/cards/ (див. build_cards.py).
+
+Змінили картку в content/cards/? Запустіть цей скрипт знову.
 
 Правте FAQ і PAGES тут, потім запустіть `python3 tools/site/build_seo.py`.
 `--check` нічого не пише і падає, якщо файли на сайті відстали (так робить CI).
@@ -17,6 +20,9 @@ import pathlib
 import re
 import sys
 from html.parser import HTMLParser
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import build_cards  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
@@ -111,7 +117,7 @@ def faq_html() -> str:
 def jsonld() -> str:
     org = {"@type": "Organization", "@id": f"{BASE}/#org", "name": "Автономія",
            "url": f"{BASE}/", "logo": f"{BASE}/apple-touch-icon.png",
-           "sameAs": ["https://github.com/louraider/UAutonomy"]}
+           "sameAs": ["https://github.com/louraider/UAutonomy", "https://t.me/uatonomy"]}
     data = {
         "@context": "https://schema.org",
         "@graph": [
@@ -231,14 +237,19 @@ def page_text(source: str) -> str:
     return "\n\n".join(parser.out)
 
 
-def llms_full(index_html: str) -> str:
+def llms_full(index_html: str, generated: dict) -> str:
     title = re.search(r"<title>(.*?)</title>", index_html).group(1)
     desc = html.unescape(re.search(r'<meta name="description" content="(.*?)">', index_html).group(1))
     parts = [f"# {html.unescape(title)}", f"> {desc}",
              "Цей файл зібрано автоматично з тексту сторінок uautonomy.app "
              "(tools/site/build_seo.py). Короткий опис: " + BASE + "/llms.txt"]
     for path, name in PAGES:
-        text = index_html if name == "index.html" else (SITE / name).read_text(encoding="utf-8")
+        if name == "index.html":
+            text = index_html
+        elif SITE / name in generated:
+            text = generated[SITE / name]
+        else:
+            text = (SITE / name).read_text(encoding="utf-8")
         parts.append(f"---\n\nСторінка: {BASE}{path}\n\n{page_text(text)}")
     return "\n\n".join(parts) + "\n"
 
@@ -249,17 +260,19 @@ def main() -> None:
     index = index_path.read_text(encoding="utf-8")
     new_index = replace_between(index, "faq", faq_html())
     new_index = replace_between(new_index, "jsonld", jsonld())
-    outputs = {
-        index_path: new_index,
-        SITE / "sitemap.xml": sitemap(),
-        SITE / "llms-full.txt": llms_full(new_index),
-    }
+    card_files, card_pages = build_cards.build()
+    PAGES.extend(card_pages)
+    outputs = dict(card_files)
+    outputs[index_path] = new_index
+    outputs[SITE / "sitemap.xml"] = sitemap()
+    outputs[SITE / "llms-full.txt"] = llms_full(new_index, card_files)
     stale = []
     for path, content in outputs.items():
         current = path.read_text(encoding="utf-8") if path.exists() else None
         if current != content:
             stale.append(path.relative_to(ROOT))
             if not check:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(content, encoding="utf-8")
     if check and stale:
         sys.exit("Застарілі файли сайту: " + ", ".join(map(str, stale))
