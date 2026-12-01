@@ -10,6 +10,7 @@ import 'package:uautonomy/downloads/download_widgets.dart';
 import 'package:uautonomy/legal/terms.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/screens/library_screen.dart';
+import 'package:uautonomy/screens/reference_search.dart';
 import 'package:uautonomy/src/rust/api/ai.dart';
 import 'package:uautonomy/src/rust/api/device.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
@@ -179,55 +180,121 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  Widget _modelBar() {
-    final current = _ai.model;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: DropdownButton<String>(
-              isExpanded: true,
-              value: (current ?? _selected)?.path,
-              hint: const Text('Оберіть модель'),
-              items: [
-                for (final m in _models)
-                  DropdownMenuItem(
-                    value: m.path,
-                    child: Text(
-                      '${m.title} · ${formatBytes(m.sizeBytes.toInt())}',
-                      // Довга назва файлу на вузькому екрані переносилась
-                      // і налазила на лінію під списком.
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+  /// Модель, умови й технічні дані в окремій панелі: у розмові їм не
+  /// місце, особливо на телефоні з відкритою клавіатурою.
+  Future<void> _showModelSheet() async {
+    final current = (_ai.model ?? _selected)?.path;
+    final last = _answers.where((a) => a.done && a.firstTokenMs != null);
+    final speed = last.isEmpty
+        ? null
+        : [
+            'Остання відповідь: перше слово за '
+                '${(last.first.firstTokenMs! / 1000).toStringAsFixed(1)} с',
+            if (last.first.tokensPerSecond != null)
+              '≈${last.first.tokensPerSecond!.toStringAsFixed(1)} токен/с',
+          ].join(' · ');
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) {
+        final t = Theme.of(ctx).textTheme;
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            children: [
+              Text('Модель і діагностика', style: t.titleLarge),
+              const SizedBox(height: 8),
+              for (final m in _models)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    m.path == current
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
                   ),
+                  // Довга назва файлу на вузькому екрані налазила б на розмір.
+                  title: Text(
+                    m.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(formatBytes(m.sizeBytes.toInt())),
+                  onTap: _loading || m.path == current
+                      ? null
+                      : () {
+                          Navigator.of(ctx).pop();
+                          _load(m);
+                        },
+                ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.upload_file),
+                title: const Text('Додати свою модель з файлу'),
+                onTap: _loading
+                    ? null
+                    : () {
+                        Navigator.of(ctx).pop();
+                        _importModel();
+                      },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.gavel),
+                title: const Text('Умови використання'),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TermsScreen(),
+                    ),
+                  );
+                },
+              ),
+              if (_diag != null || speed != null) ...[
+                const Divider(),
+                if (_diag != null) Text(_diag!, style: t.bodySmall),
+                if (speed != null) ...[
+                  const SizedBox(height: 4),
+                  Text(speed, style: t.bodySmall),
+                ],
               ],
-              onChanged: _loading
-                  ? null
-                  : (p) => _load(_models.firstWhere((m) => m.path == p)),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
+  /// Без моделі вкладка не порожня: пошук у довідці працює локально, а
+  /// модель для відповідей своїми словами можна додати нижче.
   Widget _noModel() {
     final rec = _rec;
+    final t = Theme.of(context).textTheme;
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       children: [
-        const Icon(Icons.memory, size: 48),
-        const SizedBox(height: 12),
         Text(
-          'Помічник працює на пристрої без інтернету, але потрібна модель ШІ.',
-          style: Theme.of(context).textTheme.titleMedium,
-          textAlign: TextAlign.center,
+          'Термінові картки й пошук працюють і без моделі ШІ.',
+          style: t.bodyMedium,
         ),
         const SizedBox(height: 12),
-        if (rec != null) Text(rec.reason, textAlign: TextAlign.center),
+        const ReferenceSearch(),
         const SizedBox(height: 24),
+        const Divider(),
+        const SizedBox(height: 8),
+        Text('Додати відповіді ШІ', style: t.titleMedium),
+        const SizedBox(height: 4),
+        const Text(
+          'Модель відповідає своїми словами з опорою на довідку. '
+          'Працює на пристрої, без інтернету.',
+        ),
+        if (rec != null) ...[
+          const SizedBox(height: 4),
+          Text(rec.reason, style: t.bodySmall),
+        ],
+        const SizedBox(height: 12),
         // Модель завантажується тут же, одним натиском, без пошуку в каталозі.
         // Якщо жодна модель не потягне на цьому пристрої (2–3 ГБ ОЗП), панель
         // не показуємо: інакше там писало «У каталозі поки немає: модель»
@@ -239,20 +306,21 @@ class _ChatScreenState extends State<ChatScreen> {
                 m.modelPack(rec?.modelId) ?? m.modelPack(m.recommendedModelId),
             label: 'модель',
           ),
-        TextButton(
-          onPressed: widget.onOpenPacks,
-          child: const Text('Інші моделі в «Пакетах»'),
-        ),
         const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: _importModel,
-          icon: const Icon(Icons.upload_file),
-          label: const Text('Вибрати файл моделі'),
-        ),
-        const SizedBox(height: 24),
-        const Text(
-          'Без моделі пошук і картки в «Довідці» працюють повністю.',
-          textAlign: TextAlign.center,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            TextButton(
+              onPressed: widget.onOpenPacks,
+              child: const Text('Інші моделі в «Пакетах»'),
+            ),
+            OutlinedButton.icon(
+              onPressed: _importModel,
+              icon: const Icon(Icons.upload_file),
+              label: const Text('Вибрати файл моделі'),
+            ),
+          ],
         ),
       ],
     );
@@ -266,18 +334,22 @@ class _ChatScreenState extends State<ChatScreen> {
           TabHeader(
             title: 'Помічник',
             trailing: [
-              IconButton(
-                tooltip: 'Умови використання',
-                icon: const Icon(Icons.gavel),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const TermsScreen()),
+              if (_models.isNotEmpty)
+                IconButton(
+                  tooltip: 'Модель і діагностика',
+                  icon: const Icon(Icons.tune),
+                  onPressed: _showModelSheet,
+                )
+              else
+                IconButton(
+                  tooltip: 'Умови використання',
+                  icon: const Icon(Icons.gavel),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TermsScreen(),
+                    ),
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Додати свою модель з файлу',
-                icon: const Icon(Icons.upload_file),
-                onPressed: _loading ? null : _importModel,
-              ),
             ],
           ),
           Expanded(child: _body()),
@@ -290,7 +362,6 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_models.isEmpty) return _noModel();
     return Column(
       children: [
-        _modelBar(),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Text(
@@ -298,12 +369,13 @@ class _ChatScreenState extends State<ChatScreen> {
             style: TextStyle(fontSize: 12.5, height: 1.35),
           ),
         ),
-        if (_loading) const LinearProgressIndicator(),
-        if (_diag != null && !_loading)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(_diag!, style: const TextStyle(fontSize: 12)),
+        if (_loading) ...[
+          const LinearProgressIndicator(),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Text('Готуємо модель…', style: TextStyle(fontSize: 12.5)),
           ),
+        ],
         Expanded(
           child: ListView.builder(
             reverse: true,
@@ -382,7 +454,7 @@ class _AnswerTile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (answer.route != null)
-            _RoutedAnswer(route: answer.route!)
+            RoutedAnswer(route: answer.route!)
           else if (answer.error != null)
             Text(
               'Помилка: ${answer.error}',
@@ -395,20 +467,6 @@ class _AnswerTile extends StatelessWidget {
             )
           else
             MarkdownView(data: cleanAiText(answer.text.toString())),
-          if (answer.done &&
-              answer.error == null &&
-              answer.firstTokenMs != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                [
-                  'перше слово за ${(answer.firstTokenMs! / 1000).toStringAsFixed(1)} с',
-                  if (answer.tokensPerSecond != null)
-                    '≈${answer.tokensPerSecond!.toStringAsFixed(1)} токен/с',
-                ].join(' · '),
-                style: t.bodySmall,
-              ),
-            ),
           if (answer.shownSources.isNotEmpty) ...[
             const SizedBox(height: 8),
             Wrap(
@@ -463,51 +521,5 @@ class _AnswerTile extends StatelessWidget {
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => DocScreen(docKey: key)));
     }
-  }
-}
-
-/// Відповідь без моделі: повідомлення і картки з дослівним текстом джерела.
-class _RoutedAnswer extends StatelessWidget {
-  const _RoutedAnswer({required this.route});
-
-  final RouteView route;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: scheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(route.message, style: t.bodyLarge),
-        ),
-        for (final c in route.cards)
-          Card(
-            margin: const EdgeInsets.only(top: 8),
-            child: ListTile(
-              leading: const Icon(Icons.bolt),
-              title: Text(c.title),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (c.summary != null) Text(c.summary!),
-                  if (!c.reviewed) ...[
-                    const SizedBox(height: 4),
-                    UnreviewedBadge(who: c.reviewRequired),
-                  ],
-                ],
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => openCard(context, c),
-            ),
-          ),
-      ],
-    );
   }
 }

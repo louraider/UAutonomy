@@ -31,12 +31,17 @@ class FakeBackend implements PackBackend {
 
   List<PackView> catalog;
   Object? catalogError;
+
+  /// Якщо задано, каталог «відкривається», доки тест не завершить це.
+  Completer<void>? catalogGate;
   final installedList = <PackView>[];
   final started = <String>[];
   final _active = <String, StreamController<ProgressView>>{};
 
   @override
   Future<List<PackView>> fetchCatalog(String url) async {
+    final gate = catalogGate;
+    if (gate != null) await gate.future;
     if (catalogError != null) throw catalogError!;
     return catalog;
   }
@@ -82,8 +87,16 @@ class FakeBackend implements PackBackend {
   @override
   Future<bool> modelByDefault() async => modelDefault;
 
+  int freeDisk = 10 * 1000 * 1000 * 1000;
+
   @override
-  Future<int> freeDiskBytes() async => 10 * 1000 * 1000 * 1000;
+  Future<int> freeDiskBytes() async => freeDisk;
+
+  /// Що вже лежить на диску від перерваних завантажень.
+  final saved = <String, int>{};
+
+  @override
+  int savedBytes(String id) => saved[id] ?? 0;
 }
 
 final sampleCatalog = [

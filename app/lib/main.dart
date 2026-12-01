@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/distribution.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/screens/chat_screen.dart';
@@ -17,7 +18,9 @@ import 'package:uautonomy/src/rust/api/packs.dart' show installedPacks;
 import 'package:uautonomy/src/rust/frb_generated.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/update/update_check.dart';
+import 'package:uautonomy/widgets/adaptive_nav.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +34,10 @@ Future<void> main() async {
     error = '$e';
   }
   await Stats.instance.init(dir.path);
+  ThemePrefs(dir.path).bind();
+  DownloadManager.instance = DownloadManager(
+    RustPackBackend(dataDir: dir.path),
+  );
   track('app_open', {'dist': distChannel});
   runApp(UAutonomyApp(startupError: error, dataDir: dir.path));
 }
@@ -54,12 +61,16 @@ class UAutonomyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Автономія',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      home: HomeScreen(startupError: startupError, dataDir: dataDir),
+    return ValueListenableBuilder(
+      valueListenable: appThemeMode,
+      builder: (context, mode, _) => MaterialApp(
+        title: 'Автономія',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: mode,
+        home: HomeScreen(startupError: startupError, dataDir: dataDir),
+      ),
     );
   }
 }
@@ -99,12 +110,18 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _downloads.onInstalled = () => libraryVersion.value++;
+    appTabRequest.addListener(_onTabRequest);
+    final p = _prefs;
+    if (p != null) _downloads.attachPrefs(p);
     // Перший запуск: одразу пропонуємо вибрати область і завантажити карту,
     // енциклопедію й модель. І тим, у кого пакети вже є, але область ще не
     // вибрано (поставили карту вручну до появи цього екрана): уже наявне
     // картка позначить як встановлене. Тести застосунку (без dataDir) цей
     // екран не бачать.
     final prefs = _prefs;
+    // Згоду на статистику питаємо не на першому запуску, а на наступному:
+    // спершу людина має дістатися до карток без зайвих діалогів.
+    final firstLaunch = prefs != null && !prefs.welcomeDone;
     if (prefs != null && !prefs.welcomeDone && widget.startupError == null) {
       bool fresh;
       try {
@@ -118,12 +135,13 @@ class _HomeScreenState extends State<HomeScreen> {
         prefs.markWelcomeDone();
       }
     }
-    // Перший запуск: спершу питаємо згоду на статистику (раз), потім
-    // пропонуємо завантаження.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      await askStatsConsent(context);
-      if (_welcomePending && mounted) _showWelcome();
+      if (_welcomePending) {
+        _showWelcome();
+      } else if (!firstLaunch) {
+        await askStatsConsent(context);
+      }
     });
     final dir = widget.dataDir;
     if (dir != null && updateCheckSupported) {
@@ -133,6 +151,19 @@ class _HomeScreenState extends State<HomeScreen> {
         if (mounted && u != null) setState(() => _update = u);
       });
     }
+  }
+
+  void _onTabRequest() {
+    final t = appTabRequest.value;
+    if (t == null) return;
+    appTabRequest.value = null;
+    if (mounted) _goTo(t);
+  }
+
+  @override
+  void dispose() {
+    appTabRequest.removeListener(_onTabRequest);
+    super.dispose();
   }
 
   Future<void> _showWelcome() async {
@@ -186,7 +217,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _scaffold(List<Widget> pages) {
-    return Scaffold(
+    return AdaptiveNav(
+      selected: _tab,
+      onSelect: _goTo,
+      onSettings: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
       body: SafeArea(
         child: Column(
           children: [
@@ -228,36 +264,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: _goTo,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Довідка',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.forum_outlined),
-            selectedIcon: Icon(Icons.forum),
-            label: 'Помічник',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
-            label: 'Карти',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.download_outlined),
-            selectedIcon: Icon(Icons.download),
-            label: 'Пакети',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.wifi_tethering),
-            label: 'Обмін',
-          ),
-        ],
       ),
     );
   }

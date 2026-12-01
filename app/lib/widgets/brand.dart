@@ -1,4 +1,7 @@
+import 'dart:io' show Platform;
+
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:uautonomy/theme.dart';
 
 /// Знак «Автономії»: синій квадрат, горизонталі й жовта мітка «ви тут».
@@ -112,50 +115,122 @@ class TabHeader extends StatelessWidget {
   }
 }
 
-/// Жовта смуга з номерами екстрених служб.
+/// Жовта смуга з номерами екстрених служб. Натискання відкриває панель
+/// з трьома службами; на телефоні номер іде в набирач, а дзвонить людина
+/// сама. Раніше смуга виглядала як кнопка, але нічого не робила.
 class SosBar extends StatelessWidget {
   const SosBar({super.key});
 
   @override
   Widget build(BuildContext context) {
     final b = BrandColors.of(context);
+    // Уночі суцільна жовта смуга сліпить і перебиває саму інструкцію:
+    // у темній темі вона темна з жовтою рамкою і теплим текстом.
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final fill = dark ? b.warnTint : b.marker;
+    final ink = dark ? b.onWarnTint : b.onMarker;
     return Semantics(
-      label: 'У небезпеці телефонуйте 112, швидка 103, ДСНС 101',
+      button: true,
+      label: 'У небезпеці: 112, швидка 103, ДСНС 101. Показати номери',
       excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: b.marker,
+      child: Material(
+        color: fill,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
+          side: dark
+              ? BorderSide(color: b.marker.withValues(alpha: .6))
+              : BorderSide.none,
         ),
-        child: Row(
-          children: [
-            Icon(Icons.call, size: 20, color: b.onMarker),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  style: TextStyle(
-                    color: b.onMarker,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  children: const [
-                    TextSpan(text: 'У небезпеці: '),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => showEmergencyNumbers(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(Icons.call, size: 20, color: ink),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text.rich(
                     TextSpan(
-                      text: '112',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        color: ink,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      children: const [
+                        TextSpan(text: 'У небезпеці: '),
+                        TextSpan(
+                          text: '112',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        TextSpan(text: ' · 103 · 101'),
+                      ],
                     ),
-                    TextSpan(text: ' · 103 · 101'),
-                  ],
+                  ),
                 ),
-              ),
+                Icon(Icons.chevron_right, size: 20, color: ink),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+const emergencyServices = [
+  ('112', 'Єдиний номер екстрених служб'),
+  ('103', 'Швидка допомога'),
+  ('101', 'ДСНС: пожежа, завали, вибухонебезпечні предмети'),
+];
+
+/// Панель з номерами служб. На телефоні рядок відкриває набирач з номером
+/// (не дзвонить сам), на ПК лише показує номер великими цифрами.
+Future<void> showEmergencyNumbers(BuildContext context) {
+  final phone = Platform.isAndroid || Platform.isIOS;
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) {
+      final t = Theme.of(ctx).textTheme;
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(
+                  phone
+                      ? 'Натисніть номер, і він з’явиться в набирачі.'
+                      : 'Наберіть номер з телефона.',
+                  style: t.bodyMedium,
+                ),
+              ),
+              for (final (number, name) in emergencyServices)
+                ListTile(
+                  minTileHeight: 64,
+                  leading: Text(
+                    number,
+                    style: t.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  title: Text(name),
+                  trailing: phone ? const Icon(Icons.call) : null,
+                  onTap: phone
+                      ? () => launchUrl(Uri(scheme: 'tel', path: number))
+                      : null,
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// Обмежує ширину вмісту на великих екранах (Windows), щоб рядки не

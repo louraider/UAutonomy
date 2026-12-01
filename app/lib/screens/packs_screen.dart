@@ -232,38 +232,37 @@ class _PacksScreenState extends State<PacksScreen> {
     }
   }
 
+  /// Технічні дані пристрою: згорнуто внизу, бо для вибору пакетів
+  /// досить підказки біля моделі ШІ.
   Widget _deviceCard() {
     final h = _hw;
     final r = _rec;
-    return Card(
-      margin: const EdgeInsets.all(16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Ваш пристрій',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            if (h == null)
-              const LinearProgressIndicator()
-            else
-              Text(
-                'ОЗП ${(h.totalRamMb.toInt() / 1024).toStringAsFixed(1)} ГБ · '
-                '${h.cpuCores} ядер · вільно ${(h.freeDiskMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
-              ),
-            if (r != null) ...[
-              const SizedBox(height: 8),
-              Text(r.reason),
-              Text(
-                'Рекомендований набір: ${_tierTitles[r.packTier] ?? r.packTier}',
-              ),
-            ],
-          ],
-        ),
+    return ExpansionTile(
+      leading: const Icon(Icons.memory),
+      title: const Text('Ваш пристрій'),
+      subtitle: Text(
+        h == null
+            ? 'Перевіряємо…'
+            : 'Вільно ${(h.freeDiskMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
       ),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (h == null)
+          const LinearProgressIndicator()
+        else
+          Text(
+            'ОЗП ${(h.totalRamMb.toInt() / 1024).toStringAsFixed(1)} ГБ · '
+            '${h.cpuCores} ядер · вільно ${(h.freeDiskMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
+          ),
+        if (r != null) ...[
+          const SizedBox(height: 8),
+          Text(r.reason),
+          Text(
+            'Рекомендований набір: ${_tierTitles[r.packTier] ?? r.packTier}',
+          ),
+        ],
+      ],
     );
   }
 
@@ -370,10 +369,9 @@ class _PacksScreenState extends State<PacksScreen> {
       child: ListView(
         children: [
           const TabHeader(title: 'Пакети'),
+          // Порядок: що качається зараз, що вже є, що можна додати, і
+          // наприкінці згорнуті технічні дані.
           DownloadQueueCard(manager: _m),
-          if (_m.isOfficial)
-            RecommendedSetCard(manager: _m, prefs: widget.prefs),
-          _deviceCard(),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text('На пристрої', style: t.titleMedium),
@@ -420,9 +418,15 @@ class _PacksScreenState extends State<PacksScreen> {
           const Divider(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text('Додати матеріали', style: t.titleMedium),
+          ),
+          if (_m.isOfficial)
+            RecommendedSetCard(manager: _m, prefs: widget.prefs),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(
               _m.isOfficial ? 'Усі пакети' : 'Пакети з іншого пристрою',
-              style: t.titleMedium,
+              style: t.titleSmall,
             ),
           ),
           if (_m.catalogStatus == CatalogStatus.loading)
@@ -494,6 +498,7 @@ class _PacksScreenState extends State<PacksScreen> {
               ],
             ],
           ),
+          _deviceCard(),
           ListTile(
             leading: const Icon(Icons.gavel),
             title: const Text('Умови використання'),

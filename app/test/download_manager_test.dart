@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -163,5 +164,110 @@ void main() {
         .writeAsStringSync('{"welcome_done": true}');
     expect(DownloadPrefs(dir.path).welcomeDone, isFalse);
     await dir.delete(recursive: true);
+  });
+
+  test('«Додати до черги» не вмикає призупинену чергу', () async {
+    final b = FakeBackend(catalog);
+    final m = DownloadManager(b);
+    await m.ensureCatalog();
+    m.enqueue(['map-kyiv']);
+    await tick();
+    m.pause();
+    await tick();
+    await tick();
+    expect(m.queuePaused, isTrue);
+    m.addToQueue(['map-lvivska']);
+    await tick();
+    expect(m.paused, isTrue);
+    expect(m.queue, ['map-kyiv', 'map-lvivska']);
+    expect(b.started, ['map-kyiv'], reason: 'нічого нового не почалося');
+    // На порожній черзі «додати» одразу качає.
+    final m2 = DownloadManager(FakeBackend(catalog));
+    await m2.ensureCatalog();
+    m2.addToQueue(['map-kyiv']);
+    await tick();
+    expect(m2.stateOf('map-kyiv'), PackState.downloading);
+  });
+
+  test('уже збережене не рахуємо в залишок черги', () async {
+    final b = FakeBackend(catalog)..saved['model-e2b'] = 1000;
+    final m = DownloadManager(b);
+    await m.ensureCatalog();
+    m.addToQueue(['model-e2b', 'map-kyiv']);
+    m.pause();
+    expect(m.savedBytes('model-e2b'), 1000);
+    expect(m.queueSavedBytes, 1000);
+    // 3000 − 1000 + 1000 (карта)
+    expect(m.queuedBytes, 3000);
+    b.saved['map-kyiv'] = 999999;
+    expect(m.savedBytes('map-kyiv'), 1000, reason: 'не більше за розмір');
+  });
+
+  test('черга переживає перезапуск і чекає на «Продовжити»', () async {
+    final dir = await Directory.systemTemp.createTemp('uaut-queue');
+    addTearDown(() => dir.delete(recursive: true));
+    final b = FakeBackend(catalog);
+    final m = DownloadManager(b)..attachPrefs(DownloadPrefs(dir.path));
+    await m.ensureCatalog();
+    m.enqueue(['model-e2b', 'map-kyiv', 'map-lvivska']);
+    await tick();
+    await b.finish('model-e2b');
+    await tick();
+    expect(DownloadPrefs(dir.path).queue, ['map-kyiv', 'map-lvivska']);
+
+    // Новий запуск: каталог ще не відкрито, карту Львівщини тим часом
+    // поставили з флешки.
+    final b2 = FakeBackend(catalog);
+    b2.installedList.add(catalog.firstWhere((p) => p.id == 'map-lvivska'));
+    final m2 = DownloadManager(b2)..attachPrefs(DownloadPrefs(dir.path));
+    expect(m2.queue, ['map-kyiv', 'map-lvivska']);
+    expect(m2.paused, isTrue);
+    expect(m2.restored, isTrue);
+    expect(b2.started, isEmpty, reason: 'без дозволу не качаємо');
+    await m2.resume();
+    await tick();
+    expect(m2.catalogStatus, CatalogStatus.ready);
+    expect(b2.started, ['map-kyiv']);
+    await b2.finish('map-kyiv');
+    await tick();
+    expect(m2.queue, isEmpty, reason: 'встановлене з флешки пропущено');
+    expect(DownloadPrefs(dir.path).queue, isEmpty);
+  });
+
+  test('«Продовжити», поки каталог ще відкривається, чекає на нього', () async {
+    final dir = await Directory.systemTemp.createTemp('uaut-q-loading');
+    addTearDown(() => dir.delete(recursive: true));
+    DownloadPrefs(dir.path).saveQueue(['map-kyiv'], paused: true);
+    final b = FakeBackend(catalog)..catalogGate = Completer<void>();
+    final m = DownloadManager(b)..attachPrefs(DownloadPrefs(dir.path));
+    final loading = m.ensureCatalog();
+    final resumed = m.resume();
+    b.catalogGate!.complete();
+    await loading;
+    await resumed;
+    await tick();
+    expect(b.started, ['map-kyiv']);
+  });
+
+  test('пакета немає в цьому каталозі: не зникає мовчки', () async {
+    final b = FakeBackend(catalog);
+    final m = DownloadManager(b);
+    await m.ensureCatalog();
+    m.addToQueue(['map-kyiv']);
+    m.pause();
+    await tick();
+    await tick();
+    b.catalog = [catalog.first];
+    await m.loadCatalog('http://192.168.1.5:8642');
+    await m.resume();
+    await tick();
+    expect(m.queue, ['map-kyiv']);
+    expect(m.paused, isTrue);
+    expect(m.error, contains('немає в цьому каталозі'));
+    // Прибрати з черги можна й призупинений пакет.
+    m.remove('map-kyiv');
+    expect(m.queue, isEmpty);
+    expect(m.current, isNull);
+    expect(m.stateOf('map-kyiv'), isNot(PackState.paused));
   });
 }

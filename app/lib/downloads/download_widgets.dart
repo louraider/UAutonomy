@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/src/rust/api/packs.dart' show PackView, ProgressView;
@@ -119,6 +120,13 @@ class PackActionIcon extends StatelessWidget {
         icon: const Icon(Icons.close),
         onPressed: () => manager.remove(id),
       ),
+      // Черга на паузі: нове лише стає в чергу, нічого само не вмикається.
+      PackState.update ||
+      PackState.available when manager.queuePaused => IconButton(
+        tooltip: 'Додати до черги · ${formatBytes(pack.sizeBytes.toInt())}',
+        icon: const Icon(Icons.playlist_add),
+        onPressed: () => manager.addToQueue([id]),
+      ),
       PackState.update => IconButton(
         tooltip: 'Оновити · ${formatBytes(pack.sizeBytes.toInt())}',
         icon: const Icon(Icons.update),
@@ -185,6 +193,12 @@ class _PackDownloadPanelState extends State<PackDownloadPanel> {
         final state = m.stateOf(p.id);
         final size = formatBytes(p.sizeBytes.toInt());
         final Widget button = switch (state) {
+          PackState.available ||
+          PackState.update when m.queuePaused => OutlinedButton.icon(
+            onPressed: () => m.addToQueue([p.id]),
+            icon: const Icon(Icons.playlist_add),
+            label: Text('Додати до черги ${widget.label} · $size'),
+          ),
           PackState.available || PackState.update => FilledButton.icon(
             onPressed: () => m.enqueue([p.id]),
             icon: const Icon(Icons.download),
@@ -252,20 +266,29 @@ class CatalogProblem extends StatelessWidget {
           '(«Пакети» → «З флешки чи файлу»).',
         ),
         const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: () => manager.loadCatalog(),
-            icon: const Icon(Icons.refresh),
-            label: const Text('Спробувати ще раз'),
-          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => manager.loadCatalog(),
+              icon: const Icon(Icons.refresh),
+              label: const Text('Спробувати ще раз'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => openReceiveFromOther(context),
+              icon: const Icon(Icons.devices),
+              label: const Text('Отримати з іншого пристрою'),
+            ),
+          ],
         ),
       ],
     );
   }
 }
 
-/// Поточне завантаження і черга: що качається, скільки лишилося, пауза.
+/// Поточне завантаження і черга: що качається, скільки вже збережено,
+/// скільки лишилося, і одна головна дія (пауза або «Продовжити»).
 class DownloadQueueCard extends StatelessWidget {
   const DownloadQueueCard({super.key, required this.manager});
 
@@ -280,9 +303,37 @@ class DownloadQueueCard extends StatelessWidget {
         if (!m.hasWork) return const SizedBox.shrink();
         final t = Theme.of(context).textTheme;
         final scheme = Theme.of(context).colorScheme;
-        final current = m.pack(m.queue.first);
+        final id = m.queue.first;
+        final current = m.pack(id);
         final rest = m.queue.length - 1;
         final paused = m.paused;
+        final size = current?.sizeBytes.toInt() ?? 0;
+        final saved = m.savedBytes(id);
+        // На паузі показуємо збережене з диска: після перезапуску прогресу
+        // в пам'яті немає, а `.part` лишились.
+        final status = !paused
+            ? progressText(m.progress)
+            : size > 0
+            ? 'Збережено ${formatBytes(saved)} з ${formatBytes(size)}'
+            : 'Призупинено';
+        final fraction = !paused
+            ? progressFraction(m.progress)
+            : size > 0
+            ? (saved / size).clamp(0.0, 1.0)
+            : null;
+        final action = paused
+            ? FilledButton.icon(
+                onPressed: m.resume,
+                icon: const Icon(Icons.play_arrow),
+                label: Text(
+                  m.restored ? 'Продовжити з місця зупинки' : 'Продовжити',
+                ),
+              )
+            : OutlinedButton.icon(
+                onPressed: m.pause,
+                icon: const Icon(Icons.pause),
+                label: const Text('Пауза'),
+              );
         return Card(
           margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Padding(
@@ -290,49 +341,70 @@ class DownloadQueueCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                // Wrap, а не Row: з великим шрифтом кнопка переходить під
+                // заголовок, а не стискає його до кількох літер.
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.spaceBetween,
                   children: [
-                    Icon(paused ? Icons.pause_circle : Icons.downloading),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        paused ? 'Завантаження призупинено' : 'Завантаження',
-                        style: t.titleMedium,
-                      ),
-                    ),
-                    paused
-                        ? FilledButton.icon(
-                            onPressed: m.resume,
-                            icon: const Icon(Icons.play_arrow),
-                            label: const Text('Продовжити'),
-                          )
-                        : OutlinedButton.icon(
-                            onPressed: m.pause,
-                            icon: const Icon(Icons.pause),
-                            label: const Text('Пауза'),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(paused ? Icons.pause_circle : Icons.downloading),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            paused
+                                ? 'Завантаження призупинено'
+                                : 'Завантаження',
+                            style: t.titleMedium,
                           ),
+                        ),
+                      ],
+                    ),
+                    action,
+                    // Передумали щодо великого файла: без цього призупинений
+                    // пакет повертався б після кожного перезапуску.
+                    if (paused)
+                      TextButton(
+                        onPressed: () => m.remove(id),
+                        child: const Text('Прибрати з черги'),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(current?.title ?? m.queue.first),
+                Text(current?.title ?? id),
                 const SizedBox(height: 6),
-                LinearProgressIndicator(value: progressFraction(m.progress)),
+                LinearProgressIndicator(value: fraction),
                 const SizedBox(height: 4),
-                Text(progressText(m.progress), style: t.bodySmall),
-                if (rest > 0) ...[
-                  const SizedBox(height: 4),
+                Text(status, style: t.bodySmall),
+                const SizedBox(height: 4),
+                // До відкриття каталогу розмірів ще немає: не пишемо «0 Б».
+                if (rest > 0 || m.catalogStatus == CatalogStatus.ready)
                   Text(
-                    'Далі в черзі: $rest · лишилося ${formatBytes(m.queuedBytes)}',
+                    [
+                      if (rest > 0) 'Далі в черзі: $rest',
+                      if (m.catalogStatus == CatalogStatus.ready)
+                        'лишилося завантажити ${formatBytes(m.queuedBytes)}',
+                    ].join(' · '),
                     style: t.bodySmall,
                   ),
-                ],
                 if (m.error != null) ...[
                   const SizedBox(height: 8),
                   Text(m.error!, style: TextStyle(color: scheme.error)),
                   const Text(
                     'Уже завантажене не пропаде: натисніть «Продовжити», коли з’явиться зв’язок.',
                   ),
-                ],
+                ] else if (paused)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      'Нове з каталогу стане в кінець черги й почнеться після «Продовжити».',
+                      style: t.bodySmall,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -364,15 +436,21 @@ class RecommendedSetCard extends StatefulWidget {
 
 class _RecommendedSetCardState extends State<RecommendedSetCard> {
   String? _region;
+
+  /// Карти, з яких людина зняла галочку.
   final Set<String> _skipped = {};
 
-  /// Необов'язкові пакети (модель на слабкому телефоні), які людина
-  /// позначила сама. Без цього вони в наборі, але не вибрані.
+  /// Додаткове (енциклопедія, модель ШІ), яке людина позначила сама. За
+  /// замовчуванням качаємо лише карту: на що витратити гігабайти, людина
+  /// вирішує свідомо.
   final Set<String> _picked = {};
 
-  bool _off(DownloadManager m, PackView p) =>
-      _skipped.contains(p.id) ||
-      (p.kind == 'model' && !m.modelByDefault && !_picked.contains(p.id));
+  /// Людина натиснула «Змінити» біля області.
+  bool _choosing = false;
+  final _query = TextEditingController();
+
+  bool _on(PackView p) =>
+      p.kind == 'map' ? !_skipped.contains(p.id) : _picked.contains(p.id);
 
   @override
   void initState() {
@@ -381,8 +459,18 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
     widget.manager.ensureCatalog();
   }
 
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
   void _setRegion(String? r) {
-    setState(() => _region = r);
+    setState(() {
+      _region = r;
+      _choosing = false;
+      _query.clear();
+    });
     widget.prefs?.region = r;
   }
 
@@ -434,8 +522,7 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
     final regions = m.mapRegions;
     // Картку на «Пакетах» створено ще до вибору на екрані «Вітаємо», тож
     // область беремо з налаштувань щоразу, а якщо її немає — з уже
-    // встановленої карти. Інакше тут писало «Спершу виберіть область»,
-    // хоча карта Києва вже стояла.
+    // встановленої карти.
     final wanted =
         _region ??
         widget.prefs?.region ??
@@ -445,77 +532,165 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
             .firstOrNull;
     final region = regions.any((r) => r.$1 == wanted) ? wanted : null;
     final set = m.recommendedSet(regionId: region);
-    final chosen = [
+    final maps = [
       for (final p in set)
-        if (!_off(m, p)) p,
+        if (p.kind == 'map') p,
+    ];
+    final extras = [
+      for (final p in set)
+        if (p.kind != 'map') p,
     ];
     final todo = [
-      for (final p in chosen)
-        if (m.stateOf(p.id) != PackState.installed) p,
+      for (final p in set)
+        if (_on(p) && m.stateOf(p.id) != PackState.installed) p,
     ];
     var total = 0;
+    var saved = 0;
     for (final p in todo) {
       total += p.sizeBytes.toInt();
+      saved += m.savedBytes(p.id);
     }
+    // Докачка: місце потрібне лише під те, чого ще немає на диску.
+    final need = total - saved;
     final free = m.freeDisk;
-    final tooBig = free != null && free > 0 && total + 200e6 > free;
-    final allDone = set.isNotEmpty && todo.isEmpty && region != null;
+    final tooBig = free != null && free > 0 && need + 200e6 > free;
+    // «Усе вже є» лише тоді, коли справді встановлено кожен пакет набору.
+    final allDone =
+        set.isNotEmpty &&
+        region != null &&
+        set.every((p) => m.stateOf(p.id) == PackState.installed);
+    final picking = region == null || _choosing;
+
+    Widget tile(PackView p, {String? hint}) {
+      final installed = m.stateOf(p.id) == PackState.installed;
+      final have = installed ? 0 : m.savedBytes(p.id);
+      return CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        value: installed || _on(p),
+        onChanged: installed
+            ? null
+            : (v) => setState(() {
+                final bucket = p.kind == 'map' ? _skipped : _picked;
+                // Для карти список — зняті, для решти — позначені.
+                if ((v == true) == (p.kind == 'map')) {
+                  bucket.remove(p.id);
+                } else {
+                  bucket.add(p.id);
+                }
+              }),
+        secondary: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
+        title: Text(_label(p)),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                installed ? 'Встановлено' : formatBytes(p.sizeBytes.toInt()),
+                if (have > 0) 'вже збережено ${formatBytes(have)}',
+                if (!installed && hint != null) hint,
+              ].join(' · '),
+            ),
+            PackStatusLine(manager: m, id: p.id),
+          ],
+        ),
+      );
+    }
+
+    String? hint(PackView p) => switch (p.kind) {
+      'model' =>
+        m.modelByDefault
+            ? 'підходить для цього пристрою'
+            : 'на цьому пристрої працюватиме повільно',
+      _ => null,
+    };
+
+    final q = _query.text.trim().toLowerCase();
+    final found = [
+      for (final r in regions)
+        if (q.isEmpty || r.$2.toLowerCase().contains(q)) r,
+    ];
+    final regionTitle = regions
+        .where((r) => r.$1 == region)
+        .map((r) => r.$2)
+        .firstOrNull;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header,
         const SizedBox(height: 4),
         const Text(
-          'Виберіть свою область і натисніть одну кнопку. '
+          'Почніть з карти своєї області: вона працює без інтернету. '
           'Файли завантажаться по черзі, перерване продовжиться з місця зупинки.',
         ),
         const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          // initialValue читається лише раз; ключ перебудовує поле, коли
-          // область з'являється пізніше.
-          key: ValueKey(region),
-          initialValue: region,
-          isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Ваша область (для карти)',
-            border: OutlineInputBorder(),
+        if (picking) ...[
+          TextField(
+            controller: _query,
+            decoration: const InputDecoration(
+              labelText: 'Знайдіть свою область',
+              hintText: 'Наприклад, Львівська',
+              prefixIcon: Icon(Icons.search),
+              border: OutlineInputBorder(),
+            ),
+            onChanged: (_) => setState(() {}),
           ),
-          items: [
-            for (final r in regions)
-              DropdownMenuItem(value: r.$1, child: Text(r.$2)),
-          ],
-          onChanged: _setRegion,
-        ),
-        const SizedBox(height: 8),
-        for (final p in set)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: m.stateOf(p.id) == PackState.installed || !_off(m, p),
-            onChanged: m.stateOf(p.id) == PackState.installed
-                ? null
-                : (v) => setState(() {
-                    if (v == true) {
-                      _skipped.remove(p.id);
-                      _picked.add(p.id);
-                    } else {
-                      _skipped.add(p.id);
-                      _picked.remove(p.id);
-                    }
-                  }),
-            secondary: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
-            title: Text(_label(p)),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 8),
+          if (found.isEmpty)
+            Text('Такої області в каталозі немає.', style: t.bodyMedium)
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Text(
-                  m.stateOf(p.id) == PackState.installed
-                      ? 'Встановлено'
-                      : formatBytes(p.sizeBytes.toInt()),
-                ),
-                PackStatusLine(manager: m, id: p.id),
+                for (final r in found)
+                  ActionChip(
+                    avatar: r.$1 == region
+                        ? const Icon(Icons.check, size: 18)
+                        : null,
+                    label: Text(r.$2),
+                    onPressed: () => _setRegion(r.$1),
+                  ),
               ],
             ),
+          if (region != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => setState(() => _choosing = false),
+                child: const Text('Скасувати'),
+              ),
+            ),
+        ] else ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text('Ваша область: $regionTitle', style: t.titleSmall),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _choosing = true),
+                child: const Text('Змінити'),
+              ),
+            ],
           ),
+          for (final p in maps) tile(p),
+          if (region == 'kyivska')
+            Text(
+              'Місто Київ має окремий файл карти, тож тут дві карти: області й міста.',
+              style: t.bodySmall,
+            ),
+          if (region == 'kyiv')
+            Text(
+              'Це карта лише міста. Карта Київської області лежить в окремому файлі: '
+              'натисніть «Змінити» й виберіть «Київська», щоб мати обидві.',
+              style: t.bodySmall,
+            ),
+          if (extras.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('Додати ще', style: t.titleSmall),
+            for (final p in extras) tile(p, hint: hint(p)),
+          ],
+        ],
         const SizedBox(height: 8),
         if (allDone)
           const ListTile(
@@ -523,17 +698,29 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
             leading: Icon(Icons.check_circle),
             title: Text('Усе рекомендоване вже на пристрої.'),
           )
-        else ...[
-          if (region == null)
+        else if (!picking) ...[
+          if (todo.isEmpty)
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
-              child: Text('Спершу виберіть область, щоб додати її карту.'),
+              child: Text('Нічого не вибрано'),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                [
+                  if (saved > 0) 'Вже збережено ${formatBytes(saved)}',
+                  'Ще завантажити ${formatBytes(need)}',
+                  if (free != null && free > 0) 'вільно ${formatBytes(free)}',
+                ].join(' · '),
+                style: t.bodySmall,
+              ),
             ),
           if (tooBig)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Замало місця: потрібно ${formatBytes(total)}, вільно ${formatBytes(free)}. '
+                'Замало місця: ще завантажити ${formatBytes(need)}, вільно ${formatBytes(free)}. '
                 'Зніміть галочку з чогось великого (наприклад, моделі ШІ).',
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
@@ -542,17 +729,25 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
             onPressed: todo.isEmpty || tooBig
                 ? null
                 : () {
-                    m.enqueue([for (final p in todo) p.id]);
+                    final ids = [for (final p in todo) p.id];
+                    // Призупинену чергу не вмикаємо мовчки: нове стає в
+                    // кінець, «Продовжити» людина натискає сама.
+                    if (m.queuePaused) {
+                      m.addToQueue(ids);
+                    } else {
+                      m.enqueue(ids);
+                    }
                     widget.onStarted?.call();
                   },
-            icon: const Icon(Icons.download),
+            icon: Icon(m.queuePaused ? Icons.playlist_add : Icons.download),
             label: Text(
-              todo.isEmpty
-                  ? 'Завантажити все'
-                  : 'Завантажити все · ${formatBytes(total)}',
+              [
+                m.queuePaused ? 'Додати до черги' : 'Завантажити вибране',
+                if (todo.isNotEmpty) formatBytes(need),
+              ].join(' · '),
             ),
           ),
-          if (total > 1e9)
+          if (need > 1e9)
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(

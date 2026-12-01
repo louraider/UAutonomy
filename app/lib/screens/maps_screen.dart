@@ -1,9 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
+import 'package:uautonomy/maps/my_places.dart';
+import 'package:uautonomy/screens/common.dart';
+import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/maps/my_places_list.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/screens/map_night.dart';
 import 'package:uautonomy/maps/poi_data.dart';
 import 'package:uautonomy/maps/poi_layer.dart';
 import 'package:uautonomy/src/rust/api/maps.dart';
@@ -38,7 +44,31 @@ class _MapsScreenState extends State<MapsScreen> {
   List<RegionView> _regions = const [];
   RegionView? _region;
   Future<MapHeader>? _header;
-  final _theme = mapTheme();
+  final _day = mapTheme();
+  late final _night = mapTheme(night: true);
+
+  /// Колір тла світлої теми OpenMapTiles (шар `background`) і його нічний
+  /// варіант з [nightColor].
+  static const _dayBackground = Color(0xFFEFEFEF);
+  static const _nightBackground = Color(0xFF212121);
+
+  /// «Мої місця»: лише з текою даних (у тестах застосунку її немає).
+  late final MyPlacesStore? _store = widget.prefs == null
+      ? null
+      : MyPlacesStore(widget.prefs!.dir);
+  List<MyPlace> _places = const [];
+
+  /// Новий на кожну карту (область чи тема): flutter_map бере початкову
+  /// камеру лише з контролера без камери, а старий тримав би попередню
+  /// область.
+  MapController _camera = MapController();
+  String? _cameraKey;
+
+  /// З чого почати нову карту, якщо змінилась лише тема: те саме місце.
+  (LatLng, double)? _keepView;
+
+  /// Місце, до якого перейти, коли відкриється карта його області.
+  MyPlace? _goto;
 
   /// Важливі місця вибраної області (укриття, лікарні, вода...).
   PoiSet _pois = PoiSet.empty;
@@ -49,15 +79,124 @@ class _MapsScreenState extends State<MapsScreen> {
           if (c.onByDefault) c.id,
       };
 
-  /// Колір тла світлої теми OpenMapTiles (шар `background`).
-  static const _background = Color(0xFFEFEFEF);
-
   @override
   void initState() {
     super.initState();
     widget.version.addListener(_reload);
+    _places = _store?.load() ?? const [];
     _reload();
   }
+
+  Future<void> _addPlace(LatLng at) async {
+    final store = _store;
+    final r = _region;
+    if (store == null || r == null) return;
+    final name = await askPlaceName(context);
+    if (name == null || name.isEmpty || !mounted) return;
+    final p = MyPlace(
+      name: name,
+      lat: at.latitude,
+      lng: at.longitude,
+      zoom: _zoomNow(),
+      region: r.id,
+      savedAt: DateTime.now(),
+    );
+    setState(() => _places = [..._places, p]);
+    store.save(_places);
+  }
+
+  double _zoomNow() {
+    try {
+      return _camera.camera.zoom;
+    } catch (_) {
+      return 15;
+    }
+  }
+
+  void _removePlace(MyPlace p) {
+    setState(() => _places = [..._places]..remove(p));
+    _store?.save(_places);
+  }
+
+  void _goToPlace(MyPlace p) {
+    if (p.region == _region?.id && _region?.mapPath != null) {
+      try {
+        _camera.move(LatLng(p.lat, p.lng), p.zoom);
+        return;
+      } catch (_) {
+        // Карта ще не намалювалась: перейдемо, щойно відкриється.
+      }
+    }
+    final r = _regions
+        .where((x) => x.id == p.region && x.mapPath != null)
+        .firstOrNull;
+    if (r == null) {
+      showError(context, 'Карта цієї області ще не завантажена.');
+      return;
+    }
+    setState(() {
+      _goto = p;
+      _cameraKey = null;
+      _select(r);
+    });
+  }
+
+  String _regionTitle(String id) =>
+      _regions.where((r) => r.id == id).firstOrNull?.title ?? id;
+
+  Future<void> _showPlaces() => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) => SafeArea(
+      child: StatefulBuilder(
+        builder: (ctx, setSheet) => MyPlacesList(
+          places: _places,
+          regionTitle: _regionTitle,
+          onGo: (p) {
+            Navigator.of(ctx).pop();
+            _goToPlace(p);
+          },
+          onRemove: (p) {
+            _removePlace(p);
+            setSheet(() {});
+          },
+        ),
+      ),
+    ),
+  );
+
+  Future<void> _placeSheet(MyPlace p) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(p.name, style: Theme.of(ctx).textTheme.titleLarge),
+            Text('Збережено ${p.savedText}'),
+            const SizedBox(height: 8),
+            Text(myPlacesNote, style: Theme.of(ctx).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  _removePlace(p);
+                },
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Видалити'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   @override
   void dispose() {
@@ -136,6 +275,10 @@ class _MapsScreenState extends State<MapsScreen> {
               onPressed: widget.onOpenPacks,
               child: const Text('Інші області й усе рекомендоване в «Пакетах»'),
             ),
+            TextButton(
+              onPressed: () => openReceiveFromOther(context),
+              child: const Text('Немає інтернету? Отримати з іншого пристрою'),
+            ),
           ],
         ),
       ),
@@ -143,16 +286,54 @@ class _MapsScreenState extends State<MapsScreen> {
   );
 
   Widget _map(RegionView r, MapHeader h) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     // Карти, зібрані tilemaker, не мають меж у заголовку: беремо межі області.
     final b = h.bounds.length == 4 ? h.bounds : r.bbox;
     final bounds = LatLngBounds(LatLng(b[1], b[0]), LatLng(b[3], b[2]));
+    final go = _goto?.region == r.id ? _goto : null;
+    if (go != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _goto = null);
+    }
+    final key = '${r.id}-$dark';
+    if (_cameraKey != key) {
+      // Змінилась лише тема: лишаємо видиме місце, а не масштаб області.
+      final sameRegion = _cameraKey?.startsWith('${r.id}-') ?? false;
+      _keepView = null;
+      if (sameRegion) {
+        try {
+          final c = _camera.camera;
+          _keepView = (c.center, c.zoom);
+        } catch (_) {}
+      }
+      final old = _camera;
+      // Стара карта зникне в цьому ж кадрі; контролер прибираємо після.
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+      _camera = MapController();
+      _cameraKey = key;
+    }
+    final keep = go == null ? _keepView : null;
+    final brand = BrandColors.of(context);
+    final mine = [
+      for (final p in _places)
+        if (p.region == r.id) p,
+    ];
     return FlutterMap(
-      key: ValueKey(r.id),
+      key: ValueKey(key),
+      mapController: _camera,
       options: MapOptions(
-        initialCameraFit: CameraFit.bounds(
-          bounds: bounds,
-          padding: const EdgeInsets.all(8),
-        ),
+        initialCameraFit: go != null || keep != null
+            ? null
+            : CameraFit.bounds(
+                bounds: bounds,
+                padding: const EdgeInsets.all(8),
+              ),
+        initialCenter: go != null
+            ? LatLng(go.lat, go.lng)
+            : keep?.$1 ?? bounds.center,
+        initialZoom: go?.zoom ?? keep?.$2 ?? 13,
+        // Довгий дотик на телефоні, права кнопка миші на ПК: своє місце.
+        onLongPress: _store == null ? null : (_, at) => _addPlace(at),
+        onSecondaryTap: _store == null ? null : (_, at) => _addPlace(at),
         minZoom: 5,
         maxZoom: 18,
         // Обмежуємо центр, а не весь видимий прямокутник: з
@@ -160,14 +341,14 @@ class _MapsScreenState extends State<MapsScreen> {
         // неможливо «вмістити», і карта відкидала будь-який рух чи масштаб.
         cameraConstraint: CameraConstraint.containCenter(bounds: bounds),
         // Поза областю тайлів немає: тло як у теми, а не сіра шахівниця.
-        backgroundColor: _background,
+        backgroundColor: dark ? _nightBackground : _dayBackground,
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),
       ),
       children: [
         VectorTileLayer(
-          theme: _theme,
+          theme: dark ? _night : _day,
           tileProviders: TileProviders({
             'openmaptiles': _PmTilesProvider(r.mapPath!, h.minZoom, h.maxZoom),
           }),
@@ -175,6 +356,51 @@ class _MapsScreenState extends State<MapsScreen> {
         ),
         PoiMarkers(pois: _pois, enabled: _layers),
         if (!_pois.isEmpty && _layers.isNotEmpty) const PoiZoomHint(),
+        MarkerLayer(
+          markers: [
+            for (final p in mine)
+              Marker(
+                point: LatLng(p.lat, p.lng),
+                width: 140,
+                height: 64,
+                alignment: Alignment.topCenter,
+                child: GestureDetector(
+                  onTap: () => _placeSheet(p),
+                  child: Semantics(
+                    button: true,
+                    label: 'Моє місце: ${p.name}',
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: brand.surface,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: brand.blue),
+                          ),
+                          child: Text(
+                            p.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: brand.ink,
+                            ),
+                          ),
+                        ),
+                        Icon(Icons.bookmark, color: brand.blue, size: 28),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
         // TextSourceAttribution сам додає «©».
         const RichAttributionWidget(
           attributions: [TextSourceAttribution('учасники OpenStreetMap')],
@@ -190,21 +416,17 @@ class _MapsScreenState extends State<MapsScreen> {
       children: [
         const TabHeader(title: 'Карти'),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-          child: DropdownButton<String>(
-            isExpanded: true,
-            value: r?.id,
-            items: [
-              for (final x in _regions)
-                DropdownMenuItem(
-                  value: x.id,
-                  child: Text(
-                    x.mapPath == null ? '${x.title} (не завантажено)' : x.title,
-                  ),
+          padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+          child: Row(
+            children: [
+              Expanded(child: _regionPicker(r)),
+              if (_store != null)
+                IconButton(
+                  tooltip: 'Мої місця',
+                  icon: const Icon(Icons.bookmarks_outlined),
+                  onPressed: _showPlaces,
                 ),
             ],
-            onChanged: (id) =>
-                setState(() => _select(_regions.firstWhere((x) => x.id == id))),
           ),
         ),
         if (!_pois.isEmpty)
@@ -239,6 +461,22 @@ class _MapsScreenState extends State<MapsScreen> {
       ],
     );
   }
+
+  Widget _regionPicker(RegionView? r) => DropdownButton<String>(
+    isExpanded: true,
+    value: r?.id,
+    items: [
+      for (final x in _regions)
+        DropdownMenuItem(
+          value: x.id,
+          child: Text(
+            x.mapPath == null ? '${x.title} (не завантажено)' : x.title,
+          ),
+        ),
+    ],
+    onChanged: (id) =>
+        setState(() => _select(_regions.firstWhere((x) => x.id == id))),
+  );
 }
 
 class _PmTilesProvider extends VectorTileProvider {
@@ -272,13 +510,14 @@ class _PmTilesProvider extends VectorTileProvider {
 /// Світла тема OpenMapTiles, але з підписами з `name:latin`: tilemaker
 /// кладе туди назву у вихідному письмі (кирилицею), а `name`/`name_en`
 /// не заповнює. Без цього карта була б зовсім без назв.
-vtr.Theme mapTheme() {
+vtr.Theme mapTheme({bool night = false}) {
   Object? fix(Object? v) => switch (v) {
     '{name}' || '{name_en}' => '{name:latin}',
     Map<String, dynamic> m => {for (final e in m.entries) e.key: fix(e.value)},
     List<dynamic> l => [for (final x in l) fix(x)],
     _ => v,
   };
-  final data = fix(vtr_light.lightThemeData()) as Map<String, dynamic>;
+  var data = fix(vtr_light.lightThemeData()) as Map<String, dynamic>;
+  if (night) data = nightMapStyle(data) as Map<String, dynamic>;
   return vtr.ThemeReader().read(data);
 }

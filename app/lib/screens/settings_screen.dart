@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/distribution.dart';
 import 'package:uautonomy/legal/terms.dart';
 import 'package:uautonomy/stats/stats.dart';
@@ -37,7 +38,7 @@ Future<void> askStatsConsent(BuildContext context, {Stats? stats}) async {
       content: SingleChildScrollView(
         child: Text(
           'Застосунок може надсилати нам анонімну статистику: які розділи '
-          'відкривають, на які запитання помічник не знайшов відповіді, чи '
+          'й які картки відкривають, на які запитання помічник не знайшов відповіді, чи '
           'встановились пакети. Так ми бачимо, що дописати й виправити.\n\n'
           'Тексту ваших запитань, імені, контактів і номера пристрою ми не '
           'отримуємо. Без інтернету статистика чекає на $_device і '
@@ -51,7 +52,6 @@ Future<void> askStatsConsent(BuildContext context, {Stats? stats}) async {
           child: const Text('Ні'),
         ),
         FilledButton(
-          autofocus: true,
           onPressed: () => Navigator.of(ctx).pop(true),
           child: const Text('Так'),
         ),
@@ -87,6 +87,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text('Тема', style: t.titleMedium),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: ValueListenableBuilder(
+              valueListenable: appThemeMode,
+              builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text('Як у системі'),
+                  ),
+                  ButtonSegment(value: ThemeMode.light, label: Text('Світла')),
+                  ButtonSegment(value: ThemeMode.dark, label: Text('Темна')),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) => appThemeMode.value = s.first,
+              ),
+            ),
+          ),
+          const Divider(),
           SwitchListTile(
             title: const Text('Анонімна статистика'),
             subtitle: Text(

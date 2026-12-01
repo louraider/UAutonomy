@@ -7,8 +7,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
+import 'package:uautonomy/screens/common.dart';
+import 'package:uautonomy/screens/receive_panel.dart';
 import 'package:uautonomy/screens/welcome_screen.dart';
 import 'package:uautonomy/theme.dart';
 
@@ -90,48 +93,122 @@ void main() {
         onDone: (s) => started = s,
       ),
     );
-    expect(find.textContaining('Вікіпедія: медицина'), findsOneWidget);
-    expect(find.textContaining('Gemma 4 E2B'), findsOneWidget);
-    expect(find.textContaining('Спершу виберіть область'), findsOneWidget);
+    // Першою дією — довідка, набір пакетів чекає на окреме рішення.
+    expect(
+      find.widgetWithText(FilledButton, 'Відкрити довідку'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Вікіпедія: медицина'), findsNothing);
+    await _save(tester, 'welcome-0');
+    await tester.tap(find.text('Підготувати до роботи без інтернету'));
+    await tester.pumpAndSettle();
+    // Спершу лише область: енциклопедія й ШІ з'являються після неї.
+    expect(find.text('Знайдіть свою область'), findsOneWidget);
+    expect(find.textContaining('Вікіпедія: медицина'), findsNothing);
     await _save(tester, 'welcome-1');
 
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Київська').last);
+    await tester.enterText(find.byType(TextField), 'льв');
+    await tester.pump();
+    expect(find.widgetWithText(ActionChip, 'Львівська'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Київська'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'ки');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ActionChip, 'Київська'));
     await tester.pumpAndSettle();
     expect(DownloadPrefs(dir.path).region, 'kyivska');
+    expect(find.text('Ваша область: Київська'), findsOneWidget);
     expect(
       find.text('Карта: Київ'),
       findsOneWidget,
       reason: 'Київ разом з областю',
     );
-    // 108 + 21 + 423 МБ + 3,1 ГБ
-    expect(find.text('Завантажити все · 3.7 ГБ'), findsOneWidget);
+    expect(find.textContaining('Місто Київ має окремий файл'), findsOneWidget);
+    // За замовчуванням лише карти: 108 + 21 МБ.
+    expect(find.text('Завантажити вибране · 129 МБ'), findsOneWidget);
+    expect(find.text('Додати ще'), findsOneWidget);
     await _save(tester, 'welcome-2-region');
 
-    // Без моделі ШІ.
-    final gemma = find.descendant(
-      of: find.widgetWithText(
-        CheckboxListTile,
-        'Помічник ШІ: Gemma 4 E2B (телефон)',
-      ),
+    final wiki = find.descendant(
+      of: find.widgetWithText(CheckboxListTile, 'Вікіпедія: медицина'),
       matching: find.byType(Checkbox),
     );
-    await tester.ensureVisible(gemma);
+    await tester.ensureVisible(wiki);
     await tester.pumpAndSettle();
-    await tester.tap(gemma);
+    await tester.tap(wiki);
     await tester.pump();
-    expect(find.text('Завантажити все · 552 МБ'), findsOneWidget);
+    expect(find.text('Завантажити вибране · 552 МБ'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Завантажити все · 552 МБ'));
-    await tester.tap(find.text('Завантажити все · 552 МБ'));
+    await tester.ensureVisible(find.text('Завантажити вибране · 552 МБ'));
+    await tester.tap(find.text('Завантажити вибране · 552 МБ'));
     await tester.pump();
     expect(started, isTrue);
     expect(m.queue, ['map-kyivska', 'map-kyiv', recommendedEncyclopediaId]);
     expect(b.started, ['map-kyivska']);
   });
 
-  testWidgets('Слабкий телефон: модель у наборі, але не позначена', (
+  testWidgets('Привітання: «Відкрити довідку» закриває екран без завантажень', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-welcome-lib');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final b = FakeBackend(sampleCatalog)
+      ..catalogError = 'AnyhowException(dns error: failed to lookup address)';
+    final m = DownloadManager(b);
+    bool? started;
+    await _pump(
+      tester,
+      WelcomeScreen(
+        manager: m,
+        prefs: DownloadPrefs(dir.path),
+        onDone: (s) => started = s,
+      ),
+    );
+    // Навіть без інтернету кнопка на місці.
+    await tester.tap(find.text('Відкрити довідку'));
+    await tester.pump();
+    expect(started, isFalse);
+    expect(m.queue, isEmpty);
+  });
+
+  testWidgets('Набір: усе зняли — «Нічого не вибрано», а не «усе є»', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-none');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final b = FakeBackend(sampleCatalog)..modelDefault = false;
+    final m = DownloadManager(b);
+    final prefs = DownloadPrefs(dir.path)..region = 'kyivska';
+    await _pump(
+      tester,
+      Scaffold(
+        body: ListView(
+          children: [RecommendedSetCard(manager: m, prefs: prefs)],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final title in ['Карта: Київська', 'Карта: Київ']) {
+      final box = find.descendant(
+        of: find.widgetWithText(CheckboxListTile, title),
+        matching: find.byType(Checkbox),
+      );
+      await tester.ensureVisible(box);
+      await tester.pumpAndSettle();
+      await tester.tap(box);
+      await tester.pump();
+    }
+    expect(find.textContaining('Усе рекомендоване'), findsNothing);
+    expect(find.text('Нічого не вибрано'), findsOneWidget);
+    final btn = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text('Завантажити вибране'),
+        matching: find.bySubtype<ButtonStyleButton>(),
+      ),
+    );
+    expect(btn.onPressed, isNull);
+  });
+
+  testWidgets('«Додати ще»: модель з підказкою і розміром, не позначена', (
     tester,
   ) async {
     final dir = Directory.systemTemp.createTempSync('uaut-weak');
@@ -148,9 +225,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Gemma 4 E2B'), findsOneWidget);
-    // Без моделі: 108 + 21 + 423 МБ.
-    expect(find.text('Завантажити все · 552 МБ'), findsOneWidget);
+    expect(find.textContaining('працюватиме повільно'), findsOneWidget);
+    expect(find.text('Завантажити вибране · 129 МБ'), findsOneWidget);
     final gemma = find.descendant(
       of: find.widgetWithText(
         CheckboxListTile,
@@ -162,7 +238,97 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(gemma);
     await tester.pump();
-    expect(find.text('Завантажити все · 3.7 ГБ'), findsOneWidget);
+    expect(
+      find.text(
+        'Завантажити вибране · ${formatBytes(108089217 + 21373033 + 3106738272)}',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Докачка: місце рахуємо лише під те, чого ще немає', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-partial');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    // Модель 3,1 ГБ уже майже вся на диску, вільно лише 1 ГБ.
+    final b = FakeBackend(sampleCatalog)
+      ..freeDisk = 1000 * 1000 * 1000
+      ..saved['model-e2b'] = 3000 * 1000 * 1000;
+    final m = DownloadManager(b);
+    final prefs = DownloadPrefs(dir.path)..region = 'kyiv';
+    await _pump(
+      tester,
+      Scaffold(
+        body: ListView(
+          children: [RecommendedSetCard(manager: m, prefs: prefs)],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Це карта лише міста'), findsOneWidget);
+    final gemma = find.descendant(
+      of: find.widgetWithText(
+        CheckboxListTile,
+        'Помічник ШІ: Gemma 4 E2B (телефон)',
+      ),
+      matching: find.byType(Checkbox),
+    );
+    await tester.ensureVisible(gemma);
+    await tester.pumpAndSettle();
+    await tester.tap(gemma);
+    await tester.pump();
+    expect(find.textContaining('Замало місця'), findsNothing);
+    expect(find.textContaining('Вже збережено 3.0 ГБ'), findsOneWidget);
+    final need = 21373033 + 3106738272 - 3000 * 1000 * 1000;
+    final btn = find.text('Завантажити вибране · ${formatBytes(need)}');
+    expect(btn, findsOneWidget);
+    await _save(tester, 'partial');
+    await tester.ensureVisible(btn);
+    await tester.pumpAndSettle();
+    await tester.tap(btn);
+    await tester.pump();
+    expect(m.queue, ['map-kyiv', 'model-e2b']);
+  });
+
+  testWidgets('Черга на паузі: набір лише додається до черги', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-paused');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final b = FakeBackend(sampleCatalog)..saved['map-lvivska'] = 30000000;
+    final m = DownloadManager(b);
+    await m.ensureCatalog();
+    m.enqueue(['map-lvivska']);
+    m.pause();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    final prefs = DownloadPrefs(dir.path)..region = 'kyiv';
+    await _pump(
+      tester,
+      Scaffold(
+        body: ListView(
+          children: [
+            DownloadQueueCard(manager: m),
+            RecommendedSetCard(manager: m, prefs: prefs),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Завантаження призупинено'), findsOneWidget);
+    expect(find.textContaining('Збережено 30 МБ з 70 МБ'), findsOneWidget);
+    final add = find.text('Додати до черги · 21 МБ');
+    await tester.ensureVisible(add);
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pump();
+    expect(m.queue, ['map-lvivska', 'map-kyiv']);
+    expect(m.paused, isTrue);
+    expect(b.started, ['map-lvivska']);
+    // Передумали: призупинений пакет можна прибрати з черги.
+    await tester.ensureVisible(find.text('Прибрати з черги'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Прибрати з черги'));
+    await tester.pump();
+    expect(m.queue, ['map-kyiv']);
   });
 
   testWidgets('Черга: прогрес, пауза, помилка без мережі', (tester) async {
@@ -219,6 +385,45 @@ void main() {
     await tester.tap(find.text('Спробувати ще раз'));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Ваша область (для карти)'), findsOneWidget);
+    expect(find.text('Знайдіть свою область'), findsOneWidget);
+  });
+
+  testWidgets('Помилка каталогу веде до «Отримати з іншого»', (tester) async {
+    final b = FakeBackend(sampleCatalog)
+      ..catalogError = 'AnyhowException(dns error: failed to lookup address)';
+    final m = DownloadManager(b);
+    await _pump(tester, Scaffold(body: CatalogProblem(manager: m)));
+    await m.ensureCatalog();
+    await tester.pump();
+    await tester.tap(find.text('Отримати з іншого пристрою'));
+    await tester.pump();
+    expect(appTabRequest.value, AppTab.share);
+    expect(shareReceiveRequest.value, isTrue);
+    appTabRequest.value = null;
+    shareReceiveRequest.value = false;
+  });
+
+  testWidgets('Отримати з іншого: адреса без http:// відкриває каталог', (
+    tester,
+  ) async {
+    final b = FakeBackend(sampleCatalog);
+    final m = DownloadManager(b);
+    var opened = 0;
+    await _pump(
+      tester,
+      Scaffold(
+        body: ListView(
+          children: [ReceivePanel(manager: m, onOpenPacks: () => opened++)],
+        ),
+      ),
+    );
+    await _save(tester, 'receive');
+    await tester.enterText(find.byType(TextField), '192.168.43.1:8642');
+    await tester.tap(find.text('Відкрити каталог пристрою'));
+    await tester.pump();
+    await tester.pump();
+    expect(m.catalogUrl, 'http://192.168.43.1:8642');
+    expect(m.catalogStatus, CatalogStatus.ready);
+    expect(opened, 1);
   });
 }

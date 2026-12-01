@@ -205,6 +205,14 @@ void main() {
     expect(find.text('Допоможете зробити «Автономію» кращою?'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Так'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Ні'), findsOneWidget);
+    // Без автофокусу: на ПК Enter чи пробіл не дає випадкового «Так».
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Так'))
+          .autofocus,
+      isFalse,
+    );
+    expect(find.textContaining('які картки відкривають'), findsOneWidget);
     await tester.runAsync(() async {
       await tester.tap(find.text('Ні'));
       await Future<void>.delayed(const Duration(milliseconds: 100));
