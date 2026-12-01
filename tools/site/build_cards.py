@@ -114,6 +114,7 @@ FOOT = """</main>
     <a href="/kartky">Усі картки</a>
     <a href="/kalkuliator">Калькулятор зарядної станції</a>
     <a href="https://t.me/uatonomy">Telegram-канал</a>
+    <a href="/pidtrymaty">Підтримати</a>
     <a href="/privacy">Приватність</a>
     <a href="/terms">Умови використання</a>
   </div>

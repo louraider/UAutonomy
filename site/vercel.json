@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "redirects": [
+    { "source": "/donate", "destination": "/pidtrymaty", "permanent": false },
     { "source": "/android", "destination": "https://github.com/louraider/UAutonomy/releases/download/app/avtonomiia.apk", "permanent": false },
     { "source": "/apk", "destination": "https://github.com/louraider/UAutonomy/releases/download/app/avtonomiia.apk", "permanent": false },
     { "source": "/android-32", "destination": "https://github.com/louraider/UAutonomy/releases/download/app/avtonomiia-armeabi-v7a.apk", "permanent": false },
