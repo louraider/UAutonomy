@@ -138,7 +138,13 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Увімкнути обмін'));
     // На Android спершу копіюється APK для роздачі, це кілька секунд.
-    await waitFor(tester, find.text('Вимкнути обмін'));
+    // Чекаємо на сам сервер, а не на кнопку: коли обмін увімкнено, першим
+    // іде QR-код, і на низькому екрані кнопка «Вимкнути» опиняється нижче
+    // того, що ListView взагалі будує.
+    for (var i = 0; i < 600 && !sharingStatus().running; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await settle(tester);
     final info = sharingStatus();
     debugPrint('Обмін: порт ${info.port}, адреси ${info.urls}');
     expect(info.running, isTrue);
@@ -164,14 +170,21 @@ void main() {
     );
     await tester.scrollUntilVisible(address, 200, scrollable: shareList);
     expect(address, findsOneWidget);
+    // Кнопка під адресою: гортаємо вниз.
     await tester.scrollUntilVisible(
       find.text('Вимкнути обмін'),
-      -200,
+      200,
       scrollable: shareList,
     );
 
     await tester.tap(find.text('Вимкнути обмін'));
     await settle(tester, 1000);
+    expect(sharingStatus().running, isFalse);
+    await tester.scrollUntilVisible(
+      find.text('Увімкнути обмін'),
+      -200,
+      scrollable: shareList,
+    );
     expect(find.text('Увімкнути обмін'), findsOneWidget);
   }, timeout: _perTest);
 
