@@ -5,18 +5,23 @@
     python3 tools/maps/pois.py --filters filters.txt
     osmium tags-filter <область.osm.pbf> -e filters.txt -o f.pbf
     osmium export f.pbf -f geojsonseq --geometry-types=point,polygon --add-unique-id=type_id -o f.geojsonseq
-    python3 tools/maps/pois.py f.geojsonseq <тека-пакета>/pois.json
+    python3 tools/maps/pois.py f.geojsonseq <тека-пакета>/pois.json \
+        [--official tools/maps/official/pois-official.json --bbox захід,південь,схід,північ]
 
-Дані: OpenStreetMap (ODbL-1.0), ті самі, що й у тайлах карти. Офіційних
-відкритих наборів укриттів і пунктів незламності на всю країну з
-координатами немає (лише окремі обласні таблиці), тож поки лише OSM.
+Дані: OpenStreetMap (ODbL-1.0), ті самі, що й у тайлах карти, плюс
+офіційні відкриті набори громад про укриття й пункти незламності
+(tools/maps/official/, здебільшого CC BY 4.0). Офіційна точка в радіусі
+50 м заміняє таку саму точку з OSM, щоб значки не дублювалися.
 
 Формат pois.json (компактний, застосунок читає його сам):
     {"v": 1, "source": "...", "categories": {id: назва},
-     "items": [[lon, lat, cat, name, kind, address, hours, phone, note], ...]}
+     "sources": {id: {"title", "license", "url"}},
+     "items": [[lon, lat, cat, name, kind, address, hours, phone, note, source], ...]}
+Поле source - ключ у "sources" ("osm" для OpenStreetMap).
 Порожні поля - "". Координати округлені до 6 знаків (~10 см).
 """
 import json
+import math
 import os
 import re
 import sys
@@ -178,11 +183,79 @@ def build(lines):
         phone = t.get("phone") or t.get("contact:phone") or ""
         items.append([
             round(p[0], 6), round(p[1], 6), cat, name, kind, address(t),
-            t.get("opening_hours", ""), phone, note(t, cat),
+            t.get("opening_hours", ""), phone, note(t, cat), "osm",
         ])
     # Стабільний порядок: однаковий вхід - однаковий файл (і SHA-256).
     items.sort(key=lambda x: (list(CATEGORIES).index(x[2]), x[1], x[0], x[3]))
     return items
+
+
+OSM_SOURCE = {
+    "title": "OpenStreetMap",
+    "publisher": "учасники OpenStreetMap",
+    "license": "ODbL-1.0",
+    "url": "https://www.openstreetmap.org/copyright",
+}
+
+# Офіційні дані бувають лише для цих видів.
+OFFICIAL_CATEGORIES = ("shelter", "resilience")
+NEAR_M = 50.0
+
+
+def _near_key(lon, lat):
+    # Комірки ~0.001° (~70-110 м): сусідні комірки покривають радіус 50 м.
+    return (int(lon * 1000), int(lat * 1000))
+
+
+def _dist_m(a, b):
+    dx = (a[0] - b[0]) * 111_320 * math.cos(math.radians((a[1] + b[1]) / 2))
+    dy = (a[1] - b[1]) * 110_540
+    return math.hypot(dx, dy)
+
+
+def merge_official(items, official, bbox):
+    """Додає офіційні точки з рамки bbox [захід, південь, схід, північ];
+    точки OSM того самого виду ближче за 50 м до офіційної прибирає.
+    Повертає (items, використані джерела)."""
+    w, s, e, n = bbox
+    known = {x.get("id"): x for x in official.get("sources", [])}
+    picked, used = [], {}
+    for x in official.get("items", []):
+        lon, lat, cat = x[0], x[1], x[2]
+        if cat not in OFFICIAL_CATEGORIES or not (w <= lon <= e and s <= lat <= n):
+            continue
+        src = x[9] if len(x) > 9 else ""
+        if src not in known:
+            continue
+        row = (list(x[:9]) + [""] * 9)[:9] + [src]
+        picked.append(row)
+        info = known[src]
+        used[src] = {k: info.get(k, "") for k in ("title", "publisher", "license", "url")}
+    grid = {}
+    for x in picked:
+        grid.setdefault((x[2],) + _near_key(x[0], x[1]), []).append(x)
+
+    def covered(x):
+        kx, ky = _near_key(x[0], x[1])
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for o in grid.get((x[2], kx + dx, ky + dy), ()):
+                    if _dist_m(x, o) <= NEAR_M:
+                        return True
+        return False
+
+    kept = [x for x in items if x[2] not in OFFICIAL_CATEGORIES or not covered(x)]
+    out = kept + picked
+    out.sort(key=lambda x: (list(CATEGORIES).index(x[2]), x[1], x[0], x[3], x[9]))
+    return out, used
+
+
+def opt(argv, name):
+    if name in argv:
+        i = argv.index(name)
+        if i + 1 < len(argv):
+            return argv[i + 1]
+    return None
 
 
 def main(argv):
@@ -190,14 +263,23 @@ def main(argv):
         with open(argv[2], "w", encoding="utf-8") as fh:
             fh.write("\n".join(FILTERS) + "\n")
         return 0
-    if len(argv) != 3:
+    if len(argv) < 3:
         print(__doc__, file=sys.stderr)
         return 2
     with open(argv[1], encoding="utf-8") as fh:
         items = build(fh)
+    sources = {"osm": OSM_SOURCE}
+    official, bbox = opt(argv, "--official"), opt(argv, "--bbox")
+    if official and bbox and os.path.exists(official):
+        with open(official, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        items, used = merge_official(items, doc, [float(v) for v in bbox.split(",")])
+        sources.update(used)
     doc = {
         "v": 1,
-        "source": "© учасники OpenStreetMap, ODbL-1.0",
+        "source": "© учасники OpenStreetMap, ODbL-1.0"
+        + "".join(f"; {x['publisher'] or x['title']}, {x['license']}" for k, x in sources.items() if k != "osm"),
+        "sources": sources,
         "categories": CATEGORIES,
         "items": items,
     }
@@ -206,7 +288,9 @@ def main(argv):
     counts = {}
     for x in items:
         counts[x[2]] = counts.get(x[2], 0) + 1
+    off = sum(1 for x in items if x[9] != "osm")
     line = f"{argv[2]}: " + ", ".join(f"{CATEGORIES[k]} {counts.get(k, 0)}" for k in CATEGORIES)
+    line += f" (з них з офіційних наборів: {off})"
     print(line)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:

@@ -48,6 +48,32 @@ void main() {
     expect(s.items.first.note, 'місткість 200');
   });
 
+  test('офіційні джерела: ключ у рядку і підпис для карти', () {
+    final s = PoiSet.parse(
+      jsonEncode({
+        'v': 1,
+        'sources': {
+          'osm': {'title': 'OpenStreetMap', 'license': 'ODbL-1.0'},
+          'kyiv': {
+            'title': 'Захисні споруди',
+            'publisher': 'Київська міська рада',
+            'license': 'CC-BY-4.0',
+          },
+          'unused': {'publisher': 'Інша громада', 'license': 'CC-BY-4.0'},
+        },
+        'items': [
+          [30.5, 50.4, 'shelter', '', 'Сховище', '', '', '', '', 'kyiv'],
+          [30.6, 50.4, 'shelter', 'Метро', 'Станція метро', '', '', '', ''],
+        ],
+      }),
+    );
+    expect(s.items.first.official, isTrue);
+    expect(s.items.last.source, 'osm');
+    expect(s.officialSources.map((x) => x.credit), [
+      'Київська міська рада, CC-BY-4.0',
+    ]);
+  });
+
   test('інша версія формату - порожньо', () {
     expect(PoiSet.parse('{"v":2,"items":[]}').isEmpty, isTrue);
   });

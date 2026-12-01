@@ -67,11 +67,13 @@ while IFS=$'\t' read -r id title bbox; do
   osmium tags-filter --overwrite "$WORK/$id.osm.pbf" -e "$WORK/poi-filters.txt" -o "$WORK/$id-poi.osm.pbf"
   osmium export --overwrite "$WORK/$id-poi.osm.pbf" -f geojsonseq \
     --geometry-types=point,polygon --add-unique-id=type_id -o "$WORK/$id-poi.geojsonseq"
-  python3 "$HERE/pois.py" "$WORK/$id-poi.geojsonseq" "$dir/pois.json"
+  # Плюс офіційні набори громад (укриття, пункти незламності) у рамці області.
+  python3 "$HERE/pois.py" "$WORK/$id-poi.geojsonseq" "$dir/pois.json" \
+    --official "$HERE/official/pois-official.json" --bbox "$bbox"
   rm -f "$WORK/$id.osm.pbf" "$WORK/$id-poi.osm.pbf" "$WORK/$id-poi.geojsonseq"
   "$HUB" pack "$dir" --id "map-$id" --kind map --tier family --region "$id" \
     --title "Карта: $title" --version "$DATE" --license "ODbL-1.0" \
-    --description "$NOTE: тайли й важливі місця (укриття, лікарні, вода). © учасники OpenStreetMap"
+    --description "$NOTE: тайли й важливі місця (укриття, лікарні, вода). © учасники OpenStreetMap; укриття й пункти незламності також з відкритих даних громад (CC BY 4.0, джерела в pois.json)"
   echo "::endgroup::"
 done < "$WORK/selected.tsv"
 ls -la "$OUT"/*/
