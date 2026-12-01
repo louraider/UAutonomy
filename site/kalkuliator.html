@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Скільки пропрацює зарядна станція: калькулятор · Автономія</title>
+<meta name="description" content="Порахуйте, скільки годин зарядна станція чи павербанк живитиме роутер, ноутбук, холодильник, котел і світло під час відключення. Безкоштовно, без реєстрації.">
+<link rel="canonical" href="https://uautonomy.app/kalkuliator">
+<meta property="og:title" content="Скільки пропрацює зарядна станція: калькулятор">
+<meta property="og:description" content="Роутер, ноутбук, холодильник, котел: скільки годин вони працюватимуть від вашої зарядної станції чи павербанка.">
+<meta property="og:url" content="https://uautonomy.app/kalkuliator">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:image" content="https://uautonomy.app/og.png">
+<meta property="og:site_name" content="Автономія">
+<meta name="theme-color" content="#1F4FD1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/ga.js"></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Калькулятор зарядної станції",
+ "url": "https://uautonomy.app/kalkuliator",
+ "inLanguage": "uk",
+ "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "Будь-який браузер",
+ "isAccessibleForFree": true,
+ "offers": {"@type": "Offer", "price": "0", "priceCurrency": "UAH"},
+ "description": "Скільки годин зарядна станція чи павербанк живитиме роутер, ноутбук, холодильник, котел і світло.",
+ "publisher": {"@id": "https://uautonomy.app/#org"}
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">До змісту</a>
+<header class="doc-top">
+  <div class="wrap top">
+    <a class="brand" href="/"><img src="/mark-on-blue.svg" alt=""><span>автономія</span></a>
+  </div>
+</header>
+<main id="main" class="wrap doc">
+<h1>Скільки пропрацює зарядна станція</h1>
+<p class="lead-doc">Вкажіть ємність станції чи павербанка і що до неї підключите. Калькулятор покаже, на скільки годин вистачить заряду. Потужність приладів підставлено типову: точну видно на наклейці чи блоці живлення.</p>
+
+<form class="calc" id="calc" onsubmit="return false">
+  <fieldset>
+    <legend>Ємність</legend>
+    <div class="calc-row">
+      <label for="cap">Ємність</label>
+      <input id="cap" type="number" inputmode="decimal" min="1" step="any" value="1024">
+      <select id="unit" aria-label="Одиниця ємності">
+        <option value="wh">Вт·год (зарядна станція)</option>
+        <option value="mah">мА·год (павербанк)</option>
+      </select>
+    </div>
+    <p class="calc-hint" id="cap-hint">Ємність станції зазвичай написано на корпусі у Вт·год (Wh).</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Що підключаєте</legend>
+    <div class="calc-head" aria-hidden="true"><span>Прилад</span><span>Вт</span><span>Шт.</span></div>
+    <div id="devices"></div>
+    <button type="button" class="btn" id="add">Додати свій прилад</button>
+  </fieldset>
+
+  <output class="calc-out" id="out" for="cap unit devices" aria-live="polite">
+    <span class="calc-hours" id="hours">—</span>
+    <span id="detail">Увімкніть хоча б один прилад.</span>
+  </output>
+</form>
+
+<div class="cta">
+  <p><strong>Під час відключення інтернету може не бути.</strong> Застосунок «Автономія» тримає на телефоні картки «що робити зараз», офлайн-карти й ШІ-помічника українською. Безкоштовно, без реклами.</p>
+  <p class="cta-links"><a class="dl primary" href="/android">Завантажити для Android</a> <a class="dl ghost" href="/windows">Для Windows</a></p>
+</div>
+
+<h2>Як рахуємо</h2>
+<p>Час роботи = ємність × 0,85 ÷ сумарна потужність приладів. Коефіцієнт 0,85 враховує втрати в інверторі та те, що станцію не розряджають до нуля. Для павербанка мА·год переводимо у Вт·год за напругою акумулятора 3,7 В: 20 000 мА·год ≈ 74 Вт·год.</p>
+<p>Приклад: станція на 1024 Вт·год, роутер (10 Вт) і оптичний термінал (6 Вт). 1024 × 0,85 ÷ 16 ≈ 54 години, тобто понад дві доби інтернету.</p>
+
+<h2>Поради, щоб заряду вистачило довше</h2>
+<ul>
+  <li>Роутер і оптичний термінал живіть від виходу 12 В або USB через перехідник, а не від розетки 230 В: так менше втрат в інверторі.</li>
+  <li>Холодильник не працює весь час: компресор вмикається періодично, тому середня потужність набагато менша за пускову. Не відкривайте його без потреби.</li>
+  <li>Перевірте пускову потужність: холодильник і насос котла на мить беруть у кілька разів більше. Інвертор станції має її витримати.</li>
+  <li>Заряджайте станцію щоразу, коли дають світло, навіть якщо вона розряджена лише наполовину.</li>
+  <li>Генератор для підзарядки ставте лише надворі. Як не отруїтися чадним газом, читайте в картці <a href="/kartky/henerator">«Генератор»</a>.</li>
+</ul>
+
+<h2>Питання</h2>
+<h3>Скільки пропрацює роутер від павербанка на 20 000 мА·год?</h3>
+<p>Близько 6 годин для роутера на 10 Вт: 20 000 мА·год × 3,7 В ≈ 74 Вт·год, з урахуванням втрат приблизно 63 Вт·год, поділити на 10 Вт. Якщо разом з роутером живити й оптичний термінал, вийде близько 4 годин.</p>
+<h3>Чи потягне станція холодильник?</h3>
+<p>Зазвичай так, якщо інвертор витримує пускову потужність компресора (часто 600–1000 Вт на мить). Середнє споживання сучасного холодильника близько 40–80 Вт, тож станція на 1000 Вт·год тримає його 10–20 годин. Точне споживання за рік написано на енергетичній етикетці: поділіть кВт·год на рік на 8,76, і отримаєте середні вати.</p>
+<h3>Чи можна живити газовий котел?</h3>
+<p>Так, котлу потрібен струм лише для автоматики й насоса, приблизно 60–150 Вт. Для котла потрібен інвертор з чистою синусоїдою; більшість зарядних станцій таку мають, але перевірте інструкцію котла.</p>
+
+<p class="note">Результат орієнтовний: реальна потужність приладів і втрати різних станцій відрізняються. Калькулятор працює у вашому браузері й нікуди не надсилає дані.</p>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="">автономія</a>
+    <a href="/kartky">Картки</a>
+    <a href="https://t.me/uatonomy">Telegram-канал</a>
+    <a href="/privacy">Приватність</a>
+  </div>
+</footer>
+<script>
+(function () {
+  var EFF = 0.85, PB_VOLT = 3.7;
+  var presets = [
+    ['Wi-Fi роутер', 10, 1, true],
+    ['Оптичний термінал (ONU)', 6, 1, true],
+    ['Ноутбук', 50, 0, false],
+    ['Заряджання телефона', 10, 0, false],
+    ['Світлодіодна лампа', 8, 0, false],
+    ['Холодильник (середнє)', 60, 0, false],
+    ['Газовий котел (автоматика й насос)', 100, 0, false],
+    ['Телевізор', 80, 0, false]
+  ];
+  var list = document.getElementById('devices');
+  var cap = document.getElementById('cap'), unit = document.getElementById('unit');
+  var hours = document.getElementById('hours'), detail = document.getElementById('detail');
+  var hint = document.getElementById('cap-hint');
+
+  function row(name, watts, qty, custom) {
+    var d = document.createElement('div');
+    d.className = 'calc-dev';
+    var n = custom ? '<input class="dev-name" type="text" value="' + name + '" aria-label="Назва приладу">' : '<span class="dev-name">' + name + '</span>';
+    d.innerHTML = n +
+      '<input class="dev-w" type="number" inputmode="decimal" min="0" step="any" value="' + watts + '" aria-label="Потужність, Вт">' +
+      '<input class="dev-q" type="number" inputmode="numeric" min="0" step="1" value="' + qty + '" aria-label="Кількість">';
+    list.appendChild(d);
+  }
+  presets.forEach(function (p) { row(p[0], p[1], p[2], false); });
+
+  function fmt(h) {
+    if (!isFinite(h)) return '—';
+    if (h < 1) return Math.round(h * 60) + ' хв';
+    var whole = Math.floor(h), m = Math.round((h - whole) * 60);
+    if (m === 60) { whole += 1; m = 0; }
+    return whole + ' год' + (m ? ' ' + m + ' хв' : '');
+  }
+  function num(el) { var v = parseFloat(String(el.value).replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; }
+
+  function calc() {
+    var wh = num(cap) * (unit.value === 'mah' ? PB_VOLT / 1000 : 1);
+    hint.textContent = unit.value === 'mah'
+      ? 'Павербанк: ' + Math.round(wh) + ' Вт·год за напруги 3,7 В.'
+      : 'Ємність станції зазвичай написано на корпусі у Вт·год (Wh).';
+    var total = 0;
+    list.querySelectorAll('.calc-dev').forEach(function (d) {
+      total += num(d.querySelector('.dev-w')) * num(d.querySelector('.dev-q'));
+    });
+    if (!wh) { hours.textContent = '—'; detail.textContent = 'Вкажіть ємність.'; return; }
+    if (!total) { hours.textContent = '—'; detail.textContent = 'Укажіть кількість хоча б для одного приладу.'; return; }
+    var h = wh * EFF / total;
+    hours.textContent = fmt(h);
+    detail.textContent = 'Навантаження ' + Math.round(total) + ' Вт, доступно близько ' + Math.round(wh * EFF) + ' Вт·год' + (h >= 24 ? ' (≈ ' + (h / 24).toFixed(1).replace('.', ',') + ' доби)' : '') + '.';
+  }
+  document.getElementById('calc').addEventListener('input', calc);
+  unit.addEventListener('change', function () {
+    if (unit.value === 'mah' && num(cap) < 5000) cap.value = 20000;
+    if (unit.value === 'wh' && num(cap) >= 5000) cap.value = 1024;
+    calc();
+  });
+  document.getElementById('add').addEventListener('click', function () {
+    row('Свій прилад', 20, 1, true); calc();
+    var inputs = list.querySelectorAll('.dev-name'); inputs[inputs.length - 1].focus();
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
