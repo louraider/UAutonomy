@@ -105,6 +105,9 @@ class _HomeScreenState extends State<HomeScreen> {
     // картка позначить як встановлене. Тести застосунку (без dataDir) цей
     // екран не бачать.
     final prefs = _prefs;
+    // Згоду на статистику питаємо не на першому запуску, а на наступному:
+    // спершу людина має дістатися до карток без зайвих діалогів.
+    final firstLaunch = prefs != null && !prefs.welcomeDone;
     if (prefs != null && !prefs.welcomeDone && widget.startupError == null) {
       bool fresh;
       try {
@@ -118,12 +121,13 @@ class _HomeScreenState extends State<HomeScreen> {
         prefs.markWelcomeDone();
       }
     }
-    // Перший запуск: спершу питаємо згоду на статистику (раз), потім
-    // пропонуємо завантаження.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      await askStatsConsent(context);
-      if (_welcomePending && mounted) _showWelcome();
+      if (_welcomePending) {
+        _showWelcome();
+      } else if (!firstLaunch) {
+        await askStatsConsent(context);
+      }
     });
     final dir = widget.dataDir;
     if (dir != null && updateCheckSupported) {

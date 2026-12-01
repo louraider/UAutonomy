@@ -37,7 +37,7 @@ Future<void> askStatsConsent(BuildContext context, {Stats? stats}) async {
       content: SingleChildScrollView(
         child: Text(
           'Застосунок може надсилати нам анонімну статистику: які розділи '
-          'відкривають, на які запитання помічник не знайшов відповіді, чи '
+          'й які картки відкривають, на які запитання помічник не знайшов відповіді, чи '
           'встановились пакети. Так ми бачимо, що дописати й виправити.\n\n'
           'Тексту ваших запитань, імені, контактів і номера пристрою ми не '
           'отримуємо. Без інтернету статистика чекає на $_device і '
@@ -51,7 +51,6 @@ Future<void> askStatsConsent(BuildContext context, {Stats? stats}) async {
           child: const Text('Ні'),
         ),
         FilledButton(
-          autofocus: true,
           onPressed: () => Navigator.of(ctx).pop(true),
           child: const Text('Так'),
         ),
