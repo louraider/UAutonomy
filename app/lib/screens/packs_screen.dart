@@ -159,9 +159,10 @@ class _PacksScreenState extends State<PacksScreen> {
         await File(path).delete();
       } catch (_) {}
     }
-    // iOS дає копію вибраного файлу в тимчасовій теці застосунку: пакет
-    // уже імпортовано, тож копію (сотні мегабайтів) прибираємо одразу.
-    if (Platform.isIOS) await clearPickedCopies();
+    // iOS і Android дають копію вибраного файлу в тимчасовій теці
+    // застосунку: пакет уже імпортовано, тож копію (сотні мегабайтів)
+    // прибираємо одразу.
+    if (Platform.isIOS || Platform.isAndroid) await clearPickedCopies();
   }
 
   Future<void> _importFolder() async {

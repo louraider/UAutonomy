@@ -256,5 +256,14 @@ pub fn document(key: String) -> Option<DocView> {
 
 #[flutter_rust_bridge::frb(init)]
 pub fn init_app() {
-    flutter_rust_bridge::setup_default_user_utils();
+    // Не setup_default_user_utils(): той вмикає журнал на рівні Trace і в
+    // релізі, і ureq пише в logcat кожен завантажений байт шістнадцятковим
+    // дампом (сотні тисяч рядків на секунду). На слабкому телефоні це
+    // гальмує завантаження й садить батарею.
+    flutter_rust_bridge::setup_log_to_console(if cfg!(debug_assertions) {
+        log::LevelFilter::Debug
+    } else {
+        log::LevelFilter::Warn
+    });
+    flutter_rust_bridge::setup_backtrace();
 }

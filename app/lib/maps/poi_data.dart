@@ -1,0 +1,170 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
+
+import 'package:material_ui/material_ui.dart';
+
+/// Вид важливого місця на карті: значок, колір, назва фільтра.
+class PoiCategory {
+  const PoiCategory(
+    this.id,
+    this.label,
+    this.icon,
+    this.color, {
+    this.onByDefault = true,
+  });
+
+  final String id;
+  final String label;
+  final IconData icon;
+  final Color color;
+
+  /// АЗС за замовчуванням сховані: їх багато, а в біді вони рідше потрібні.
+  final bool onByDefault;
+}
+
+/// Порядок тут - порядок фільтрів над картою. Ідентифікатори збігаються з
+/// tools/maps/pois.py (CATEGORIES).
+const poiCategories = <PoiCategory>[
+  PoiCategory('shelter', 'Укриття', Icons.shield, Color(0xFF5B3FC4)),
+  PoiCategory(
+    'resilience',
+    'Пункти незламності',
+    Icons.bolt,
+    Color(0xFFB8860B),
+  ),
+  PoiCategory('medical', 'Лікарні', Icons.local_hospital, Color(0xFFC42B1C)),
+  PoiCategory('pharmacy', 'Аптеки', Icons.medication, Color(0xFF1E8A4C)),
+  PoiCategory('water', 'Вода', Icons.water_drop, Color(0xFF1F6FD1)),
+  PoiCategory('police', 'Поліція', Icons.local_police, Color(0xFF1B2F6B)),
+  PoiCategory('fire', 'Пожежні', Icons.fire_truck, Color(0xFFD9541E)),
+  PoiCategory(
+    'fuel',
+    'АЗС',
+    Icons.local_gas_station,
+    Color(0xFF55606E),
+    onByDefault: false,
+  ),
+];
+
+PoiCategory? poiCategory(String id) =>
+    poiCategories.where((c) => c.id == id).firstOrNull;
+
+/// Одне місце з pois.json.
+class Poi {
+  const Poi({
+    required this.lon,
+    required this.lat,
+    required this.category,
+    this.name = '',
+    this.kind = '',
+    this.address = '',
+    this.hours = '',
+    this.phone = '',
+    this.note = '',
+  });
+
+  final double lon;
+  final double lat;
+  final String category;
+  final String name;
+  final String kind;
+  final String address;
+  final String hours;
+  final String phone;
+  final String note;
+
+  /// Заголовок для картки: назва, а якщо її немає - вид («Укриття»).
+  String get title => name.isNotEmpty ? name : kind;
+}
+
+/// Важливі місця однієї області (файл pois.json у пакеті карти).
+class PoiSet {
+  const PoiSet(this.items, {this.source = ''});
+
+  static const empty = PoiSet([]);
+
+  final List<Poi> items;
+  final String source;
+
+  bool get isEmpty => items.isEmpty;
+
+  /// Скільки місць кожного виду (для підписів фільтрів).
+  Map<String, int> get counts {
+    final m = <String, int>{};
+    for (final p in items) {
+      m[p.category] = (m[p.category] ?? 0) + 1;
+    }
+    return m;
+  }
+
+  /// Місця увімкнених видів у прямокутнику, не більше [limit]. Найважливіші
+  /// види (порядок [poiCategories]) ідуть першими, тож при обрізанні
+  /// зникають АЗС, а не укриття.
+  List<Poi> visible({
+    required Set<String> enabled,
+    required double west,
+    required double south,
+    required double east,
+    required double north,
+    int limit = 400,
+  }) {
+    final out = <Poi>[];
+    for (final c in poiCategories) {
+      if (!enabled.contains(c.id)) continue;
+      for (final p in items) {
+        if (p.category != c.id) continue;
+        if (p.lon < west || p.lon > east || p.lat < south || p.lat > north) {
+          continue;
+        }
+        out.add(p);
+        if (out.length >= limit) return out;
+      }
+    }
+    return out;
+  }
+
+  static PoiSet parse(String text) {
+    final doc = jsonDecode(text);
+    if (doc is! Map<String, dynamic> || doc['v'] != 1) return empty;
+    String s(List<dynamic> r, int i) =>
+        i < r.length && r[i] is String ? r[i] as String : '';
+    final items = <Poi>[];
+    for (final r in (doc['items'] as List<dynamic>? ?? const [])) {
+      if (r is! List<dynamic> || r.length < 3) continue;
+      final lon = r[0], lat = r[1];
+      if (lon is! num || lat is! num) continue;
+      final cat = s(r, 2);
+      // Невідомий вид (новіший файл, старіший застосунок) пропускаємо.
+      if (poiCategory(cat) == null) continue;
+      items.add(
+        Poi(
+          lon: lon.toDouble(),
+          lat: lat.toDouble(),
+          category: cat,
+          name: s(r, 3),
+          kind: s(r, 4),
+          address: s(r, 5),
+          hours: s(r, 6),
+          phone: s(r, 7),
+          note: s(r, 8),
+        ),
+      );
+    }
+    return PoiSet(items, source: doc['source'] as String? ?? '');
+  }
+
+  /// pois.json лежить у тій самій теці пакета, що й файл `.pmtiles`.
+  /// Старі пакети карт його не мають - тоді позначок просто немає.
+  static Future<PoiSet> loadBeside(String mapPath) async {
+    final file = File('${File(mapPath).parent.path}/pois.json');
+    try {
+      if (!await file.exists()) return empty;
+      final text = await file.readAsString();
+      // Розбір у фоні: у великих містах це тисячі записів.
+      return await Isolate.run(() => parse(text));
+    } catch (_) {
+      return empty;
+    }
+  }
+}

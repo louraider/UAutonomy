@@ -571,6 +571,12 @@ class DownloadPrefs {
   String? get region => _read()['region'] as String?;
   set region(String? v) => _write({..._read(), 'region': v});
 
+  /// Які види важливих місць показувати на карті (null - типовий набір).
+  Set<String>? get mapLayers =>
+      (_read()['map_layers'] as List<dynamic>?)?.whereType<String>().toSet();
+  set mapLayers(Set<String>? v) =>
+      _write({..._read(), 'map_layers': v?.toList()});
+
   /// Людина вже бачила екран «Вітаємо». Ключ `welcome_seen`, а не старий
   /// `welcome_done`: той ставився й без показу, якщо пакети вже були, і такі
   /// люди (з картою, але без вибраної області) так і не бачили вибору.

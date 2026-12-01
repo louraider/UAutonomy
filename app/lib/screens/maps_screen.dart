@@ -10,6 +10,8 @@ import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/maps/my_places_list.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/map_night.dart';
+import 'package:uautonomy/maps/poi_data.dart';
+import 'package:uautonomy/maps/poi_layer.dart';
 import 'package:uautonomy/src/rust/api/maps.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -67,6 +69,15 @@ class _MapsScreenState extends State<MapsScreen> {
 
   /// Місце, до якого перейти, коли відкриється карта його області.
   MyPlace? _goto;
+
+  /// Важливі місця вибраної області (укриття, лікарні, вода...).
+  PoiSet _pois = PoiSet.empty;
+  late Set<String> _layers =
+      widget.prefs?.mapLayers ??
+      {
+        for (final c in poiCategories)
+          if (c.onByDefault) c.id,
+      };
 
   @override
   void initState() {
@@ -220,6 +231,18 @@ class _MapsScreenState extends State<MapsScreen> {
   void _select(RegionView r) {
     _region = r;
     _header = r.mapPath == null ? null : mapHeader(path: r.mapPath!);
+    _pois = PoiSet.empty;
+    final path = r.mapPath;
+    if (path != null) {
+      PoiSet.loadBeside(path).then((p) {
+        if (mounted && _region?.mapPath == path) setState(() => _pois = p);
+      });
+    }
+  }
+
+  void _setLayers(Set<String> v) {
+    setState(() => _layers = v);
+    widget.prefs?.mapLayers = v;
   }
 
   Widget _missing(RegionView? r) => Center(
@@ -331,6 +354,8 @@ class _MapsScreenState extends State<MapsScreen> {
           }),
           maximumZoom: 18,
         ),
+        PoiMarkers(pois: _pois, enabled: _layers),
+        if (!_pois.isEmpty && _layers.isNotEmpty) const PoiZoomHint(),
         MarkerLayer(
           markers: [
             for (final p in mine)
@@ -404,6 +429,8 @@ class _MapsScreenState extends State<MapsScreen> {
             ],
           ),
         ),
+        if (!_pois.isEmpty)
+          PoiFilterBar(pois: _pois, enabled: _layers, onChanged: _setLayers),
         Expanded(
           child: r == null || _header == null
               ? _missing(r)
