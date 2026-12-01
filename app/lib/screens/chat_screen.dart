@@ -226,12 +226,16 @@ class _ChatScreenState extends State<ChatScreen> {
         if (rec != null) Text(rec.reason, textAlign: TextAlign.center),
         const SizedBox(height: 24),
         // Модель завантажується тут же, одним натиском, без пошуку в каталозі.
-        PackDownloadPanel(
-          manager: DownloadManager.instance,
-          find: (m) =>
-              m.modelPack(rec?.modelId) ?? m.modelPack(m.recommendedModelId),
-          label: 'модель',
-        ),
+        // Якщо жодна модель не потягне на цьому пристрої (2–3 ГБ ОЗП), панель
+        // не показуємо: інакше там писало «У каталозі поки немає: модель»
+        // чи просило інтернет, щоб завантажити те, що все одно не запуститься.
+        if (rec == null || rec.modelId != null)
+          PackDownloadPanel(
+            manager: DownloadManager.instance,
+            find: (m) =>
+                m.modelPack(rec?.modelId) ?? m.modelPack(m.recommendedModelId),
+            label: 'модель',
+          ),
         TextButton(
           onPressed: widget.onOpenPacks,
           child: const Text('Інші моделі в «Пакетах»'),
