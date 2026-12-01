@@ -132,6 +132,10 @@ void main() {
     await settle(tester);
     await openTab(tester, 'Обмін');
 
+    // На низькому екрані емулятора кнопка під вибором «Поділитися /
+    // Отримати» і поясненням: без прокрутки натиск іде повз неї.
+    await tester.ensureVisible(find.text('Увімкнути обмін'));
+    await settle(tester);
     await tester.tap(find.text('Увімкнути обмін'));
     // На Android спершу копіюється APK для роздачі, це кілька секунд.
     await waitFor(tester, find.text('Вимкнути обмін'));
