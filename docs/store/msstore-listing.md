@@ -23,7 +23,7 @@ Description:
 
 «Автономія» не замінює лікаря і рятувальників. У небезпеці телефонуйте 112, 103 чи 101.
 
-Безкоштовно, без реклами, без облікових записів і без збору даних. Відкритий код: github.com/louraider/UAutonomy
+Безкоштовно, без реклами й облікових записів. Анонімна статистика лише за вашою згодою, її можна вимкнути в налаштуваннях. Відкритий код: github.com/louraider/UAutonomy
 
 Features:
 Картки першої допомоги й безпеки без інтернету
@@ -58,7 +58,7 @@ Medical cards follow Order No. 441 of the Ministry of Health of Ukraine (9 March
 
 UAutonomy does not replace doctors or rescuers. In danger, call 112, 103 or 101.
 
-Free, no ads, no accounts, no data collection. Open source: github.com/louraider/UAutonomy
+Free, no ads, no accounts. Anonymous usage statistics only with your consent, and you can turn them off in settings. Open source: github.com/louraider/UAutonomy
 
 Features:
 First aid and safety cards that work offline
