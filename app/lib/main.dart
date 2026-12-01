@@ -17,6 +17,7 @@ import 'package:uautonomy/src/rust/api/packs.dart' show installedPacks;
 import 'package:uautonomy/src/rust/frb_generated.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/update/update_check.dart';
 import 'package:uautonomy/widgets/adaptive_nav.dart';
 
@@ -32,6 +33,7 @@ Future<void> main() async {
     error = '$e';
   }
   await Stats.instance.init(dir.path);
+  ThemePrefs(dir.path).bind();
   track('app_open', {'dist': distChannel});
   runApp(UAutonomyApp(startupError: error, dataDir: dir.path));
 }
@@ -55,12 +57,16 @@ class UAutonomyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Автономія',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      home: HomeScreen(startupError: startupError, dataDir: dataDir),
+    return ValueListenableBuilder(
+      valueListenable: appThemeMode,
+      builder: (context, mode, _) => MaterialApp(
+        title: 'Автономія',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: mode,
+        home: HomeScreen(startupError: startupError, dataDir: dataDir),
+      ),
     );
   }
 }

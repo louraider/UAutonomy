@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/screens/map_night.dart';
 import 'package:uautonomy/src/rust/api/maps.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -36,10 +37,13 @@ class _MapsScreenState extends State<MapsScreen> {
   List<RegionView> _regions = const [];
   RegionView? _region;
   Future<MapHeader>? _header;
-  final _theme = mapTheme();
+  final _day = mapTheme();
+  late final _night = mapTheme(night: true);
 
-  /// Колір тла світлої теми OpenMapTiles (шар `background`).
-  static const _background = Color(0xFFEFEFEF);
+  /// Колір тла світлої теми OpenMapTiles (шар `background`) і його нічний
+  /// варіант з [nightColor].
+  static const _dayBackground = Color(0xFFEFEFEF);
+  static const _nightBackground = Color(0xFF212121);
 
   @override
   void initState() {
@@ -120,11 +124,12 @@ class _MapsScreenState extends State<MapsScreen> {
   );
 
   Widget _map(RegionView r, MapHeader h) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     // Карти, зібрані tilemaker, не мають меж у заголовку: беремо межі області.
     final b = h.bounds.length == 4 ? h.bounds : r.bbox;
     final bounds = LatLngBounds(LatLng(b[1], b[0]), LatLng(b[3], b[2]));
     return FlutterMap(
-      key: ValueKey(r.id),
+      key: ValueKey('${r.id}-$dark'),
       options: MapOptions(
         initialCameraFit: CameraFit.bounds(
           bounds: bounds,
@@ -137,14 +142,14 @@ class _MapsScreenState extends State<MapsScreen> {
         // неможливо «вмістити», і карта відкидала будь-який рух чи масштаб.
         cameraConstraint: CameraConstraint.containCenter(bounds: bounds),
         // Поза областю тайлів немає: тло як у теми, а не сіра шахівниця.
-        backgroundColor: _background,
+        backgroundColor: dark ? _nightBackground : _dayBackground,
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),
       ),
       children: [
         VectorTileLayer(
-          theme: _theme,
+          theme: dark ? _night : _day,
           tileProviders: TileProviders({
             'openmaptiles': _PmTilesProvider(r.mapPath!, h.minZoom, h.maxZoom),
           }),
@@ -245,13 +250,14 @@ class _PmTilesProvider extends VectorTileProvider {
 /// Світла тема OpenMapTiles, але з підписами з `name:latin`: tilemaker
 /// кладе туди назву у вихідному письмі (кирилицею), а `name`/`name_en`
 /// не заповнює. Без цього карта була б зовсім без назв.
-vtr.Theme mapTheme() {
+vtr.Theme mapTheme({bool night = false}) {
   Object? fix(Object? v) => switch (v) {
     '{name}' || '{name_en}' => '{name:latin}',
     Map<String, dynamic> m => {for (final e in m.entries) e.key: fix(e.value)},
     List<dynamic> l => [for (final x in l) fix(x)],
     _ => v,
   };
-  final data = fix(vtr_light.lightThemeData()) as Map<String, dynamic>;
+  var data = fix(vtr_light.lightThemeData()) as Map<String, dynamic>;
+  if (night) data = nightMapStyle(data) as Map<String, dynamic>;
   return vtr.ThemeReader().read(data);
 }

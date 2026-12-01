@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/distribution.dart';
 import 'package:uautonomy/legal/terms.dart';
 import 'package:uautonomy/stats/stats.dart';
@@ -86,6 +87,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text('Тема', style: t.titleMedium),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: ValueListenableBuilder(
+              valueListenable: appThemeMode,
+              builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text('Як у системі'),
+                  ),
+                  ButtonSegment(value: ThemeMode.light, label: Text('Світла')),
+                  ButtonSegment(value: ThemeMode.dark, label: Text('Темна')),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) => appThemeMode.value = s.first,
+              ),
+            ),
+          ),
+          const Divider(),
           SwitchListTile(
             title: const Text('Анонімна статистика'),
             subtitle: Text(

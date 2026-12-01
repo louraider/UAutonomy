@@ -1,0 +1,196 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/screens/library_screen.dart';
+import 'package:uautonomy/screens/map_night.dart';
+import 'package:uautonomy/screens/step_reader.dart';
+import 'package:uautonomy/src/rust/api/library.dart';
+import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/theme_mode.dart';
+import 'package:uautonomy/widgets/brand.dart';
+
+CardView _c(String id, String cat, String title) => CardView(
+  id: id,
+  category: cat,
+  title: title,
+  steps: const ['Перший крок.', 'Другий крок.', 'Третій крок.'],
+  warnings: const ['Не робіть цього.'],
+  source: 'Джерело',
+  reviewed: false,
+  reviewRequired: 'medic',
+);
+
+final _bleeding = _c('fa-bleeding', 'first_aid', 'Сильна кровотеча');
+final _home = _c('cp-air-raid-home', 'civil_protection', 'Тривога вдома');
+
+List<CategoryView> _cats() => [
+  CategoryView(
+    slug: 'first_aid',
+    title: 'Домедична допомога',
+    cards: [_bleeding],
+  ),
+  CategoryView(
+    slug: 'civil_protection',
+    title: 'Цивільний захист',
+    cards: [_home],
+  ),
+];
+
+Future<void> _pump(
+  WidgetTester tester,
+  Widget home, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+  Brightness brightness = Brightness.light,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: buildTheme(brightness),
+      home: MediaQuery(
+        data: MediaQueryData(
+          size: size,
+          textScaler: TextScaler.linear(textScale),
+        ),
+        child: Scaffold(body: home),
+      ),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('Головна: прямі кнопки на ситуації, теми рядками', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      LibraryScreen(version: ValueNotifier(0), loadCategories: _cats),
+    );
+    expect(find.text('Сильна кровотеча'), findsOneWidget);
+    expect(find.text('Тривога вдома'), findsOneWidget);
+    expect(find.text('Усі теми'), findsOneWidget);
+    // Лічильник звичайним регістром, а не «1 КАРТКА».
+    expect(find.text('1 картка'), findsNWidgets(2));
+    await tester.tap(find.text('Сильна кровотеча'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CardScreen), findsOneWidget);
+  });
+
+  testWidgets('Великий шрифт на ПК: теми рядками, назва не обрізана', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      LibraryScreen(version: ValueNotifier(0), loadCategories: _cats),
+      size: const Size(800, 900),
+      textScale: 2,
+    );
+    expect(find.byType(GridView), findsNothing);
+    expect(find.text('Домедична допомога'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Порожній пошук: підказки й шлях до тем', (tester) async {
+    await _pump(
+      tester,
+      LibraryScreen(
+        version: ValueNotifier(0),
+        loadCategories: _cats,
+        searchLibrary: (q) => q == 'опік'
+            ? const [
+                HitView(
+                  key: 'card:x',
+                  kind: 'card',
+                  title: 'Опік',
+                  snippet: 'Охолодіть водою.',
+                  source: 'Наказ МОЗ № 441',
+                  reviewed: false,
+                ),
+              ]
+            : const [],
+      ),
+    );
+    await tester.enterText(find.byType(SearchBar), 'ффф');
+    await tester.pump();
+    expect(find.textContaining('«ффф» нічого не знайдено'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ActionChip, 'опік'));
+    await tester.pump();
+    expect(find.text('Опік'), findsOneWidget);
+    // Джерело окремим рядком.
+    expect(find.text('Наказ МОЗ № 441'), findsOneWidget);
+    await tester.enterText(find.byType(SearchBar), 'ффф');
+    await tester.pump();
+    await tester.tap(find.text('Переглянути теми'));
+    await tester.pump();
+    expect(find.text('Усі теми'), findsOneWidget);
+  });
+
+  testWidgets('Читати по кроках: «Крок 2 із 3», далі застереження', (
+    tester,
+  ) async {
+    await _pump(tester, StepReader(card: _bleeding));
+    expect(find.text('Крок 1 із 3'), findsOneWidget);
+    expect(find.text('Перший крок.'), findsOneWidget);
+    await tester.tap(find.text('Далі'));
+    await tester.pump();
+    expect(find.text('Крок 2 із 3'), findsOneWidget);
+    await tester.tap(find.text('Далі'));
+    await tester.pump();
+    await tester.tap(find.text('Далі'));
+    await tester.pump();
+    expect(find.text('Чого не робити'), findsOneWidget);
+    expect(find.byType(SosBar), findsOneWidget);
+    expect(find.text('Готово'), findsOneWidget);
+  });
+
+  testWidgets('Картка: крок читається як «Крок 1 із 3»', (tester) async {
+    final h = tester.ensureSemantics();
+    await _pump(tester, CardScreen(card: _bleeding));
+    expect(find.bySemanticsLabel(RegExp('Крок 1 із 3')), findsOneWidget);
+    expect(find.text('Читати по кроках'), findsOneWidget);
+    h.dispose();
+  });
+
+  testWidgets('SOS у темній темі не жовта пляма', (tester) async {
+    await _pump(tester, const SosBar(), brightness: Brightness.dark);
+    final m = tester.widget<Material>(
+      find.descendant(of: find.byType(SosBar), matching: find.byType(Material)),
+    );
+    expect(m.color, BrandColors.dark.warnTint);
+  });
+
+  test('Нічна карта: світле тло темніє, темний текст світлішає', () {
+    double l(String hsla) =>
+        double.parse(hsla.split(',')[2].replaceAll('%', '').trim()) / 100;
+    expect(l(nightColor('rgb(239,239,239)')!), lessThan(.2));
+    expect(l(nightColor('#333')!), greaterThan(.6));
+    expect(nightColor('hsla(30, 19%, 90%, 0.4)'), endsWith('0.4)'));
+    expect(nightColor('не колір'), isNull);
+    final style = nightMapStyle({
+      'layers': [
+        {
+          'paint': {
+            'background-color': '#ffffff',
+            'line-width': 2,
+            'text-field': '#хештег',
+          },
+        },
+      ],
+    }) as Map<String, dynamic>;
+    final paint = (style['layers'] as List).first['paint'] as Map;
+    expect(paint['background-color'], startsWith('hsla('));
+    expect(paint['line-width'], 2);
+    expect(paint['text-field'], '#хештег');
+  });
+
+  test('Тема: вибір зберігається між запусками', () {
+    final dir = Directory.systemTemp.createTempSync('uaut-theme');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    expect(ThemePrefs(dir.path).mode, ThemeMode.system);
+    ThemePrefs(dir.path).mode = ThemeMode.dark;
+    expect(ThemePrefs(dir.path).mode, ThemeMode.dark);
+  });
+}

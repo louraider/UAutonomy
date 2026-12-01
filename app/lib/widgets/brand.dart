@@ -124,13 +124,23 @@ class SosBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final b = BrandColors.of(context);
+    // Уночі суцільна жовта смуга сліпить і перебиває саму інструкцію:
+    // у темній темі вона темна з жовтою рамкою і теплим текстом.
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final fill = dark ? b.warnTint : b.marker;
+    final ink = dark ? b.onWarnTint : b.onMarker;
     return Semantics(
       button: true,
       label: 'У небезпеці: 112, швидка 103, ДСНС 101. Показати номери',
       excludeSemantics: true,
       child: Material(
-        color: b.marker,
-        borderRadius: BorderRadius.circular(12),
+        color: fill,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: dark
+              ? BorderSide(color: b.marker.withValues(alpha: .6))
+              : BorderSide.none,
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => showEmergencyNumbers(context),
@@ -138,13 +148,13 @@ class SosBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                Icon(Icons.call, size: 20, color: b.onMarker),
+                Icon(Icons.call, size: 20, color: ink),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text.rich(
                     TextSpan(
                       style: TextStyle(
-                        color: b.onMarker,
+                        color: ink,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -159,7 +169,7 @@ class SosBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                Icon(Icons.chevron_right, size: 20, color: b.onMarker),
+                Icon(Icons.chevron_right, size: 20, color: ink),
               ],
             ),
           ),

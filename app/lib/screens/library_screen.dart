@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/screens/settings_screen.dart';
+import 'package:uautonomy/screens/step_reader.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:uautonomy/theme.dart';
@@ -17,6 +19,7 @@ class LibraryScreen extends StatefulWidget {
     super.key,
     required this.version,
     this.loadCategories = categories,
+    this.searchLibrary = _searchRust,
   });
 
   final ValueListenable<int> version;
@@ -24,9 +27,14 @@ class LibraryScreen extends StatefulWidget {
   /// Джерело розділів; у тестах вигляду підставляють приклад.
   final List<CategoryView> Function() loadCategories;
 
+  /// Пошук; у тестах вигляду підставляють свій.
+  final List<HitView> Function(String query) searchLibrary;
+
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
+
+List<HitView> _searchRust(String q) => search(query: q);
 
 class _LibraryScreenState extends State<LibraryScreen> {
   final _query = TextEditingController();
@@ -44,6 +52,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void dispose() {
     widget.version.removeListener(_reload);
     _query.dispose();
+    _searchFocus.dispose();
     _searchStat?.cancel();
     super.dispose();
   }
@@ -53,14 +62,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
       _categories = widget.loadCategories();
       _hits = _query.text.trim().isEmpty
           ? const []
-          : search(query: _query.text);
+          : widget.searchLibrary(_query.text);
     });
   }
 
   Timer? _searchStat;
 
   void _search(String q) {
-    setState(() => _hits = q.trim().isEmpty ? const [] : search(query: q));
+    setState(
+      () => _hits = q.trim().isEmpty ? const [] : widget.searchLibrary(q),
+    );
     // Одна подія на пошук, коли людина перестала друкувати. Лише чи
     // знайшлося щось, без самого тексту.
     _searchStat?.cancel();
@@ -84,6 +95,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
   static const _splitFrom = 960.0;
 
   bool _split = false;
+  double _width = 0;
+  final _searchFocus = FocusNode();
+
+  /// Три найчастіші ситуації одразу на головній: на один вибір менше,
+  /// ніж через розділ. Картки, якої немає в базі, просто не показуємо.
+  static const quickCardIds = [
+    'fa-bleeding',
+    'cp-air-raid-home',
+    'ms-found-object',
+  ];
+
+  List<CardView> get _quick => [
+    for (final id in quickCardIds)
+      ?_categories.expand((c) => c.cards).where((c) => c.id == id).firstOrNull,
+  ];
   CategoryView? _category;
   CardView? _card;
   String? _doc;
@@ -126,9 +152,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Ctrl+F на ПК ставить курсор у пошук.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+            _searchFocus.requestFocus,
+      },
+      child: Focus(child: _layout()),
+    );
+  }
+
+  Widget _layout() {
     return LayoutBuilder(
       builder: (context, box) {
         _split = box.maxWidth >= _splitFrom;
+        _width = box.maxWidth;
         if (!_split) return ContentWidth(child: _list(context));
         final b = BrandColors.of(context);
         return Row(
@@ -203,6 +241,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             children: [
               SearchBar(
                 controller: _query,
+                focusNode: _searchFocus,
                 hintText: 'Пошук: кровотеча, вода, укриття…',
                 leading: Icon(Icons.search, color: b.muted),
                 onChanged: _search,
@@ -226,12 +265,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ),
         if (searching)
           _hits.isEmpty
-              ? const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: Text('Нічого не знайдено')),
-                  ),
-                )
+              ? SliverToBoxAdapter(child: _noHits(context))
               : SliverList.list(
                   children: [
                     const _SectionLabel('Знайдено'),
@@ -247,13 +281,24 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 _ => Icons.local_library_outlined,
                               }),
                               title: Text(h.title),
-                              subtitle: Text(
-                                [
-                                  if (h.snippet.isNotEmpty) h.snippet,
-                                  h.source,
-                                ].join('\n'),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
+                              // Джерело окремим рядком: у кінці уривка
+                              // воно обрізалось разом з ним.
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (h.snippet.isNotEmpty)
+                                    Text(
+                                      h.snippet,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  Text(
+                                    h.source,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: monoLabel(context),
+                                  ),
+                                ],
                               ),
                               onTap: () => _open(h),
                             ),
@@ -310,25 +355,122 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ] else ...[
-          const SliverToBoxAdapter(child: _SectionLabel('Що робити зараз')),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 200,
-                mainAxisExtent: 136,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-              ),
-              itemCount: _categories.length,
-              itemBuilder: (context, i) => _CategoryTile(
-                category: _categories[i],
-                onTap: () => _openCategory(_categories[i]),
+          if (_quick.isNotEmpty) ...[
+            const SliverToBoxAdapter(child: _SectionLabel('Що робити зараз')),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              sliver: SliverList.list(
+                children: [
+                  for (final c in _quick)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: _QuickCard(card: c, onTap: () => _openCard(c)),
+                    ),
+                ],
               ),
             ),
+          ],
+          SliverToBoxAdapter(
+            child: _SectionLabel(
+              _quick.isEmpty ? 'Що робити зараз' : 'Усі теми',
+            ),
           ),
+          if (_useGrid(context))
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              sliver: SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 220,
+                  mainAxisExtent: 136,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                ),
+                itemCount: _categories.length,
+                itemBuilder: (context, i) => _CategoryTile(
+                  category: _categories[i],
+                  onTap: () => _openCategory(_categories[i]),
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
+              sliver: SliverToBoxAdapter(
+                child: Card(
+                  child: Column(
+                    children: [
+                      for (final (i, c) in _categories.indexed) ...[
+                        if (i > 0) const Divider(indent: 64),
+                        _CategoryRow(
+                          category: c,
+                          onTap: () => _openCategory(c),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       ],
+    );
+  }
+
+  /// Плитки — лише на широкому екрані й зі звичайним шрифтом. На
+  /// телефоні, у лівій колонці ПК і з великим системним шрифтом — рядки
+  /// змінної висоти: у плитці фіксованої висоти назва обрізалась.
+  bool _useGrid(BuildContext context) =>
+      !_split &&
+      _width >= 600 &&
+      MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+
+  Widget _noHits(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    void ask(String q) {
+      _query.text = q;
+      _search(q);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'За запитом «${_query.text.trim()}» нічого не знайдено',
+            style: t.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          Text('Спробуйте коротше слово або одне з цих:', style: t.bodyMedium),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final q in const [
+                'кровотеча',
+                'опік',
+                'укриття',
+                'вода',
+                'міна',
+                'блекаут',
+              ])
+                ActionChip(label: Text(q), onPressed: () => ask(q)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => ask(''),
+                icon: const Icon(Icons.grid_view),
+                label: const Text('Переглянути теми'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -410,13 +552,98 @@ class _CategoryTile extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                cardsCount(category.cards.length).toUpperCase(),
-                style: monoLabel(context),
+                cardsCount(category.cards.length),
+                style: t.bodySmall?.copyWith(color: b.muted),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Пряма кнопка на одну з найчастіших ситуацій.
+class _QuickCard extends StatelessWidget {
+  const _QuickCard({required this.card, required this.onTap});
+
+  final CardView card;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = BrandColors.of(context);
+    final t = Theme.of(context).textTheme;
+    return Material(
+      color: b.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: b.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: b.blue,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    categoryIcon(card.category),
+                    color: b.onBlue,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    card.title,
+                    style: t.titleMedium?.copyWith(fontSize: 17, height: 1.25),
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: b.muted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Розділ рядком: на телефоні й з великим шрифтом.
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.category, required this.onTap});
+
+  final CategoryView category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = BrandColors.of(context);
+    return ListTile(
+      minTileHeight: 60,
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: b.tint,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(categoryIcon(category.slug), color: b.blue, size: 22),
+      ),
+      title: Text(category.title),
+      subtitle: Text(cardsCount(category.cards.length)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
     );
   }
 }
@@ -542,38 +769,60 @@ class _CardScreenState extends State<CardScreen> {
               ),
               const SizedBox(height: 16),
             ],
+            if (card.steps.length > 1) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => StepReader(card: card),
+                    ),
+                  ),
+                  icon: const Icon(Icons.format_size),
+                  label: const Text('Читати по кроках'),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             for (final (i, s) in card.steps.indexed)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: b.blue,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        '${i + 1}',
-                        style: TextStyle(
-                          fontFamily: displayFont,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                          color: b.onBlue,
+              MergeSemantics(
+                child: Semantics(
+                  label: 'Крок ${i + 1} із ${card.steps.length}',
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: b.blue,
+                            shape: BoxShape.circle,
+                          ),
+                          child: ExcludeSemantics(
+                            child: Text(
+                              '${i + 1}',
+                              style: TextStyle(
+                                fontFamily: displayFont,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                color: b.onBlue,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Text(s, style: t.bodyLarge),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 3),
-                        child: Text(s, style: t.bodyLarge),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             if (card.warnings.isNotEmpty) ...[
