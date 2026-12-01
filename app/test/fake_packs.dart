@@ -31,12 +31,17 @@ class FakeBackend implements PackBackend {
 
   List<PackView> catalog;
   Object? catalogError;
+
+  /// Якщо задано, каталог «відкривається», доки тест не завершить це.
+  Completer<void>? catalogGate;
   final installedList = <PackView>[];
   final started = <String>[];
   final _active = <String, StreamController<ProgressView>>{};
 
   @override
   Future<List<PackView>> fetchCatalog(String url) async {
+    final gate = catalogGate;
+    if (gate != null) await gate.future;
     if (catalogError != null) throw catalogError!;
     return catalog;
   }

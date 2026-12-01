@@ -253,14 +253,24 @@ class DownloadManager extends ChangeNotifier {
 
   /// Відкриває каталог, якщо його ще немає або минула спроба не вдалася.
   Future<void> ensureCatalog() async {
-    if (catalogStatus == CatalogStatus.ready ||
-        catalogStatus == CatalogStatus.loading) {
-      return;
+    if (catalogStatus == CatalogStatus.ready) return;
+    // Уже відкривається: чекаємо на ту саму спробу, а не повертаємось одразу.
+    final pending = _catalogLoad;
+    if (catalogStatus == CatalogStatus.loading && pending != null) {
+      return pending;
     }
     await loadCatalog();
   }
 
-  Future<void> loadCatalog([String? url]) async {
+  Future<void>? _catalogLoad;
+
+  Future<void> loadCatalog([String? url]) {
+    final f = _loadCatalog(url);
+    _catalogLoad = f;
+    return f;
+  }
+
+  Future<void> _loadCatalog([String? url]) async {
     final u = (url ?? catalogUrl).trim();
     if (u.isEmpty) return;
     catalogUrl = u;
@@ -378,6 +388,10 @@ class DownloadManager extends ChangeNotifier {
       _resumeAfterStop = true;
     } else {
       _queue.remove(id);
+      if (current == id) {
+        current = null;
+        progress = null;
+      }
       if (failedId == id) {
         failedId = null;
         error = null;
@@ -395,10 +409,20 @@ class DownloadManager extends ChangeNotifier {
       while (_queue.isNotEmpty && !paused) {
         final id = _queue.first;
         // Пакет з минулого запуску міг установитися з файлу чи з іншого
-        // пристрою, а з каталогу — зникнути.
-        if (isInstalled(id) || pack(id) == null) {
+        // пристрою.
+        if (isInstalled(id)) {
           _queue.removeAt(0);
           continue;
+        }
+        // Відкрито інший каталог (з іншого пристрою), і цього пакета там
+        // немає: не викидаємо мовчки, а зупиняємось і кажемо чому.
+        if (pack(id) == null) {
+          failedId = id;
+          error =
+              'Пакета «$id» немає в цьому каталозі. Поверніться до '
+              'офіційного каталогу в «Пакетах» або приберіть його з черги.';
+          paused = true;
+          break;
         }
         current = id;
         progress = null;

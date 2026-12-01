@@ -55,7 +55,15 @@ class _MapsScreenState extends State<MapsScreen> {
       ? null
       : MyPlacesStore(widget.prefs!.dir);
   List<MyPlace> _places = const [];
-  final _camera = MapController();
+
+  /// Новий на кожну карту (область чи тема): flutter_map бере початкову
+  /// камеру лише з контролера без камери, а старий тримав би попередню
+  /// область.
+  MapController _camera = MapController();
+  String? _cameraKey;
+
+  /// З чого почати нову карту, якщо змінилась лише тема: те саме місце.
+  (LatLng, double)? _keepView;
 
   /// Місце, до якого перейти, коли відкриється карта його області.
   MyPlace? _goto;
@@ -78,12 +86,20 @@ class _MapsScreenState extends State<MapsScreen> {
       name: name,
       lat: at.latitude,
       lng: at.longitude,
-      zoom: _camera.camera.zoom,
+      zoom: _zoomNow(),
       region: r.id,
       savedAt: DateTime.now(),
     );
     setState(() => _places = [..._places, p]);
     store.save(_places);
+  }
+
+  double _zoomNow() {
+    try {
+      return _camera.camera.zoom;
+    } catch (_) {
+      return 15;
+    }
   }
 
   void _removePlace(MyPlace p) {
@@ -93,8 +109,12 @@ class _MapsScreenState extends State<MapsScreen> {
 
   void _goToPlace(MyPlace p) {
     if (p.region == _region?.id && _region?.mapPath != null) {
-      _camera.move(LatLng(p.lat, p.lng), p.zoom);
-      return;
+      try {
+        _camera.move(LatLng(p.lat, p.lng), p.zoom);
+        return;
+      } catch (_) {
+        // Карта ще не намалювалась: перейдемо, щойно відкриється.
+      }
     }
     final r = _regions
         .where((x) => x.id == p.region && x.mapPath != null)
@@ -105,6 +125,7 @@ class _MapsScreenState extends State<MapsScreen> {
     }
     setState(() {
       _goto = p;
+      _cameraKey = null;
       _select(r);
     });
   }
@@ -250,16 +271,34 @@ class _MapsScreenState extends State<MapsScreen> {
     if (go != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _goto = null);
     }
+    final key = '${r.id}-$dark';
+    if (_cameraKey != key) {
+      // Змінилась лише тема: лишаємо видиме місце, а не масштаб області.
+      final sameRegion = _cameraKey?.startsWith('${r.id}-') ?? false;
+      _keepView = null;
+      if (sameRegion) {
+        try {
+          final c = _camera.camera;
+          _keepView = (c.center, c.zoom);
+        } catch (_) {}
+      }
+      final old = _camera;
+      // Стара карта зникне в цьому ж кадрі; контролер прибираємо після.
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+      _camera = MapController();
+      _cameraKey = key;
+    }
+    final keep = go == null ? _keepView : null;
     final brand = BrandColors.of(context);
     final mine = [
       for (final p in _places)
         if (p.region == r.id) p,
     ];
     return FlutterMap(
-      key: ValueKey('${r.id}-$dark'),
+      key: ValueKey(key),
       mapController: _camera,
       options: MapOptions(
-        initialCameraFit: go != null
+        initialCameraFit: go != null || keep != null
             ? null
             : CameraFit.bounds(
                 bounds: bounds,
@@ -267,8 +306,8 @@ class _MapsScreenState extends State<MapsScreen> {
               ),
         initialCenter: go != null
             ? LatLng(go.lat, go.lng)
-            : const LatLng(50.5, 30.5),
-        initialZoom: go?.zoom ?? 13,
+            : keep?.$1 ?? bounds.center,
+        initialZoom: go?.zoom ?? keep?.$2 ?? 13,
         // Довгий дотик на телефоні, права кнопка миші на ПК: своє місце.
         onLongPress: _store == null ? null : (_, at) => _addPlace(at),
         onSecondaryTap: _store == null ? null : (_, at) => _addPlace(at),

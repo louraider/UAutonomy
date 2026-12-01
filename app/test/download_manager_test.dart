@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -231,5 +232,42 @@ void main() {
     await tick();
     expect(m2.queue, isEmpty, reason: 'встановлене з флешки пропущено');
     expect(DownloadPrefs(dir.path).queue, isEmpty);
+  });
+
+  test('«Продовжити», поки каталог ще відкривається, чекає на нього', () async {
+    final dir = await Directory.systemTemp.createTemp('uaut-q-loading');
+    addTearDown(() => dir.delete(recursive: true));
+    DownloadPrefs(dir.path).saveQueue(['map-kyiv'], paused: true);
+    final b = FakeBackend(catalog)..catalogGate = Completer<void>();
+    final m = DownloadManager(b)..attachPrefs(DownloadPrefs(dir.path));
+    final loading = m.ensureCatalog();
+    final resumed = m.resume();
+    b.catalogGate!.complete();
+    await loading;
+    await resumed;
+    await tick();
+    expect(b.started, ['map-kyiv']);
+  });
+
+  test('пакета немає в цьому каталозі: не зникає мовчки', () async {
+    final b = FakeBackend(catalog);
+    final m = DownloadManager(b);
+    await m.ensureCatalog();
+    m.addToQueue(['map-kyiv']);
+    m.pause();
+    await tick();
+    await tick();
+    b.catalog = [catalog.first];
+    await m.loadCatalog('http://192.168.1.5:8642');
+    await m.resume();
+    await tick();
+    expect(m.queue, ['map-kyiv']);
+    expect(m.paused, isTrue);
+    expect(m.error, contains('немає в цьому каталозі'));
+    // Прибрати з черги можна й призупинений пакет.
+    m.remove('map-kyiv');
+    expect(m.queue, isEmpty);
+    expect(m.current, isNull);
+    expect(m.stateOf('map-kyiv'), isNot(PackState.paused));
   });
 }

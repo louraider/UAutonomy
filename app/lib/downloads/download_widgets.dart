@@ -365,6 +365,13 @@ class DownloadQueueCard extends StatelessWidget {
                       ],
                     ),
                     action,
+                    // Передумали щодо великого файла: без цього призупинений
+                    // пакет повертався б після кожного перезапуску.
+                    if (paused)
+                      TextButton(
+                        onPressed: () => m.remove(id),
+                        child: const Text('Прибрати з черги'),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -374,13 +381,16 @@ class DownloadQueueCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(status, style: t.bodySmall),
                 const SizedBox(height: 4),
-                Text(
-                  [
-                    if (rest > 0) 'Далі в черзі: $rest',
-                    'лишилося завантажити ${formatBytes(m.queuedBytes)}',
-                  ].join(' · '),
-                  style: t.bodySmall,
-                ),
+                // До відкриття каталогу розмірів ще немає: не пишемо «0 Б».
+                if (rest > 0 || m.catalogStatus == CatalogStatus.ready)
+                  Text(
+                    [
+                      if (rest > 0) 'Далі в черзі: $rest',
+                      if (m.catalogStatus == CatalogStatus.ready)
+                        'лишилося завантажити ${formatBytes(m.queuedBytes)}',
+                    ].join(' · '),
+                    style: t.bodySmall,
+                  ),
                 if (m.error != null) ...[
                   const SizedBox(height: 8),
                   Text(m.error!, style: TextStyle(color: scheme.error)),

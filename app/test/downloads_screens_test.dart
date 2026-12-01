@@ -323,6 +323,12 @@ void main() {
     expect(m.queue, ['map-lvivska', 'map-kyiv']);
     expect(m.paused, isTrue);
     expect(b.started, ['map-lvivska']);
+    // Передумали: призупинений пакет можна прибрати з черги.
+    await tester.ensureVisible(find.text('Прибрати з черги'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Прибрати з черги'));
+    await tester.pump();
+    expect(m.queue, ['map-kyiv']);
   });
 
   testWidgets('Черга: прогрес, пауза, помилка без мережі', (tester) async {
