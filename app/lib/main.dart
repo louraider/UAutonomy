@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/distribution.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/screens/chat_screen.dart';
@@ -109,6 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _downloads.onInstalled = () => libraryVersion.value++;
+    appTabRequest.addListener(_onTabRequest);
     final p = _prefs;
     if (p != null) _downloads.attachPrefs(p);
     // Перший запуск: одразу пропонуємо вибрати область і завантажити карту,
@@ -149,6 +151,19 @@ class _HomeScreenState extends State<HomeScreen> {
         if (mounted && u != null) setState(() => _update = u);
       });
     }
+  }
+
+  void _onTabRequest() {
+    final t = appTabRequest.value;
+    if (t == null) return;
+    appTabRequest.value = null;
+    if (mounted) _goTo(t);
+  }
+
+  @override
+  void dispose() {
+    appTabRequest.removeListener(_onTabRequest);
+    super.dispose();
   }
 
   Future<void> _showWelcome() async {

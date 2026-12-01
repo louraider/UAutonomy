@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/src/rust/api/packs.dart' show PackView, ProgressView;
@@ -265,13 +266,21 @@ class CatalogProblem extends StatelessWidget {
           '(«Пакети» → «З флешки чи файлу»).',
         ),
         const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: () => manager.loadCatalog(),
-            icon: const Icon(Icons.refresh),
-            label: const Text('Спробувати ще раз'),
-          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => manager.loadCatalog(),
+              icon: const Icon(Icons.refresh),
+              label: const Text('Спробувати ще раз'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => openReceiveFromOther(context),
+              icon: const Icon(Icons.devices),
+              label: const Text('Отримати з іншого пристрою'),
+            ),
+          ],
         ),
       ],
     );

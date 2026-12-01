@@ -4,8 +4,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/distribution.dart';
+import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/screens/common.dart';
+import 'package:uautonomy/screens/receive_panel.dart';
 import 'package:uautonomy/share/windows_firewall.dart';
 import 'package:uautonomy/src/rust/api/share.dart';
 import 'package:uautonomy/stats/stats.dart';
@@ -28,10 +31,28 @@ class _ShareScreenState extends State<ShareScreen> {
   FirewallStatus? _firewall;
   bool _fixing = false;
 
+  /// Вкладка «Отримати з іншого» замість «Поділитися».
+  bool _receive = shareReceiveRequest.value;
+
+  void _onReceiveRequest() {
+    if (shareReceiveRequest.value) {
+      setState(() => _receive = true);
+      shareReceiveRequest.value = false;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    shareReceiveRequest.value = false;
+    shareReceiveRequest.addListener(_onReceiveRequest);
     if (_info.running) _checkFirewall();
+  }
+
+  @override
+  void dispose() {
+    shareReceiveRequest.removeListener(_onReceiveRequest);
+    super.dispose();
   }
 
   Future<void> _checkFirewall() async {
@@ -217,76 +238,107 @@ class _ShareScreenState extends State<ShareScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text('Обмін', style: t.headlineMedium),
-          const SizedBox(height: 4),
-          Text(
-            running ? 'Обмін увімкнено' : 'Поділитися без інтернету',
-            style: t.titleMedium,
-          ),
           const SizedBox(height: 12),
-          if (running && _firewall != null) ...[
-            _firewallNote(context),
+          // Два зрозумілі входи замість інструкції внизу іншої вкладки.
+          // Wrap, а не SegmentedButton: на вузькому телефоні два довгі
+          // підписи стають один під одним, а не обрізаються.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ChoiceChip(
+                avatar: const Icon(Icons.wifi_tethering),
+                label: const Text('Поділитися з цього пристрою'),
+                selected: !_receive,
+                showCheckmark: false,
+                onSelected: (_) => setState(() => _receive = false),
+              ),
+              ChoiceChip(
+                avatar: const Icon(Icons.download_for_offline_outlined),
+                label: const Text('Отримати з іншого'),
+                selected: _receive,
+                showCheckmark: false,
+                onSelected: (_) => setState(() => _receive = true),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (_receive)
+            ReceivePanel(
+              manager: DownloadManager.instance,
+              onOpenPacks: () => appTabRequest.value = AppTab.packs,
+            )
+          else ...[
+            Text(
+              running ? 'Обмін увімкнено' : 'Поділитися без інтернету',
+              style: t.titleMedium,
+            ),
             const SizedBox(height: 12),
-          ],
-          if (running && url == null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 12),
-              child: Text(
-                'Обмін увімкнено, але пристрій не підключений до жодної мережі. '
-                'Увімкніть точку доступу, Wi-Fi чи кабель.',
-              ),
-            ),
-          if (url != null) ...[
-            Center(
-              child: Container(
-                color: Colors.white,
-                padding: const EdgeInsets.all(12),
-                child: QrImageView(data: url, size: 240),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(child: SelectableText(url, style: t.titleMedium)),
-                IconButton(
-                  tooltip: 'Копіювати адресу',
-                  icon: const Icon(Icons.copy),
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: url));
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Адресу скопійовано')),
-                      );
-                    }
-                  },
+            if (running && _firewall != null) ...[
+              _firewallNote(context),
+              const SizedBox(height: 12),
+            ],
+            if (running && url == null)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Обмін увімкнено, але пристрій не підключений до жодної мережі. '
+                  'Увімкніть точку доступу, Wi-Fi чи кабель.',
                 ),
-              ],
-            ),
-            for (final other in _info.urls.skip(1))
-              Center(child: SelectableText(other, style: t.bodySmall)),
-            const SizedBox(height: 16),
-          ],
-          if (!running) ...[Text(_howTo), const SizedBox(height: 16)],
-          _toggleButton(),
-          if (running) ...[
-            const SizedBox(height: 8),
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              shape: const Border(),
-              title: const Text('Телефон не відкриває сторінку?'),
-              childrenPadding: const EdgeInsets.only(bottom: 8),
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(_howTo),
-                const SizedBox(height: 8),
-                const Text(
-                  'Якщо QR-код не відкривається, спробуйте іншу адресу зі списку. Найімовірніше '
-                  'спрацює перша, віртуальні адаптери (WSL, VPN) стоять у кінці.\n'
-                  'На іншому пристрої з «Автономією» відкрийте вкладку «Пакети», вставте цю адресу '
-                  'в поле «Адреса каталогу або іншого пристрою», натисніть стрілку і завантажте потрібне.',
+              ),
+            if (url != null) ...[
+              Center(
+                child: Container(
+                  color: Colors.white,
+                  padding: const EdgeInsets.all(12),
+                  child: QrImageView(data: url, size: 240),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(child: SelectableText(url, style: t.titleMedium)),
+                  IconButton(
+                    tooltip: 'Копіювати адресу',
+                    icon: const Icon(Icons.copy),
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: url));
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Адресу скопійовано')),
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+              for (final other in _info.urls.skip(1))
+                Center(child: SelectableText(other, style: t.bodySmall)),
+              const SizedBox(height: 16),
+            ],
+            if (!running) ...[Text(_howTo), const SizedBox(height: 16)],
+            _toggleButton(),
+            if (running) ...[
+              const SizedBox(height: 8),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                shape: const Border(),
+                title: const Text('Телефон не відкриває сторінку?'),
+                childrenPadding: const EdgeInsets.only(bottom: 8),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_howTo),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Якщо QR-код не відкривається, спробуйте іншу адресу зі списку. Найімовірніше '
+                    'спрацює перша, віртуальні адаптери (WSL, VPN) стоять у кінці.\n'
+                    'На іншому пристрої з «Автономією» відкрийте «Обмін» → «Отримати з іншого», '
+                    'введіть цю адресу і виберіть потрібне.',
+                  ),
+                ],
+              ),
+            ],
           ],
         ],
       ),

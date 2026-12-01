@@ -7,9 +7,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
 import 'package:uautonomy/screens/common.dart';
+import 'package:uautonomy/screens/receive_panel.dart';
 import 'package:uautonomy/screens/welcome_screen.dart';
 import 'package:uautonomy/theme.dart';
 
@@ -378,5 +380,44 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('Знайдіть свою область'), findsOneWidget);
+  });
+
+  testWidgets('Помилка каталогу веде до «Отримати з іншого»', (tester) async {
+    final b = FakeBackend(sampleCatalog)
+      ..catalogError = 'AnyhowException(dns error: failed to lookup address)';
+    final m = DownloadManager(b);
+    await _pump(tester, Scaffold(body: CatalogProblem(manager: m)));
+    await m.ensureCatalog();
+    await tester.pump();
+    await tester.tap(find.text('Отримати з іншого пристрою'));
+    await tester.pump();
+    expect(appTabRequest.value, AppTab.share);
+    expect(shareReceiveRequest.value, isTrue);
+    appTabRequest.value = null;
+    shareReceiveRequest.value = false;
+  });
+
+  testWidgets('Отримати з іншого: адреса без http:// відкриває каталог', (
+    tester,
+  ) async {
+    final b = FakeBackend(sampleCatalog);
+    final m = DownloadManager(b);
+    var opened = 0;
+    await _pump(
+      tester,
+      Scaffold(
+        body: ListView(
+          children: [ReceivePanel(manager: m, onOpenPacks: () => opened++)],
+        ),
+      ),
+    );
+    await _save(tester, 'receive');
+    await tester.enterText(find.byType(TextField), '192.168.43.1:8642');
+    await tester.tap(find.text('Відкрити каталог пристрою'));
+    await tester.pump();
+    await tester.pump();
+    expect(m.catalogUrl, 'http://192.168.43.1:8642');
+    expect(m.catalogStatus, CatalogStatus.ready);
+    expect(opened, 1);
   });
 }

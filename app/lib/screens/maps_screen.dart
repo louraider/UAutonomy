@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -116,6 +117,10 @@ class _MapsScreenState extends State<MapsScreen> {
             TextButton(
               onPressed: widget.onOpenPacks,
               child: const Text('Інші області й усе рекомендоване в «Пакетах»'),
+            ),
+            TextButton(
+              onPressed: () => openReceiveFromOther(context),
+              child: const Text('Немає інтернету? Отримати з іншого пристрою'),
             ),
           ],
         ),
