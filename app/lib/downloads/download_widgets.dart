@@ -459,7 +459,12 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
     }
     final free = m.freeDisk;
     final tooBig = free != null && free > 0 && total + 200e6 > free;
-    final allDone = set.isNotEmpty && todo.isEmpty && region != null;
+    // «Усе вже є» лише тоді, коли справді встановлено кожен пакет набору.
+    // Раніше порожній список через зняті галочки теж давав цей напис.
+    final allDone =
+        set.isNotEmpty &&
+        region != null &&
+        set.every((p) => m.stateOf(p.id) == PackState.installed);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -528,6 +533,11 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text('Спершу виберіть область, щоб додати її карту.'),
+            )
+          else if (todo.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text('Нічого не вибрано'),
             ),
           if (tooBig)
             Padding(
@@ -548,8 +558,8 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
             icon: const Icon(Icons.download),
             label: Text(
               todo.isEmpty
-                  ? 'Завантажити все'
-                  : 'Завантажити все · ${formatBytes(total)}',
+                  ? 'Завантажити вибране'
+                  : 'Завантажити вибране · ${formatBytes(total)}',
             ),
           ),
           if (total > 1e9)

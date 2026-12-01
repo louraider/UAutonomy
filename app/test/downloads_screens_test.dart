@@ -90,6 +90,12 @@ void main() {
         onDone: (s) => started = s,
       ),
     );
+    // Першою дією — довідка, набір пакетів чекає на окреме рішення.
+    expect(find.widgetWithText(FilledButton, 'Відкрити довідку'), findsOneWidget);
+    expect(find.textContaining('Вікіпедія: медицина'), findsNothing);
+    await _save(tester, 'welcome-0');
+    await tester.tap(find.text('Підготувати до роботи без інтернету'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Вікіпедія: медицина'), findsOneWidget);
     expect(find.textContaining('Gemma 4 E2B'), findsOneWidget);
     expect(find.textContaining('Спершу виберіть область'), findsOneWidget);
@@ -106,7 +112,7 @@ void main() {
       reason: 'Київ разом з областю',
     );
     // 108 + 21 + 423 МБ + 3,1 ГБ
-    expect(find.text('Завантажити все · 3.7 ГБ'), findsOneWidget);
+    expect(find.text('Завантажити вибране · 3.7 ГБ'), findsOneWidget);
     await _save(tester, 'welcome-2-region');
 
     // Без моделі ШІ.
@@ -121,14 +127,76 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(gemma);
     await tester.pump();
-    expect(find.text('Завантажити все · 552 МБ'), findsOneWidget);
+    expect(find.text('Завантажити вибране · 552 МБ'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Завантажити все · 552 МБ'));
-    await tester.tap(find.text('Завантажити все · 552 МБ'));
+    await tester.ensureVisible(find.text('Завантажити вибране · 552 МБ'));
+    await tester.tap(find.text('Завантажити вибране · 552 МБ'));
     await tester.pump();
     expect(started, isTrue);
     expect(m.queue, ['map-kyivska', 'map-kyiv', recommendedEncyclopediaId]);
     expect(b.started, ['map-kyivska']);
+  });
+
+  testWidgets('Привітання: «Відкрити довідку» закриває екран без завантажень', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-welcome-lib');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final b = FakeBackend(sampleCatalog)
+      ..catalogError = 'AnyhowException(dns error: failed to lookup address)';
+    final m = DownloadManager(b);
+    bool? started;
+    await _pump(
+      tester,
+      WelcomeScreen(
+        manager: m,
+        prefs: DownloadPrefs(dir.path),
+        onDone: (s) => started = s,
+      ),
+    );
+    // Навіть без інтернету кнопка на місці.
+    await tester.tap(find.text('Відкрити довідку'));
+    await tester.pump();
+    expect(started, isFalse);
+    expect(m.queue, isEmpty);
+  });
+
+  testWidgets('Набір: усе зняли — «Нічого не вибрано», а не «усе є»', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-none');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final b = FakeBackend(sampleCatalog)..modelDefault = false;
+    final m = DownloadManager(b);
+    final prefs = DownloadPrefs(dir.path)..region = 'kyivska';
+    await _pump(
+      tester,
+      Scaffold(
+        body: ListView(
+          children: [RecommendedSetCard(manager: m, prefs: prefs)],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final title in ['Карта: Київська', 'Карта: Київ', 'Вікіпедія: медицина']) {
+      final box = find.descendant(
+        of: find.widgetWithText(CheckboxListTile, title),
+        matching: find.byType(Checkbox),
+      );
+      await tester.ensureVisible(box);
+      await tester.pumpAndSettle();
+      await tester.tap(box);
+      await tester.pump();
+    }
+    expect(find.textContaining('Усе рекомендоване'), findsNothing);
+    expect(find.text('Нічого не вибрано'), findsOneWidget);
+    final btn = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text('Завантажити вибране'),
+        matching: find.bySubtype<ButtonStyleButton>(),
+      ),
+    );
+    expect(btn.onPressed, isNull);
   });
 
   testWidgets('Слабкий телефон: модель у наборі, але не позначена', (
@@ -150,7 +218,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Gemma 4 E2B'), findsOneWidget);
     // Без моделі: 108 + 21 + 423 МБ.
-    expect(find.text('Завантажити все · 552 МБ'), findsOneWidget);
+    expect(find.text('Завантажити вибране · 552 МБ'), findsOneWidget);
     final gemma = find.descendant(
       of: find.widgetWithText(
         CheckboxListTile,
@@ -162,7 +230,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(gemma);
     await tester.pump();
-    expect(find.text('Завантажити все · 3.7 ГБ'), findsOneWidget);
+    expect(find.text('Завантажити вибране · 3.7 ГБ'), findsOneWidget);
   });
 
   testWidgets('Черга: прогрес, пауза, помилка без мережі', (tester) async {

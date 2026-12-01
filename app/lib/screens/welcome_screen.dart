@@ -6,9 +6,11 @@ import 'package:uautonomy/downloads/download_widgets.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/widgets/brand.dart';
 
-/// Перший запуск: пояснюємо, що треба завантажити, і даємо одну кнопку.
-/// Раніше людина бачила порожню карту й не розуміла, звідки її взяти.
-class WelcomeScreen extends StatelessWidget {
+/// Перший запуск. Термінові картки вже на пристрої, тож першою дією
+/// пропонуємо відкрити довідку. Завантаження карти, енциклопедії й моделі
+/// — друга дія: раніше людина бачила список на 3,7 ГБ і думала, що без
+/// нього застосунок не працює.
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({
     super.key,
     required this.manager,
@@ -23,40 +25,71 @@ class WelcomeScreen extends StatelessWidget {
   final void Function(bool started) onDone;
 
   @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  bool _prepare = false;
+
+  @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final device = Platform.isAndroid || Platform.isIOS
+        ? 'телефоні'
+        : 'комп’ютері';
     return Scaffold(
       body: SafeArea(
         child: ContentWidth(
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const TabHeader(title: 'Вітаємо в «Автономії»'),
+              const TabHeader(title: 'Вітаємо в «Автономії»', showMark: true),
               Text(
-                'Термінові картки (кровотеча, опіки, укриття) вже на '
-                '${Platform.isAndroid || Platform.isIOS ? 'телефоні' : 'комп’ютері'} '
-                'й працюють без інтернету.',
+                'Термінові картки вже на $device: кровотеча, опіки, '
+                'тривога, укриття, міни. Вони працюють без інтернету.',
                 style: t.bodyLarge,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                onPressed: () => widget.onDone(false),
+                icon: const Icon(Icons.menu_book),
+                label: const Text('Відкрити довідку'),
+              ),
+              const SizedBox(height: 12),
+              if (!_prepare)
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: () => setState(() => _prepare = true),
+                  icon: const Icon(Icons.download),
+                  label: const Text('Підготувати до роботи без інтернету'),
+                )
+              else ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Карту області, медичну енциклопедію й помічника ШІ '
+                  'краще завантажити зараз, поки є зв’язок.',
+                  style: t.bodyLarge,
+                ),
+                const SizedBox(height: 16),
+                RecommendedSetCard(
+                  manager: widget.manager,
+                  prefs: widget.prefs,
+                  elevated: false,
+                  onStarted: () => widget.onDone(true),
+                ),
+              ],
+              const SizedBox(height: 16),
               Text(
-                'Щоб мати ще й карту, медичну енциклопедію і помічника ШІ, '
-                'завантажте їх зараз, поки є зв’язок. Потім усе працюватиме офлайн.',
-                style: t.bodyLarge,
+                'Усе це можна завантажити й пізніше, на вкладці «Пакети».',
+                style: t.bodySmall,
+                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
-              RecommendedSetCard(
-                manager: manager,
-                prefs: prefs,
-                elevated: false,
-                onStarted: () => onDone(true),
-              ),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: () => onDone(false),
-                child: const Text('Пізніше (усе є на вкладці «Пакети»)'),
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Text(
                 emergencyNote,
                 style: t.bodySmall,
