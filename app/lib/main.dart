@@ -18,6 +18,7 @@ import 'package:uautonomy/src/rust/frb_generated.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/update/update_check.dart';
+import 'package:uautonomy/widgets/adaptive_nav.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -190,7 +191,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _scaffold(List<Widget> pages) {
-    return Scaffold(
+    return AdaptiveNav(
+      selected: _tab,
+      onSelect: _goTo,
+      onSettings: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -232,36 +238,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: _goTo,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Довідка',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.forum_outlined),
-            selectedIcon: Icon(Icons.forum),
-            label: 'Помічник',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
-            label: 'Карти',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.download_outlined),
-            selectedIcon: Icon(Icons.download),
-            label: 'Пакети',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.wifi_tethering),
-            label: 'Обмін',
-          ),
-        ],
       ),
     );
   }

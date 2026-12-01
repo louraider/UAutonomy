@@ -107,7 +107,13 @@ Future<void> _save(WidgetTester tester, String name, {double ratio = 3}) async {
 
 Future<void> _tapTab(WidgetTester tester, String label) async {
   await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
+    find.descendant(
+      // На ПК вкладки в бічній панелі, на телефоні внизу.
+      of: find.byWidgetPredicate(
+        (w) => w is NavigationBar || w is NavigationRail,
+      ),
+      matching: find.text(label),
+    ),
   );
   await _settle(tester);
 }
