@@ -328,11 +328,17 @@ ThemeData buildTheme(Brightness brightness) {
       selectedIconTheme: IconThemeData(color: b.blue),
       unselectedIconTheme: IconThemeData(color: b.muted),
       selectedLabelTextStyle: TextStyle(
+        fontFamily: textFont,
         color: b.ink,
         fontWeight: FontWeight.w700,
-        fontSize: 13,
+        fontSize: 14,
       ),
-      unselectedLabelTextStyle: TextStyle(color: b.muted, fontSize: 13),
+      unselectedLabelTextStyle: TextStyle(
+        fontFamily: textFont,
+        color: b.muted,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,

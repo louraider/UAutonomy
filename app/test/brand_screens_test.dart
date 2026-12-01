@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/library_screen.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/widgets/adaptive_nav.dart';
 import 'package:uautonomy/widgets/brand.dart';
 
 /// Вигляд головних екранів у світлій і темній темі на телефоні й на
@@ -128,37 +129,15 @@ void main() {
       testWidgets('Довідка: $label', (tester) async {
         await _shot(
           tester,
-          Scaffold(
+          AdaptiveNav(
+            selected: 0,
+            onSelect: (_) {},
+            onSettings: () {},
             body: SafeArea(
               child: LibraryScreen(
                 version: ValueNotifier(0),
                 loadCategories: _sample,
               ),
-            ),
-            bottomNavigationBar: NavigationBar(
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.menu_book_outlined),
-                  selectedIcon: Icon(Icons.menu_book),
-                  label: 'Довідка',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.forum_outlined),
-                  label: 'Помічник',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.map_outlined),
-                  label: 'Карти',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.download_outlined),
-                  label: 'Пакети',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.wifi_tethering),
-                  label: 'Обмін',
-                ),
-              ],
             ),
           ),
           'library',
@@ -235,5 +214,55 @@ void main() {
     );
     expect(find.text('Прочитати оригінал'), findsNothing);
     expect(find.text('Не перевірено лікарем'), findsOneWidget);
+  });
+
+  testWidgets('Широке вікно: список ліворуч, картка праворуч', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(
+          body: LibraryScreen(
+            version: ValueNotifier(0),
+            loadCategories: _sample,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Виберіть тему ліворуч'), findsOneWidget);
+    await tester.tap(find.text('Мінна безпека'));
+    await tester.pumpAndSettle();
+    // Розділ відкрився в лівій колонці, а не новим екраном.
+    expect(find.byType(CategoryScreen), findsNothing);
+    await tester.tap(find.text('Сильна кровотеча з рани на руці чи нозі'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CardScreen), findsOneWidget);
+    expect(find.text(_card.summary!), findsWidgets);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    expect(nav.canPop(), isFalse);
+    // Назад до всіх тем.
+    await tester.tap(find.byTooltip('Усі теми'));
+    await tester.pumpAndSettle();
+    expect(find.text('Блекаут, вода, тепло'), findsOneWidget);
+  });
+
+  testWidgets('Телефон: розділ відкривається окремим екраном', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(
+          body: LibraryScreen(
+            version: ValueNotifier(0),
+            loadCategories: _sample,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Мінна безпека'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CategoryScreen), findsOneWidget);
   });
 }

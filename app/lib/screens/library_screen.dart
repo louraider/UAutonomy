@@ -7,6 +7,7 @@ import 'package:uautonomy/screens/settings_screen.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/widgets/adaptive_nav.dart' show railFrom;
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/markdown_view.dart';
 
@@ -73,26 +74,117 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void _open(HitView h) {
     if (h.kind == 'card') {
       final c = card(id: h.key.substring('card:'.length));
-      if (c != null) openCard(context, c);
+      if (c != null) _openCard(c);
+    } else {
+      _openDoc(h.key);
+    }
+  }
+
+  /// Від цієї ширини довідки список і картка стоять поруч.
+  static const _splitFrom = 960.0;
+
+  bool _split = false;
+  CategoryView? _category;
+  CardView? _card;
+  String? _doc;
+
+  void _openCategory(CategoryView c) {
+    track('category_open', {'category': c.slug});
+    if (_split) {
+      setState(() => _category = c);
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => CategoryScreen(category: c)),
+      );
+    }
+  }
+
+  void _openCard(CardView c) {
+    if (_split) {
+      track('card_open', {'card': c.id, 'category': c.category});
+      setState(() {
+        _card = c;
+        _doc = null;
+      });
+    } else {
+      openCard(context, c);
+    }
+  }
+
+  void _openDoc(String key) {
+    if (_split) {
+      setState(() {
+        _doc = key;
+        _card = null;
+      });
     } else {
       Navigator.of(
         context,
-      ).push(MaterialPageRoute<void>(builder: (_) => DocScreen(docKey: h.key)));
+      ).push(MaterialPageRoute<void>(builder: (_) => DocScreen(docKey: key)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        _split = box.maxWidth >= _splitFrom;
+        if (!_split) return ContentWidth(child: _list(context));
+        final b = BrandColors.of(context);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: 380, child: _list(context)),
+            VerticalDivider(width: 1, thickness: 1, color: b.line),
+            Expanded(child: _detail(context)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _detail(BuildContext context) {
+    final c = _card;
+    if (c != null) {
+      return CardScreen(key: ValueKey(c.id), card: c, standalone: false);
+    }
+    final d = _doc;
+    if (d != null) return DocScreen(key: ValueKey(d), docKey: d);
+    final t = Theme.of(context).textTheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const BrandMark(size: 64),
+            const SizedBox(height: 16),
+            Text('Виберіть тему ліворуч', style: t.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              'Картка відкриється тут, а список лишиться на місці.',
+              style: t.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _list(BuildContext context) {
     final searching = _query.text.trim().isNotEmpty;
     final b = BrandColors.of(context);
-    return ContentWidth(
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: TabHeader(
-              title: 'Довідка',
-              showMark: true,
-              trailing: [
+    final category = _split ? _category : null;
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: TabHeader(
+            title: 'Довідка',
+            showMark: !_split,
+            trailing: [
+              // На ПК налаштування в бічній панелі навігації.
+              if (MediaQuery.sizeOf(context).width < railFrom)
                 IconButton(
                   icon: const Icon(Icons.settings_outlined),
                   tooltip: 'Налаштування і відгук',
@@ -102,95 +194,141 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ),
                   ),
                 ),
-              ],
-            ),
+            ],
           ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-            sliver: SliverList.list(
-              children: [
-                SearchBar(
-                  controller: _query,
-                  hintText: 'Пошук: кровотеча, вода, укриття…',
-                  leading: Icon(Icons.search, color: b.muted),
-                  onChanged: _search,
-                  trailing: [
-                    if (searching)
-                      IconButton(
-                        icon: const Icon(Icons.clear),
-                        tooltip: 'Очистити',
-                        onPressed: () {
-                          _query.clear();
-                          _search('');
-                        },
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                const SosBar(),
-                const SizedBox(height: 20),
-              ],
-            ),
-          ),
-          if (searching)
-            _hits.isEmpty
-                ? const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: Text('Нічого не знайдено')),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+          sliver: SliverList.list(
+            children: [
+              SearchBar(
+                controller: _query,
+                hintText: 'Пошук: кровотеча, вода, укриття…',
+                leading: Icon(Icons.search, color: b.muted),
+                onChanged: _search,
+                trailing: [
+                  if (searching)
+                    IconButton(
+                      icon: const Icon(Icons.clear),
+                      tooltip: 'Очистити',
+                      onPressed: () {
+                        _query.clear();
+                        _search('');
+                      },
                     ),
-                  )
-                : SliverList.list(
-                    children: [
-                      const _SectionLabel('Знайдено'),
-                      Card(
-                        child: Column(
-                          children: [
-                            for (final (i, h) in _hits.indexed) ...[
-                              if (i > 0) const Divider(indent: 56),
-                              ListTile(
-                                leading: Icon(switch (h.kind) {
-                                  'card' => Icons.bolt,
-                                  'article' => Icons.article_outlined,
-                                  _ => Icons.local_library_outlined,
-                                }),
-                                title: Text(h.title),
-                                subtitle: Text(
-                                  [
-                                    if (h.snippet.isNotEmpty) h.snippet,
-                                    h.source,
-                                  ].join('\n'),
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                onTap: () => _open(h),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const SosBar(),
+              const SizedBox(height: 20),
+            ],
+          ),
+        ),
+        if (searching)
+          _hits.isEmpty
+              ? const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: Text('Нічого не знайдено')),
+                  ),
+                )
+              : SliverList.list(
+                  children: [
+                    const _SectionLabel('Знайдено'),
+                    Card(
+                      child: Column(
+                        children: [
+                          for (final (i, h) in _hits.indexed) ...[
+                            if (i > 0) const Divider(indent: 56),
+                            ListTile(
+                              leading: Icon(switch (h.kind) {
+                                'card' => Icons.bolt,
+                                'article' => Icons.article_outlined,
+                                _ => Icons.local_library_outlined,
+                              }),
+                              title: Text(h.title),
+                              subtitle: Text(
+                                [
+                                  if (h.snippet.isNotEmpty) h.snippet,
+                                  h.source,
+                                ].join('\n'),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ],
+                              onTap: () => _open(h),
+                            ),
                           ],
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 16),
-                    ],
-                  )
-          else ...[
-            const SliverToBoxAdapter(child: _SectionLabel('Що робити зараз')),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 200,
-                  mainAxisExtent: 136,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                ),
-                itemCount: _categories.length,
-                itemBuilder: (context, i) =>
-                    _CategoryTile(category: _categories[i]),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                )
+        else if (category != null) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 16, 4),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Усі теми',
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => setState(() => _category = null),
+                  ),
+                  Expanded(
+                    child: Text(
+                      category.title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
+          SliverToBoxAdapter(
+            child: Card(
+              child: Column(
+                children: [
+                  for (final (i, c) in category.cards.indexed) ...[
+                    if (i > 0) const Divider(indent: 16),
+                    ListTile(
+                      selected: c.id == _card?.id,
+                      title: Text(c.title),
+                      subtitle: c.summary == null
+                          ? null
+                          : Text(
+                              c.summary!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                      onTap: () => _openCard(c),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        ] else ...[
+          const SliverToBoxAdapter(child: _SectionLabel('Що робити зараз')),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            sliver: SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 200,
+                mainAxisExtent: 136,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+              ),
+              itemCount: _categories.length,
+              itemBuilder: (context, i) => _CategoryTile(
+                category: _categories[i],
+                onTap: () => _openCategory(_categories[i]),
+              ),
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -227,9 +365,10 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({required this.category});
+  const _CategoryTile({required this.category, required this.onTap});
 
   final CategoryView category;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -243,14 +382,7 @@ class _CategoryTile extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          track('category_open', {'category': category.slug});
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => CategoryScreen(category: category),
-            ),
-          );
-        },
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -338,9 +470,12 @@ void openCard(BuildContext context, CardView c) {
 }
 
 class CardScreen extends StatefulWidget {
-  const CardScreen({super.key, required this.card});
+  const CardScreen({super.key, required this.card, this.standalone = true});
 
   final CardView card;
+
+  /// `false` — картка у правій колонці на ПК, без кнопки «Назад».
+  final bool standalone;
 
   @override
   State<CardScreen> createState() => _CardScreenState();
@@ -369,10 +504,10 @@ class _CardScreenState extends State<CardScreen> {
     final t = Theme.of(context).textTheme;
     final b = BrandColors.of(context);
     return Scaffold(
-      appBar: AppBar(),
+      appBar: widget.standalone ? AppBar() : null,
       body: ContentWidth(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+          padding: EdgeInsets.fromLTRB(16, widget.standalone ? 0 : 24, 16, 32),
           children: [
             Text(card.title, style: t.headlineSmall),
             const SizedBox(height: 12),
