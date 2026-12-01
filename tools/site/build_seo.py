@@ -117,7 +117,7 @@ def faq_html() -> str:
 def jsonld() -> str:
     org = {"@type": "Organization", "@id": f"{BASE}/#org", "name": "Автономія",
            "url": f"{BASE}/", "logo": f"{BASE}/apple-touch-icon.png",
-           "sameAs": ["https://github.com/louraider/UAutonomy"]}
+           "sameAs": ["https://github.com/louraider/UAutonomy", "https://t.me/uatonomy"]}
     data = {
         "@context": "https://schema.org",
         "@graph": [
