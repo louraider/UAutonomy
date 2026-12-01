@@ -135,11 +135,14 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       // Великий файл копіюємо одразу в теку моделей, без проміжної копії.
       final dir = '${await appDataDir()}/models';
-      final path = await localPathFor(res.single, dir);
+      final path = await moveFromPickerCache(
+        await localPathFor(res.single, dir),
+        dir,
+      );
       final m = await importModelFile(path: path);
-      // На iOS вибраний файл спершу копіюється в тимчасову теку: модель
-      // уже в теці моделей, тож гігабайтну копію прибираємо.
-      if (Platform.isIOS) await clearPickedCopies();
+      // На iOS і Android вибраний файл спершу копіюється в тимчасову теку:
+      // модель уже в теці моделей, тож гігабайтну копію прибираємо.
+      if (Platform.isIOS || Platform.isAndroid) await clearPickedCopies();
       _refresh();
       await _load(m);
     } catch (e) {

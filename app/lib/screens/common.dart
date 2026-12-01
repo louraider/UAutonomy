@@ -122,6 +122,24 @@ Future<String> localPathFor(PlatformFile f, String destDir) async {
   return out.path;
 }
 
+/// На Android file_picker уже скопіював вибраний файл у кеш застосунку
+/// (`cache/file_picker/…`), а імпорт моделі копіював його ще раз. На модель
+/// 3 ГБ треба було ще 6 ГБ вільного місця: на дешевому телефоні диск
+/// заповнювався, система чистила кеш посеред копіювання, і модель не
+/// додавалась. Тож цю копію просто переносимо в [destDir] (той самий диск).
+Future<String> moveFromPickerCache(String path, String destDir) async {
+  if (!Platform.isAndroid || !path.contains('/cache/file_picker/')) {
+    return path;
+  }
+  await Directory(destDir).create(recursive: true);
+  final dest = '$destDir/${path.split('/').last}';
+  try {
+    return (await File(path).rename(dest)).path;
+  } on FileSystemException {
+    return path;
+  }
+}
+
 /// Прибирає копії файлів, які iOS зробив для FilePicker у тимчасовій теці
 /// застосунку. Пакети й моделі важать сотні мегабайтів і гігабайти.
 Future<void> clearPickedCopies() async {
