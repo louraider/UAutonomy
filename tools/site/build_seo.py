@@ -23,6 +23,7 @@ from html.parser import HTMLParser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_cards  # noqa: E402
+import build_shelters  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
@@ -264,7 +265,11 @@ def main() -> None:
     new_index = replace_between(new_index, "jsonld", jsonld())
     card_files, card_pages = build_cards.build()
     PAGES.extend(card_pages)
+    shelter_files, shelter_pages = build_shelters.build()
+    PAGES.extend(shelter_pages)
     outputs = dict(card_files)
+    outputs.update(shelter_files)
+    card_files = {**card_files, **shelter_files}
     outputs[index_path] = new_index
     outputs[SITE / "sitemap.xml"] = sitemap()
     outputs[SITE / "llms-full.txt"] = llms_full(new_index, card_files)

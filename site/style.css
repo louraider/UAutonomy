@@ -186,6 +186,20 @@ footer a { color: var(--muted); }
   .calc-row label { grid-column: 1 / -1; }
 }
 
+/* Укриття поруч */
+.near { margin: 24px 0; }
+.near .dl { border: 0; font: inherit; font-weight: 700; cursor: pointer; min-height: 48px; padding: 12px 18px; }
+.near .dl:disabled { opacity: .6; cursor: progress; }
+.near-filter { border: 0; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.near-filter legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+.near-filter label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.near-filter input { width: 20px; height: 20px; accent-color: var(--blue); }
+.near-list { list-style: none; padding: 0 !important; display: grid; gap: 10px; }
+.near-list li { margin: 0 !important; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+.near-list p { margin: 2px 0; overflow-wrap: anywhere; }
+.near-head { font-size: 18px; }
+.near-note { color: var(--muted); font-size: 15px; }
+
 @media (max-width: 900px) {
   .hero .inner { grid-template-columns: minmax(0, 1fr); padding-block: 20px 48px; }
   .device { width: 280px; }
