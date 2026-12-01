@@ -37,14 +37,29 @@ abstract class PackBackend {
 }
 
 class RustPackBackend implements PackBackend {
-  const RustPackBackend({this.dataDir});
+  RustPackBackend({this.dataDir});
 
   /// Тека даних застосунку: ядро тримає незавершені завантаження в
   /// `downloads/<id>`. Без неї вважаємо, що збереженого немає.
   final String? dataDir;
 
+  /// Картки перебудовуються на кожен шматок завантаження, а читати теку
+  /// щоразу ні до чого: значення живе дві секунди.
+  final _savedCache = <String, (int, DateTime)>{};
+
   @override
   int savedBytes(String id) {
+    final hit = _savedCache[id];
+    final now = DateTime.now();
+    if (hit != null && now.difference(hit.$2) < const Duration(seconds: 2)) {
+      return hit.$1;
+    }
+    final n = _scanSaved(id);
+    _savedCache[id] = (n, now);
+    return n;
+  }
+
+  int _scanSaved(String id) {
     final root = dataDir;
     if (root == null ||
         id.contains('/') ||
@@ -118,7 +133,7 @@ class DownloadManager extends ChangeNotifier {
   /// Спільний менеджер застосунку (з Rust-ядром). `main` ставить свій,
   /// з текою даних, щоб рахувати вже збережене.
   static DownloadManager get instance =>
-      _instance ??= DownloadManager(const RustPackBackend());
+      _instance ??= DownloadManager(RustPackBackend());
 
   static set instance(DownloadManager m) => _instance = m;
 
@@ -307,12 +322,15 @@ class DownloadManager extends ChangeNotifier {
   /// Скільки байтів пакета вже на диску (докачка продовжиться звідти).
   int savedBytes(String id) {
     final size = pack(id)?.sizeBytes.toInt();
+    final p = progress;
     var n = 0;
-    try {
-      n = _backend.savedBytes(id);
-    } catch (_) {}
-    if (current == id && progress != null) {
-      n = n > progress!.done.toInt() ? n : progress!.done.toInt();
+    if (current == id && p != null && p.done > BigInt.zero) {
+      // Під час завантаження ядро саме каже, скільки вже є.
+      n = p.done.toInt();
+    } else {
+      try {
+        n = _backend.savedBytes(id);
+      } catch (_) {}
     }
     if (size != null && n > size) n = size;
     return n < 0 ? 0 : n;
