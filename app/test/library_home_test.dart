@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/library_screen.dart';
 import 'package:uautonomy/screens/map_night.dart';
+import 'package:uautonomy/screens/reference_search.dart';
 import 'package:uautonomy/screens/step_reader.dart';
+import 'package:uautonomy/src/rust/api/ai.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/theme_mode.dart';
@@ -192,5 +194,56 @@ void main() {
     expect(ThemePrefs(dir.path).mode, ThemeMode.system);
     ThemePrefs(dir.path).mode = ThemeMode.dark;
     expect(ThemePrefs(dir.path).mode, ThemeMode.dark);
+  });
+
+  testWidgets('Помічник без моделі: термінове — картки, решта — пошук', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      ListView(
+        children: [
+          ReferenceSearch(
+            route: (q) => q.contains('кров')
+                ? RouteView(
+                    mode: 'cards',
+                    topic: 'medical',
+                    message: 'Ось картки для цього випадку.',
+                    cards: [_bleeding],
+                  )
+                : const RouteView(mode: 'rag', message: '', cards: []),
+            searchLibrary: (q) => q == 'вода'
+                ? const [
+                    HitView(
+                      key: 'doc:water',
+                      kind: 'doc',
+                      title: 'Як знезаразити воду',
+                      snippet: 'Кип’ятіть не менше хвилини.',
+                      source: 'ДСНС',
+                      reviewed: true,
+                    ),
+                  ]
+                : const [],
+          ),
+        ],
+      ),
+    );
+    expect(find.text('Знайти в довідці'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'сильна кровотеча');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    expect(find.text('Ось картки для цього випадку.'), findsOneWidget);
+    expect(find.text('Сильна кровотеча'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'вода');
+    await tester.tap(find.byTooltip('Знайти'));
+    await tester.pump();
+    expect(find.text('Як знезаразити воду'), findsOneWidget);
+    expect(find.text('ДСНС'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'ффф');
+    await tester.tap(find.byTooltip('Знайти'));
+    await tester.pump();
+    expect(find.textContaining('«ффф» нічого не знайдено'), findsOneWidget);
   });
 }

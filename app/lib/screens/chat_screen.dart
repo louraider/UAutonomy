@@ -10,6 +10,7 @@ import 'package:uautonomy/downloads/download_widgets.dart';
 import 'package:uautonomy/legal/terms.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/screens/library_screen.dart';
+import 'package:uautonomy/screens/reference_search.dart';
 import 'package:uautonomy/src/rust/api/ai.dart';
 import 'package:uautonomy/src/rust/api/device.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
@@ -256,21 +257,34 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  /// Без моделі вкладка не порожня: пошук у довідці працює локально, а
+  /// модель для відповідей своїми словами можна додати нижче.
   Widget _noModel() {
     final rec = _rec;
+    final t = Theme.of(context).textTheme;
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       children: [
-        const Icon(Icons.memory, size: 48),
-        const SizedBox(height: 12),
         Text(
-          'Помічник працює на пристрої без інтернету, але потрібна модель ШІ.',
-          style: Theme.of(context).textTheme.titleMedium,
-          textAlign: TextAlign.center,
+          'Термінові картки й пошук працюють і без моделі ШІ.',
+          style: t.bodyMedium,
         ),
         const SizedBox(height: 12),
-        if (rec != null) Text(rec.reason, textAlign: TextAlign.center),
+        const ReferenceSearch(),
         const SizedBox(height: 24),
+        const Divider(),
+        const SizedBox(height: 8),
+        Text('Додати відповіді ШІ', style: t.titleMedium),
+        const SizedBox(height: 4),
+        const Text(
+          'Модель відповідає своїми словами з опорою на довідку. '
+          'Працює на пристрої, без інтернету.',
+        ),
+        if (rec != null) ...[
+          const SizedBox(height: 4),
+          Text(rec.reason, style: t.bodySmall),
+        ],
+        const SizedBox(height: 12),
         // Модель завантажується тут же, одним натиском, без пошуку в каталозі.
         PackDownloadPanel(
           manager: DownloadManager.instance,
@@ -278,20 +292,21 @@ class _ChatScreenState extends State<ChatScreen> {
               m.modelPack(rec?.modelId) ?? m.modelPack(m.recommendedModelId),
           label: 'модель',
         ),
-        TextButton(
-          onPressed: widget.onOpenPacks,
-          child: const Text('Інші моделі в «Пакетах»'),
-        ),
         const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: _importModel,
-          icon: const Icon(Icons.upload_file),
-          label: const Text('Вибрати файл моделі'),
-        ),
-        const SizedBox(height: 24),
-        const Text(
-          'Без моделі пошук і картки в «Довідці» працюють повністю.',
-          textAlign: TextAlign.center,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            TextButton(
+              onPressed: widget.onOpenPacks,
+              child: const Text('Інші моделі в «Пакетах»'),
+            ),
+            OutlinedButton.icon(
+              onPressed: _importModel,
+              icon: const Icon(Icons.upload_file),
+              label: const Text('Вибрати файл моделі'),
+            ),
+          ],
         ),
       ],
     );
@@ -425,7 +440,7 @@ class _AnswerTile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (answer.route != null)
-            _RoutedAnswer(route: answer.route!)
+            RoutedAnswer(route: answer.route!)
           else if (answer.error != null)
             Text(
               'Помилка: ${answer.error}',
@@ -492,51 +507,5 @@ class _AnswerTile extends StatelessWidget {
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => DocScreen(docKey: key)));
     }
-  }
-}
-
-/// Відповідь без моделі: повідомлення і картки з дослівним текстом джерела.
-class _RoutedAnswer extends StatelessWidget {
-  const _RoutedAnswer({required this.route});
-
-  final RouteView route;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: scheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(route.message, style: t.bodyLarge),
-        ),
-        for (final c in route.cards)
-          Card(
-            margin: const EdgeInsets.only(top: 8),
-            child: ListTile(
-              leading: const Icon(Icons.bolt),
-              title: Text(c.title),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (c.summary != null) Text(c.summary!),
-                  if (!c.reviewed) ...[
-                    const SizedBox(height: 4),
-                    UnreviewedBadge(who: c.reviewRequired),
-                  ],
-                ],
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => openCard(context, c),
-            ),
-          ),
-      ],
-    );
   }
 }
