@@ -43,7 +43,20 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const TabHeader(title: 'Вітаємо в «Автономії»', showMark: true),
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Вітаємо в «Автономії»',
+                        style: t.headlineMedium,
+                      ),
+                    ),
+                    const BrandMark(size: 40),
+                  ],
+                ),
+              ),
               Text(
                 'Термінові картки вже на $device: кровотеча, опіки, '
                 'тривога, укриття, міни. Вони працюють без інтернету.',
