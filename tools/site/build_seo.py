@@ -37,6 +37,7 @@ PAGES = [
     ("/code-signing", "code-signing.html"),
     ("/kalkuliator", "kalkuliator.html"),
     ("/pidtrymaty", "pidtrymaty.html"),
+    ("/pamiatka", "pamiatka.html"),
 ]
 
 # Кожна відповідь має бути зрозумілою без решти сторінки: її цитують пошук і ШІ.
