@@ -167,6 +167,25 @@ footer a { color: var(--muted); }
 .card-list span { color: var(--muted); font-size: 15.5px; }
 .related li { margin: 8px 0; }
 
+/* Калькулятор зарядної станції */
+.calc { display: grid; gap: 18px; margin: 24px 0; }
+.calc fieldset { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 14px 18px 18px; margin: 0; min-width: 0; }
+.calc legend { font-weight: 700; padding: 0 6px; }
+.calc input, .calc select { font: inherit; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 44px; min-width: 0; width: 100%; }
+.calc-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; align-items: center; }
+.calc-hint { color: var(--muted); font-size: 15px; margin: 8px 0 0; }
+.calc-head, .calc-dev { display: grid; grid-template-columns: minmax(0, 1fr) 84px 68px; gap: 8px; align-items: center; }
+.calc-head { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+.calc-dev { padding: 6px 0; border-top: 1px solid var(--line); }
+.calc-dev .dev-name { overflow-wrap: anywhere; }
+#devices + .btn { margin-top: 12px; }
+.calc-out { display: block; background: var(--blue); color: var(--on-blue); border-radius: var(--radius); padding: 18px 22px; }
+.calc-hours { display: block; font-family: var(--display); font-size: clamp(34px, 7vw, 48px); font-weight: 800; line-height: 1.1; }
+@media (max-width: 520px) {
+  .calc-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .calc-row label { grid-column: 1 / -1; }
+}
+
 @media (max-width: 900px) {
   .hero .inner { grid-template-columns: minmax(0, 1fr); padding-block: 20px 48px; }
   .device { width: 280px; }

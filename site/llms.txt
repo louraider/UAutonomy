@@ -25,6 +25,8 @@
 - [Політика приватності](https://uautonomy.app/privacy): застосунок не збирає даних, ШІ працює на пристрої
 - [Умови використання](https://uautonomy.app/terms): медичне застереження, правила використання моделей Gemma
 - [Картки «що робити зараз»: тривога, укриття, евакуація, блекаут](https://uautonomy.app/kartky)
+- [Калькулятор: скільки пропрацює зарядна станція чи павербанк](https://uautonomy.app/kalkuliator)
+- [Підтримати проєкт: банка monobank](https://uautonomy.app/pidtrymaty)
 - [Увесь текст сайту одним файлом](https://uautonomy.app/llms-full.txt)
 - [Telegram-канал проєкту](https://t.me/uatonomy)
 
