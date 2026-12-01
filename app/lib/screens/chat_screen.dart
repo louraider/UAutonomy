@@ -106,7 +106,9 @@ class _ChatScreenState extends State<ChatScreen> {
       final layers = _ai.gpuLayers;
       _diag = [
         'Завантажено за ${(_ai.lastLoadTime!.inMilliseconds / 1000).toStringAsFixed(1)} с',
-        'зайняло ≈${(used / 1024).toStringAsFixed(1)} ГБ ОЗП',
+        // Модель відображена в пам'ять (mmap): Android рахує її сторінки як
+        // кеш, тож «зайняло» буває ≈0.0 ГБ. Таке число лише плутає.
+        if (used >= 100) 'зайняло ≈${(used / 1024).toStringAsFixed(1)} ГБ ОЗП',
         'вільно ${(after.availableMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
         if (backend != null)
           layers == null || layers <= 0
@@ -133,11 +135,14 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       // Великий файл копіюємо одразу в теку моделей, без проміжної копії.
       final dir = '${await appDataDir()}/models';
-      final path = await localPathFor(res.single, dir);
+      final path = await moveFromPickerCache(
+        await localPathFor(res.single, dir),
+        dir,
+      );
       final m = await importModelFile(path: path);
-      // На iOS вибраний файл спершу копіюється в тимчасову теку: модель
-      // уже в теці моделей, тож гігабайтну копію прибираємо.
-      if (Platform.isIOS) await clearPickedCopies();
+      // На iOS і Android вибраний файл спершу копіюється в тимчасову теку:
+      // модель уже в теці моделей, тож гігабайтну копію прибираємо.
+      if (Platform.isIOS || Platform.isAndroid) await clearPickedCopies();
       _refresh();
       await _load(m);
     } catch (e) {
@@ -191,6 +196,10 @@ class _ChatScreenState extends State<ChatScreen> {
                     value: m.path,
                     child: Text(
                       '${m.title} · ${formatBytes(m.sizeBytes.toInt())}',
+                      // Довга назва файлу на вузькому екрані переносилась
+                      // і налазила на лінію під списком.
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
               ],
@@ -220,12 +229,16 @@ class _ChatScreenState extends State<ChatScreen> {
         if (rec != null) Text(rec.reason, textAlign: TextAlign.center),
         const SizedBox(height: 24),
         // Модель завантажується тут же, одним натиском, без пошуку в каталозі.
-        PackDownloadPanel(
-          manager: DownloadManager.instance,
-          find: (m) =>
-              m.modelPack(rec?.modelId) ?? m.modelPack(m.recommendedModelId),
-          label: 'модель',
-        ),
+        // Якщо жодна модель не потягне на цьому пристрої (2–3 ГБ ОЗП), панель
+        // не показуємо: інакше там писало «У каталозі поки немає: модель»
+        // чи просило інтернет, щоб завантажити те, що все одно не запуститься.
+        if (rec == null || rec.modelId != null)
+          PackDownloadPanel(
+            manager: DownloadManager.instance,
+            find: (m) =>
+                m.modelPack(rec?.modelId) ?? m.modelPack(m.recommendedModelId),
+            label: 'модель',
+          ),
         TextButton(
           onPressed: widget.onOpenPacks,
           child: const Text('Інші моделі в «Пакетах»'),

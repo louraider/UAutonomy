@@ -113,7 +113,24 @@ pub fn fetch_catalog(url: String) -> anyhow::Result<Vec<PackView>> {
 
 /// Завантажує пакет з останнього отриманого каталогу. Перерване
 /// завантаження продовжиться з місця зупинки.
+/// Помилку функції з потоком flutter_rust_bridge віддає у Future, яку
+/// згенерований Dart-код відкидає (`unawaited`), а сам потік просто
+/// закривається. Тоді обірване завантаження (немає зв'язку, замало місця,
+/// пауза) виглядало б у застосунку як «Встановлено». Тож помилку кладемо й
+/// у потік: на боці Dart `await for` кине її, як і має.
+fn send_error<T>(sink: &StreamSink<ProgressView>, r: anyhow::Result<T>) -> anyhow::Result<T> {
+    if let Err(e) = &r {
+        let _ = sink.add_error(anyhow::anyhow!("{e:#}"));
+    }
+    r
+}
+
 pub fn download_pack(id: String, sink: StreamSink<ProgressView>) -> anyhow::Result<PackView> {
+    let r = download_pack_inner(id, &sink);
+    send_error(&sink, r)
+}
+
+fn download_pack_inner(id: String, sink: &StreamSink<ProgressView>) -> anyhow::Result<PackView> {
     let a = state::app_ref()?;
     let cat = a
         .catalog
@@ -163,6 +180,11 @@ pub fn cancel_download() {
 
 /// Імпорт з флешки чи файлу: тека з `manifest.json` або файл `.uapack`.
 pub fn import_pack(path: String, sink: StreamSink<ProgressView>) -> anyhow::Result<PackView> {
+    let r = import_pack_inner(path, &sink);
+    send_error(&sink, r)
+}
+
+fn import_pack_inner(path: String, sink: &StreamSink<ProgressView>) -> anyhow::Result<PackView> {
     let a = state::app_ref()?;
     let store = a.shared.read().unwrap().store.clone();
     let p = Path::new(&path);
