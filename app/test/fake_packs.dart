@@ -82,8 +82,16 @@ class FakeBackend implements PackBackend {
   @override
   Future<bool> modelByDefault() async => modelDefault;
 
+  int freeDisk = 10 * 1000 * 1000 * 1000;
+
   @override
-  Future<int> freeDiskBytes() async => 10 * 1000 * 1000 * 1000;
+  Future<int> freeDiskBytes() async => freeDisk;
+
+  /// Що вже лежить на диску від перерваних завантажень.
+  final saved = <String, int>{};
+
+  @override
+  int savedBytes(String id) => saved[id] ?? 0;
 }
 
 final sampleCatalog = [

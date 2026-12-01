@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
+import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/screens/welcome_screen.dart';
 import 'package:uautonomy/theme.dart';
 
@@ -99,36 +100,39 @@ void main() {
     await _save(tester, 'welcome-0');
     await tester.tap(find.text('Підготувати до роботи без інтернету'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Вікіпедія: медицина'), findsOneWidget);
-    expect(find.textContaining('Gemma 4 E2B'), findsOneWidget);
-    expect(find.textContaining('Спершу виберіть область'), findsOneWidget);
+    // Спершу лише область: енциклопедія й ШІ з'являються після неї.
+    expect(find.text('Знайдіть свою область'), findsOneWidget);
+    expect(find.textContaining('Вікіпедія: медицина'), findsNothing);
     await _save(tester, 'welcome-1');
 
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Київська').last);
+    await tester.enterText(find.byType(TextField), 'льв');
+    await tester.pump();
+    expect(find.widgetWithText(ActionChip, 'Львівська'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Київська'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'ки');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ActionChip, 'Київська'));
     await tester.pumpAndSettle();
     expect(DownloadPrefs(dir.path).region, 'kyivska');
+    expect(find.text('Ваша область: Київська'), findsOneWidget);
     expect(
       find.text('Карта: Київ'),
       findsOneWidget,
       reason: 'Київ разом з областю',
     );
-    // 108 + 21 + 423 МБ + 3,1 ГБ
-    expect(find.text('Завантажити вибране · 3.7 ГБ'), findsOneWidget);
+    expect(find.textContaining('Місто Київ має окремий файл'), findsOneWidget);
+    // За замовчуванням лише карти: 108 + 21 МБ.
+    expect(find.text('Завантажити вибране · 129 МБ'), findsOneWidget);
+    expect(find.text('Додати ще'), findsOneWidget);
     await _save(tester, 'welcome-2-region');
 
-    // Без моделі ШІ.
-    final gemma = find.descendant(
-      of: find.widgetWithText(
-        CheckboxListTile,
-        'Помічник ШІ: Gemma 4 E2B (телефон)',
-      ),
+    final wiki = find.descendant(
+      of: find.widgetWithText(CheckboxListTile, 'Вікіпедія: медицина'),
       matching: find.byType(Checkbox),
     );
-    await tester.ensureVisible(gemma);
+    await tester.ensureVisible(wiki);
     await tester.pumpAndSettle();
-    await tester.tap(gemma);
+    await tester.tap(wiki);
     await tester.pump();
     expect(find.text('Завантажити вибране · 552 МБ'), findsOneWidget);
 
@@ -181,11 +185,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (final title in [
-      'Карта: Київська',
-      'Карта: Київ',
-      'Вікіпедія: медицина',
-    ]) {
+    for (final title in ['Карта: Київська', 'Карта: Київ']) {
       final box = find.descendant(
         of: find.widgetWithText(CheckboxListTile, title),
         matching: find.byType(Checkbox),
@@ -206,7 +206,7 @@ void main() {
     expect(btn.onPressed, isNull);
   });
 
-  testWidgets('Слабкий телефон: модель у наборі, але не позначена', (
+  testWidgets('«Додати ще»: модель з підказкою і розміром, не позначена', (
     tester,
   ) async {
     final dir = Directory.systemTemp.createTempSync('uaut-weak');
@@ -223,9 +223,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Gemma 4 E2B'), findsOneWidget);
-    // Без моделі: 108 + 21 + 423 МБ.
-    expect(find.text('Завантажити вибране · 552 МБ'), findsOneWidget);
+    expect(find.textContaining('працюватиме повільно'), findsOneWidget);
+    expect(find.text('Завантажити вибране · 129 МБ'), findsOneWidget);
     final gemma = find.descendant(
       of: find.widgetWithText(
         CheckboxListTile,
@@ -237,7 +236,91 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(gemma);
     await tester.pump();
-    expect(find.text('Завантажити вибране · 3.7 ГБ'), findsOneWidget);
+    expect(
+      find.text(
+        'Завантажити вибране · ${formatBytes(108089217 + 21373033 + 3106738272)}',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Докачка: місце рахуємо лише під те, чого ще немає', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-partial');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    // Модель 3,1 ГБ уже майже вся на диску, вільно лише 1 ГБ.
+    final b = FakeBackend(sampleCatalog)
+      ..freeDisk = 1000 * 1000 * 1000
+      ..saved['model-e2b'] = 3000 * 1000 * 1000;
+    final m = DownloadManager(b);
+    final prefs = DownloadPrefs(dir.path)..region = 'kyiv';
+    await _pump(
+      tester,
+      Scaffold(
+        body: ListView(
+          children: [RecommendedSetCard(manager: m, prefs: prefs)],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Це карта лише міста'), findsOneWidget);
+    final gemma = find.descendant(
+      of: find.widgetWithText(
+        CheckboxListTile,
+        'Помічник ШІ: Gemma 4 E2B (телефон)',
+      ),
+      matching: find.byType(Checkbox),
+    );
+    await tester.ensureVisible(gemma);
+    await tester.pumpAndSettle();
+    await tester.tap(gemma);
+    await tester.pump();
+    expect(find.textContaining('Замало місця'), findsNothing);
+    expect(find.textContaining('Вже збережено 3.0 ГБ'), findsOneWidget);
+    final need = 21373033 + 3106738272 - 3000 * 1000 * 1000;
+    final btn = find.text('Завантажити вибране · ${formatBytes(need)}');
+    expect(btn, findsOneWidget);
+    await _save(tester, 'partial');
+    await tester.ensureVisible(btn);
+    await tester.pumpAndSettle();
+    await tester.tap(btn);
+    await tester.pump();
+    expect(m.queue, ['map-kyiv', 'model-e2b']);
+  });
+
+  testWidgets('Черга на паузі: набір лише додається до черги', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-paused');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final b = FakeBackend(sampleCatalog)..saved['map-lvivska'] = 30000000;
+    final m = DownloadManager(b);
+    await m.ensureCatalog();
+    m.enqueue(['map-lvivska']);
+    m.pause();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    final prefs = DownloadPrefs(dir.path)..region = 'kyiv';
+    await _pump(
+      tester,
+      Scaffold(
+        body: ListView(
+          children: [
+            DownloadQueueCard(manager: m),
+            RecommendedSetCard(manager: m, prefs: prefs),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Завантаження призупинено'), findsOneWidget);
+    expect(find.textContaining('Збережено 30 МБ з 70 МБ'), findsOneWidget);
+    final add = find.text('Додати до черги · 21 МБ');
+    await tester.ensureVisible(add);
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pump();
+    expect(m.queue, ['map-lvivska', 'map-kyiv']);
+    expect(m.paused, isTrue);
+    expect(b.started, ['map-lvivska']);
   });
 
   testWidgets('Черга: прогрес, пауза, помилка без мережі', (tester) async {
@@ -294,6 +377,6 @@ void main() {
     await tester.tap(find.text('Спробувати ще раз'));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Ваша область (для карти)'), findsOneWidget);
+    expect(find.text('Знайдіть свою область'), findsOneWidget);
   });
 }

@@ -30,10 +30,38 @@ abstract class PackBackend {
   /// запуститься, але повільно, тож у наборі вона лишається невибраною.
   Future<bool> modelByDefault();
   Future<int> freeDiskBytes();
+
+  /// Скільки байтів пакета вже лежить у теці завантаження (готові файли
+  /// і `.part`). Для докачки місце потрібне лише під решту.
+  int savedBytes(String id);
 }
 
 class RustPackBackend implements PackBackend {
-  const RustPackBackend();
+  const RustPackBackend({this.dataDir});
+
+  /// Тека даних застосунку: ядро тримає незавершені завантаження в
+  /// `downloads/<id>`. Без неї вважаємо, що збереженого немає.
+  final String? dataDir;
+
+  @override
+  int savedBytes(String id) {
+    final root = dataDir;
+    if (root == null ||
+        id.contains('/') ||
+        id.contains(r'\') ||
+        id.contains('..')) {
+      return 0;
+    }
+    final d = Directory('$root/downloads/$id');
+    var sum = 0;
+    try {
+      if (!d.existsSync()) return 0;
+      for (final f in d.listSync(recursive: true, followLinks: false)) {
+        if (f is File) sum += f.lengthSync();
+      }
+    } catch (_) {}
+    return sum;
+  }
 
   @override
   Future<List<PackView>> fetchCatalog(String url) =>
@@ -87,12 +115,49 @@ class DownloadManager extends ChangeNotifier {
 
   static DownloadManager? _instance;
 
-  /// Спільний менеджер застосунку (з Rust-ядром).
+  /// Спільний менеджер застосунку (з Rust-ядром). `main` ставить свій,
+  /// з текою даних, щоб рахувати вже збережене.
   static DownloadManager get instance =>
       _instance ??= DownloadManager(const RustPackBackend());
 
-  @visibleForTesting
   static set instance(DownloadManager m) => _instance = m;
+
+  DownloadPrefs? _prefs;
+  String? _savedQueue;
+
+  /// Черга переживає закриття застосунку: ідентифікатори, порядок і
+  /// пауза лежать у `downloads.json`. Після перезапуску черга стоїть на
+  /// паузі: людина сама вирішує, чи качати зараз (мобільний інтернет,
+  /// заряд), і бачить «Продовжити з місця зупинки».
+  void attachPrefs(DownloadPrefs prefs) {
+    _prefs = prefs;
+    if (_queue.isNotEmpty) return;
+    final saved = prefs.queue;
+    if (saved.isEmpty) return;
+    _queue.addAll(saved);
+    paused = true;
+    restored = true;
+    _savedQueue = _queueState();
+    notifyListeners();
+  }
+
+  /// Черга прийшла з минулого запуску і ще не продовжена.
+  bool restored = false;
+
+  String _queueState() => jsonEncode([_queue, paused]);
+
+  @override
+  void notifyListeners() {
+    final p = _prefs;
+    if (p != null) {
+      final now = _queueState();
+      if (now != _savedQueue) {
+        _savedQueue = now;
+        p.saveQueue(_queue, paused: paused);
+      }
+    }
+    super.notifyListeners();
+  }
 
   CatalogStatus catalogStatus = CatalogStatus.none;
   String catalogUrl = officialCatalogUrl;
@@ -209,19 +274,48 @@ class DownloadManager extends ChangeNotifier {
   }
 
   /// Ставить пакети в чергу (вже встановлені й ті, що в черзі, пропускає)
-  /// і запускає завантаження.
+  /// і запускає завантаження, навіть якщо черга стояла на паузі.
   void enqueue(Iterable<String> ids) {
-    for (final id in ids) {
-      if (isInstalled(id) || _queue.contains(id)) continue;
-      _queue.add(id);
-    }
+    _add(ids);
     if (failedId != null && _queue.contains(failedId)) {
       failedId = null;
       error = null;
     }
-    paused = false;
+    resume();
+  }
+
+  /// Додає пакети в кінець черги і нічого не вмикає: призупинена черга
+  /// лишається на паузі, поки людина не натисне «Продовжити».
+  void addToQueue(Iterable<String> ids) {
+    final wasEmpty = _queue.isEmpty;
+    _add(ids);
     notifyListeners();
-    _pump();
+    if (wasEmpty && !paused) _pump();
+  }
+
+  void _add(Iterable<String> ids) {
+    for (final id in ids) {
+      if (isInstalled(id) || _queue.contains(id)) continue;
+      _queue.add(id);
+    }
+  }
+
+  /// Чи стоїть черга на паузі з пакетами в ній: тоді нове додаємо до черги,
+  /// а не вмикаємо завантаження.
+  bool get queuePaused => paused && _queue.isNotEmpty;
+
+  /// Скільки байтів пакета вже на диску (докачка продовжиться звідти).
+  int savedBytes(String id) {
+    final size = pack(id)?.sizeBytes.toInt();
+    var n = 0;
+    try {
+      n = _backend.savedBytes(id);
+    } catch (_) {}
+    if (current == id && progress != null) {
+      n = n > progress!.done.toInt() ? n : progress!.done.toInt();
+    }
+    if (size != null && n > size) n = size;
+    return n < 0 ? 0 : n;
   }
 
   /// Зупиняє поточне завантаження; продовжиться з місця зупинки.
@@ -235,11 +329,23 @@ class DownloadManager extends ChangeNotifier {
     _backend.cancel();
   }
 
-  void resume() {
+  /// Продовжує чергу. Після перезапуску каталогу ще немає, а ядро качає
+  /// лише з відкритого каталогу, тож спершу відкриваємо його.
+  Future<void> resume() async {
     paused = false;
+    restored = false;
     error = null;
     failedId = null;
     notifyListeners();
+    if (catalogStatus != CatalogStatus.ready) {
+      await ensureCatalog();
+      if (catalogStatus != CatalogStatus.ready) {
+        paused = _queue.isNotEmpty;
+        error = catalogError;
+        notifyListeners();
+        return;
+      }
+    }
     _pump();
   }
 
@@ -270,6 +376,12 @@ class DownloadManager extends ChangeNotifier {
     try {
       while (_queue.isNotEmpty && !paused) {
         final id = _queue.first;
+        // Пакет з минулого запуску міг установитися з файлу чи з іншого
+        // пристрою, а з каталогу — зникнути.
+        if (isInstalled(id) || pack(id) == null) {
+          _queue.removeAt(0);
+          continue;
+        }
         current = id;
         progress = null;
         notifyListeners();
@@ -317,15 +429,22 @@ class DownloadManager extends ChangeNotifier {
     }
   }
 
-  /// Скільки байтів лишилося завантажити в черзі.
+  /// Скільки байтів лишилося завантажити в черзі (без уже збереженого).
   int get queuedBytes {
     var sum = 0;
     for (final id in _queue) {
-      sum += pack(id)?.sizeBytes.toInt() ?? 0;
+      sum += (pack(id)?.sizeBytes.toInt() ?? 0) - savedBytes(id);
     }
-    final p = progress;
-    if (p != null) sum -= p.done.toInt();
     return sum < 0 ? 0 : sum;
+  }
+
+  /// Скільки байтів черги вже на диску.
+  int get queueSavedBytes {
+    var sum = 0;
+    for (final id in _queue) {
+      sum += savedBytes(id);
+    }
+    return sum;
   }
 
   static PackView _withInstalled(PackView p) => PackView(
@@ -415,4 +534,17 @@ class DownloadPrefs {
   /// люди (з картою, але без вибраної області) так і не бачили вибору.
   bool get welcomeDone => _read()['welcome_seen'] == true;
   void markWelcomeDone() => _write({..._read(), 'welcome_seen': true});
+
+  /// Незавершена черга завантажень з минулого запуску.
+  List<String> get queue {
+    final v = _read()['queue'];
+    if (v is! List) return const [];
+    return [
+      for (final x in v)
+        if (x is String && x.isNotEmpty) x,
+    ];
+  }
+
+  void saveQueue(List<String> ids, {required bool paused}) =>
+      _write({..._read(), 'queue': ids, 'queue_paused': paused});
 }

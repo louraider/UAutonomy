@@ -299,7 +299,12 @@ ThemeData buildTheme(Brightness brightness) {
       backgroundColor: b.surface,
       side: BorderSide(color: b.line),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      labelStyle: TextStyle(color: b.ink, fontWeight: FontWeight.w600),
+      // Без явного шрифту чип бере системний, і кирилиця стає квадратиками.
+      labelStyle: TextStyle(
+        fontFamily: textFont,
+        color: b.ink,
+        fontWeight: FontWeight.w600,
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: b.surface,

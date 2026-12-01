@@ -34,6 +34,9 @@ Future<void> main() async {
   }
   await Stats.instance.init(dir.path);
   ThemePrefs(dir.path).bind();
+  DownloadManager.instance = DownloadManager(
+    RustPackBackend(dataDir: dir.path),
+  );
   track('app_open', {'dist': distChannel});
   runApp(UAutonomyApp(startupError: error, dataDir: dir.path));
 }
@@ -106,6 +109,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _downloads.onInstalled = () => libraryVersion.value++;
+    final p = _prefs;
+    if (p != null) _downloads.attachPrefs(p);
     // Перший запуск: одразу пропонуємо вибрати область і завантажити карту,
     // енциклопедію й модель. І тим, у кого пакети вже є, але область ще не
     // вибрано (поставили карту вручну до появи цього екрана): уже наявне
