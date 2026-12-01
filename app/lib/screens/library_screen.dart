@@ -337,13 +337,35 @@ void openCard(BuildContext context, CardView c) {
       .push(MaterialPageRoute<void>(builder: (_) => CardScreen(card: c)));
 }
 
-class CardScreen extends StatelessWidget {
+class CardScreen extends StatefulWidget {
   const CardScreen({super.key, required this.card});
 
   final CardView card;
 
   @override
+  State<CardScreen> createState() => _CardScreenState();
+}
+
+class _CardScreenState extends State<CardScreen> {
+  final _quoteKey = GlobalKey();
+  final _quote = ExpansibleController();
+
+  /// «Прочитати оригінал»: розгортає дослівний текст і прокручує до нього.
+  Future<void> _showQuote() async {
+    _quote.expand();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final ctx = _quoteKey.currentContext;
+    if (ctx != null && ctx.mounted) {
+      await Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 250),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final card = widget.card;
     final t = Theme.of(context).textTheme;
     final b = BrandColors.of(context);
     return Scaffold(
@@ -354,10 +376,20 @@ class CardScreen extends StatelessWidget {
           children: [
             Text(card.title, style: t.headlineSmall),
             const SizedBox(height: 12),
-            if (!card.reviewed) ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: UnreviewedBadge(who: card.reviewRequired),
+            if (!card.reviewed || card.sourceQuote != null) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (!card.reviewed) UnreviewedBadge(who: card.reviewRequired),
+                  if (card.sourceQuote != null)
+                    TextButton.icon(
+                      onPressed: _showQuote,
+                      icon: const Icon(Icons.description_outlined, size: 18),
+                      label: const Text('Прочитати оригінал'),
+                    ),
+                ],
               ),
               const SizedBox(height: 12),
             ],
@@ -443,7 +475,11 @@ class CardScreen extends StatelessWidget {
             ],
             if (card.sourceQuote != null) ...[
               const SizedBox(height: 16),
-              _SourceQuote(card: card),
+              _SourceQuote(
+                key: _quoteKey,
+                card: card,
+                controller: _quote,
+              ),
             ],
             const SizedBox(height: 20),
             Text('Джерело: ${card.source}', style: t.bodySmall),
@@ -461,9 +497,10 @@ class CardScreen extends StatelessWidget {
 /// Дослівний текст офіційного джерела під кроками картки. Кроки вище —
 /// переказ простими словами; якщо вони розходяться, правильний цей текст.
 class _SourceQuote extends StatelessWidget {
-  const _SourceQuote({required this.card});
+  const _SourceQuote({super.key, required this.card, this.controller});
 
   final CardView card;
+  final ExpansibleController? controller;
 
   @override
   Widget build(BuildContext context) {
@@ -473,7 +510,7 @@ class _SourceQuote extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: ExpansionTile(
-        initiallyExpanded: true,
+        controller: controller,
         shape: const Border(),
         title: Text(
           medical ? 'Дослівно з наказу МОЗ № 441' : 'Дослівно з джерела',

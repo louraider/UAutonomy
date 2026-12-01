@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/library_screen.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/widgets/brand.dart';
 
 /// Вигляд головних екранів у світлій і темній темі на телефоні й на
 /// широкому вікні: нічого не вилазить за межі. З SCREENSHOTS=<тека>
@@ -176,4 +177,63 @@ void main() {
       });
     }
   }
+
+  testWidgets('SOS: натискання показує 112, 103, 101 з назвами служб', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: const Scaffold(body: SosBar()),
+      ),
+    );
+    final bar = tester.getSemantics(find.byType(SosBar));
+    expect(bar.flagsCollection.isButton, isTrue);
+    await tester.tap(find.byType(SosBar));
+    await tester.pumpAndSettle();
+    expect(find.text('Єдиний номер екстрених служб'), findsOneWidget);
+    expect(find.text('Швидка допомога'), findsOneWidget);
+    expect(find.text('ДСНС: пожежа, завали, вибухонебезпечні предмети'), findsOneWidget);
+    for (final n in ['112', '103', '101']) {
+      expect(find.text(n), findsOneWidget);
+    }
+  });
+
+  testWidgets('Картка: оригінал згорнутий, кнопка «Прочитати оригінал»', (
+    tester,
+  ) async {
+    const quoted = CardView(
+      id: 'fa-x',
+      category: 'first_aid',
+      title: 'Опік',
+      steps: ['Охолодіть водою.'],
+      warnings: [],
+      source: 'Наказ МОЗ № 441',
+      sourceQuote: 'ДОСЛІВНИЙ ТЕКСТ НАКАЗУ',
+      reviewed: false,
+      reviewRequired: 'medic',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: const CardScreen(card: quoted),
+      ),
+    );
+    expect(find.text('Не перевірено лікарем'), findsOneWidget);
+    expect(find.text('ДОСЛІВНИЙ ТЕКСТ НАКАЗУ'), findsNothing);
+    await tester.tap(find.text('Прочитати оригінал'));
+    await tester.pumpAndSettle();
+    expect(find.text('ДОСЛІВНИЙ ТЕКСТ НАКАЗУ'), findsOneWidget);
+  });
+
+  testWidgets('Картка без цитати: кнопки оригіналу немає', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: const CardScreen(card: _card),
+      ),
+    );
+    expect(find.text('Прочитати оригінал'), findsNothing);
+    expect(find.text('Не перевірено лікарем'), findsOneWidget);
+  });
 }
