@@ -41,7 +41,7 @@ jobs:
         run: python3 tools/site/build_seo.py --check
         working-directory: .
       - name: Правила важливих місць на карті (tools/maps/pois.py)
-        run: python3 -m unittest tools/maps/test_pois.py
+        run: python3 -m unittest tools/maps/test_pois.py tools/maps/test_official_pois.py
         working-directory: .
       - uses: dtolnay/rust-toolchain@stable
         with:

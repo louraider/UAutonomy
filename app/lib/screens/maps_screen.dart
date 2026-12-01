@@ -402,8 +402,13 @@ class _MapsScreenState extends State<MapsScreen> {
           ],
         ),
         // TextSourceAttribution сам додає «©».
-        const RichAttributionWidget(
-          attributions: [TextSourceAttribution('учасники OpenStreetMap')],
+        RichAttributionWidget(
+          attributions: [
+            const TextSourceAttribution('учасники OpenStreetMap'),
+            // Укриття з відкритих даних громад (CC BY вимагає зазначення).
+            for (final s in _pois.officialSources)
+              TextSourceAttribution(s.credit, prependCopyright: false),
+          ],
         ),
       ],
     );

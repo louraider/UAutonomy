@@ -42,7 +42,8 @@ class PoiMarkers extends StatelessWidget {
             child: PoiIcon(
               poi: p,
               size: size,
-              onTap: () => showPoiDetails(context, p),
+              onTap: () =>
+                  showPoiDetails(context, p, source: pois.sources[p.source]),
             ),
           ),
       ],
@@ -165,7 +166,7 @@ class PoiZoomHint extends StatelessWidget {
   }
 }
 
-Future<void> showPoiDetails(BuildContext context, Poi p) {
+Future<void> showPoiDetails(BuildContext context, Poi p, {PoiSource? source}) {
   final c = poiCategory(p.category)!;
   final coords = '${p.lat.toStringAsFixed(5)}, ${p.lon.toStringAsFixed(5)}';
   return showModalBottomSheet<void>(
@@ -229,7 +230,11 @@ Future<void> showPoiDetails(BuildContext context, Poi p) {
               ),
               const SizedBox(height: 4),
               Text(
-                c.id == 'shelter' || c.id == 'resilience'
+                p.official
+                    ? 'Офіційні відкриті дані: ${source?.credit ?? 'громада'}. '
+                          'Їх оновлюють разом із картою, тож вони можуть '
+                          'відставати: коли є зв\'язок, звіряйте з «Дією».'
+                    : c.id == 'shelter' || c.id == 'resilience'
                     ? 'Дані з OpenStreetMap, їх додають волонтери. Список може '
                           'бути неповним або застарілим: коли є зв\'язок, '
                           'звіряйте з картою укриттів у «Дії» чи на сайті громади.'

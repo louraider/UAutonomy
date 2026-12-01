@@ -44,6 +44,25 @@ class Rules(unittest.TestCase):
         self.assertEqual(items[0][8], "місткість 50")
         self.assertEqual(items[1][:2], [30.5, 50.5])
         self.assertEqual(items[2][6], "24/7")
+        self.assertEqual({x[9] for x in items}, {"osm"})
+
+    def test_merge_official_replaces_nearby_osm_and_keeps_bbox(self):
+        osm = [
+            [30.5000, 50.4000, "shelter", "", "Укриття", "", "", "", "", "osm"],
+            [30.6000, 50.4000, "shelter", "Метро", "Станція метро", "", "", "", "", "osm"],
+            [30.5001, 50.4001, "medical", "Лікарня", "Лікарня", "", "", "", "", "osm"],
+        ]
+        official = {"sources": [
+            {"id": "kyiv", "title": "Укриття Києва", "publisher": "КМДА", "license": "CC-BY-4.0", "url": "u"},
+        ], "items": [
+            [30.5002, 50.4002, "shelter", "", "Сховище", "вул. А, 1", "", "", "місткість 100", "kyiv"],
+            [24.0, 49.8, "shelter", "", "Сховище", "", "", "", "", "kyiv"],
+            [30.51, 50.41, "shelter", "", "Укриття", "", "", "", "", "unknown-source"],
+        ]}
+        items, used = pois.merge_official(osm, official, [30.0, 50.0, 31.0, 51.0])
+        self.assertEqual(sorted((x[4], x[9]) for x in items),
+                         [("Лікарня", "osm"), ("Станція метро", "osm"), ("Сховище", "kyiv")])
+        self.assertEqual(used["kyiv"]["license"], "CC-BY-4.0")
 
     def test_osm_key(self):
         self.assertEqual(pois.osm_key("a20"), ("w", 10))

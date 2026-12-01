@@ -62,6 +62,7 @@ class Poi {
     this.hours = '',
     this.phone = '',
     this.note = '',
+    this.source = 'osm',
   });
 
   final double lon;
@@ -74,18 +75,54 @@ class Poi {
   final String phone;
   final String note;
 
+  /// Ключ джерела в [PoiSet.sources]: "osm" або офіційний набір громади.
+  final String source;
+
+  bool get official => source != 'osm';
+
   /// Заголовок для картки: назва, а якщо її немає - вид («Укриття»).
   String get title => name.isNotEmpty ? name : kind;
 }
 
+/// Звідки дані: назва набору, хто видав, ліцензія.
+class PoiSource {
+  const PoiSource({
+    this.title = '',
+    this.publisher = '',
+    this.license = '',
+    this.url = '',
+  });
+
+  final String title;
+  final String publisher;
+  final String license;
+  final String url;
+
+  /// «Київська міська рада, CC-BY-4.0».
+  String get credit => [
+    publisher.isNotEmpty ? publisher : title,
+    license,
+  ].where((s) => s.isNotEmpty).join(', ');
+}
+
 /// Важливі місця однієї області (файл pois.json у пакеті карти).
 class PoiSet {
-  const PoiSet(this.items, {this.source = ''});
+  const PoiSet(this.items, {this.source = '', this.sources = const {}});
 
   static const empty = PoiSet([]);
 
   final List<Poi> items;
   final String source;
+  final Map<String, PoiSource> sources;
+
+  /// Офіційні джерела, які справді є серед точок (для підпису на карті).
+  List<PoiSource> get officialSources {
+    final used = {for (final p in items) p.source};
+    return [
+      for (final e in sources.entries)
+        if (e.key != 'osm' && used.contains(e.key)) e.value,
+    ];
+  }
 
   bool get isEmpty => items.isEmpty;
 
@@ -148,10 +185,30 @@ class PoiSet {
           hours: s(r, 6),
           phone: s(r, 7),
           note: s(r, 8),
+          source: s(r, 9).isEmpty ? 'osm' : s(r, 9),
         ),
       );
     }
-    return PoiSet(items, source: doc['source'] as String? ?? '');
+    final sources = <String, PoiSource>{};
+    final raw = doc['sources'];
+    if (raw is Map<String, dynamic>) {
+      for (final e in raw.entries) {
+        final v = e.value;
+        if (v is! Map<String, dynamic>) continue;
+        String f(String k) => v[k] is String ? v[k] as String : '';
+        sources[e.key] = PoiSource(
+          title: f('title'),
+          publisher: f('publisher'),
+          license: f('license'),
+          url: f('url'),
+        );
+      }
+    }
+    return PoiSet(
+      items,
+      source: doc['source'] as String? ?? '',
+      sources: sources,
+    );
   }
 
   /// pois.json лежить у тій самій теці пакета, що й файл `.pmtiles`.
