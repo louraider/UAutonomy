@@ -564,6 +564,44 @@ Privacy: this program will not transfer any information to other networked syste
 
 ---
 
+Сторінка: https://uautonomy.app/en
+
+# An emergency guide for Ukraine that works offline
+
+Autonomy (Avtonomiia) is a free app for people in Ukraine: what to do during an air raid alert or shelling, how to spot mines, how to stop bleeding, how to get through a blackout. Offline maps of every region show shelters and hospitals. Everything is stored on your phone or computer and keeps working when the internet and power are gone.
+
+[Android (APK)](https://uautonomy.app/android) [Windows: Microsoft Store](https://uautonomy.app/store) [Windows installer](https://uautonomy.app/windows)
+
+The app switches to English automatically if your phone or computer is not set to Ukrainian. You can change the language in Settings.
+
+## Emergency numbers in Ukraine
+
+112 any emergency · 101 rescue service (fire, collapsed buildings, explosive objects) · 102 police · 103 ambulance · 104 gas emergency
+
+## What is inside
+
+- Emergency cards in English: 49 step-by-step cards on air raid alerts, shelters, the rule of two walls, shelling outdoors, evacuation, chemical hazards, mine safety, first aid (bleeding and tourniquets, CPR, burns, fractures and more), water, heating and generators during blackouts.
+
+- Offline maps of Ukrainian regions with shelters, invincibility points, hospitals, pharmacies and water. Street names on the maps are in Ukrainian.
+
+- Sharing without the internet: pass the app, maps and packs to another phone over Wi‑Fi or a hotspot.
+
+- Encyclopedias and an AI assistant: these are in Ukrainian. Questions typed in English get the matching English cards instead of an AI answer.
+
+## Three rules to remember
+
+- Air raid alert (a continuous siren, or an alert in the Air Alert app): go to the nearest shelter. Signs say «Укриття» (Ukryttia). Stay there until the all-clear.
+
+- No time to reach a shelter: put two walls between you and the street, for example a hallway, and keep away from windows.
+
+- Suspicious object or possible mine: do not approach or touch it, walk away the same way you came, then call 101 or 102. In liberated areas walk only on roads that people use.
+
+The English cards are translated from the Ukrainian originals, which are based on official sources (Ministry of Health Order No. 441, the State Emergency Service). If in doubt, the Ukrainian original applies. The medical and mine safety cards have not yet been checked by a doctor or a deminer. The app does not replace rescuers, doctors or official alerts.
+
+Українською: [uautonomy.app](https://uautonomy.app/)
+
+---
+
 Сторінка: https://uautonomy.app/kartky
 
 # Картки «що робити зараз»

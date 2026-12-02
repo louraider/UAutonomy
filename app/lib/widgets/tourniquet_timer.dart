@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 
 /// Картки, де крок велить записати час накладання джгута.
 const tourniquetCardIds = {'fa-bleeding', 'fa-amputation', 'fa-combat'};
@@ -66,8 +67,11 @@ String tourniquetTimeText(DateTime t, DateTime now) {
 /// «12 хв», «1 год 05 хв».
 String elapsedText(Duration d) {
   final m = d.inMinutes;
-  if (m < 60) return '$m хв';
-  return '${m ~/ 60} год ${_two(m % 60)} хв';
+  if (m < 60) return tr('$m хв', '$m min');
+  return tr(
+    '${m ~/ 60} год ${_two(m % 60)} хв',
+    '${m ~/ 60} h ${_two(m % 60)} min',
+  );
 }
 
 /// Кнопка «Запам'ятати час джгута» і, коли час записано, скільки минуло.
@@ -102,19 +106,23 @@ class _TourniquetTimerState extends State<TourniquetTimer> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Скинути час джгута?'),
-        content: const Text(
-          'Робіть це лише тоді, коли потерпілого вже передали медикам '
-          'і час їм повідомили.',
+        title: Text(tr('Скинути час джгута?', 'Reset the tourniquet time?')),
+        content: Text(
+          tr(
+            'Робіть це лише тоді, коли потерпілого вже передали медикам '
+                'і час їм повідомили.',
+            'Do this only once the casualty has been handed over to medics '
+                'and they have been told the time.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Ні'),
+            child: Text(tr('Ні', 'No')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Скинути'),
+            child: Text(tr('Скинути', 'Reset')),
           ),
         ],
       ),
@@ -135,7 +143,12 @@ class _TourniquetTimerState extends State<TourniquetTimer> {
             child: OutlinedButton.icon(
               onPressed: _c.mark,
               icon: const Icon(Icons.timer_outlined),
-              label: const Text('Наклали джгут? Запам’ятати час'),
+              label: Text(
+                tr(
+                  'Наклали джгут? Запам’ятати час',
+                  'Tourniquet on? Save the time',
+                ),
+              ),
             ),
           );
         }
@@ -157,7 +170,10 @@ class _TourniquetTimerState extends State<TourniquetTimer> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Джгут накладено о $time',
+                      tr(
+                        'Джгут накладено о $time',
+                        'Tourniquet applied at $time',
+                      ),
                       style: t.titleMedium?.copyWith(
                         color: scheme.onErrorContainer,
                         fontWeight: FontWeight.w700,
@@ -168,15 +184,19 @@ class _TourniquetTimerState extends State<TourniquetTimer> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Минуло ${elapsedText(passed.isNegative ? Duration.zero : passed)}. '
-                'Напишіть час на джгуті або на видному місці й передайте медикам.',
+                tr(
+                  'Минуло ${elapsedText(passed.isNegative ? Duration.zero : passed)}. '
+                      'Напишіть час на джгуті або на видному місці й передайте медикам.',
+                  '${elapsedText(passed.isNegative ? Duration.zero : passed)} ago. '
+                      'Write the time on the tourniquet or somewhere visible and tell the medics.',
+                ),
                 style: t.bodyMedium?.copyWith(color: scheme.onErrorContainer),
               ),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: _confirmClear,
-                  child: const Text('Скинути'),
+                  child: Text(tr('Скинути', 'Reset')),
                 ),
               ),
             ],

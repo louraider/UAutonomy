@@ -2,8 +2,50 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:llamadart/llamadart.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/src/rust/api/ai.dart';
 import 'package:uautonomy/src/rust/api/device.dart';
+import 'package:uautonomy/src/rust/api/library.dart' as libapi;
+
+/// Запитання без жодної кирилиці, але з латинськими літерами: англійською
+/// або українською в англійській розкладці («rhjdjntxf»).
+bool isLatinQuestion(String q) =>
+    !RegExp(r'[\u0400-\u04FF]').hasMatch(q) && RegExp(r'[A-Za-z]').hasMatch(q);
+
+/// Відповідь на запитання латиницею: лише картки з пошуку (пошук знає
+/// англійські назви й теги карток і виправляє розкладку), без моделі.
+RouteView latinRoute(
+  String question,
+  List<libapi.HitView> Function({required String query}) search,
+) {
+  final cards = <libapi.CardView>[];
+  for (final h in search(query: question)) {
+    if (h.kind != 'card') continue;
+    final c = libapi.card(id: h.key.substring('card:'.length));
+    if (c != null) cards.add(c);
+    if (cards.length >= 3) break;
+  }
+  return RouteView(
+    mode: 'cards',
+    topic: 'latin',
+    message: cards.isEmpty
+        ? tr(
+            'Помічник відповідає лише українською, а за цими словами карток не '
+                'знайшлося. Спробуйте інші слова або пошук у «Довідці». Якщо є '
+                'загроза життю, телефонуйте 112.',
+            'The AI assistant works only in Ukrainian, and no cards matched '
+                'these words. Try other words or search the Guide. If a life is '
+                'in danger, call 112.',
+          )
+        : tr(
+            'Помічник відповідає лише українською. Ось картки, які знайшлися '
+                'за цими словами. Якщо є загроза життю, телефонуйте 112.',
+            'The AI assistant works only in Ukrainian, so here are the cards '
+                'that match your words. If a life is in danger, call 112.',
+          ),
+    cards: cards,
+  );
+}
 
 /// Номери джерел, на які посилається текст: «[1]», «[2, 3]», «[1][4]».
 Set<int> citedNumbers(String text) {
@@ -21,10 +63,14 @@ Set<int> citedNumbers(String text) {
 /// Відповідь, коли в бібліотеці не знайшлося жодного фрагмента. Модель
 /// тоді не викликаємо: без джерела вона відповідала б своїми словами, а
 /// примітка про це з'являлася лише після відповіді.
-const noSourceAnswer =
-    'У бібліотеці про це немає матеріалу, тож помічник не відповідатиме '
-    'своїми словами. Спробуйте сформулювати інакше або пошукайте в '
-    'бібліотеці. Якщо є загроза життю, телефонуйте 112.';
+String get noSourceAnswer => tr(
+  'У бібліотеці про це немає матеріалу, тож помічник не відповідатиме '
+      'своїми словами. Спробуйте сформулювати інакше або пошукайте в '
+      'бібліотеці. Якщо є загроза життю, телефонуйте 112.',
+  'The library has nothing on this, so the assistant will not answer in its '
+      'own words. Try asking differently or search the Guide. If a life is '
+      'in danger, call 112.',
+);
 
 class AiAnswer {
   AiAnswer(this.question, this.sources);
@@ -186,7 +232,12 @@ class AiService {
   ) async {
     // Медичне запитання, міни чи криза: ШІ не відповідає своїми словами,
     // показуємо картки з дослівним текстом джерела. Працює і без моделі.
-    final route = askRoute(question: question);
+    // Запитання латиницею — так само, лише картки: модель, бібліотека й
+    // захисні правила (медицина, міни, криза) розраховані на українську,
+    // і англійське «how to stop bleeding» оминуло б їх.
+    final route = isLatinQuestion(question)
+        ? latinRoute(question, libapi.search)
+        : askRoute(question: question);
     if (route.mode == 'cards') {
       controller
         ..add(

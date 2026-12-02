@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/src/rust/api/packs.dart' show PackView, ProgressView;
 
@@ -11,11 +12,16 @@ const kindIcons = {
 };
 
 String progressText(ProgressView? p) {
-  if (p == null) return 'Підготовка…';
+  if (p == null) return tr('Підготовка…', 'Preparing…');
   final done = formatBytes(p.done.toInt());
-  if (p.total == BigInt.zero) return 'Завантажено $done';
+  if (p.total == BigInt.zero) {
+    return tr('Завантажено $done', '$done downloaded');
+  }
   final pct = (p.done / p.total * 100).clamp(0, 100).toStringAsFixed(0);
-  return '$pct% · $done з ${formatBytes(p.total.toInt())}';
+  return tr(
+    '$pct% · $done з ${formatBytes(p.total.toInt())}',
+    '$pct% · $done of ${formatBytes(p.total.toInt())}',
+  );
 }
 
 double? progressFraction(ProgressView? p) {
@@ -60,7 +66,9 @@ class PackStatusLine extends StatelessWidget {
                 LinearProgressIndicator(value: progressFraction(p)),
               const SizedBox(height: 4),
               Text(
-                p == null ? 'Призупинено' : 'Призупинено · ${progressText(p)}',
+                p == null
+                    ? tr('Призупинено', 'Paused')
+                    : '${tr('Призупинено', 'Paused')} · ${progressText(p)}',
                 style: small,
               ),
             ],
@@ -69,13 +77,13 @@ class PackStatusLine extends StatelessWidget {
       case PackState.queued:
         return Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text('У черзі', style: small),
+          child: Text(tr('У черзі', 'Queued'), style: small),
         );
       case PackState.failed:
         return Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
-            manager.error ?? 'Не вдалося завантажити',
+            manager.error ?? tr('Не вдалося завантажити', 'Download failed'),
             style: small?.copyWith(color: scheme.error),
           ),
         );
@@ -98,42 +106,48 @@ class PackActionIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final id = pack.id;
     return switch (manager.stateOf(id)) {
-      PackState.installed => const Tooltip(
-        message: 'Встановлено',
-        child: Padding(
+      PackState.installed => Tooltip(
+        message: tr('Встановлено', 'Installed'),
+        child: const Padding(
           padding: EdgeInsets.all(8),
           child: Icon(Icons.check_circle),
         ),
       ),
       PackState.downloading => IconButton(
-        tooltip: 'Призупинити (продовжиться з місця зупинки)',
+        tooltip: tr(
+          'Призупинити (продовжиться з місця зупинки)',
+          'Pause (resumes where it stopped)',
+        ),
         icon: const Icon(Icons.pause),
         onPressed: manager.pause,
       ),
       PackState.paused || PackState.failed => IconButton(
-        tooltip: 'Продовжити',
+        tooltip: tr('Продовжити', 'Resume'),
         icon: const Icon(Icons.play_arrow),
         onPressed: () => manager.enqueue([id]),
       ),
       PackState.queued => IconButton(
-        tooltip: 'Прибрати з черги',
+        tooltip: tr('Прибрати з черги', 'Remove from queue'),
         icon: const Icon(Icons.close),
         onPressed: () => manager.remove(id),
       ),
       // Черга на паузі: нове лише стає в чергу, нічого само не вмикається.
       PackState.update ||
       PackState.available when manager.queuePaused => IconButton(
-        tooltip: 'Додати до черги · ${formatBytes(pack.sizeBytes.toInt())}',
+        tooltip:
+            '${tr('Додати до черги', 'Add to queue')} · ${formatBytes(pack.sizeBytes.toInt())}',
         icon: const Icon(Icons.playlist_add),
         onPressed: () => manager.addToQueue([id]),
       ),
       PackState.update => IconButton(
-        tooltip: 'Оновити · ${formatBytes(pack.sizeBytes.toInt())}',
+        tooltip:
+            '${tr('Оновити', 'Update')} · ${formatBytes(pack.sizeBytes.toInt())}',
         icon: const Icon(Icons.update),
         onPressed: () => manager.enqueue([id]),
       ),
       PackState.available => IconButton(
-        tooltip: 'Завантажити · ${formatBytes(pack.sizeBytes.toInt())}',
+        tooltip:
+            '${tr('Завантажити', 'Download')} · ${formatBytes(pack.sizeBytes.toInt())}',
         icon: const Icon(Icons.download),
         onPressed: () => manager.enqueue([id]),
       ),
@@ -185,7 +199,10 @@ class _PackDownloadPanelState extends State<PackDownloadPanel> {
             ),
             CatalogStatus.failed => CatalogProblem(manager: m),
             CatalogStatus.ready => Text(
-              'У каталозі поки немає: ${widget.label}.',
+              tr(
+                'У каталозі поки немає: ${widget.label}.',
+                'Not in the catalogue yet: ${widget.label}.',
+              ),
               textAlign: TextAlign.center,
             ),
           };
@@ -197,29 +214,39 @@ class _PackDownloadPanelState extends State<PackDownloadPanel> {
           PackState.update when m.queuePaused => OutlinedButton.icon(
             onPressed: () => m.addToQueue([p.id]),
             icon: const Icon(Icons.playlist_add),
-            label: Text('Додати до черги ${widget.label} · $size'),
+            label: Text(
+              tr(
+                'Додати до черги ${widget.label} · $size',
+                'Add ${widget.label} to queue · $size',
+              ),
+            ),
           ),
           PackState.available || PackState.update => FilledButton.icon(
             onPressed: () => m.enqueue([p.id]),
             icon: const Icon(Icons.download),
-            label: Text('Завантажити ${widget.label} · $size'),
+            label: Text(
+              tr(
+                'Завантажити ${widget.label} · $size',
+                'Download ${widget.label} · $size',
+              ),
+            ),
           ),
           PackState.downloading => OutlinedButton.icon(
             onPressed: m.pause,
             icon: const Icon(Icons.pause),
-            label: const Text('Призупинити'),
+            label: Text(tr('Призупинити', 'Pause')),
           ),
           PackState.paused || PackState.failed => FilledButton.icon(
             onPressed: () => m.enqueue([p.id]),
             icon: const Icon(Icons.play_arrow),
-            label: const Text('Продовжити завантаження'),
+            label: Text(tr('Продовжити завантаження', 'Resume download')),
           ),
           PackState.queued => OutlinedButton.icon(
             onPressed: () => m.remove(p.id),
             icon: const Icon(Icons.close),
-            label: const Text('У черзі · прибрати'),
+            label: Text(tr('У черзі · прибрати', 'Queued · remove')),
           ),
-          PackState.installed => const Text('Встановлено'),
+          PackState.installed => Text(tr('Встановлено', 'Installed')),
         };
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -228,11 +255,15 @@ class _PackDownloadPanelState extends State<PackDownloadPanel> {
             button,
             PackStatusLine(manager: m, id: p.id),
             if (state == PackState.downloading)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Можна перейти на інші вкладки, завантаження триває. '
-                  'Якщо зв’язок пропаде, воно продовжиться з місця зупинки.',
+                  tr(
+                    'Можна перейти на інші вкладки, завантаження триває. '
+                        'Якщо зв’язок пропаде, воно продовжиться з місця зупинки.',
+                    'You can switch to other tabs, the download continues. '
+                        'If the connection drops, it resumes where it stopped.',
+                  ),
                 ),
               ),
           ],
@@ -260,10 +291,15 @@ class CatalogProblem extends StatelessWidget {
           style: TextStyle(color: scheme.error),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Інтернет потрібен лише раз, щоб завантажити файли. Без нього їх можна '
-          'взяти з іншого телефона чи ПК з «Автономією» (вкладка «Обмін») або з флешки '
-          '(«Пакети» → «З флешки чи файлу»).',
+        Text(
+          tr(
+            'Інтернет потрібен лише раз, щоб завантажити файли. Без нього їх можна '
+                'взяти з іншого телефона чи ПК з «Автономією» (вкладка «Обмін») або з флешки '
+                '(«Пакети» → «З флешки чи файлу»).',
+            'The internet is needed only once to download the files. Without it you can '
+                'get them from another phone or PC with Autonomy (“Share” tab) or from a USB stick '
+                '(“Downloads” → “From a USB stick or file”).',
+          ),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -273,12 +309,14 @@ class CatalogProblem extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () => manager.loadCatalog(),
               icon: const Icon(Icons.refresh),
-              label: const Text('Спробувати ще раз'),
+              label: Text(tr('Спробувати ще раз', 'Try again')),
             ),
             OutlinedButton.icon(
               onPressed: () => openReceiveFromOther(context),
               icon: const Icon(Icons.devices),
-              label: const Text('Отримати з іншого пристрою'),
+              label: Text(
+                tr('Отримати з іншого пристрою', 'Get from another device'),
+              ),
             ),
           ],
         ),
@@ -314,8 +352,11 @@ class DownloadQueueCard extends StatelessWidget {
         final status = !paused
             ? progressText(m.progress)
             : size > 0
-            ? 'Збережено ${formatBytes(saved)} з ${formatBytes(size)}'
-            : 'Призупинено';
+            ? tr(
+                'Збережено ${formatBytes(saved)} з ${formatBytes(size)}',
+                'Saved ${formatBytes(saved)} of ${formatBytes(size)}',
+              )
+            : tr('Призупинено', 'Paused');
         final fraction = !paused
             ? progressFraction(m.progress)
             : size > 0
@@ -326,13 +367,18 @@ class DownloadQueueCard extends StatelessWidget {
                 onPressed: m.resume,
                 icon: const Icon(Icons.play_arrow),
                 label: Text(
-                  m.restored ? 'Продовжити з місця зупинки' : 'Продовжити',
+                  m.restored
+                      ? tr(
+                          'Продовжити з місця зупинки',
+                          'Resume where it stopped',
+                        )
+                      : tr('Продовжити', 'Resume'),
                 ),
               )
             : OutlinedButton.icon(
                 onPressed: m.pause,
                 icon: const Icon(Icons.pause),
-                label: const Text('Пауза'),
+                label: Text(tr('Пауза', 'Pause')),
               );
         return Card(
           margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -357,8 +403,11 @@ class DownloadQueueCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             paused
-                                ? 'Завантаження призупинено'
-                                : 'Завантаження',
+                                ? tr(
+                                    'Завантаження призупинено',
+                                    'Download paused',
+                                  )
+                                : tr('Завантаження', 'Downloading'),
                             style: t.titleMedium,
                           ),
                         ),
@@ -370,12 +419,14 @@ class DownloadQueueCard extends StatelessWidget {
                     if (paused)
                       TextButton(
                         onPressed: () => m.remove(id),
-                        child: const Text('Прибрати з черги'),
+                        child: Text(
+                          tr('Прибрати з черги', 'Remove from queue'),
+                        ),
                       ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(current?.title ?? id),
+                Text(current == null ? id : packTitle(current)),
                 const SizedBox(height: 6),
                 LinearProgressIndicator(value: fraction),
                 const SizedBox(height: 4),
@@ -385,23 +436,33 @@ class DownloadQueueCard extends StatelessWidget {
                 if (rest > 0 || m.catalogStatus == CatalogStatus.ready)
                   Text(
                     [
-                      if (rest > 0) 'Далі в черзі: $rest',
+                      if (rest > 0)
+                        tr('Далі в черзі: $rest', 'Next in queue: $rest'),
                       if (m.catalogStatus == CatalogStatus.ready)
-                        'лишилося завантажити ${formatBytes(m.queuedBytes)}',
+                        tr(
+                          'лишилося завантажити ${formatBytes(m.queuedBytes)}',
+                          '${formatBytes(m.queuedBytes)} left to download',
+                        ),
                     ].join(' · '),
                     style: t.bodySmall,
                   ),
                 if (m.error != null) ...[
                   const SizedBox(height: 8),
                   Text(m.error!, style: TextStyle(color: scheme.error)),
-                  const Text(
-                    'Уже завантажене не пропаде: натисніть «Продовжити», коли з’явиться зв’язок.',
+                  Text(
+                    tr(
+                      'Уже завантажене не пропаде: натисніть «Продовжити», коли з’явиться зв’язок.',
+                      'What is already downloaded will not be lost: tap “Resume” when you are back online.',
+                    ),
                   ),
                 ] else if (paused)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'Нове з каталогу стане в кінець черги й почнеться після «Продовжити».',
+                      tr(
+                        'Нове з каталогу стане в кінець черги й почнеться після «Продовжити».',
+                        'New items from the catalogue go to the end of the queue and start after “Resume”.',
+                      ),
                       style: t.bodySmall,
                     ),
                   ),
@@ -509,7 +570,10 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
     final m = widget.manager;
     final t = Theme.of(context).textTheme;
     final header = Text(
-      'Усе потрібне для роботи без інтернету',
+      tr(
+        'Усе потрібне для роботи без інтернету',
+        'Everything you need to work offline',
+      ),
       style: t.titleMedium,
     );
     if (m.catalogStatus == CatalogStatus.failed) {
@@ -530,7 +594,7 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
           const SizedBox(height: 12),
           const LinearProgressIndicator(),
           const SizedBox(height: 8),
-          const Text('Відкриваємо каталог…'),
+          Text(tr('Відкриваємо каталог…', 'Opening the catalogue…')),
         ],
       );
     }
@@ -600,8 +664,14 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
           children: [
             Text(
               [
-                installed ? 'Встановлено' : formatBytes(p.sizeBytes.toInt()),
-                if (have > 0) 'вже збережено ${formatBytes(have)}',
+                installed
+                    ? tr('Встановлено', 'Installed')
+                    : formatBytes(p.sizeBytes.toInt()),
+                if (have > 0)
+                  tr(
+                    'вже збережено ${formatBytes(have)}',
+                    '${formatBytes(have)} already saved',
+                  ),
                 if (!installed && hint != null) hint,
               ].join(' · '),
             ),
@@ -614,8 +684,11 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
     String? hint(PackView p) => switch (p.kind) {
       'model' =>
         m.modelByDefault
-            ? 'підходить для цього пристрою'
-            : 'на цьому пристрої працюватиме повільно',
+            ? tr('підходить для цього пристрою', 'suits this device')
+            : tr(
+                'на цьому пристрої працюватиме повільно',
+                'will be slow on this device',
+              ),
       _ => null,
     };
 
@@ -634,25 +707,35 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
       children: [
         header,
         const SizedBox(height: 4),
-        const Text(
-          'Почніть з карти своєї області: вона працює без інтернету. '
-          'Файли завантажаться по черзі, перерване продовжиться з місця зупинки.',
+        Text(
+          tr(
+            'Почніть з карти своєї області: вона працює без інтернету. '
+                'Файли завантажаться по черзі, перерване продовжиться з місця зупинки.',
+            'Start with the map of your region: it works offline. Files download '
+                'one by one, and an interrupted download resumes where it stopped.',
+          ),
         ),
         const SizedBox(height: 12),
         if (picking) ...[
           TextField(
             controller: _query,
-            decoration: const InputDecoration(
-              labelText: 'Знайдіть свою область',
-              hintText: 'Наприклад, Львівська',
-              prefixIcon: Icon(Icons.search),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: tr('Знайдіть свою область', 'Find your region'),
+              hintText: tr('Наприклад, Львівська', 'For example, Lviv'),
+              prefixIcon: const Icon(Icons.search),
+              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),
           if (found.isEmpty)
-            Text('Такої області в каталозі немає.', style: t.bodyMedium)
+            Text(
+              tr(
+                'Такої області в каталозі немає.',
+                'No such region in the catalogue.',
+              ),
+              style: t.bodyMedium,
+            )
           else
             Wrap(
               spacing: 8,
@@ -673,60 +756,86 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () => setState(() => _choosing = false),
-                child: const Text('Скасувати'),
+                child: Text(tr('Скасувати', 'Cancel')),
               ),
             ),
         ] else ...[
           Row(
             children: [
               Expanded(
-                child: Text('Ваша область: $regionTitle', style: t.titleSmall),
+                child: Text(
+                  tr('Ваша область: $regionTitle', 'Your region: $regionTitle'),
+                  style: t.titleSmall,
+                ),
               ),
               TextButton(
                 onPressed: () => setState(() => _choosing = true),
-                child: const Text('Змінити'),
+                child: Text(tr('Змінити', 'Change')),
               ),
             ],
           ),
           for (final p in maps) tile(p),
           if (region == 'kyivska')
             Text(
-              'Місто Київ має окремий файл карти, тож тут дві карти: області й міста.',
+              tr(
+                'Місто Київ має окремий файл карти, тож тут дві карти: області й міста.',
+                'Kyiv city has its own map file, so there are two maps here: the region and the city.',
+              ),
               style: t.bodySmall,
             ),
           if (region == 'kyiv')
             Text(
-              'Це карта лише міста. Карта Київської області лежить в окремому файлі: '
-              'натисніть «Змінити» й виберіть «Київська», щоб мати обидві.',
+              tr(
+                'Це карта лише міста. Карта Київської області лежить в окремому файлі: '
+                    'натисніть «Змінити» й виберіть «Київська», щоб мати обидві.',
+                'This is a map of the city only. The Kyiv region map is a separate file: '
+                    'tap “Change” and choose “Kyiv region” to have both.',
+              ),
               style: t.bodySmall,
             ),
           if (extras.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text('Додати ще', style: t.titleSmall),
+            Text(tr('Додати ще', 'Add more'), style: t.titleSmall),
             for (final p in extras) tile(p, hint: hint(p)),
           ],
         ],
         const SizedBox(height: 8),
         if (allDone)
-          const ListTile(
+          ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.check_circle),
-            title: Text('Усе рекомендоване вже на пристрої.'),
+            leading: const Icon(Icons.check_circle),
+            title: Text(
+              tr(
+                'Усе рекомендоване вже на пристрої.',
+                'Everything recommended is already on the device.',
+              ),
+            ),
           )
         else if (!picking) ...[
           if (todo.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Text('Нічого не вибрано'),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(tr('Нічого не вибрано', 'Nothing selected')),
             )
           else
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 [
-                  if (saved > 0) 'Вже збережено ${formatBytes(saved)}',
-                  'Ще завантажити ${formatBytes(need)}',
-                  if (free != null && free > 0) 'вільно ${formatBytes(free)}',
+                  if (saved > 0)
+                    tr(
+                      'Вже збережено ${formatBytes(saved)}',
+                      '${formatBytes(saved)} already saved',
+                    ),
+                  tr(
+                    'Ще завантажити ${formatBytes(need)}',
+                    '${formatBytes(need)} to download',
+                  ),
+                  if (free != null && free > 0)
+                    tr(
+                      'вільно ${formatBytes(free)}',
+                      '${formatBytes(free)} free',
+                    ),
                 ].join(' · '),
                 style: t.bodySmall,
               ),
@@ -735,8 +844,12 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Замало місця: ще завантажити ${formatBytes(need)}, вільно ${formatBytes(free)}. '
-                'Зніміть галочку з чогось великого (наприклад, моделі ШІ).',
+                tr(
+                  'Замало місця: ще завантажити ${formatBytes(need)}, вільно ${formatBytes(free)}. '
+                      'Зніміть галочку з чогось великого (наприклад, моделі ШІ).',
+                  'Not enough space: ${formatBytes(need)} to download, ${formatBytes(free)} free. '
+                      'Untick something large (for example, the AI model).',
+                ),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
@@ -757,7 +870,9 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
             icon: Icon(m.queuePaused ? Icons.playlist_add : Icons.download),
             label: Text(
               [
-                m.queuePaused ? 'Додати до черги' : 'Завантажити вибране',
+                m.queuePaused
+                    ? tr('Додати до черги', 'Add to queue')
+                    : tr('Завантажити вибране', 'Download selected'),
                 if (todo.isNotEmpty) formatBytes(need),
               ].join(' · '),
             ),
@@ -766,8 +881,12 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                'Великі файли краще качати через Wi‑Fi. Застосунок не закривайте, '
-                'доки йде завантаження.',
+                tr(
+                  'Великі файли краще качати через Wi‑Fi. Застосунок не закривайте, '
+                      'доки йде завантаження.',
+                  'Large files are better downloaded over Wi‑Fi. Do not close the app '
+                      'while downloading.',
+                ),
                 style: t.bodySmall,
               ),
             ),
@@ -777,7 +896,7 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
   }
 
   String _label(PackView p) => switch (p.kind) {
-    'model' => 'Помічник ШІ: ${p.title}',
-    _ => p.title,
+    'model' => '${tr('Помічник ШІ', 'AI assistant')}: ${p.title}',
+    _ => packTitle(p),
   };
 }

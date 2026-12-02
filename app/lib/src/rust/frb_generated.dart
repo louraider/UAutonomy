@@ -1026,6 +1026,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CardTextView dco_decode_box_autoadd_card_text_view(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_card_text_view(raw);
+  }
+
+  @protected
   CardView dco_decode_box_autoadd_card_view(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_card_view(raw);
@@ -1038,11 +1044,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CardTextView dco_decode_card_text_view(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return CardTextView(
+      title: dco_decode_String(arr[0]),
+      summary: dco_decode_opt_String(arr[1]),
+      steps: dco_decode_list_String(arr[2]),
+      warnings: dco_decode_list_String(arr[3]),
+    );
+  }
+
+  @protected
   CardView dco_decode_card_view(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    if (arr.length != 12)
+      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
     return CardView(
       id: dco_decode_String(arr[0]),
       category: dco_decode_String(arr[1]),
@@ -1055,6 +1075,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       reviewRequired: dco_decode_opt_String(arr[8]),
       sourceQuote: dco_decode_opt_String(arr[9]),
       sourceUrl: dco_decode_opt_String(arr[10]),
+      en: dco_decode_opt_box_autoadd_card_text_view(arr[11]),
     );
   }
 
@@ -1267,6 +1288,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CardTextView? dco_decode_opt_box_autoadd_card_text_view(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_card_text_view(raw);
+  }
+
+  @protected
   CardView? dco_decode_opt_box_autoadd_card_view(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_card_view(raw);
@@ -1474,6 +1501,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CardTextView sse_decode_box_autoadd_card_text_view(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_card_text_view(deserializer));
+  }
+
+  @protected
   CardView sse_decode_box_autoadd_card_view(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_card_view(deserializer));
@@ -1483,6 +1518,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DocView sse_decode_box_autoadd_doc_view(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_doc_view(deserializer));
+  }
+
+  @protected
+  CardTextView sse_decode_card_text_view(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_title = sse_decode_String(deserializer);
+    var var_summary = sse_decode_opt_String(deserializer);
+    var var_steps = sse_decode_list_String(deserializer);
+    var var_warnings = sse_decode_list_String(deserializer);
+    return CardTextView(
+      title: var_title,
+      summary: var_summary,
+      steps: var_steps,
+      warnings: var_warnings,
+    );
   }
 
   @protected
@@ -1499,6 +1549,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_reviewRequired = sse_decode_opt_String(deserializer);
     var var_sourceQuote = sse_decode_opt_String(deserializer);
     var var_sourceUrl = sse_decode_opt_String(deserializer);
+    var var_en = sse_decode_opt_box_autoadd_card_text_view(deserializer);
     return CardView(
       id: var_id,
       category: var_category,
@@ -1511,6 +1562,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       reviewRequired: var_reviewRequired,
       sourceQuote: var_sourceQuote,
       sourceUrl: var_sourceUrl,
+      en: var_en,
     );
   }
 
@@ -1808,6 +1860,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CardTextView? sse_decode_opt_box_autoadd_card_text_view(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_card_text_view(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   CardView? sse_decode_opt_box_autoadd_card_view(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -2047,6 +2112,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_card_text_view(
+    CardTextView self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_card_text_view(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_card_view(
     CardView self,
     SseSerializer serializer,
@@ -2059,6 +2133,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_box_autoadd_doc_view(DocView self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_doc_view(self, serializer);
+  }
+
+  @protected
+  void sse_encode_card_text_view(CardTextView self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.title, serializer);
+    sse_encode_opt_String(self.summary, serializer);
+    sse_encode_list_String(self.steps, serializer);
+    sse_encode_list_String(self.warnings, serializer);
   }
 
   @protected
@@ -2075,6 +2158,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.reviewRequired, serializer);
     sse_encode_opt_String(self.sourceQuote, serializer);
     sse_encode_opt_String(self.sourceUrl, serializer);
+    sse_encode_opt_box_autoadd_card_text_view(self.en, serializer);
   }
 
   @protected
@@ -2302,6 +2386,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_String(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_card_text_view(
+    CardTextView? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_card_text_view(self, serializer);
     }
   }
 

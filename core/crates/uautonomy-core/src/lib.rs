@@ -34,7 +34,7 @@ pub mod text;
 pub mod webmap;
 pub mod zim;
 
-pub use card::{Article, Card, Category};
+pub use card::{Article, Card, CardText, Category};
 pub use pack::{Catalog, PackFile, PackKind, PackManifest, PackTier};
 pub use search::{Library, Passage, SearchHit};
 pub use store::PackStore;

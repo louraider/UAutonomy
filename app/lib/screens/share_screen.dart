@@ -7,6 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/distribution.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/screens/receive_panel.dart';
 import 'package:uautonomy/share/windows_firewall.dart';
@@ -77,15 +78,22 @@ class _ShareScreenState extends State<ShareScreen> {
     if (!ok) {
       showError(
         context,
-        'Брандмауер не змінено. Потрібна згода у вікні Windows '
-        '(обліковий запис адміністратора).',
+        tr(
+          'Брандмауер не змінено. Потрібна згода у вікні Windows '
+              '(обліковий запис адміністратора).',
+          'The firewall was not changed. You need to confirm in the Windows '
+              'prompt (administrator account).',
+        ),
       );
     }
   }
 
-  static const _blockedText =
-      'Брандмауер Windows не пускає інші пристрої до обміну: телефон не '
-      'відкриє сторінку.';
+  static String get _blockedText => tr(
+    'Брандмауер Windows не пускає інші пристрої до обміну: телефон не '
+        'відкриє сторінку.',
+    'Windows Firewall blocks other devices from sharing: the phone will '
+        'not open the page.',
+  );
 
   Widget _firewallNote(BuildContext context) {
     final f = _firewall;
@@ -94,7 +102,10 @@ class _ShareScreenState extends State<ShareScreen> {
     }
     final blocked = f.verdict == FirewallVerdict.blocked;
     final where = f.publicNetwork
-        ? 'Ця мережа позначена у Windows як загальнодоступна. '
+        ? tr(
+            'Ця мережа позначена у Windows як загальнодоступна. ',
+            'Windows marks this network as public. ',
+          )
         : '';
     return Card(
       color: Theme.of(context).colorScheme.errorContainer,
@@ -106,9 +117,13 @@ class _ShareScreenState extends State<ShareScreen> {
             Text(
               blocked
                   ? '$where$_blockedText'
-                  : 'Брандмауер Windows ще не має дозволу для обміну. Якщо '
-                        "з'явилося вікно із запитом, позначте обидві галочки "
-                        '(приватні й загальнодоступні мережі).',
+                  : tr(
+                      'Брандмауер Windows ще не має дозволу для обміну. Якщо '
+                          "з'явилося вікно із запитом, позначте обидві галочки "
+                          '(приватні й загальнодоступні мережі).',
+                      'Windows Firewall does not allow sharing yet. If a prompt '
+                          'appeared, tick both boxes (private and public networks).',
+                    ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -119,13 +134,16 @@ class _ShareScreenState extends State<ShareScreen> {
                   onPressed: _fixing ? null : _fixFirewall,
                   child: Text(
                     _fixing
-                        ? 'Чекаю на згоду…'
-                        : 'Дозволити в локальній мережі',
+                        ? tr('Чекаю на згоду…', 'Waiting for confirmation…')
+                        : tr(
+                            'Дозволити в локальній мережі',
+                            'Allow on the local network',
+                          ),
                   ),
                 ),
                 OutlinedButton(
                   onPressed: _fixing ? null : _checkFirewall,
-                  child: const Text('Перевірити ще раз'),
+                  child: Text(tr('Перевірити ще раз', 'Check again')),
                 ),
               ],
             ),
@@ -190,14 +208,44 @@ class _ShareScreenState extends State<ShareScreen> {
       }
     } catch (e) {
       if (mounted) {
-        showError(context, 'Не вдалося увімкнути обмін. ${errorText(e)}');
+        showError(
+          context,
+          tr(
+            'Не вдалося увімкнути обмін. ${errorText(e)}',
+            'Could not turn on sharing. ${errorText(e)}',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  String get _howTo => Platform.isIOS
+  String get _howTo => isEn ? _howToEn : _howToUk;
+
+  String get _howToEn => Platform.isIOS
+      ? '1. Turn on Personal Hotspot on this iPhone or join a shared Wi-Fi.\n'
+            '2. Tap “Turn on sharing” and keep the app open: iPhone stops '
+            'sharing as soon as the app goes to the background. While sharing is on, the screen stays on.\n'
+            '3. The other phone scans the QR code with its camera, opens the library in the browser '
+            'and can download packs. Search, cards and offline maps of downloaded regions work '
+            'in the browser. The Android app itself can only be shared from an Android phone or a computer.'
+      : Platform.isAndroid
+      ? '1. Turn on the hotspot on this phone or join a shared Wi-Fi.\n'
+            '2. Tap “Turn on sharing”.\n'
+            '3. The other phone scans the QR code with its camera, opens the library in the browser '
+            '${isStoreBuild ? 'and can download packs' : 'and can download the app and packs'}. On iPhones and laptops '
+            'search, cards and offline maps of downloaded regions work in the browser.'
+      : '1. Connect this computer and the phone to the same Wi-Fi or router '
+            '(or connect the computer to the phone’s hotspot).\n'
+            '2. Tap “Turn on sharing”. If Windows asks for firewall permission, '
+            'tick both boxes (private and public networks), otherwise the phone '
+            'may not open the page.\n'
+            '3. The phone scans the QR code with its camera, opens the library in the browser '
+            'and can download the app and packs. On an iPhone, search, cards and offline '
+            'maps of downloaded regions work in the browser.';
+
+  String get _howToUk => Platform.isIOS
       ? '1. Увімкніть на цьому iPhone «Режим модема» або підключіться до спільного Wi-Fi.\n'
             '2. Натисніть «Увімкнути обмін» і не закривайте застосунок: iPhone зупиняє '
             'обмін, щойно застосунок іде у фон. Поки обмін увімкнено, екран не гасне.\n'
@@ -223,7 +271,11 @@ class _ShareScreenState extends State<ShareScreen> {
     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
     onPressed: _busy ? null : _toggle,
     icon: Icon(_info.running ? Icons.stop : Icons.wifi_tethering),
-    label: Text(_info.running ? 'Вимкнути обмін' : 'Увімкнути обмін'),
+    label: Text(
+      _info.running
+          ? tr('Вимкнути обмін', 'Turn off sharing')
+          : tr('Увімкнути обмін', 'Turn on sharing'),
+    ),
   );
 
   /// Коли обмін увімкнено, першим іде QR-код: екран можна просто
@@ -237,7 +289,7 @@ class _ShareScreenState extends State<ShareScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Обмін', style: t.headlineMedium),
+          Text(tr('Обмін', 'Share'), style: t.headlineMedium),
           const SizedBox(height: 12),
           // Два зрозумілі входи замість інструкції внизу іншої вкладки.
           // Wrap, а не SegmentedButton: на вузькому телефоні два довгі
@@ -248,14 +300,16 @@ class _ShareScreenState extends State<ShareScreen> {
             children: [
               ChoiceChip(
                 avatar: const Icon(Icons.wifi_tethering),
-                label: const Text('Поділитися з цього пристрою'),
+                label: Text(
+                  tr('Поділитися з цього пристрою', 'Share from this device'),
+                ),
                 selected: !_receive,
                 showCheckmark: false,
                 onSelected: (_) => setState(() => _receive = false),
               ),
               ChoiceChip(
                 avatar: const Icon(Icons.download_for_offline_outlined),
-                label: const Text('Отримати з іншого'),
+                label: Text(tr('Отримати з іншого', 'Get from another')),
                 selected: _receive,
                 showCheckmark: false,
                 onSelected: (_) => setState(() => _receive = true),
@@ -270,7 +324,12 @@ class _ShareScreenState extends State<ShareScreen> {
             )
           else ...[
             Text(
-              running ? 'Обмін увімкнено' : 'Поділитися без інтернету',
+              running
+                  ? tr('Обмін увімкнено', 'Sharing is on')
+                  : tr(
+                      'Поділитися без інтернету',
+                      'Share without the internet',
+                    ),
               style: t.titleMedium,
             ),
             const SizedBox(height: 12),
@@ -279,11 +338,15 @@ class _ShareScreenState extends State<ShareScreen> {
               const SizedBox(height: 12),
             ],
             if (running && url == null)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  'Обмін увімкнено, але пристрій не підключений до жодної мережі. '
-                  'Увімкніть точку доступу, Wi-Fi чи кабель.',
+                  tr(
+                    'Обмін увімкнено, але пристрій не підключений до жодної мережі. '
+                        'Увімкніть точку доступу, Wi-Fi чи кабель.',
+                    'Sharing is on, but the device is not connected to any network. '
+                        'Turn on a hotspot, Wi-Fi or a cable.',
+                  ),
                 ),
               ),
             if (url != null) ...[
@@ -300,13 +363,17 @@ class _ShareScreenState extends State<ShareScreen> {
                 children: [
                   Flexible(child: SelectableText(url, style: t.titleMedium)),
                   IconButton(
-                    tooltip: 'Копіювати адресу',
+                    tooltip: tr('Копіювати адресу', 'Copy address'),
                     icon: const Icon(Icons.copy),
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: url));
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Адресу скопійовано')),
+                          SnackBar(
+                            content: Text(
+                              tr('Адресу скопійовано', 'Address copied'),
+                            ),
+                          ),
                         );
                       }
                     },
@@ -324,17 +391,28 @@ class _ShareScreenState extends State<ShareScreen> {
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 shape: const Border(),
-                title: const Text('Телефон не відкриває сторінку?'),
+                title: Text(
+                  tr(
+                    'Телефон не відкриває сторінку?',
+                    'The phone does not open the page?',
+                  ),
+                ),
                 childrenPadding: const EdgeInsets.only(bottom: 8),
                 expandedCrossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(_howTo),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Якщо QR-код не відкривається, спробуйте іншу адресу зі списку. Найімовірніше '
-                    'спрацює перша, віртуальні адаптери (WSL, VPN) стоять у кінці.\n'
-                    'На іншому пристрої з «Автономією» відкрийте «Обмін» → «Отримати з іншого», '
-                    'введіть цю адресу і виберіть потрібне.',
+                  Text(
+                    tr(
+                      'Якщо QR-код не відкривається, спробуйте іншу адресу зі списку. Найімовірніше '
+                          'спрацює перша, віртуальні адаптери (WSL, VPN) стоять у кінці.\n'
+                          'На іншому пристрої з «Автономією» відкрийте «Обмін» → «Отримати з іншого», '
+                          'введіть цю адресу і виберіть потрібне.',
+                      'If the QR code does not open, try another address from the list. The first '
+                          'one most likely works; virtual adapters (WSL, VPN) are at the end.\n'
+                          'On another device with Autonomy open “Share” → “Get from another”, '
+                          'enter this address and choose what you need.',
+                    ),
                   ),
                 ],
               ),

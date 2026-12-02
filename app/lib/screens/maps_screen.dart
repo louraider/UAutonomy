@@ -4,6 +4,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
+import 'package:uautonomy/content_lang.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/maps/my_places.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/theme.dart';
@@ -131,7 +133,13 @@ class _MapsScreenState extends State<MapsScreen> {
         .where((x) => x.id == p.region && x.mapPath != null)
         .firstOrNull;
     if (r == null) {
-      showError(context, 'Карта цієї області ще не завантажена.');
+      showError(
+        context,
+        tr(
+          'Карта цієї області ще не завантажена.',
+          'The map of this region is not downloaded yet.',
+        ),
+      );
       return;
     }
     setState(() {
@@ -141,8 +149,10 @@ class _MapsScreenState extends State<MapsScreen> {
     });
   }
 
-  String _regionTitle(String id) =>
-      _regions.where((r) => r.id == id).firstOrNull?.title ?? id;
+  String _regionTitle(String id) => regionName(
+    id,
+    _regions.where((r) => r.id == id).firstOrNull?.title ?? id,
+  );
 
   Future<void> _showPlaces() => showModalBottomSheet<void>(
     context: context,
@@ -177,7 +187,7 @@ class _MapsScreenState extends State<MapsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(p.name, style: Theme.of(ctx).textTheme.titleLarge),
-            Text('Збережено ${p.savedText}'),
+            Text(tr('Збережено ${p.savedText}', 'Saved ${p.savedText}')),
             const SizedBox(height: 8),
             Text(myPlacesNote, style: Theme.of(ctx).textTheme.bodySmall),
             const SizedBox(height: 8),
@@ -189,7 +199,7 @@ class _MapsScreenState extends State<MapsScreen> {
                   _removePlace(p);
                 },
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Видалити'),
+                label: Text(tr('Видалити', 'Delete')),
               ),
             ),
           ],
@@ -257,9 +267,14 @@ class _MapsScreenState extends State<MapsScreen> {
             const Icon(Icons.map_outlined, size: 48),
             const SizedBox(height: 12),
             Text(
-              'Карта «${r?.title ?? ''}» ще не завантажена. '
-              'Завантажте її один раз, і вона працюватиме без інтернету. '
-              'Іншу область виберіть у списку вгорі.',
+              tr(
+                'Карта «${r?.title ?? ''}» ще не завантажена. '
+                    'Завантажте її один раз, і вона працюватиме без інтернету. '
+                    'Іншу область виберіть у списку вгорі.',
+                'The map “${r == null ? '' : regionName(r.id, r.title)}” is not '
+                    'downloaded yet. Download it once and it will work offline. '
+                    'Choose another region in the list at the top.',
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -268,16 +283,26 @@ class _MapsScreenState extends State<MapsScreen> {
                 key: ValueKey('map-${r.id}'),
                 manager: DownloadManager.instance,
                 find: (m) => m.mapFor(r.id),
-                label: 'карту',
+                label: tr('карту', 'map'),
               ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: widget.onOpenPacks,
-              child: const Text('Інші області й усе рекомендоване в «Пакетах»'),
+              child: Text(
+                tr(
+                  'Інші області й усе рекомендоване в «Пакетах»',
+                  'Other regions and everything recommended in “Downloads”',
+                ),
+              ),
             ),
             TextButton(
               onPressed: () => openReceiveFromOther(context),
-              child: const Text('Немає інтернету? Отримати з іншого пристрою'),
+              child: Text(
+                tr(
+                  'Немає інтернету? Отримати з іншого пристрою',
+                  'No internet? Get it from another device',
+                ),
+              ),
             ),
           ],
         ),
@@ -368,7 +393,7 @@ class _MapsScreenState extends State<MapsScreen> {
                   onTap: () => _placeSheet(p),
                   child: Semantics(
                     button: true,
-                    label: 'Моє місце: ${p.name}',
+                    label: tr('Моє місце: ${p.name}', 'My place: ${p.name}'),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
@@ -404,7 +429,9 @@ class _MapsScreenState extends State<MapsScreen> {
         // TextSourceAttribution сам додає «©».
         RichAttributionWidget(
           attributions: [
-            const TextSourceAttribution('учасники OpenStreetMap'),
+            TextSourceAttribution(
+              tr('учасники OpenStreetMap', 'OpenStreetMap contributors'),
+            ),
             // Укриття з відкритих даних громад (CC BY вимагає зазначення).
             for (final s in _pois.officialSources)
               TextSourceAttribution(s.credit, prependCopyright: false),
@@ -419,7 +446,7 @@ class _MapsScreenState extends State<MapsScreen> {
     final r = _region;
     return Column(
       children: [
-        const TabHeader(title: 'Карти'),
+        TabHeader(title: tr('Карти', 'Maps')),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
           child: Row(
@@ -427,7 +454,7 @@ class _MapsScreenState extends State<MapsScreen> {
               Expanded(child: _regionPicker(r)),
               if (_store != null)
                 IconButton(
-                  tooltip: 'Мої місця',
+                  tooltip: tr('Мої місця', 'My places'),
                   icon: const Icon(Icons.bookmarks_outlined),
                   onPressed: _showPlaces,
                 ),
@@ -445,7 +472,12 @@ class _MapsScreenState extends State<MapsScreen> {
                   builder: (context, snap) {
                     if (snap.hasError) {
                       return Center(
-                        child: Text('Не вдалося відкрити карту: ${snap.error}'),
+                        child: Text(
+                          tr(
+                            'Не вдалося відкрити карту: ${snap.error}',
+                            'Could not open the map: ${snap.error}',
+                          ),
+                        ),
                       );
                     }
                     final h = snap.data;
@@ -453,9 +485,12 @@ class _MapsScreenState extends State<MapsScreen> {
                       return const Center(child: CircularProgressIndicator());
                     }
                     if (!h.vector) {
-                      return const Center(
+                      return Center(
                         child: Text(
-                          'Цей файл карти не векторний (потрібен MVT).',
+                          tr(
+                            'Цей файл карти не векторний (потрібен MVT).',
+                            'This map file is not a vector map (MVT is required).',
+                          ),
                         ),
                       );
                     }
@@ -475,7 +510,9 @@ class _MapsScreenState extends State<MapsScreen> {
         DropdownMenuItem(
           value: x.id,
           child: Text(
-            x.mapPath == null ? '${x.title} (не завантажено)' : x.title,
+            x.mapPath == null
+                ? '${regionName(x.id, x.title)} (${tr('не завантажено', 'not downloaded')})'
+                : regionName(x.id, x.title),
           ),
         ),
     ],

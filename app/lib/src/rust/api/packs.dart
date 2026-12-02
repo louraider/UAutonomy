@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `kind_str`, `tier_str`, `view`
+// These functions are ignored because they are not marked as `pub`: `download_pack_inner`, `import_pack_inner`, `kind_str`, `send_error`, `tier_str`, `view`
 
 List<PackView> installedPacks() =>
     RustLib.instance.api.crateApiPacksInstalledPacks();
@@ -17,8 +17,6 @@ List<PackView> installedPacks() =>
 Future<List<PackView>> fetchCatalog({required String url}) =>
     RustLib.instance.api.crateApiPacksFetchCatalog(url: url);
 
-/// Завантажує пакет з останнього отриманого каталогу. Перерване
-/// завантаження продовжиться з місця зупинки.
 Stream<ProgressView> downloadPack({required String id}) =>
     RustLib.instance.api.crateApiPacksDownloadPack(id: id);
 

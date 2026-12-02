@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/legal/terms.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/src/rust/api/device.dart';
@@ -15,11 +16,11 @@ import 'package:uautonomy/src/rust/api/packs.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:uautonomy/widgets/brand.dart';
 
-const _tierTitles = {
-  'base': 'Базовий',
-  'pocket': 'Кишеньковий',
-  'family': 'Сімейний',
-  'community': 'Громадський',
+Map<String, String> get _tierTitles => {
+  'base': tr('Базовий', 'Basic'),
+  'pocket': tr('Кишеньковий', 'Pocket'),
+  'family': tr('Сімейний', 'Family'),
+  'community': tr('Громадський', 'Community'),
 };
 
 /// Пакети: що є на пристрої, «усе потрібне одним натиском», каталог за
@@ -109,7 +110,13 @@ class _PacksScreenState extends State<PacksScreen> {
     await _m.loadCatalog(u);
     if (!mounted) return;
     if (_m.catalogStatus == CatalogStatus.failed) {
-      showError(context, 'Не вдалося відкрити каталог. ${_m.catalogError}');
+      showError(
+        context,
+        tr(
+          'Не вдалося відкрити каталог. ${_m.catalogError}',
+          'Could not open the catalogue. ${_m.catalogError}',
+        ),
+      );
     }
   }
 
@@ -148,12 +155,16 @@ class _PacksScreenState extends State<PacksScreen> {
 
   Future<void> _importFile() async {
     final res = await FilePicker.pickFiles(
-      dialogTitle: 'Файл пакета (.uapack)',
+      dialogTitle: tr('Файл пакета (.uapack)', 'Pack file (.uapack)'),
     );
     if (res.isEmpty) return;
     final tmp = '${await appDataDir()}/staging/picked';
     final path = await localPathFor(res.single, tmp);
-    await _run('import', importPack(path: path), 'Пакет імпортовано');
+    await _run(
+      'import',
+      importPack(path: path),
+      tr('Пакет імпортовано', 'Pack imported'),
+    );
     if (path.startsWith(tmp)) {
       try {
         await File(path).delete();
@@ -168,10 +179,17 @@ class _PacksScreenState extends State<PacksScreen> {
   Future<void> _importFolder() async {
     // ignore: deprecated_member_use
     final dir = await FilePicker.getDirectoryPath(
-      dialogTitle: 'Тека пакета з manifest.json',
+      dialogTitle: tr(
+        'Тека пакета з manifest.json',
+        'Pack folder with manifest.json',
+      ),
     );
     if (dir == null) return;
-    await _run('import', importPack(path: dir), 'Пакет імпортовано');
+    await _run(
+      'import',
+      importPack(path: dir),
+      tr('Пакет імпортовано', 'Pack imported'),
+    );
   }
 
   Future<void> _export(PackView p) async {
@@ -187,7 +205,7 @@ class _PacksScreenState extends State<PacksScreen> {
     } else {
       // ignore: deprecated_member_use
       dir = await FilePicker.getDirectoryPath(
-        dialogTitle: 'Куди зберегти пакет',
+        dialogTitle: tr('Куди зберегти пакет', 'Where to save the pack'),
       );
     }
     if (dir == null) return;
@@ -195,8 +213,9 @@ class _PacksScreenState extends State<PacksScreen> {
     try {
       await exportPack(id: p.id, outPath: out);
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Збережено: $out')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Збережено: $out', 'Saved: $out'))),
+        );
       }
     } catch (e) {
       if (mounted) showError(context, e);
@@ -207,18 +226,21 @@ class _PacksScreenState extends State<PacksScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('Видалити «${p.title}»?'),
+        title: Text(tr('Видалити «${p.title}»?', 'Delete “${packTitle(p)}”?')),
         content: Text(
-          'Звільниться ${formatBytes(p.sizeBytes.toInt())}. Пакет можна буде завантажити знову.',
+          tr(
+            'Звільниться ${formatBytes(p.sizeBytes.toInt())}. Пакет можна буде завантажити знову.',
+            'This frees ${formatBytes(p.sizeBytes.toInt())}. You can download the pack again later.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Скасувати'),
+            child: Text(tr('Скасувати', 'Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Видалити'),
+            child: Text(tr('Видалити', 'Delete')),
           ),
         ],
       ),
@@ -239,11 +261,14 @@ class _PacksScreenState extends State<PacksScreen> {
     final r = _rec;
     return ExpansionTile(
       leading: const Icon(Icons.memory),
-      title: const Text('Ваш пристрій'),
+      title: Text(tr('Ваш пристрій', 'Your device')),
       subtitle: Text(
         h == null
-            ? 'Перевіряємо…'
-            : 'Вільно ${(h.freeDiskMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
+            ? tr('Перевіряємо…', 'Checking…')
+            : tr(
+                'Вільно ${(h.freeDiskMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
+                '${(h.freeDiskMb.toInt() / 1024).toStringAsFixed(1)} GB free',
+              ),
       ),
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -252,14 +277,21 @@ class _PacksScreenState extends State<PacksScreen> {
           const LinearProgressIndicator()
         else
           Text(
-            'ОЗП ${(h.totalRamMb.toInt() / 1024).toStringAsFixed(1)} ГБ · '
-            '${h.cpuCores} ядер · вільно ${(h.freeDiskMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
+            tr(
+              'ОЗП ${(h.totalRamMb.toInt() / 1024).toStringAsFixed(1)} ГБ · '
+                  '${h.cpuCores} ядер · вільно ${(h.freeDiskMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
+              'RAM ${(h.totalRamMb.toInt() / 1024).toStringAsFixed(1)} GB · '
+                  '${h.cpuCores} cores · ${(h.freeDiskMb.toInt() / 1024).toStringAsFixed(1)} GB free',
+            ),
           ),
         if (r != null) ...[
           const SizedBox(height: 8),
           Text(r.reason),
           Text(
-            'Рекомендований набір: ${_tierTitles[r.packTier] ?? r.packTier}',
+            tr(
+              'Рекомендований набір: ${_tierTitles[r.packTier] ?? r.packTier}',
+              'Recommended set: ${_tierTitles[r.packTier] ?? r.packTier}',
+            ),
           ),
         ],
       ],
@@ -273,15 +305,20 @@ class _PacksScreenState extends State<PacksScreen> {
         p.modelId == (_rec?.modelId ?? _m.recommendedModelId);
     return ListTile(
       leading: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
-      title: Text(p.title),
+      title: Text(packTitle(p)),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             [
               formatBytes(p.sizeBytes.toInt()),
-              if (isRecommended) 'рекомендовано для цього пристрою',
-              if (_m.stateOf(p.id) == PackState.update) 'є нова версія',
+              if (isRecommended)
+                tr(
+                  'рекомендовано для цього пристрою',
+                  'recommended for this device',
+                ),
+              if (_m.stateOf(p.id) == PackState.update)
+                tr('є нова версія', 'new version available'),
             ].join(' · '),
           ),
           if (p.description.isNotEmpty) Text(p.description),
@@ -294,7 +331,7 @@ class _PacksScreenState extends State<PacksScreen> {
 
   Widget _installedTile(PackView p) => ListTile(
     leading: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
-    title: Text(p.title),
+    title: Text(packTitle(p)),
     // Рівень пакета («Сімейний», «Кишеньковий») — внутрішній поділ каталогу;
     // біля встановленої карти чи моделі він людині нічого не каже.
     subtitle: Text(
@@ -302,12 +339,14 @@ class _PacksScreenState extends State<PacksScreen> {
     ),
     trailing: PopupMenuButton<String>(
       onSelected: (v) => v == 'export' ? _export(p) : _remove(p),
-      itemBuilder: (_) => const [
+      itemBuilder: (_) => [
         PopupMenuItem(
           value: 'export',
-          child: Text('Зберегти у файл (.uapack)'),
+          child: Text(
+            tr('Зберегти у файл (.uapack)', 'Save to file (.uapack)'),
+          ),
         ),
-        PopupMenuItem(value: 'remove', child: Text('Видалити')),
+        PopupMenuItem(value: 'remove', child: Text(tr('Видалити', 'Delete'))),
       ],
     ),
   );
@@ -336,21 +375,31 @@ class _PacksScreenState extends State<PacksScreen> {
         .length;
     return [
       if (models.isNotEmpty) ...[
-        heading('Помічник ШІ'),
+        heading(tr('Помічник ШІ', 'AI assistant')),
         for (final p in models) _catalogTile(p),
       ],
       if (content.isNotEmpty) ...[
-        heading('Довідники й енциклопедії'),
+        heading(
+          tr('Довідники й енциклопедії', 'Reference books and encyclopedias'),
+        ),
         for (final p in content) _catalogTile(p),
       ],
       if (maps.isNotEmpty)
         ExpansionTile(
           leading: const Icon(Icons.map),
-          title: Text('Карти областей (${maps.length})'),
+          title: Text(
+            tr(
+              'Карти областей (${maps.length})',
+              'Regional maps (${maps.length})',
+            ),
+          ),
           subtitle: Text(
             mapsInstalled == 0
-                ? 'Натисніть, щоб вибрати область'
-                : 'Встановлено: $mapsInstalled',
+                ? tr('Натисніть, щоб вибрати область', 'Tap to choose a region')
+                : tr(
+                    'Встановлено: $mapsInstalled',
+                    'Installed: $mapsInstalled',
+                  ),
           ),
           children: [for (final p in maps) _catalogTile(p)],
         ),
@@ -366,17 +415,25 @@ class _PacksScreenState extends State<PacksScreen> {
     return ContentWidth(
       child: ListView(
         children: [
-          const TabHeader(title: 'Пакети'),
+          TabHeader(title: tr('Пакети', 'Downloads')),
           // Порядок: що качається зараз, що вже є, що можна додати, і
           // наприкінці згорнуті технічні дані.
           DownloadQueueCard(manager: _m),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text('На пристрої', style: t.titleMedium),
+            child: Text(
+              tr('На пристрої', 'On this device'),
+              style: t.titleMedium,
+            ),
           ),
           if (_installed.isEmpty)
-            const ListTile(
-              title: Text('Лише базовий пакет (термінові картки)'),
+            ListTile(
+              title: Text(
+                tr(
+                  'Лише базовий пакет (термінові картки)',
+                  'Only the base pack (emergency cards)',
+                ),
+              ),
             ),
           for (final p in _installed) _installedTile(p),
           if (importing) ...[
@@ -398,7 +455,9 @@ class _PacksScreenState extends State<PacksScreen> {
                 OutlinedButton.icon(
                   onPressed: _busyId != null || _m.busy ? null : _importFile,
                   icon: const Icon(Icons.usb),
-                  label: const Text('З флешки чи файлу'),
+                  label: Text(
+                    tr('З флешки чи файлу', 'From a USB stick or file'),
+                  ),
                 ),
                 // Теку на телефоні не вибрати: Android і iOS дають доступ
                 // лише до окремих файлів.
@@ -408,7 +467,7 @@ class _PacksScreenState extends State<PacksScreen> {
                         ? null
                         : _importFolder,
                     icon: const Icon(Icons.folder_open),
-                    label: const Text('З теки'),
+                    label: Text(tr('З теки', 'From a folder')),
                   ),
               ],
             ),
@@ -416,7 +475,10 @@ class _PacksScreenState extends State<PacksScreen> {
           const Divider(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text('Додати матеріали', style: t.titleMedium),
+            child: Text(
+              tr('Додати матеріали', 'Add materials'),
+              style: t.titleMedium,
+            ),
           ),
           if (_m.isOfficial)
             RecommendedSetCard(manager: _m, prefs: widget.prefs),
@@ -426,7 +488,12 @@ class _PacksScreenState extends State<PacksScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text(
-                _m.isOfficial ? 'Усі пакети' : 'Пакети з іншого пристрою',
+                _m.isOfficial
+                    ? tr('Усі пакети', 'All packs')
+                    : tr(
+                        'Пакети з іншого пристрою',
+                        'Packs from another device',
+                      ),
                 style: t.titleSmall,
               ),
             ),
@@ -445,20 +512,39 @@ class _PacksScreenState extends State<PacksScreen> {
               leading: const Icon(Icons.verified_user),
               title: Text(
                 _m.catalogUrl.toLowerCase().startsWith('https://')
-                    ? 'Підпис каталогу перевірено: його підписано ключем проєкту.'
-                    : 'Каталог з іншого пристрою. Перед встановленням застосунок перевірить підпис кожного пакета.',
+                    ? tr(
+                        'Підпис каталогу перевірено: його підписано ключем проєкту.',
+                        'Catalogue signature verified: it is signed with the project key.',
+                      )
+                    : tr(
+                        'Каталог з іншого пристрою. Перед встановленням застосунок перевірить підпис кожного пакета.',
+                        'Catalogue from another device. The app will check the signature of each pack before installing it.',
+                      ),
               ),
             ),
           ..._catalogSections(t),
           const Divider(),
           ExpansionTile(
             leading: const Icon(Icons.devices),
-            title: const Text('З іншого телефона, ПК чи хаба'),
-            subtitle: const Text('Коли інтернету немає, а поруч є «Автономія»'),
+            title: Text(
+              tr(
+                'З іншого телефона, ПК чи хаба',
+                'From another phone, PC or hub',
+              ),
+            ),
+            subtitle: Text(
+              tr(
+                'Коли інтернету немає, а поруч є «Автономія»',
+                'When there is no internet but Autonomy is nearby',
+              ),
+            ),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
-              const Text(
-                'Адресу іншого телефона чи ПК з «Автономією» видно на його вкладці «Обмін» (там є QR-код).',
+              Text(
+                tr(
+                  'Адресу іншого телефона чи ПК з «Автономією» видно на його вкладці «Обмін» (там є QR-код).',
+                  'The address of another phone or PC with Autonomy is shown on its “Share” tab (next to the QR code).',
+                ),
               ),
               const SizedBox(height: 8),
               Row(
@@ -467,8 +553,8 @@ class _PacksScreenState extends State<PacksScreen> {
                     child: TextField(
                       controller: _url,
                       keyboardType: TextInputType.url,
-                      decoration: const InputDecoration(
-                        labelText: 'Адреса пристрою',
+                      decoration: InputDecoration(
+                        labelText: tr('Адреса пристрою', 'Device address'),
                         hintText: 'http://192.168.43.1:8642',
                         border: OutlineInputBorder(),
                       ),
@@ -479,7 +565,7 @@ class _PacksScreenState extends State<PacksScreen> {
                   _m.catalogStatus == CatalogStatus.loading
                       ? const CircularProgressIndicator()
                       : IconButton.filled(
-                          tooltip: 'Відкрити каталог',
+                          tooltip: tr('Відкрити каталог', 'Open catalogue'),
                           icon: const Icon(Icons.arrow_forward),
                           onPressed: _m.busy ? null : _openOther,
                         ),
@@ -493,7 +579,12 @@ class _PacksScreenState extends State<PacksScreen> {
                     onPressed: _m.busy
                         ? null
                         : () => _m.loadCatalog(officialCatalogUrl),
-                    child: const Text('Повернутися до офіційного каталогу'),
+                    child: Text(
+                      tr(
+                        'Повернутися до офіційного каталогу',
+                        'Back to the official catalogue',
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -502,9 +593,12 @@ class _PacksScreenState extends State<PacksScreen> {
           _deviceCard(),
           ListTile(
             leading: const Icon(Icons.gavel),
-            title: const Text('Умови використання'),
-            subtitle: const Text(
-              'Обмеження для моделей ШІ, медичне застереження, ліцензії',
+            title: Text(tr('Умови використання', 'Terms of use')),
+            subtitle: Text(
+              tr(
+                'Обмеження для моделей ШІ, медичне застереження, ліцензії',
+                'AI model restrictions, medical disclaimer, licences',
+              ),
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(

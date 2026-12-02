@@ -39,6 +39,7 @@ PAGES = [
     ("/pidtrymaty", "pidtrymaty.html"),
     ("/pamiatka", "pamiatka.html"),
     ("/orhanizatsiiam", "orhanizatsiiam.html"),
+    ("/en", "en.html"),
 ]
 
 # Кожна відповідь має бути зрозумілою без решти сторінки: її цитують пошук і ШІ.

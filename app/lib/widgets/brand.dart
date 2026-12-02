@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uautonomy/theme.dart';
 
@@ -131,7 +132,10 @@ class SosBar extends StatelessWidget {
     final ink = dark ? b.onWarnTint : b.onMarker;
     return Semantics(
       button: true,
-      label: 'У небезпеці: 112, швидка 103, ДСНС 101. Показати номери',
+      label: tr(
+        'У небезпеці: 112, швидка 103, ДСНС 101. Показати номери',
+        'Emergency: 112, ambulance 103, rescue 101. Show numbers',
+      ),
       excludeSemantics: true,
       child: Material(
         color: fill,
@@ -158,13 +162,13 @@ class SosBar extends StatelessWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
-                      children: const [
-                        TextSpan(text: 'У небезпеці: '),
+                      children: [
+                        TextSpan(text: tr('У небезпеці: ', 'Emergency: ')),
                         TextSpan(
                           text: '112',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                          style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
-                        TextSpan(text: ' · 103 · 101'),
+                        const TextSpan(text: ' · 103 · 101'),
                       ],
                     ),
                   ),
@@ -179,10 +183,22 @@ class SosBar extends StatelessWidget {
   }
 }
 
-const emergencyServices = [
-  ('112', 'Єдиний номер екстрених служб'),
-  ('103', 'Швидка допомога'),
-  ('101', 'ДСНС: пожежа, завали, вибухонебезпечні предмети'),
+List<(String, String)> get emergencyServices => [
+  (
+    '112',
+    tr(
+      'Єдиний номер екстрених служб',
+      'Single emergency number (any emergency)',
+    ),
+  ),
+  ('103', tr('Швидка допомога', 'Ambulance')),
+  (
+    '101',
+    tr(
+      'ДСНС: пожежа, завали, вибухонебезпечні предмети',
+      'State Emergency Service: fire, collapsed buildings, explosive objects',
+    ),
+  ),
 ];
 
 /// Панель з номерами служб. На телефоні рядок відкриває набирач з номером
@@ -205,8 +221,14 @@ Future<void> showEmergencyNumbers(BuildContext context) {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text(
                   phone
-                      ? 'Натисніть номер, і він з’явиться в набирачі.'
-                      : 'Наберіть номер з телефона.',
+                      ? tr(
+                          'Натисніть номер, і він з’явиться в набирачі.',
+                          'Tap a number to open it in the dialer.',
+                        )
+                      : tr(
+                          'Наберіть номер з телефона.',
+                          'Dial the number from a phone.',
+                        ),
                   style: t.bodyMedium,
                 ),
               ),
