@@ -99,6 +99,44 @@ void main() {
     expect(cut.single.category, 'shelter');
   });
 
+  test('видимі: при обрізанні точки рівномірно по всьому екрану', () {
+    // Як у Києві: у файлі спершу тисяча укриттів на півдні, потім північ.
+    final items = [
+      for (var i = 0; i < 1000; i++)
+        Poi(
+          lon: 30.40 + (i % 40) * 0.007,
+          lat: 50.30 + (i ~/ 40) * 0.005,
+          category: 'shelter',
+        ),
+      for (var i = 0; i < 300; i++)
+        Poi(
+          lon: 30.40 + (i % 30) * 0.009,
+          lat: 50.50 + (i ~/ 30) * 0.009,
+          category: 'shelter',
+        ),
+      // Пункт незламності посеред густих укриттів.
+      const Poi(lon: 30.45, lat: 50.35, category: 'resilience'),
+    ];
+    final s = PoiSet(items);
+    final v = s.visible(
+      enabled: {'shelter', 'resilience'},
+      west: 30.4,
+      south: 50.3,
+      east: 30.7,
+      north: 50.6,
+    );
+    expect(v.length, 400);
+    final north = v.where((p) => p.lat >= 50.5).length;
+    expect(north, greaterThan(80), reason: 'північ не має зникати');
+    expect(v.where((p) => p.category == 'resilience'), hasLength(1));
+    // Порядок малювання: важливіші види першими (їх кладуть зверху).
+    final firstResilience = v.indexWhere((p) => p.category == 'resilience');
+    expect(
+      v.skip(firstResilience).every((p) => p.category != 'shelter'),
+      isTrue,
+    );
+  });
+
   test('АЗС за замовчуванням сховані, решта видима', () {
     final off = poiCategories.where((c) => !c.onByDefault).map((c) => c.id);
     expect(off, ['fuel']);

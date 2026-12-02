@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -135,9 +136,18 @@ class PoiSet {
     return m;
   }
 
-  /// Місця увімкнених видів у прямокутнику, не більше [limit]. Найважливіші
-  /// види (порядок [poiCategories]) ідуть першими, тож при обрізанні
-  /// зникають АЗС, а не укриття.
+  /// Місця увімкнених видів у прямокутнику, не більше [limit].
+  ///
+  /// Коли місць більше за [limit]:
+  /// - кожен вид отримує свою частку, тож кілька пунктів незламності не
+  ///   губляться серед тисяч укриттів; невикористане віддаємо важливішим
+  ///   видам (порядок [poiCategories]);
+  /// - у межах виду беремо місця рівномірно по екрану: рамку ділимо на
+  ///   клітинки й по черзі беремо з кожної наступне. Раніше бралися перші
+  ///   [limit] з файлу, і в Києві на весь екран було видно лише південь.
+  ///
+  /// Результат упорядковано за видом: шар малює його задом наперед, тож
+  /// укриття лягають зверху.
   List<Poi> visible({
     required Set<String> enabled,
     required double west,
@@ -146,17 +156,75 @@ class PoiSet {
     required double north,
     int limit = 400,
   }) {
-    final out = <Poi>[];
-    for (final c in poiCategories) {
-      if (!enabled.contains(c.id)) continue;
-      for (final p in items) {
-        if (p.category != c.id) continue;
-        if (p.lon < west || p.lon > east || p.lat < south || p.lat > north) {
-          continue;
+    final groups = <List<Poi>>[
+      for (final c in poiCategories)
+        if (enabled.contains(c.id))
+          [
+            for (final p in items)
+              if (p.category == c.id &&
+                  p.lon >= west &&
+                  p.lon <= east &&
+                  p.lat >= south &&
+                  p.lat <= north)
+                p,
+          ],
+    ]..removeWhere((g) => g.isEmpty);
+    final total = groups.fold<int>(0, (n, g) => n + g.length);
+    if (total <= limit) return [for (final g in groups) ...g];
+
+    // Частки: порівну, потім залишок по черзі важливішим видам.
+    final quota = [
+      for (final g in groups) math.min<int>(g.length, limit ~/ groups.length),
+    ];
+    var left = limit - quota.fold<int>(0, (n, q) => n + q);
+    while (left > 0) {
+      var gave = false;
+      for (var i = 0; i < groups.length && left > 0; i++) {
+        if (quota[i] < groups[i].length) {
+          final add = math.min<int>(left, groups[i].length - quota[i]);
+          quota[i] += add;
+          left -= add;
+          gave = true;
         }
-        out.add(p);
-        if (out.length >= limit) return out;
       }
+      if (!gave) break;
+    }
+    return [
+      for (var i = 0; i < groups.length; i++)
+        ..._spread(groups[i], quota[i], west, south, east, north),
+    ];
+  }
+
+  /// [n] місць із [l], рівномірно по рамці.
+  static List<Poi> _spread(
+    List<Poi> l,
+    int n,
+    double west,
+    double south,
+    double east,
+    double north,
+  ) {
+    if (l.length <= n) return l;
+    // Клітинок приблизно стільки, скільки місць треба взяти.
+    final side = math.max(1, math.sqrt(n).ceil());
+    final w = (east - west) / side, h = (north - south) / side;
+    final cells = <int, List<Poi>>{};
+    for (final p in l) {
+      final x = w > 0 ? math.min(side - 1, ((p.lon - west) / w).floor()) : 0;
+      final y = h > 0 ? math.min(side - 1, ((p.lat - south) / h).floor()) : 0;
+      (cells[y * side + x] ??= []).add(p);
+    }
+    final queues = cells.values.toList();
+    final out = <Poi>[];
+    for (var round = 0; out.length < n; round++) {
+      var any = false;
+      for (final q in queues) {
+        if (round >= q.length) continue;
+        any = true;
+        out.add(q[round]);
+        if (out.length == n) break;
+      }
+      if (!any) break;
     }
     return out;
   }
