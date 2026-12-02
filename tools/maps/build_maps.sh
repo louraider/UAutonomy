@@ -52,7 +52,9 @@ PY
 
 python3 "$HERE/pois.py" --filters "$WORK/poi-filters.txt"
 
-DATE=$(date -u +%Y.%m.%d)
+# Версія з часом: застосунок пропонує оновлення, коли рядок версії інший,
+# тож дві збірки за день (напр. з новими укриттями) мають різнитися.
+DATE=$(date -u +%Y.%m.%d.%H%M)
 while IFS=$'\t' read -r id title bbox; do
   echo "::group::$title ($id)"
   osmium extract --overwrite -s smart -b "$bbox" "$SRC" -o "$WORK/$id.osm.pbf"
