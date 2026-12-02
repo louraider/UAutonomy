@@ -43,10 +43,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  CardTextView dco_decode_box_autoadd_card_text_view(dynamic raw);
+
+  @protected
   CardView dco_decode_box_autoadd_card_view(dynamic raw);
 
   @protected
   DocView dco_decode_box_autoadd_doc_view(dynamic raw);
+
+  @protected
+  CardTextView dco_decode_card_text_view(dynamic raw);
 
   @protected
   CardView dco_decode_card_view(dynamic raw);
@@ -115,6 +121,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  CardTextView? dco_decode_opt_box_autoadd_card_text_view(dynamic raw);
+
+  @protected
   CardView? dco_decode_opt_box_autoadd_card_view(dynamic raw);
 
   @protected
@@ -180,10 +189,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  CardTextView sse_decode_box_autoadd_card_text_view(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   CardView sse_decode_box_autoadd_card_view(SseDeserializer deserializer);
 
   @protected
   DocView sse_decode_box_autoadd_doc_view(SseDeserializer deserializer);
+
+  @protected
+  CardTextView sse_decode_card_text_view(SseDeserializer deserializer);
 
   @protected
   CardView sse_decode_card_view(SseDeserializer deserializer);
@@ -252,6 +269,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  CardTextView? sse_decode_opt_box_autoadd_card_text_view(
+    SseDeserializer deserializer,
+  );
 
   @protected
   CardView? sse_decode_opt_box_autoadd_card_view(SseDeserializer deserializer);
@@ -328,6 +350,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_card_text_view(
+    CardTextView self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_card_view(
     CardView self,
     SseSerializer serializer,
@@ -335,6 +363,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_doc_view(DocView self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_card_text_view(CardTextView self, SseSerializer serializer);
 
   @protected
   void sse_encode_card_view(CardView self, SseSerializer serializer);
@@ -422,6 +453,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_card_text_view(
+    CardTextView? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_card_view(

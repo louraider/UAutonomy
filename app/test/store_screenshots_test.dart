@@ -8,6 +8,8 @@
 //     flutter test test/store_screenshots_test.dart
 //   python3 tools/store/compose_screenshots.py /тека
 //
+// STORE_LANG=en знімає англійську версію (для англійських сторінок магазинів).
+//
 // Без STORE_SHOTS і UAUTONOMY_RUST_LIB тест пропускається.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -17,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/main.dart';
 import 'package:uautonomy/screens/library_screen.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
@@ -26,6 +29,9 @@ import 'package:uautonomy/theme.dart';
 
 final _outDir = Platform.environment['STORE_SHOTS'];
 final _rustLib = Platform.environment['UAUTONOMY_RUST_LIB'];
+final _lang = Platform.environment['STORE_LANG'] == 'en'
+    ? AppLang.en
+    : AppLang.uk;
 
 /// Логічний розмір телефона; знімок у 3 рази більший (1170 × 2280).
 const _phone = Size(390, 760);
@@ -125,6 +131,7 @@ void main() {
 
   setUpAll(() async {
     if (skip != null) return;
+    appLang.value = _lang;
     await _loadFonts();
     await RustLib.init(externalLibrary: ExternalLibrary.open(_rustLib!));
     final dir = await Directory.systemTemp.createTemp('uautonomy-shots');
@@ -145,7 +152,10 @@ void main() {
     await _show(tester, const HomeScreen());
     await _save(tester, 'phone-1-library');
 
-    await tester.enterText(find.byType(TextField).first, 'кровотеча');
+    await tester.enterText(
+      find.byType(TextField).first,
+      tr('кровотеча', 'bleeding'),
+    );
     await _settle(tester);
     await _save(tester, 'phone-2-search');
 
@@ -189,11 +199,15 @@ void main() {
     await save('desktop-2-card');
 
     await show(const HomeScreen());
-    await _tapTab(tester, 'Обмін');
-    await tester.tap(find.text('Увімкнути обмін'));
+    await _tapTab(tester, tr('Обмін', 'Share'));
+    await tester.tap(find.text(tr('Увімкнути обмін', 'Turn on sharing')));
     for (
       var i = 0;
-      i < 50 && find.text('Вимкнути обмін').evaluate().isEmpty;
+      i < 50 &&
+          find
+              .text(tr('Вимкнути обмін', 'Turn off sharing'))
+              .evaluate()
+              .isEmpty;
       i++
     ) {
       await _settle(tester, 200);
@@ -204,7 +218,7 @@ void main() {
     await _settle(tester, 300);
 
     await show(const HomeScreen());
-    await _tapTab(tester, 'Пакети');
+    await _tapTab(tester, tr('Пакети', 'Downloads'));
     // Каталог завантажується з мережі; без неї видно лише встановлене.
     await _settle(tester, 6000);
     await save('desktop-4-packs');

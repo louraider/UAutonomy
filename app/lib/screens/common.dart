@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:uautonomy/l10n.dart';
 
 /// Позначка для матеріалів, які ще не перевірив фахівець.
 class UnreviewedBadge extends StatelessWidget {
@@ -14,9 +15,12 @@ class UnreviewedBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final label = switch (who) {
-      'medic' => 'Не перевірено лікарем',
-      'deminer' => 'Ще не перевірено сапером',
-      _ => 'Ще не перевірено фахівцем',
+      'medic' => tr('Не перевірено лікарем', 'Not yet checked by a doctor'),
+      'deminer' => tr(
+        'Ще не перевірено сапером',
+        'Not yet checked by a deminer',
+      ),
+      _ => tr('Ще не перевірено фахівцем', 'Not yet checked by a specialist'),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -45,12 +49,19 @@ class UnreviewedBadge extends StatelessWidget {
   }
 }
 
-const emergencyNote = 'У небезпеці телефонуйте 112 (103 швидка, 101 ДСНС).';
+String get emergencyNote => tr(
+  'У небезпеці телефонуйте 112 (103 швидка, 101 ДСНС).',
+  'In an emergency call 112 (103 ambulance, 101 rescue service).',
+);
 
 String formatBytes(num bytes) {
-  if (bytes >= 1e9) return '${(bytes / 1e9).toStringAsFixed(1)} ГБ';
-  if (bytes >= 1e6) return '${(bytes / 1e6).toStringAsFixed(0)} МБ';
-  return '${(bytes / 1e3).toStringAsFixed(0)} КБ';
+  if (bytes >= 1e9) {
+    return '${(bytes / 1e9).toStringAsFixed(1)} ${tr('ГБ', 'GB')}';
+  }
+  if (bytes >= 1e6) {
+    return '${(bytes / 1e6).toStringAsFixed(0)} ${tr('МБ', 'MB')}';
+  }
+  return '${(bytes / 1e3).toStringAsFixed(0)} ${tr('КБ', 'KB')}';
 }
 
 void showError(BuildContext context, Object e) {
@@ -80,8 +91,10 @@ int _ukRank(String c) {
   return i >= 0 ? 0x10000 + i : c.codeUnitAt(0);
 }
 
-const offlineError =
-    'Немає зв’язку з мережею. Перевірте інтернет чи Wi-Fi і спробуйте ще раз.';
+String get offlineError => tr(
+  'Немає зв’язку з мережею. Перевірте інтернет чи Wi-Fi і спробуйте ще раз.',
+  'No network connection. Check the internet or Wi-Fi and try again.',
+);
 
 /// Текст помилки для людини. Помилки з Rust приходять як
 /// «AnyhowException(помилка мережі: io: failed to lookup address…)», і

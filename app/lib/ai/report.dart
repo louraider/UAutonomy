@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/distribution.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -14,8 +15,9 @@ Future<void> showReportSheet(
 }) {
   track('ai_report_open');
   final report =
-      'Запитання:\n$question\n\nВідповідь помічника:\n$answer\n\n'
-      'Що не так:\n';
+      '${tr('Запитання', 'Question')}:\n$question\n\n'
+      '${tr('Відповідь помічника', 'Assistant answer')}:\n$answer\n\n'
+      '${tr('Що не так', 'What is wrong')}:\n';
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -39,9 +41,12 @@ class _ReportSheet extends StatelessWidget {
       await Clipboard.setData(ClipboardData(text: report));
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Не вдалося відкрити. Текст скарги скопійовано: надішліть його на $supportEmail.',
+            tr(
+              'Не вдалося відкрити. Текст скарги скопійовано: надішліть його на $supportEmail.',
+              'Could not open. The report text was copied: send it to $supportEmail.',
+            ),
           ),
         ),
       );
@@ -56,13 +61,16 @@ class _ReportSheet extends StatelessWidget {
       scheme: 'mailto',
       path: supportEmail,
       query: _query({
-        'subject': 'Автономія: погана відповідь помічника',
+        'subject': tr(
+          'Автономія: погана відповідь помічника',
+          'Autonomy: bad assistant answer',
+        ),
         'body': report,
       }),
     );
     final github = Uri.parse(issuesUrl).replace(
       query: _query({
-        'title': 'Погана відповідь помічника',
+        'title': tr('Погана відповідь помічника', 'Bad assistant answer'),
         'body': report,
         'labels': 'ai-report',
       }),
@@ -73,12 +81,20 @@ class _ReportSheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Поскаржитися на відповідь', style: t.titleLarge),
+            Text(
+              tr('Поскаржитися на відповідь', 'Report this answer'),
+              style: t.titleLarge,
+            ),
             const SizedBox(height: 8),
-            const Text(
-              'Якщо відповідь небезпечна, хибна чи образлива, напишіть нам. '
-              'Ми перевіримо її і виправимо картки чи налаштування помічника. '
-              'Застосунок сам нічого не надсилає: ви побачите лист і вирішите, чи відправляти.',
+            Text(
+              tr(
+                'Якщо відповідь небезпечна, хибна чи образлива, напишіть нам. '
+                    'Ми перевіримо її і виправимо картки чи налаштування помічника. '
+                    'Застосунок сам нічого не надсилає: ви побачите лист і вирішите, чи відправляти.',
+                'If the answer is dangerous, wrong or offensive, write to us. '
+                    'We will check it and fix the cards or the assistant settings. '
+                    'The app sends nothing by itself: you will see the message and decide whether to send it.',
+              ),
             ),
             const SizedBox(height: 12),
             Container(
@@ -96,13 +112,13 @@ class _ReportSheet extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => _open(context, mail),
               icon: const Icon(Icons.mail_outline),
-              label: const Text('Написати листом'),
+              label: Text(tr('Написати листом', 'Send by email')),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => _open(context, github),
               icon: const Icon(Icons.open_in_new),
-              label: const Text('Написати на GitHub'),
+              label: Text(tr('Написати на GitHub', 'Write on GitHub')),
             ),
             const SizedBox(height: 8),
             TextButton.icon(
@@ -110,12 +126,16 @@ class _ReportSheet extends StatelessWidget {
                 await Clipboard.setData(ClipboardData(text: report));
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Текст скарги скопійовано')),
+                  SnackBar(
+                    content: Text(
+                      tr('Текст скарги скопійовано', 'Report text copied'),
+                    ),
+                  ),
                 );
                 Navigator.of(context).pop();
               },
               icon: const Icon(Icons.copy),
-              label: const Text('Скопіювати текст'),
+              label: Text(tr('Скопіювати текст', 'Copy text')),
             ),
           ],
         ),

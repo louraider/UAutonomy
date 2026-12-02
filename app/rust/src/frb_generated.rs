@@ -1100,6 +1100,22 @@ impl SseDecode for bool {
     }
 }
 
+impl SseDecode for crate::api::library::CardTextView {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_summary = <Option<String>>::sse_decode(deserializer);
+        let mut var_steps = <Vec<String>>::sse_decode(deserializer);
+        let mut var_warnings = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::library::CardTextView {
+            title: var_title,
+            summary: var_summary,
+            steps: var_steps,
+            warnings: var_warnings,
+        };
+    }
+}
+
 impl SseDecode for crate::api::library::CardView {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1114,6 +1130,7 @@ impl SseDecode for crate::api::library::CardView {
         let mut var_reviewRequired = <Option<String>>::sse_decode(deserializer);
         let mut var_sourceQuote = <Option<String>>::sse_decode(deserializer);
         let mut var_sourceUrl = <Option<String>>::sse_decode(deserializer);
+        let mut var_en = <Option<crate::api::library::CardTextView>>::sse_decode(deserializer);
         return crate::api::library::CardView {
             id: var_id,
             category: var_category,
@@ -1126,6 +1143,7 @@ impl SseDecode for crate::api::library::CardView {
             review_required: var_reviewRequired,
             source_quote: var_sourceQuote,
             source_url: var_sourceUrl,
+            en: var_en,
         };
     }
 }
@@ -1446,6 +1464,19 @@ impl SseDecode for Option<String> {
     }
 }
 
+impl SseDecode for Option<crate::api::library::CardTextView> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::library::CardTextView>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::library::CardView> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1732,6 +1763,29 @@ fn pde_ffi_dispatcher_sync_impl(
 // Section: rust2dart
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::library::CardTextView {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.title.into_into_dart().into_dart(),
+            self.summary.into_into_dart().into_dart(),
+            self.steps.into_into_dart().into_dart(),
+            self.warnings.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::library::CardTextView
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::library::CardTextView>
+    for crate::api::library::CardTextView
+{
+    fn into_into_dart(self) -> crate::api::library::CardTextView {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::library::CardView {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1746,6 +1800,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::library::CardView {
             self.review_required.into_into_dart().into_dart(),
             self.source_quote.into_into_dart().into_dart(),
             self.source_url.into_into_dart().into_dart(),
+            self.en.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2164,6 +2219,16 @@ impl SseEncode for bool {
     }
 }
 
+impl SseEncode for crate::api::library::CardTextView {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.title, serializer);
+        <Option<String>>::sse_encode(self.summary, serializer);
+        <Vec<String>>::sse_encode(self.steps, serializer);
+        <Vec<String>>::sse_encode(self.warnings, serializer);
+    }
+}
+
 impl SseEncode for crate::api::library::CardView {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2178,6 +2243,7 @@ impl SseEncode for crate::api::library::CardView {
         <Option<String>>::sse_encode(self.review_required, serializer);
         <Option<String>>::sse_encode(self.source_quote, serializer);
         <Option<String>>::sse_encode(self.source_url, serializer);
+        <Option<crate::api::library::CardTextView>>::sse_encode(self.en, serializer);
     }
 }
 
@@ -2402,6 +2468,16 @@ impl SseEncode for Option<String> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <String>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::library::CardTextView> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::library::CardTextView>::sse_encode(value, serializer);
         }
     }
 }

@@ -32,6 +32,35 @@ CardView? card({required String id}) =>
 Future<DocView?> document({required String key}) =>
     RustLib.instance.api.crateApiLibraryDocument(key: key);
 
+/// Назва, кроки й застереження картки іншою мовою.
+class CardTextView {
+  final String title;
+  final String? summary;
+  final List<String> steps;
+  final List<String> warnings;
+
+  const CardTextView({
+    required this.title,
+    this.summary,
+    required this.steps,
+    required this.warnings,
+  });
+
+  @override
+  int get hashCode =>
+      title.hashCode ^ summary.hashCode ^ steps.hashCode ^ warnings.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CardTextView &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          summary == other.summary &&
+          steps == other.steps &&
+          warnings == other.warnings;
+}
+
 /// Картка для показу в інтерфейсі.
 class CardView {
   final String id;
@@ -50,6 +79,9 @@ class CardView {
   /// Адреса офіційного тексту.
   final String? sourceUrl;
 
+  /// Переклад англійською, якщо є. Джерело й цитата лишаються українськими.
+  final CardTextView? en;
+
   const CardView({
     required this.id,
     required this.category,
@@ -62,6 +94,7 @@ class CardView {
     this.reviewRequired,
     this.sourceQuote,
     this.sourceUrl,
+    this.en,
   });
 
   @override
@@ -76,7 +109,8 @@ class CardView {
       reviewed.hashCode ^
       reviewRequired.hashCode ^
       sourceQuote.hashCode ^
-      sourceUrl.hashCode;
+      sourceUrl.hashCode ^
+      en.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -93,7 +127,8 @@ class CardView {
           reviewed == other.reviewed &&
           reviewRequired == other.reviewRequired &&
           sourceQuote == other.sourceQuote &&
-          sourceUrl == other.sourceUrl;
+          sourceUrl == other.sourceUrl &&
+          en == other.en;
 }
 
 class CategoryView {

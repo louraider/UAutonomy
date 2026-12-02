@@ -7,6 +7,7 @@ import 'package:uautonomy/ai/ai_service.dart';
 import 'package:uautonomy/ai/report.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/legal/terms.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/screens/library_screen.dart';
@@ -106,22 +107,41 @@ class _ChatScreenState extends State<ChatScreen> {
       final backend = _ai.backendName;
       final layers = _ai.gpuLayers;
       _diag = [
-        'Завантажено за ${(_ai.lastLoadTime!.inMilliseconds / 1000).toStringAsFixed(1)} с',
+        tr(
+          'Завантажено за ${(_ai.lastLoadTime!.inMilliseconds / 1000).toStringAsFixed(1)} с',
+          'Loaded in ${(_ai.lastLoadTime!.inMilliseconds / 1000).toStringAsFixed(1)} s',
+        ),
         // Модель відображена в пам'ять (mmap): Android рахує її сторінки як
         // кеш, тож «зайняло» буває ≈0.0 ГБ. Таке число лише плутає.
-        if (used >= 100) 'зайняло ≈${(used / 1024).toStringAsFixed(1)} ГБ ОЗП',
-        'вільно ${(after.availableMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
+        if (used >= 100)
+          tr(
+            'зайняло ≈${(used / 1024).toStringAsFixed(1)} ГБ ОЗП',
+            'uses ≈${(used / 1024).toStringAsFixed(1)} GB RAM',
+          ),
+        tr(
+          'вільно ${(after.availableMb.toInt() / 1024).toStringAsFixed(1)} ГБ',
+          '${(after.availableMb.toInt() / 1024).toStringAsFixed(1)} GB free',
+        ),
         if (backend != null)
           layers == null || layers <= 0
-              ? 'працює на: $backend (процесор)'
-              : 'працює на: $backend, $layers шарів на відеокарті',
+              ? tr('працює на: $backend (процесор)', 'runs on: $backend (CPU)')
+              : tr(
+                  'працює на: $backend, $layers шарів на відеокарті',
+                  'runs on: $backend, $layers layers on the GPU',
+                ),
         if (_ai.gpuError != null)
-          'відеокарта недоступна: ${_ai.gpuError!.length > 160 ? '${_ai.gpuError!.substring(0, 160)}…' : _ai.gpuError}',
+          '${tr('відеокарта недоступна', 'GPU unavailable')}: ${_ai.gpuError!.length > 160 ? '${_ai.gpuError!.substring(0, 160)}…' : _ai.gpuError}',
       ].join(' · ');
       return true;
     } catch (e) {
       if (mounted) {
-        showError(context, 'Не вдалося запустити модель. ${errorText(e)}');
+        showError(
+          context,
+          tr(
+            'Не вдалося запустити модель. ${errorText(e)}',
+            'Could not start the model. ${errorText(e)}',
+          ),
+        );
       }
       return false;
     } finally {
@@ -130,7 +150,9 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _importModel() async {
-    final res = await FilePicker.pickFiles(dialogTitle: 'Файл моделі (.gguf)');
+    final res = await FilePicker.pickFiles(
+      dialogTitle: tr('Файл моделі (.gguf)', 'Model file (.gguf)'),
+    );
     if (res.isEmpty) return;
     setState(() => _loading = true);
     try {
@@ -188,10 +210,14 @@ class _ChatScreenState extends State<ChatScreen> {
     final speed = last.isEmpty
         ? null
         : [
-            'Остання відповідь: перше слово за '
-                '${(last.first.firstTokenMs! / 1000).toStringAsFixed(1)} с',
+            tr(
+              'Остання відповідь: перше слово за '
+                  '${(last.first.firstTokenMs! / 1000).toStringAsFixed(1)} с',
+              'Last answer: first word after '
+                  '${(last.first.firstTokenMs! / 1000).toStringAsFixed(1)} s',
+            ),
             if (last.first.tokensPerSecond != null)
-              '≈${last.first.tokensPerSecond!.toStringAsFixed(1)} токен/с',
+              '≈${last.first.tokensPerSecond!.toStringAsFixed(1)} ${tr('токен/с', 'tokens/s')}',
           ].join(' · ');
     await showModalBottomSheet<void>(
       context: context,
@@ -204,7 +230,10 @@ class _ChatScreenState extends State<ChatScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
-              Text('Модель і діагностика', style: t.titleLarge),
+              Text(
+                tr('Модель і діагностика', 'Model and diagnostics'),
+                style: t.titleLarge,
+              ),
               const SizedBox(height: 8),
               for (final m in _models)
                 ListTile(
@@ -231,7 +260,12 @@ class _ChatScreenState extends State<ChatScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.upload_file),
-                title: const Text('Додати свою модель з файлу'),
+                title: Text(
+                  tr(
+                    'Додати свою модель з файлу',
+                    'Add your own model from a file',
+                  ),
+                ),
                 onTap: _loading
                     ? null
                     : () {
@@ -242,7 +276,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.gavel),
-                title: const Text('Умови використання'),
+                title: Text(tr('Умови використання', 'Terms of use')),
                 onTap: () {
                   Navigator.of(ctx).pop();
                   Navigator.of(context).push(
@@ -276,7 +310,10 @@ class _ChatScreenState extends State<ChatScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'Термінові картки й пошук працюють і без моделі ШІ.',
+          tr(
+            'Термінові картки й пошук працюють і без моделі ШІ.',
+            'Emergency cards and search work without an AI model.',
+          ),
           style: t.bodyMedium,
         ),
         const SizedBox(height: 12),
@@ -284,11 +321,15 @@ class _ChatScreenState extends State<ChatScreen> {
         const SizedBox(height: 24),
         const Divider(),
         const SizedBox(height: 8),
-        Text('Додати відповіді ШІ', style: t.titleMedium),
+        Text(tr('Додати відповіді ШІ', 'Add AI answers'), style: t.titleMedium),
         const SizedBox(height: 4),
-        const Text(
-          'Модель відповідає своїми словами з опорою на довідку. '
-          'Працює на пристрої, без інтернету.',
+        Text(
+          tr(
+            'Модель відповідає своїми словами з опорою на довідку. '
+                'Працює на пристрої, без інтернету.',
+            'The model answers in its own words based on the guide. It runs '
+                'on the device, offline, and answers only in Ukrainian.',
+          ),
         ),
         if (rec != null) ...[
           const SizedBox(height: 4),
@@ -304,7 +345,7 @@ class _ChatScreenState extends State<ChatScreen> {
             manager: DownloadManager.instance,
             find: (m) =>
                 m.modelPack(rec?.modelId) ?? m.modelPack(m.recommendedModelId),
-            label: 'модель',
+            label: tr('модель', 'model'),
           ),
         const SizedBox(height: 8),
         Wrap(
@@ -313,12 +354,14 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             TextButton(
               onPressed: widget.onOpenPacks,
-              child: const Text('Інші моделі в «Пакетах»'),
+              child: Text(
+                tr('Інші моделі в «Пакетах»', 'Other models in “Downloads”'),
+              ),
             ),
             OutlinedButton.icon(
               onPressed: _importModel,
               icon: const Icon(Icons.upload_file),
-              label: const Text('Вибрати файл моделі'),
+              label: Text(tr('Вибрати файл моделі', 'Choose a model file')),
             ),
           ],
         ),
@@ -332,17 +375,17 @@ class _ChatScreenState extends State<ChatScreen> {
       child: Column(
         children: [
           TabHeader(
-            title: 'Помічник',
+            title: tr('Помічник', 'Assistant'),
             trailing: [
               if (_models.isNotEmpty)
                 IconButton(
-                  tooltip: 'Модель і діагностика',
+                  tooltip: tr('Модель і діагностика', 'Model and diagnostics'),
                   icon: const Icon(Icons.tune),
                   onPressed: _showModelSheet,
                 )
               else
                 IconButton(
-                  tooltip: 'Умови використання',
+                  tooltip: tr('Умови використання', 'Terms of use'),
                   icon: const Icon(Icons.gavel),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -362,18 +405,26 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_models.isEmpty) return _noModel();
     return Column(
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Text(
-            'Відповіді ШІ можуть містити помилки. Завжди перевіряйте за джерелом. $emergencyNote',
-            style: TextStyle(fontSize: 12.5, height: 1.35),
+            tr(
+              'Відповіді ШІ можуть містити помилки. Завжди перевіряйте за джерелом. $emergencyNote',
+              'The assistant answers only in Ukrainian; questions in English get '
+                  'matching cards. AI answers can contain mistakes, always check '
+                  'the source. $emergencyNote',
+            ),
+            style: const TextStyle(fontSize: 12.5, height: 1.35),
           ),
         ),
         if (_loading) ...[
           const LinearProgressIndicator(),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: Text('Готуємо модель…', style: TextStyle(fontSize: 12.5)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Text(
+              tr('Готуємо модель…', 'Preparing the model…'),
+              style: const TextStyle(fontSize: 12.5),
+            ),
           ),
         ],
         Expanded(
@@ -398,8 +449,14 @@ class _ChatScreenState extends State<ChatScreen> {
                   onSubmitted: (_) => _send(),
                   decoration: InputDecoration(
                     hintText: _ai.isLoaded || _selected != null
-                        ? 'Запитайте, наприклад: як очистити воду?'
-                        : 'Медичні картки знайдуться і без моделі',
+                        ? tr(
+                            'Запитайте, наприклад: як очистити воду?',
+                            'Ask, for example: how to purify water?',
+                          )
+                        : tr(
+                            'Медичні картки знайдуться і без моделі',
+                            'Medical cards are found even without a model',
+                          ),
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -407,7 +464,7 @@ class _ChatScreenState extends State<ChatScreen> {
               const SizedBox(width: 8),
               _busy
                   ? IconButton.filledTonal(
-                      tooltip: 'Зупинити',
+                      tooltip: tr('Зупинити', 'Stop'),
                       icon: const Icon(Icons.stop),
                       onPressed: () async {
                         await _ai.stop();
@@ -415,7 +472,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       },
                     )
                   : IconButton.filled(
-                      tooltip: 'Надіслати',
+                      tooltip: tr('Надіслати', 'Send'),
                       icon: const Icon(Icons.send),
                       onPressed: _loading ? null : _send,
                     ),
@@ -457,7 +514,12 @@ class _AnswerTile extends StatelessWidget {
             RoutedAnswer(route: answer.route!)
           else if (answer.error != null)
             Text(
-              'Помилка: ${answer.error}',
+              tr(
+                'Помилка: ${answer.error}',
+                answer.error == 'Модель не завантажено'
+                    ? 'Error: the model is not loaded'
+                    : 'Error: ${answer.error}',
+              ),
               style: TextStyle(color: scheme.error),
             )
           else if (answer.text.isEmpty && !answer.done)
@@ -477,7 +539,9 @@ class _AnswerTile extends StatelessWidget {
                   ActionChip(
                     avatar: Text('${s.number}'),
                     label: Text(
-                      s.reviewed ? s.title : '${s.title} · не перевірено',
+                      s.reviewed
+                          ? s.title
+                          : '${s.title} · ${tr('не перевірено', 'not checked')}',
                       overflow: TextOverflow.ellipsis,
                     ),
                     onPressed: () => _openSource(context, s.key),
@@ -487,8 +551,14 @@ class _AnswerTile extends StatelessWidget {
           ] else if (answer.done && answer.route == null)
             Text(
               answer.sources.isEmpty
-                  ? 'У бібліотеці не знайдено джерел за цим запитанням.'
-                  : 'Відповідь не спирається на жодне джерело з бібліотеки.',
+                  ? tr(
+                      'У бібліотеці не знайдено джерел за цим запитанням.',
+                      'No sources for this question were found in the library.',
+                    )
+                  : tr(
+                      'Відповідь не спирається на жодне джерело з бібліотеки.',
+                      'The answer does not rely on any source from the library.',
+                    ),
               style: t.bodySmall,
             ),
           if (answer.done &&
@@ -504,7 +574,9 @@ class _AnswerTile extends StatelessWidget {
                   answer: cleanAiText(answer.text.toString()),
                 ),
                 icon: const Icon(Icons.flag_outlined, size: 18),
-                label: const Text('Поскаржитися на відповідь'),
+                label: Text(
+                  tr('Поскаржитися на відповідь', 'Report this answer'),
+                ),
               ),
             ),
         ],

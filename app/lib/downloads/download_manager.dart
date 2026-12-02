@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:uautonomy/content_lang.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/src/rust/api/device.dart' as device;
 import 'package:uautonomy/src/rust/api/packs.dart' as packs;
@@ -418,9 +420,12 @@ class DownloadManager extends ChangeNotifier {
         // немає: не викидаємо мовчки, а зупиняємось і кажемо чому.
         if (pack(id) == null) {
           failedId = id;
-          error =
-              'Пакета «$id» немає в цьому каталозі. Поверніться до '
-              'офіційного каталогу в «Пакетах» або приберіть його з черги.';
+          error = tr(
+            'Пакета «$id» немає в цьому каталозі. Поверніться до '
+                'офіційного каталогу в «Пакетах» або приберіть його з черги.',
+            'Pack “$id” is not in this catalogue. Go back to the official '
+                'catalogue in “Downloads” or remove it from the queue.',
+          );
           paused = true;
           break;
         }
@@ -539,9 +544,11 @@ class DownloadManager extends ChangeNotifier {
 
   static String regionTitle(PackView p) {
     const prefix = 'Карта: ';
-    return p.title.startsWith(prefix)
+    final uk = p.title.startsWith(prefix)
         ? p.title.substring(prefix.length)
         : p.title;
+    final r = p.region;
+    return r == null ? uk : regionName(r, uk);
   }
 }
 
@@ -595,4 +602,13 @@ class DownloadPrefs {
 
   void saveQueue(List<String> ids, {required bool paused}) =>
       _write({..._read(), 'queue': ids, 'queue_paused': paused});
+}
+
+/// Назва пакета мовою інтерфейсу. Каталог пише назви українською; для карт
+/// англійську назву беремо з області, решту (енциклопедії, моделі)
+/// лишаємо як у каталозі.
+String packTitle(PackView p) {
+  final r = p.region;
+  if (!isEn || p.kind != 'map' || r == null) return p.title;
+  return 'Map: ${DownloadManager.regionTitle(p)}';
 }

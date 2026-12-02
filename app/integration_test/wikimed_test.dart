@@ -21,6 +21,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/library_screen.dart';
 import 'package:uautonomy/screens/packs_screen.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
@@ -106,6 +107,8 @@ void main() {
   testWidgets(
     'WikiMed: справжні статті відкриваються й показуються',
     (tester) async {
+      appLangChoice.value = AppLang.uk;
+      applyLang();
       await RustLib.init();
       final dir = await Directory.systemTemp.createTemp('uautonomy-wikimed');
       await tester.runAsync(() async {

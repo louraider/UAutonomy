@@ -22,7 +22,7 @@ List<ModelView> modelCatalog() =>
 List<LocalModel> localModels() =>
     RustLib.instance.api.crateApiDeviceLocalModels();
 
-/// Копіює файл моделі (GGUF / LiteRT-LM) у теку застосунку. Так можна
+/// Копіює файл моделі GGUF у теку застосунку. Так можна
 /// випробувати MamayLM, Lapa чи власну донавчену модель без оновлення.
 Future<LocalModel> importModelFile({required String path}) =>
     RustLib.instance.api.crateApiDeviceImportModelFile(path: path);
