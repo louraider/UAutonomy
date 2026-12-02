@@ -202,4 +202,17 @@ mod builtin_tests {
     fn builtin_base_loads() {
         assert!(!super::builtin_base().cards().is_empty());
     }
+
+    /// Набрали з англійською розкладкою: «rhjdjntxf» — це «кровотеча».
+    #[test]
+    fn wrong_keyboard_layout_still_finds() {
+        let lib = super::builtin_base();
+        for q in ["rhjdjntxf", "Jgsr", "erhbnnz"] {
+            let hits = lib.search(q, 10);
+            assert!(!hits.is_empty(), "{q}");
+        }
+        assert_eq!(lib.search("rhjdjntxf", 10)[0].key, "card:fa-bleeding");
+        // Справжні латинські слова не перекладаємо, якщо вони щось знаходять.
+        assert!(lib.search("zzzqqq", 10).is_empty());
+    }
 }
