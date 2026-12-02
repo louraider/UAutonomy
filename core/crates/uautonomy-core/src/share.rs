@@ -44,6 +44,14 @@ impl ShareState {
             device_name: "Автономія".into(),
         }
     }
+
+    /// Назва пристрою, яку варто показати людям, або `None`, якщо вона
+    /// нічого не каже: Android та iOS повертають «localhost».
+    pub fn device_label(&self) -> Option<&str> {
+        let n = self.device_name.trim();
+        let generic = n.is_empty() || n.eq_ignore_ascii_case("localhost") || n == "Автономія";
+        (!generic).then_some(n)
+    }
 }
 
 pub struct ShareServer {
@@ -341,6 +349,19 @@ fn handle(state: &Arc<RwLock<ShareState>>, req: Request) {
             }
         }
         ["map", "tiles", rest] => serve_tile(&st, req, rest),
+        // Укриття, пункти незламності тощо: pois.json поруч із `.pmtiles`.
+        ["map", "pois", file] => {
+            let region = file.strip_suffix(".json").unwrap_or(file);
+            let pois = installed_maps(&st)
+                .into_iter()
+                .find(|(m, _)| m.region == region)
+                .and_then(|(_, p)| p.parent().map(|d| d.join("pois.json")))
+                .filter(|p| p.is_file());
+            match pois {
+                Some(p) => serve_file(req, p, "application/json; charset=utf-8"),
+                None => not_found(req),
+            }
+        }
         ["zim", pack, rest] => serve_zim(&st, req, pack, rest),
         ["zim", pack] => serve_zim(&st, req, pack, ""),
         ["packs", "catalog.json"] => json(
@@ -709,12 +730,15 @@ const e=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));\
 return `<div class=hit><a href='${href}'>${e(h.title)}</a><br><small>${e(h.snippet||'')}</small> <span class=src>${e(h.source)}${h.reviewed?'':' · не перевірено'}</span></div>`}).join('')||'<p>Нічого не знайдено</p>'},200)}</script>";
     format!(
         "<!doctype html><html lang=uk><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>\
-<title>Автономія</title><style>{CSS}</style></head><body><h1>Автономія</h1><p>Офлайн-бібліотека з пристрою «{name}». Працює без інтернету.</p>\
+<title>Автономія</title><style>{CSS}</style></head><body><h1>Автономія</h1><p>{origin}. Працює без інтернету.</p>\
 <p class=warn>У небезпеці телефонуйте 112. Неперевірені фахівцем матеріали позначені.</p>\
 <input id=q placeholder='Пошук: кровотеча, вода, укриття…' autofocus><div id=r></div>{maps_h}\
 <h2>Термінові картки</h2>{cards}{zim_h}{apps_h}<h2>Пакети на цьому пристрої</h2><ul>{packs}</ul>\
 <p class=src>Щоб завантажити пакети в застосунок «Автономія», відкрийте в ньому вкладку «Пакети», вставте цю адресу в поле «Адреса каталогу або іншого пристрою» і натисніть стрілку.</p>{script}</body></html>",
-        name = esc(&st.device_name),
+        origin = match st.device_label() {
+            Some(n) => format!("Офлайн-бібліотека з пристрою «{}»", esc(n)),
+            None => "Офлайн-бібліотека «Автономії»".to_string(),
+        },
         maps_h = if st.store.installed().iter().any(|p| p.kind == PackKind::Map) {
             "<p><a href='/map'><b>Офлайн-карти</b></a></p>"
         } else {
@@ -802,6 +826,22 @@ mod tests {
     }
 
     #[test]
+    fn generic_host_names_are_not_shown_as_device() {
+        let t = tempfile::tempdir().unwrap();
+        let store = crate::store::tests::test_store(t.path());
+        let mut st = ShareState::new(store, Library::new(Vec::new()));
+        // Android і iOS віддають «localhost» замість назви пристрою.
+        for generic in ["localhost", "", "  ", "LOCALHOST"] {
+            st.device_name = generic.into();
+            let html = index_html(&st);
+            assert!(!html.contains("з пристрою"), "{generic:?}");
+            assert!(html.contains("Офлайн-бібліотека «Автономії»"));
+        }
+        st.device_name = "Ноутбук-Олі".into();
+        assert!(index_html(&st).contains("з пристрою «Ноутбук-Олі»"));
+    }
+
+    #[test]
     fn serves_map_for_browsers() {
         let t = tempfile::tempdir().unwrap();
         let store = crate::store::tests::test_store(&t.path().join("store"));
@@ -813,6 +853,8 @@ mod tests {
             crate::pmtiles::write_test_pmtiles(&[((10, 598, 345), tile.clone())], true),
         )
         .unwrap();
+        let pois = r#"{"v":1,"items":[[30.5,50.45,"shelter","Укриття 1"]]}"#;
+        fs::write(src.join("pois.json"), pois).unwrap();
         let m = crate::store::manifest_for_dir(
             &src,
             crate::PackManifest {
@@ -864,6 +906,14 @@ mod tests {
         let (c, body) = get(&format!("{base}/map/lib/maplibre-gl.js"), None);
         assert_eq!(c, 200);
         assert!(body.len() > 500_000);
+        // Укриття й інші місця для карти в браузері іншого телефона.
+        let (c, body) = get(&format!("{base}/map/pois/kyiv.json"), None);
+        assert_eq!(c, 200);
+        assert_eq!(String::from_utf8(body).unwrap(), pois);
+        let (c, _) = get(&format!("{base}/map/pois/lvivska.json"), None);
+        assert_eq!(c, 404);
+        let (_, body) = get(&format!("{base}/map"), None);
+        assert!(String::from_utf8(body).unwrap().contains("/map/pois/"));
         s.stop();
     }
 

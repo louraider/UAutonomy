@@ -295,12 +295,10 @@ class _PacksScreenState extends State<PacksScreen> {
   Widget _installedTile(PackView p) => ListTile(
     leading: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
     title: Text(p.title),
+    // Рівень пакета («Сімейний», «Кишеньковий») — внутрішній поділ каталогу;
+    // біля встановленої карти чи моделі він людині нічого не каже.
     subtitle: Text(
-      [
-        _tierTitles[p.tier] ?? p.tier,
-        formatBytes(p.sizeBytes.toInt()),
-        'v${p.version}',
-      ].join(' · '),
+      [formatBytes(p.sizeBytes.toInt()), 'v${p.version}'].join(' · '),
     ),
     trailing: PopupMenuButton<String>(
       onSelected: (v) => v == 'export' ? _export(p) : _remove(p),
@@ -422,19 +420,22 @@ class _PacksScreenState extends State<PacksScreen> {
           ),
           if (_m.isOfficial)
             RecommendedSetCard(manager: _m, prefs: widget.prefs),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              _m.isOfficial ? 'Усі пакети' : 'Пакети з іншого пристрою',
-              style: t.titleSmall,
+          // Без зв'язку картка набору вище вже пояснює, що робити; другий
+          // такий самий блок під «Усі пакети» лише дублював би його.
+          if (!(_m.isOfficial && _m.catalogStatus == CatalogStatus.failed))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(
+                _m.isOfficial ? 'Усі пакети' : 'Пакети з іншого пристрою',
+                style: t.titleSmall,
+              ),
             ),
-          ),
           if (_m.catalogStatus == CatalogStatus.loading)
             const Padding(
               padding: EdgeInsets.all(16),
               child: LinearProgressIndicator(),
             ),
-          if (_m.catalogStatus == CatalogStatus.failed)
+          if (_m.catalogStatus == CatalogStatus.failed && !_m.isOfficial)
             Padding(
               padding: const EdgeInsets.all(16),
               child: CatalogProblem(manager: _m),

@@ -21,6 +21,7 @@ import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/update/update_check.dart';
 import 'package:uautonomy/widgets/adaptive_nav.dart';
+import 'package:uautonomy/widgets/tourniquet_timer.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +36,7 @@ Future<void> main() async {
   }
   await Stats.instance.init(dir.path);
   ThemePrefs(dir.path).bind();
+  await TourniquetClock.instance.init(dir.path);
   DownloadManager.instance = DownloadManager(
     RustPackBackend(dataDir: dir.path),
   );
@@ -53,6 +55,9 @@ Future<void> _excludeFromBackup(String path) async {
   } catch (_) {}
 }
 
+/// Інтерфейс лише українською, незалежно від мови системи.
+const appLocale = Locale('uk');
+
 class UAutonomyApp extends StatelessWidget {
   const UAutonomyApp({super.key, this.startupError, this.dataDir});
 
@@ -66,6 +71,11 @@ class UAutonomyApp extends StatelessWidget {
       builder: (context, mode, _) => MaterialApp(
         title: 'Автономія',
         debugShowCheckedModeBanner: false,
+        // Без цього системні підписи Flutter англійські: «Back», «Dismiss»,
+        // меню «Copy/Paste» у полях, підказки для читалки екрана.
+        locale: appLocale,
+        supportedLocales: const [appLocale],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: mode,

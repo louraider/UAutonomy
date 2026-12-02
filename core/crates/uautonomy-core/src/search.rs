@@ -316,8 +316,20 @@ impl Library {
         scored
     }
 
-    /// Пошук для інтерфейсу: один результат на документ.
+    /// Пошук для інтерфейсу: один результат на документ. Якщо латиниця
+    /// нічого не дала, пробуємо ті самі клавіші в українській розкладці
+    /// (забули перемкнути мову: «rhjdjntxf» → «кровотеча»).
     pub fn search(&self, query: &str, limit: usize) -> Vec<SearchHit> {
+        let hits = self.search_as_typed(query, limit);
+        if hits.is_empty() {
+            if let Some(uk) = text::from_latin_layout(query) {
+                return self.search_as_typed(&uk, limit);
+            }
+        }
+        hits
+    }
+
+    fn search_as_typed(&self, query: &str, limit: usize) -> Vec<SearchHit> {
         let q = text::tokens(query);
         if q.is_empty() {
             return Vec::new();

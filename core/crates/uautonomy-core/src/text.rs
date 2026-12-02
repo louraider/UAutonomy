@@ -138,6 +138,35 @@ pub fn normalize(s: &str) -> String {
         .collect()
 }
 
+/// Текст, набраний латиницею, як його набрала б українська розкладка на тих
+/// самих клавішах: «rhjdjntxf» → «кровотеча». `None`, якщо в запиті немає
+/// латинських літер або є кирилиця (тоді розкладка правильна).
+pub fn from_latin_layout(s: &str) -> Option<String> {
+    const EN: &str = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
+    const UK: &str = "йцукенгшщзхїфівапролджєячсмитьбю'";
+    if !s.chars().any(|c| c.is_ascii_alphabetic()) || !s.is_ascii() {
+        return None;
+    }
+    Some(
+        s.chars()
+            .map(|c| {
+                let lower = c.to_ascii_lowercase();
+                match EN.chars().position(|e| e == lower) {
+                    Some(i) => {
+                        let u = UK.chars().nth(i).unwrap();
+                        if c.is_ascii_uppercase() {
+                            u.to_uppercase().next().unwrap_or(u)
+                        } else {
+                            u
+                        }
+                    }
+                    None => c,
+                }
+            })
+            .collect(),
+    )
+}
+
 /// Грубий стемінг одного вже нормалізованого слова.
 pub fn stem(word: &str) -> String {
     let n = word.chars().count();
