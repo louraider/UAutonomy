@@ -12,6 +12,7 @@ import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/adaptive_nav.dart' show railFrom;
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/markdown_view.dart';
+import 'package:uautonomy/widgets/tourniquet_timer.dart';
 
 /// Головний екран: термінові картки за розділами та офлайн-пошук.
 class LibraryScreen extends StatefulWidget {
@@ -767,6 +768,12 @@ class _CardScreenState extends State<CardScreen> {
                   style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
+              const SizedBox(height: 16),
+            ],
+            // Крок картки велить записати час джгута: застосунок
+            // запам'ятовує його і показує, скільки минуло.
+            if (tourniquetCardIds.contains(card.id)) ...[
+              const TourniquetTimer(),
               const SizedBox(height: 16),
             ],
             if (card.steps.length > 1) ...[

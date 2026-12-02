@@ -21,6 +21,7 @@ import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/update/update_check.dart';
 import 'package:uautonomy/widgets/adaptive_nav.dart';
+import 'package:uautonomy/widgets/tourniquet_timer.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +36,7 @@ Future<void> main() async {
   }
   await Stats.instance.init(dir.path);
   ThemePrefs(dir.path).bind();
+  await TourniquetClock.instance.init(dir.path);
   DownloadManager.instance = DownloadManager(
     RustPackBackend(dataDir: dir.path),
   );
