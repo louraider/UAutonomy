@@ -157,7 +157,7 @@ void main() {
     }
   }
 
-  testWidgets('SOS: натискання показує 112, 103, 101 з назвами служб', (
+  testWidgets('SOS: натискання показує всі номери з назвами служб', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -176,7 +176,8 @@ void main() {
       find.text('ДСНС: пожежа, завали, вибухонебезпечні предмети'),
       findsOneWidget,
     );
-    for (final n in ['112', '103', '101']) {
+    expect(find.text('Поліція'), findsOneWidget);
+    for (final n in ['112', '103', '101', '102', '104']) {
       expect(find.text(n), findsOneWidget);
     }
   });

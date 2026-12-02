@@ -183,6 +183,8 @@ const emergencyServices = [
   ('112', 'Єдиний номер екстрених служб'),
   ('103', 'Швидка допомога'),
   ('101', 'ДСНС: пожежа, завали, вибухонебезпечні предмети'),
+  ('102', 'Поліція'),
+  ('104', 'Аварійна газова служба: запах газу'),
 ];
 
 /// Панель з номерами служб. На телефоні рядок відкриває набирач з номером
@@ -192,40 +194,44 @@ Future<void> showEmergencyNumbers(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
+    // П'ять номерів не вміщаються в типову половину екрана телефона.
+    isScrollControlled: true,
     builder: (ctx) {
       final t = Theme.of(ctx).textTheme;
       return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(
-                  phone
-                      ? 'Натисніть номер, і він з’явиться в набирачі.'
-                      : 'Наберіть номер з телефона.',
-                  style: t.bodyMedium,
-                ),
-              ),
-              for (final (number, name) in emergencyServices)
-                ListTile(
-                  minTileHeight: 64,
-                  leading: Text(
-                    number,
-                    style: t.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text(
+                    phone
+                        ? 'Натисніть номер, і він з’явиться в набирачі.'
+                        : 'Наберіть номер з телефона.',
+                    style: t.bodyMedium,
                   ),
-                  title: Text(name),
-                  trailing: phone ? const Icon(Icons.call) : null,
-                  onTap: phone
-                      ? () => launchUrl(Uri(scheme: 'tel', path: number))
-                      : null,
                 ),
-            ],
+                for (final (number, name) in emergencyServices)
+                  ListTile(
+                    minTileHeight: 64,
+                    leading: Text(
+                      number,
+                      style: t.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    title: Text(name),
+                    trailing: phone ? const Icon(Icons.call) : null,
+                    onTap: phone
+                        ? () => launchUrl(Uri(scheme: 'tel', path: number))
+                        : null,
+                  ),
+              ],
+            ),
           ),
         ),
       );

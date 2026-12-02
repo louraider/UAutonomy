@@ -21,6 +21,7 @@ import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/update/update_check.dart';
 import 'package:uautonomy/widgets/adaptive_nav.dart';
+import 'package:uautonomy/widgets/saved_lists.dart';
 import 'package:uautonomy/widgets/tourniquet_timer.dart';
 
 Future<void> main() async {
@@ -37,6 +38,8 @@ Future<void> main() async {
   await Stats.instance.init(dir.path);
   ThemePrefs(dir.path).bind();
   await TourniquetClock.instance.init(dir.path);
+  await RecentCards.list.init(dir.path);
+  await goBagChecks.init(dir.path);
   DownloadManager.instance = DownloadManager(
     RustPackBackend(dataDir: dir.path),
   );
@@ -55,6 +58,8 @@ Future<void> _excludeFromBackup(String path) async {
   } catch (_) {}
 }
 
+final _navigator = GlobalKey<NavigatorState>();
+
 /// Інтерфейс лише українською, незалежно від мови системи.
 const appLocale = Locale('uk');
 
@@ -70,6 +75,16 @@ class UAutonomyApp extends StatelessWidget {
       valueListenable: appThemeMode,
       builder: (context, mode, _) => MaterialApp(
         title: 'Автономія',
+        navigatorKey: _navigator,
+        // Esc на ПК: назад (з картки, налаштувань), а з іншої вкладки на
+        // «Довідку». Діалоги закриваються Esc самі.
+        builder: (context, child) => CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): () =>
+                _navigator.currentState?.maybePop(),
+          },
+          child: child!,
+        ),
         debugShowCheckedModeBanner: false,
         // Без цього системні підписи Flutter англійські: «Back», «Dismiss»,
         // меню «Copy/Paste» у полях, підказки для читалки екрана.
@@ -222,7 +237,18 @@ class _HomeScreenState extends State<HomeScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _goTo(0);
       },
-      child: _scaffold(pages),
+      // На ПК: Ctrl+1…5 перемикають вкладки.
+      child: CallbackShortcuts(
+        bindings: {
+          for (var i = 0; i < pages.length; i++)
+            SingleActivator(
+              LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i),
+              control: true,
+            ): () =>
+                _goTo(i),
+        },
+        child: Focus(autofocus: true, child: _scaffold(pages)),
+      ),
     );
   }
 

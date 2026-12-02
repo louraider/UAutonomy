@@ -62,7 +62,7 @@ def pack(c):
         "tier": c["tier"],
         "kind": "content",
         "title": c["title"],
-        "description": c.get("description", f"Офлайн-енциклопедія Kiwix ({name})."),
+        "description": c.get("description", "Офлайн-енциклопедія: читається без інтернету."),
         "version": version,
         "content_license": c["license"],
         "files": [{"path": name, "size": size, "sha256": sha, "url": url}],

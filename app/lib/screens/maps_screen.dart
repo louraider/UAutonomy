@@ -247,8 +247,23 @@ class _MapsScreenState extends State<MapsScreen> {
   void initState() {
     super.initState();
     widget.version.addListener(_reload);
+    nearestShelterRequest.addListener(_onShelterRequest);
     _places = _store?.load() ?? const [];
     _reload();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onShelterRequest());
+  }
+
+  void _onShelterRequest() {
+    if (!nearestShelterRequest.value || !mounted) return;
+    nearestShelterRequest.value = false;
+    _findShelter();
+  }
+
+  void _zoom(double by) {
+    try {
+      final c = _camera.camera;
+      _camera.move(c.center, (c.zoom + by).clamp(5, 18));
+    } catch (_) {}
   }
 
   Future<void> _addPlace(LatLng at) async {
@@ -365,6 +380,7 @@ class _MapsScreenState extends State<MapsScreen> {
   @override
   void dispose() {
     widget.version.removeListener(_reload);
+    nearestShelterRequest.removeListener(_onShelterRequest);
     super.dispose();
   }
 
@@ -659,6 +675,27 @@ class _MapsScreenState extends State<MapsScreen> {
                     return Stack(
                       children: [
                         Positioned.fill(child: _map(r, h)),
+                        // Масштаб кнопками: мишею на ПК і тим, кому важко
+                        // зводити пальці.
+                        Positioned(
+                          right: 12,
+                          bottom: 72,
+                          child: Column(
+                            children: [
+                              IconButton.filledTonal(
+                                tooltip: 'Наблизити',
+                                onPressed: () => _zoom(1),
+                                icon: const Icon(Icons.add),
+                              ),
+                              const SizedBox(height: 8),
+                              IconButton.filledTonal(
+                                tooltip: 'Віддалити',
+                                onPressed: () => _zoom(-1),
+                                icon: const Icon(Icons.remove),
+                              ),
+                            ],
+                          ),
+                        ),
                         Positioned(
                           left: 12,
                           bottom: 16,

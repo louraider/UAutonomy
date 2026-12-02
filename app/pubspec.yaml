@@ -49,6 +49,7 @@ dependencies:
   llamadart_llama_cpp_flutter: ^0.20.5
   url_launcher: ^6.3.3
   geolocator: ^14.0.1
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:

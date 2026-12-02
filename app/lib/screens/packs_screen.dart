@@ -271,6 +271,12 @@ class _PacksScreenState extends State<PacksScreen> {
         p.kind == 'model' &&
         p.modelId != null &&
         p.modelId == (_rec?.modelId ?? _m.recommendedModelId);
+    final rec = _rec;
+    final tooBig =
+        p.kind == 'model' &&
+        rec != null &&
+        p.modelId != null &&
+        !rec.runnableModels.contains(p.modelId);
     return ListTile(
       leading: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
       title: Text(p.title),
@@ -281,10 +287,12 @@ class _PacksScreenState extends State<PacksScreen> {
             [
               formatBytes(p.sizeBytes.toInt()),
               if (isRecommended) 'рекомендовано для цього пристрою',
+              if (tooBig) 'не для цього пристрою: замало пам’яті чи місця',
               if (_m.stateOf(p.id) == PackState.update) 'є нова версія',
             ].join(' · '),
           ),
-          if (p.description.isNotEmpty) Text(p.description),
+          if (plainDescription(p.description) case final d when d.isNotEmpty)
+            Text(d),
           PackStatusLine(manager: _m, id: p.id),
         ],
       ),
@@ -445,7 +453,7 @@ class _PacksScreenState extends State<PacksScreen> {
               leading: const Icon(Icons.verified_user),
               title: Text(
                 _m.catalogUrl.toLowerCase().startsWith('https://')
-                    ? 'Підпис каталогу перевірено: його підписано ключем проєкту.'
+                    ? 'Каталог справжній: перевірено, що він від «Автономії».'
                     : 'Каталог з іншого пристрою. Перед встановленням застосунок перевірить підпис кожного пакета.',
               ),
             ),
@@ -517,3 +525,8 @@ class _PacksScreenState extends State<PacksScreen> {
     );
   }
 }
+
+/// Опис пакета без технічних хвостів каталогу: «(unsloth/…-GGUF)»,
+/// «(wikipedia_uk_….zim)». Людині вони нічого не кажуть.
+String plainDescription(String s) =>
+    s.replaceAll(RegExp(r'\s*\([^()]*(?:/|\.zim|GGUF)[^()]*\)'), '').trim();

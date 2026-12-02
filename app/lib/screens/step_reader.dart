@@ -4,6 +4,7 @@ import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/brand.dart';
+import 'package:uautonomy/widgets/emergency_tools.dart';
 
 /// «Читати по кроках»: один крок на екран великим шрифтом, кнопки
 /// «Назад» і «Далі» внизу під пальцем. Зручно, коли одна людина читає
@@ -50,104 +51,106 @@ class _StepReaderState extends State<StepReader> {
       },
       child: Focus(
         autofocus: true,
-        child: Scaffold(
-          appBar: AppBar(title: Text(card.title, maxLines: 1)),
-          body: SafeArea(
-            child: ContentWidth(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Wrap(
-                      spacing: 12,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          last
-                              ? 'Після кроків'
-                              : 'Крок ${_i + 1} із ${card.steps.length}',
-                          style: t.titleMedium?.copyWith(color: b.blue),
-                        ),
-                        if (!card.reviewed)
-                          UnreviewedBadge(who: card.reviewRequired),
-                      ],
+        child: KeepScreenOn(
+          child: Scaffold(
+            appBar: AppBar(title: Text(card.title, maxLines: 1)),
+            body: SafeArea(
+              child: ContentWidth(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            last
+                                ? 'Після кроків'
+                                : 'Крок ${_i + 1} із ${card.steps.length}',
+                            style: t.titleMedium?.copyWith(color: b.blue),
+                          ),
+                          if (!card.reviewed)
+                            UnreviewedBadge(who: card.reviewRequired),
+                        ],
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: LinearProgressIndicator(value: (_i + 1) / _pages),
-                  ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: last
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (card.warnings.isNotEmpty) ...[
-                                  Text(
-                                    'Чого не робити',
-                                    style: t.titleLarge?.copyWith(
-                                      color: b.danger,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  for (final w in card.warnings)
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 12,
-                                      ),
-                                      child: Text(
-                                        w,
-                                        style: big?.copyWith(fontSize: 22),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: LinearProgressIndicator(value: (_i + 1) / _pages),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: last
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (card.warnings.isNotEmpty) ...[
+                                    Text(
+                                      'Чого не робити',
+                                      style: t.titleLarge?.copyWith(
+                                        color: b.danger,
                                       ),
                                     ),
-                                  const SizedBox(height: 8),
+                                    const SizedBox(height: 8),
+                                    for (final w in card.warnings)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 12,
+                                        ),
+                                        child: Text(
+                                          w,
+                                          style: big?.copyWith(fontSize: 22),
+                                        ),
+                                      ),
+                                    const SizedBox(height: 8),
+                                  ],
+                                  const SosBar(),
                                 ],
-                                const SosBar(),
-                              ],
-                            )
-                          : Semantics(
-                              liveRegion: true,
-                              child: Text(card.steps[_i], style: big),
-                            ),
+                              )
+                            : Semantics(
+                                liveRegion: true,
+                                child: DialText(card.steps[_i], style: big),
+                              ),
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size.fromHeight(56),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size.fromHeight(56),
+                              ),
+                              onPressed: _i == 0 ? null : () => _go(-1),
+                              icon: const Icon(Icons.arrow_back),
+                              label: const Text('Назад'),
                             ),
-                            onPressed: _i == 0 ? null : () => _go(-1),
-                            icon: const Icon(Icons.arrow_back),
-                            label: const Text('Назад'),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(56),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size.fromHeight(56),
+                              ),
+                              onPressed: last
+                                  ? () => Navigator.of(context).pop()
+                                  : () => _go(1),
+                              icon: Icon(
+                                last ? Icons.check : Icons.arrow_forward,
+                              ),
+                              label: Text(last ? 'Готово' : 'Далі'),
                             ),
-                            onPressed: last
-                                ? () => Navigator.of(context).pop()
-                                : () => _go(1),
-                            icon: Icon(
-                              last ? Icons.check : Icons.arrow_forward,
-                            ),
-                            label: Text(last ? 'Готово' : 'Далі'),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
