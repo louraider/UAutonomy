@@ -152,7 +152,10 @@ void main() {
     await _show(tester, const HomeScreen());
     await _save(tester, 'phone-1-library');
 
-    await tester.enterText(find.byType(TextField).first, tr('кровотеча', 'bleeding'));
+    await tester.enterText(
+      find.byType(TextField).first,
+      tr('кровотеча', 'bleeding'),
+    );
     await _settle(tester);
     await _save(tester, 'phone-2-search');
 
@@ -200,7 +203,11 @@ void main() {
     await tester.tap(find.text(tr('Увімкнути обмін', 'Turn on sharing')));
     for (
       var i = 0;
-      i < 50 && find.text(tr('Вимкнути обмін', 'Turn off sharing')).evaluate().isEmpty;
+      i < 50 &&
+          find
+              .text(tr('Вимкнути обмін', 'Turn off sharing'))
+              .evaluate()
+              .isEmpty;
       i++
     ) {
       await _settle(tester, 200);
