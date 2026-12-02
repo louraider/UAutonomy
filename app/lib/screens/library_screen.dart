@@ -13,6 +13,7 @@ import 'package:uautonomy/widgets/adaptive_nav.dart' show railFrom;
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/cpr_metronome.dart';
 import 'package:uautonomy/widgets/emergency_tools.dart';
+import 'package:uautonomy/widgets/family_plan.dart';
 import 'package:uautonomy/widgets/go_bag.dart';
 import 'package:uautonomy/widgets/markdown_view.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
@@ -852,6 +853,10 @@ class _CardScreenState extends State<CardScreen> {
               ],
               if (card.id == goBagCardId) ...[
                 const GoBagButton(),
+                const SizedBox(height: 8),
+              ],
+              if (familyPlanCards.contains(card.id)) ...[
+                const FamilyPlanButton(),
                 const SizedBox(height: 16),
               ],
               if (card.steps.length > 1) ...[

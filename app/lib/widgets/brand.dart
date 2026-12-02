@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/widgets/family_plan.dart';
 import 'package:uautonomy/widgets/med_card.dart';
 
 /// Знак «Автономії»: синій квадрат, горизонталі й жовта мітка «ви тут».
@@ -241,6 +242,17 @@ Future<void> showEmergencyNumbers(BuildContext context) {
                   onTap: () {
                     Navigator.of(ctx).pop();
                     openMedCard(context);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.family_restroom),
+                  title: const Text('Сімейний план'),
+                  subtitle: const Text(
+                    'Номери близьких і де зустрітися без зв’язку',
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    openFamilyPlan(context);
                   },
                 ),
               ],

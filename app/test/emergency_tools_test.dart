@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/packs_screen.dart' show plainDescription;
 import 'package:uautonomy/widgets/cpr_metronome.dart';
 import 'package:uautonomy/widgets/emergency_tools.dart';
+import 'package:uautonomy/widgets/family_plan.dart';
 import 'package:uautonomy/widgets/go_bag.dart';
 import 'package:uautonomy/widgets/med_card.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
 
 void main() {
   setUp(() => KeepScreenOn.enabled = false);
+  familyPlanTests();
 
   test('номери служб у тексті, але не частини інших чисел', () {
     List<String> phones(String s) => [
@@ -118,5 +120,37 @@ void main() {
     expect(MedCard.data.value['blood'], 'II (A) Rh+');
     expect(find.text('II (A) Rh+'), findsOne);
     expect(find.byType(TextField), findsNothing);
+  });
+}
+
+void familyPlanTests() {
+  testWidgets('сімейний план: контакти й місце зустрічі', (tester) async {
+    FamilyPlan.save(const FamilyPlanData());
+    await tester.pumpWidget(const MaterialApp(home: FamilyPlanScreen()));
+    await tester.enterText(find.widgetWithText(TextField, 'Ім’я'), 'Мама');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Телефон'),
+      '+380501234567',
+    );
+    await tester.tap(find.text('Додати контакт'));
+    await tester.pump();
+    expect(find.widgetWithText(TextField, 'Ім’я'), findsNWidgets(2));
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Де зустрічаємось поруч з домом'),
+      'Біля школи',
+    );
+    await tester.ensureVisible(find.text('Зберегти'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Зберегти'));
+    await tester.pump();
+    final d = FamilyPlan.data.value;
+    expect(d.contacts, [(name: 'Мама', phone: '+380501234567')]);
+    expect(d.meetNear, 'Біля школи');
+    expect(find.text('Мама'), findsOne);
+    expect(find.text('Біля школи'), findsOne);
+    expect(
+      FamilyPlanData.fromJson(d.toJson()).contacts.single.phone,
+      '+380501234567',
+    );
   });
 }
