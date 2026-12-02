@@ -21,6 +21,7 @@ import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/update/update_check.dart';
 import 'package:uautonomy/widgets/adaptive_nav.dart';
+import 'package:uautonomy/widgets/med_card.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
 import 'package:uautonomy/widgets/tourniquet_timer.dart';
 
@@ -40,6 +41,7 @@ Future<void> main() async {
   await TourniquetClock.instance.init(dir.path);
   await RecentCards.list.init(dir.path);
   await goBagChecks.init(dir.path);
+  await MedCard.init(dir.path);
   DownloadManager.instance = DownloadManager(
     RustPackBackend(dataDir: dir.path),
   );

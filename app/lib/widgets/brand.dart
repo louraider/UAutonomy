@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/widgets/med_card.dart';
 
 /// Знак «Автономії»: синій квадрат, горизонталі й жовта мітка «ви тут».
 /// Чим менший знак, тим менше горизонталей, щоб він не розпливався.
@@ -230,6 +231,18 @@ Future<void> showEmergencyNumbers(BuildContext context) {
                         ? () => launchUrl(Uri(scheme: 'tel', path: number))
                         : null,
                   ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.medical_information_outlined),
+                  title: const Text('Моя медкартка'),
+                  subtitle: const Text(
+                    'Група крові, алергії, ліки: показати медикам',
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    openMedCard(context);
+                  },
+                ),
               ],
             ),
           ),

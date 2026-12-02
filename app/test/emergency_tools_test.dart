@@ -4,6 +4,7 @@ import 'package:uautonomy/screens/packs_screen.dart' show plainDescription;
 import 'package:uautonomy/widgets/cpr_metronome.dart';
 import 'package:uautonomy/widgets/emergency_tools.dart';
 import 'package:uautonomy/widgets/go_bag.dart';
+import 'package:uautonomy/widgets/med_card.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
 
 void main() {
@@ -96,5 +97,26 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.textContaining('Час 0:0'), findsOne);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('медкартка: заповнити й показати великими літерами', (
+    tester,
+  ) async {
+    MedCard.save(const {});
+    await tester.pumpWidget(const MaterialApp(home: MedCardScreen()));
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Група крові й резус'),
+      'II (A) Rh+',
+    );
+    await tester.scrollUntilVisible(
+      find.text('Зберегти'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Зберегти'));
+    await tester.pump();
+    expect(MedCard.data.value['blood'], 'II (A) Rh+');
+    expect(find.text('II (A) Rh+'), findsOne);
+    expect(find.byType(TextField), findsNothing);
   });
 }
