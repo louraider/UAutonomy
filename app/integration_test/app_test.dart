@@ -113,7 +113,9 @@ void main() {
     );
     expect(find.textContaining('Джерело:'), findsOneWidget);
 
-    await tester.pageBack();
+    // pageBack() шукає підказку «Back», а інтерфейс тепер українською
+    // («Назад»), тож натискаємо саму кнопку.
+    await tester.tap(find.byType(BackButton));
     await settle(tester);
   }, timeout: _perTest);
 
