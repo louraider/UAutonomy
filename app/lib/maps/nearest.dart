@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:geolocator/geolocator.dart';
@@ -56,7 +57,13 @@ class NearPoi {
   final String direction;
 }
 
-/// Найближчі [n] місць вибраних видів, від найближчого.
+/// Укриття не для всіх: офіційні дані позначають шкільні «лише для
+/// учасників освітнього процесу».
+bool restrictedPoi(Poi p) => p.note.contains('лише для');
+
+/// Найближчі [n] місць вибраних видів, від найближчого. Укриття «лише
+/// для своїх» не займають місця відкритих: якщо таке ближче за перше
+/// відкрите, воно додається в кінець, з приміткою.
 List<NearPoi> nearestPois(
   List<Poi> items,
   double lat,
@@ -73,7 +80,13 @@ List<NearPoi> nearestPois(
           directionText(lat, lon, p.lat, p.lon),
         ),
   ]..sort((a, b) => a.meters.compareTo(b.meters));
-  return rows.take(n).toList();
+  final open = rows.where((r) => !restrictedPoi(r.poi)).take(n).toList();
+  final closed = rows.where((r) => restrictedPoi(r.poi)).firstOrNull;
+  if (closed != null &&
+      (open.length < n || closed.meters < open.first.meters)) {
+    return [...open, closed];
+  }
+  return open;
 }
 
 /// Чи лежить точка в межах [bbox] = [захід, південь, схід, північ].
@@ -133,13 +146,23 @@ Future<Located> locateMe() async {
     Position? p;
     try {
       p = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 40),
-        ),
+        locationSettings: Platform.isAndroid
+            // Системний GPS, а не Google: без запиту «Точність геолокації»
+            // від Google (відмова в ньому ламала пошук) і без Play-сервісів.
+            ? AndroidSettings(
+                accuracy: LocationAccuracy.high,
+                timeLimit: const Duration(seconds: 40),
+                forceLocationManager: true,
+              )
+            : const LocationSettings(
+                accuracy: LocationAccuracy.high,
+                timeLimit: Duration(seconds: 40),
+              ),
       );
     } on TimeoutException {
-      p = await Geolocator.getLastKnownPosition();
+      p = await Geolocator.getLastKnownPosition(
+        forceAndroidLocationManager: true,
+      );
     }
     if (p == null) return const Located(error: locationFailed);
     return Located(lat: p.latitude, lon: p.longitude, accuracy: p.accuracy);

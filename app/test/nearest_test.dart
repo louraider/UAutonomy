@@ -99,4 +99,28 @@ void main() {
     expect(searchPois(items, 'укриття').single.kind, 'Підвал');
     expect(searchPois(items, 'а'), isEmpty);
   });
+
+  test('шкільне укриття «лише для своїх» не витісняє відкриті', () {
+    const school = Poi(
+      lon: lon,
+      lat: lat + 0.0005,
+      category: 'shelter',
+      name: 'школа',
+      note: 'лише для учасників освітнього процесу',
+    );
+    final items = [
+      school,
+      for (var i = 1; i <= 4; i++)
+        Poi(lon: lon, lat: lat + 0.002 * i, category: 'shelter', name: 'в$i'),
+    ];
+    final near = nearestPois(items, lat, lon);
+    expect([for (final n in near) n.poi.name], ['в1', 'в2', 'в3', 'школа']);
+    final far = nearestPois([...items.skip(1), school.copyFar()], lat, lon);
+    expect([for (final n in far) n.poi.name], ['в1', 'в2', 'в3']);
+  });
+}
+
+extension on Poi {
+  Poi copyFar() =>
+      Poi(lon: lon, lat: lat + 1, category: category, name: name, note: note);
 }

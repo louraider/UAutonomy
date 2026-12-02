@@ -644,6 +644,18 @@ class _MapsScreenState extends State<MapsScreen> {
         ),
         // TextSourceAttribution сам додає «©».
         RichAttributionWidget(
+          // Типові кнопки мають англійську підказку «Attributions» і чорну
+          // іконку, невидиму на нічній карті.
+          openButton: (context, open) => IconButton(
+            onPressed: open,
+            tooltip: 'Джерела даних карти',
+            icon: Icon(Icons.info_outlined, color: brand.ink),
+          ),
+          closeButton: (context, close) => IconButton(
+            onPressed: close,
+            tooltip: 'Закрити',
+            icon: Icon(Icons.cancel_outlined, color: brand.ink),
+          ),
           attributions: [
             const TextSourceAttribution('учасники OpenStreetMap'),
             // Укриття з відкритих даних громад (CC BY вимагає зазначення).
@@ -878,6 +890,8 @@ class _PoiSearchState extends State<_PoiSearch> {
                             title: Text(
                               p.name.isNotEmpty
                                   ? p.name
+                                  : p.kind.isNotEmpty
+                                  ? p.kind
                                   : poiCategory(p.category)?.label ?? '',
                             ),
                             subtitle: p.address.isEmpty
