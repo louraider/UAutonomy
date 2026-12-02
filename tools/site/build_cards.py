@@ -113,6 +113,7 @@ FOOT = """</main>
     <a class="brand" href="/"><img src="/favicon.svg" alt="">автономія</a>
     <a href="/kartky">Усі картки</a>
     <a href="/kalkuliator">Калькулятор зарядної станції</a>
+    <a href="/ukryttia-poruch">Укриття поруч</a>
     <a href="https://t.me/uatonomy">Telegram-канал</a>
     <a href="/pidtrymaty">Підтримати</a>
     <a href="/privacy">Приватність</a>
@@ -201,6 +202,7 @@ def index_page(items) -> str:
             parts.append(f'  <li><a href="/kartky/{i["slug"]}">{e(i["card"]["title"])}</a>'
                          f'<span>{e(i["card"]["summary"])}</span></li>\n')
         parts.append("</ul>\n")
+    parts.append("<p>Головне з цих карток на одній сторінці A4: <a href=\"/pamiatka\">пам'ятка для друку</a>.</p>\n")
     parts.append("<p class=\"note\">Картки першої допомоги й мінної безпеки з'являться тут після перевірки лікарем "
                  "і сапером. У застосунку вони вже є з позначкою «ще не перевірено».</p>\n")
     parts.append(CTA.replace("Ця картка є", "Ці картки є"))
