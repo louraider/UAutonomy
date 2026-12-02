@@ -16,6 +16,7 @@ import 'package:uautonomy/widgets/emergency_tools.dart';
 import 'package:uautonomy/widgets/go_bag.dart';
 import 'package:uautonomy/widgets/markdown_view.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
+import 'package:uautonomy/widgets/speech.dart';
 import 'package:uautonomy/widgets/tourniquet_timer.dart';
 
 /// Головний екран: термінові картки за розділами та офлайн-пошук.
@@ -775,6 +776,19 @@ class _CardScreenState extends State<CardScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    Speech.ensure();
+  }
+
+  void _steps(CardView card, {bool speak = false}) => Navigator.of(context)
+      .push(
+        MaterialPageRoute<void>(
+          builder: (_) => StepReader(card: card, speak: speak),
+        ),
+      );
+
+  @override
   Widget build(BuildContext context) {
     final card = widget.card;
     final t = Theme.of(context).textTheme;
@@ -843,14 +857,25 @@ class _CardScreenState extends State<CardScreen> {
               if (card.steps.length > 1) ...[
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => StepReader(card: card),
-                      ),
+                  child: ValueListenableBuilder(
+                    valueListenable: Speech.available,
+                    builder: (context, canSpeak, _) => Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => _steps(card),
+                          icon: const Icon(Icons.format_size),
+                          label: const Text('Читати по кроках'),
+                        ),
+                        if (canSpeak)
+                          OutlinedButton.icon(
+                            onPressed: () => _steps(card, speak: true),
+                            icon: const Icon(Icons.volume_up_outlined),
+                            label: const Text('Слухати кроки'),
+                          ),
+                      ],
                     ),
-                    icon: const Icon(Icons.format_size),
-                    label: const Text('Читати по кроках'),
                   ),
                 ),
                 const SizedBox(height: 8),

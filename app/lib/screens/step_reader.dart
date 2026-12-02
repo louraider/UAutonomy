@@ -5,14 +5,18 @@ import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/emergency_tools.dart';
+import 'package:uautonomy/widgets/speech.dart';
 
 /// «Читати по кроках»: один крок на екран великим шрифтом, кнопки
 /// «Назад» і «Далі» внизу під пальцем. Зручно, коли одна людина читає
 /// вголос, а інша діє. Після кроків — чого не робити і номери служб.
 class StepReader extends StatefulWidget {
-  const StepReader({super.key, required this.card});
+  const StepReader({super.key, required this.card, this.speak = false});
 
   final CardView card;
+
+  /// Одразу читати кроки вголос (кнопка «Слухати кроки»).
+  final bool speak;
 
   @override
   State<StepReader> createState() => _StepReaderState();
@@ -20,13 +24,44 @@ class StepReader extends StatefulWidget {
 
 class _StepReaderState extends State<StepReader> {
   int _i = 0;
+  late bool _speaking = widget.speak;
+
+  @override
+  void initState() {
+    super.initState();
+    Speech.ensure().then((ok) {
+      if (ok && _speaking && mounted) _say();
+    });
+  }
+
+  @override
+  void dispose() {
+    if (_speaking) Speech.stop();
+    super.dispose();
+  }
+
+  void _say() {
+    final steps = widget.card.steps;
+    Speech.speak(
+      _i < steps.length
+          ? 'Крок ${_i + 1}. ${steps[_i]}'
+          : warningsSpeech(widget.card.warnings),
+    );
+  }
+
+  void _toggleSpeech() {
+    setState(() => _speaking = !_speaking);
+    _speaking ? _say() : Speech.stop();
+  }
 
   /// Сторінок на одну більше за кроки: остання — застереження й SOS.
   int get _pages => widget.card.steps.length + 1;
 
   void _go(int d) {
     final n = (_i + d).clamp(0, _pages - 1);
-    if (n != _i) setState(() => _i = n);
+    if (n == _i) return;
+    setState(() => _i = n);
+    if (_speaking) _say();
   }
 
   @override
@@ -53,7 +88,25 @@ class _StepReaderState extends State<StepReader> {
         autofocus: true,
         child: KeepScreenOn(
           child: Scaffold(
-            appBar: AppBar(title: Text(card.title, maxLines: 1)),
+            appBar: AppBar(
+              title: Text(card.title, maxLines: 1),
+              actions: [
+                ValueListenableBuilder(
+                  valueListenable: Speech.available,
+                  builder: (context, ok, _) => !ok
+                      ? const SizedBox.shrink()
+                      : IconButton(
+                          tooltip: _speaking
+                              ? 'Не читати вголос'
+                              : 'Читати вголос',
+                          isSelected: _speaking,
+                          icon: const Icon(Icons.volume_off_outlined),
+                          selectedIcon: const Icon(Icons.volume_up),
+                          onPressed: _toggleSpeech,
+                        ),
+                ),
+              ],
+            ),
             body: SafeArea(
               child: ContentWidth(
                 child: Column(
