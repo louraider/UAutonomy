@@ -186,5 +186,79 @@
     "legal_status": "facts_restated",
     "license": "Факти (норма води і тривалість запасу) викладено власними словами. Текст пам'ятки не копіюємо.",
     "notes": "Пам'ятка на сайті ЦГЗ: «не менше 3 літрів питної води на одну людину на добу», запас «щонайменше на 72 години». Загальних сум у пам'ятці немає; 9 л на 3 доби — наш розрахунок. Слово і діло (15.10.2026) цитує ЦГЗ з тими самими цифрами. Норма на гігієну (10–12 л) і далі з вторинного джерела."
+  },
+  {
+    "id": "moz-panic",
+    "title": "Панічні атаки: алгоритм дій",
+    "short": "МОЗ: панічні атаки",
+    "publisher": "Міністерство охорони здоров'я України (moz.gov.ua)",
+    "kind": "public_guidance",
+    "document_date": "2022-05",
+    "urls": [
+      "https://moz.gov.ua/uk/panichni-ataki-algoritm-dij"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "facts_restated",
+    "license": "Техніку «5–4–3–2–1» і поради викладено власними словами. Текст новини не копіюємо.",
+    "notes": "Дати на сторінці немає; текст згадує «87 днів після початку повномасштабної війни», тобто кінець травня 2022."
+  },
+  {
+    "id": "moz-iodine",
+    "title": "Пам’ятка: йодна профілактика у разі радіаційної аварії",
+    "short": "МОЗ: йодна профілактика",
+    "publisher": "Міністерство охорони здоров'я України (moz.gov.ua)",
+    "kind": "public_guidance",
+    "urls": [
+      "https://moz.gov.ua/uk/jodna-profilaktika-u-razi-radiacijnoi-avarii"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "facts_restated",
+    "license": "Дози, строки і заходи захисту викладено власними словами. Текст пам'ятки не копіюємо.",
+    "notes": "Дати на сторінці немає. Дози калію йодиду і строки (за 6 год і менше до хмари, ефективно до 6 год після, не пізніше 24 год) перенесено без змін."
+  },
+  {
+    "id": "sutysky-fire",
+    "title": "Дії при пожежі в житловому будинку",
+    "short": "Громада з рятувальником: пожежа вдома",
+    "publisher": "Сутисківська селищна громада, офіцер-рятувальник громади (sutysky-rada.gov.ua)",
+    "kind": "public_guidance",
+    "document_date": "2025-09-29",
+    "urls": [
+      "https://sutysky-rada.gov.ua/news/1759147863/"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "facts_restated",
+    "license": "Порядок дій викладено власними словами. Текст допису не копіюємо.",
+    "notes": "Тимчасове вторинне джерело: dsns.gov.ua закритий перевіркою на бота, першоджерело ДСНС ще треба знайти."
+  },
+  {
+    "id": "dsns-rubble",
+    "title": "Що робити, якщо ви опинились під завалом — роз’яснення ДСНС",
+    "short": "ДСНС через АрміяInform: під завалом",
+    "publisher": "АрміяInform з роз'ясненням ДСНС (armyinform.com.ua)",
+    "kind": "public_guidance",
+    "document_date": "2023-01-18",
+    "urls": [
+      "https://armyinform.com.ua/2023/01/18/shho-robyty-yakshho-vy-opynylys-pid-zavalom-rozyasnennya-dsns/"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "facts_restated",
+    "license": "Порядок дій викладено власними словами. Текст статті не копіюємо.",
+    "notes": "Вторинне джерело, що переказує ДСНС; першоджерело на dsns.gov.ua закрите перевіркою на бота."
+  },
+  {
+    "id": "dsns-unicef-rubble",
+    "title": "Правила порятунку від ДСНС та ЮНІСЕФ: що робити, якщо ви опинилися під завалами разом з дитиною",
+    "short": "ДСНС і ЮНІСЕФ: під завалом з дитиною",
+    "publisher": "Кабінет Міністрів України, новина МВС (kmu.gov.ua)",
+    "kind": "public_guidance",
+    "document_date": "2024-08-27",
+    "urls": [
+      "https://www.kmu.gov.ua/news/pravyla-poriatunku-vid-dsns-ta-iunisef-shcho-robyty-iakshcho-vy-opynylysia-pid-zavalamy-razom-z-dytynoiu"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "facts_restated",
+    "license": "Поради викладено власними словами. Текст новини не копіюємо.",
+    "notes": ""
   }
 ]
