@@ -8,6 +8,7 @@ import 'package:uautonomy/maps/my_places.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/maps/my_places_list.dart';
+import 'package:uautonomy/maps/nearest.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/map_night.dart';
 import 'package:uautonomy/maps/poi_data.dart';
@@ -28,7 +29,11 @@ class MapsScreen extends StatefulWidget {
     required this.version,
     required this.onOpenPacks,
     this.prefs,
+    this.locate = locateMe,
   });
+
+  /// Як дізнатися, де людина (у тестах підміняється).
+  final Locator locate;
 
   /// Звідси беремо область, яку людина вибрала для завантаження.
   final DownloadPrefs? prefs;
@@ -78,6 +83,165 @@ class _MapsScreenState extends State<MapsScreen> {
         for (final c in poiCategories)
           if (c.onByDefault) c.id,
       };
+
+  /// Де людина, коли вона шукала укриття, і що знайшли.
+  LatLng? _me;
+  List<NearPoi> _near = const [];
+  bool _locating = false;
+
+  /// Що показати, коли відкриється карта іншої області.
+  LatLngBounds? _fitTo;
+
+  Future<void> _findShelter() async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    final at = await widget.locate();
+    if (!mounted) return;
+    setState(() => _locating = false);
+    final lat = at.lat, lon = at.lon;
+    if (lat == null || lon == null) {
+      _locateProblem(at);
+      return;
+    }
+    // Людина в іншій області, ніж показана карта: відкриваємо її область.
+    var r = _region;
+    var pois = _pois;
+    if (r == null || r.mapPath == null || !insideBbox(r.bbox, lat, lon)) {
+      final other = _regions
+          .where((x) => x.mapPath != null && insideBbox(x.bbox, lat, lon))
+          .firstOrNull;
+      if (other == null) {
+        showError(
+          context,
+          'Ви поза завантаженими картами. Завантажте карту своєї області '
+          'в «Пакетах», щоб шукати укриття поруч.',
+        );
+        return;
+      }
+      r = other;
+      pois = await PoiSet.loadBeside(other.mapPath!);
+      if (!mounted) return;
+    } else if (pois.isEmpty) {
+      pois = await PoiSet.loadBeside(r.mapPath!);
+      if (!mounted) return;
+    }
+    final near = nearestPois(pois.items, lat, lon);
+    if (near.isEmpty) {
+      showError(context, 'Для цієї області немає даних про укриття.');
+      return;
+    }
+    final me = LatLng(lat, lon);
+    final fit = LatLngBounds.fromPoints([
+      me,
+      LatLng(near.first.poi.lat, near.first.poi.lon),
+    ]);
+    setState(() {
+      _me = me;
+      _near = near;
+      if (!_layers.contains('shelter')) {
+        _layers = {..._layers, 'shelter'};
+        widget.prefs?.mapLayers = _layers;
+      }
+      if (r!.id != _region?.id) {
+        _select(r);
+        _pois = pois;
+        _cameraKey = null;
+        _fitTo = fit;
+      }
+    });
+    if (_fitTo == null) _fit(fit);
+    _shelterSheet(at.accuracy);
+  }
+
+  void _fit(LatLngBounds b) {
+    try {
+      _camera.fitCamera(
+        CameraFit.bounds(
+          bounds: b,
+          padding: const EdgeInsets.fromLTRB(48, 48, 48, 160),
+          maxZoom: 17,
+        ),
+      );
+    } catch (_) {}
+  }
+
+  void _locateProblem(Located at) {
+    if (!at.needsSettings) {
+      showError(context, at.error ?? locationFailed);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(at.error!),
+        action: SnackBarAction(
+          label: 'Налаштування',
+          onPressed: openLocationSettings,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _shelterSheet(double? accuracy) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) {
+      final t = Theme.of(ctx).textTheme;
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Найближчі укриття', style: t.titleLarge),
+              if (accuracy != null && accuracy > 100)
+                Text(
+                  'Місце визначено приблизно, з точністю до '
+                  '${distanceText(accuracy)}.',
+                  style: t.bodySmall,
+                ),
+              const SizedBox(height: 8),
+              for (final (i, n) in _near.indexed)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(child: Text('${i + 1}')),
+                  title: Text(
+                    '${distanceText(n.meters)} ${n.direction}',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    [
+                      if (n.poi.name.isNotEmpty) n.poi.name,
+                      if (n.poi.kind.isNotEmpty && n.poi.kind != n.poi.name)
+                        n.poi.kind,
+                      if (n.poi.address.isNotEmpty) n.poi.address,
+                      if (n.poi.note.isNotEmpty) n.poi.note,
+                    ].join('\n'),
+                  ),
+                  isThreeLine: true,
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _fit(
+                      LatLngBounds.fromPoints([
+                        _me!,
+                        LatLng(n.poi.lat, n.poi.lon),
+                      ]),
+                    );
+                  },
+                ),
+              const SizedBox(height: 4),
+              Text(
+                'Відстань по прямій. Дані з відкритих джерел можуть бути '
+                'застарілими: дорогою дивіться на знаки «Укриття».',
+                style: t.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 
   @override
   void initState() {
@@ -311,6 +475,10 @@ class _MapsScreenState extends State<MapsScreen> {
       _camera = MapController();
       _cameraKey = key;
     }
+    final fitTo = _fitTo;
+    if (fitTo != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _fitTo = null);
+    }
     final keep = go == null ? _keepView : null;
     final brand = BrandColors.of(context);
     final mine = [
@@ -321,7 +489,13 @@ class _MapsScreenState extends State<MapsScreen> {
       key: ValueKey(key),
       mapController: _camera,
       options: MapOptions(
-        initialCameraFit: go != null || keep != null
+        initialCameraFit: fitTo != null
+            ? CameraFit.bounds(
+                bounds: fitTo,
+                padding: const EdgeInsets.fromLTRB(48, 48, 48, 160),
+                maxZoom: 17,
+              )
+            : go != null || keep != null
             ? null
             : CameraFit.bounds(
                 bounds: bounds,
@@ -356,6 +530,29 @@ class _MapsScreenState extends State<MapsScreen> {
         ),
         PoiMarkers(pois: _pois, enabled: _layers),
         if (!_pois.isEmpty && _layers.isNotEmpty) const PoiZoomHint(),
+        if (_me case final me?)
+          MarkerLayer(
+            markers: [
+              Marker(
+                point: me,
+                width: 28,
+                height: 28,
+                child: Semantics(
+                  label: 'Ви тут',
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: brand.blue,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: const [
+                        BoxShadow(blurRadius: 4, color: Colors.black38),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         MarkerLayer(
           markers: [
             for (final p in mine)
@@ -459,7 +656,32 @@ class _MapsScreenState extends State<MapsScreen> {
                         ),
                       );
                     }
-                    return _map(r, h);
+                    return Stack(
+                      children: [
+                        Positioned.fill(child: _map(r, h)),
+                        Positioned(
+                          left: 12,
+                          bottom: 16,
+                          child: FloatingActionButton.extended(
+                            heroTag: 'nearest-shelter',
+                            onPressed: _locating ? null : _findShelter,
+                            icon: _locating
+                                ? const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.near_me),
+                            label: Text(
+                              _locating
+                                  ? 'Визначаю, де ви…'
+                                  : 'Найближче укриття',
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
                   },
                 ),
         ),

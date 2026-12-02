@@ -30,6 +30,8 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Щоб показати найближче укриття на офлайн-карті. Місце нікуди не надсилається.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Щоб інші телефони поруч могли відкрити бібліотеку й завантажити пакети через Wi-Fi чи точку доступу, без інтернету.</string>
 	<key>UIApplicationSceneManifest</key>
