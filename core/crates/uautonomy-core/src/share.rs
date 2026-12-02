@@ -349,6 +349,19 @@ fn handle(state: &Arc<RwLock<ShareState>>, req: Request) {
             }
         }
         ["map", "tiles", rest] => serve_tile(&st, req, rest),
+        // Укриття, пункти незламності тощо: pois.json поруч із `.pmtiles`.
+        ["map", "pois", file] => {
+            let region = file.strip_suffix(".json").unwrap_or(file);
+            let pois = installed_maps(&st)
+                .into_iter()
+                .find(|(m, _)| m.region == region)
+                .and_then(|(_, p)| p.parent().map(|d| d.join("pois.json")))
+                .filter(|p| p.is_file());
+            match pois {
+                Some(p) => serve_file(req, p, "application/json; charset=utf-8"),
+                None => not_found(req),
+            }
+        }
         ["zim", pack, rest] => serve_zim(&st, req, pack, rest),
         ["zim", pack] => serve_zim(&st, req, pack, ""),
         ["packs", "catalog.json"] => json(
@@ -840,6 +853,8 @@ mod tests {
             crate::pmtiles::write_test_pmtiles(&[((10, 598, 345), tile.clone())], true),
         )
         .unwrap();
+        let pois = r#"{"v":1,"items":[[30.5,50.45,"shelter","Укриття 1"]]}"#;
+        fs::write(src.join("pois.json"), pois).unwrap();
         let m = crate::store::manifest_for_dir(
             &src,
             crate::PackManifest {
@@ -891,6 +906,14 @@ mod tests {
         let (c, body) = get(&format!("{base}/map/lib/maplibre-gl.js"), None);
         assert_eq!(c, 200);
         assert!(body.len() > 500_000);
+        // Укриття й інші місця для карти в браузері іншого телефона.
+        let (c, body) = get(&format!("{base}/map/pois/kyiv.json"), None);
+        assert_eq!(c, 200);
+        assert_eq!(String::from_utf8(body).unwrap(), pois);
+        let (c, _) = get(&format!("{base}/map/pois/lvivska.json"), None);
+        assert_eq!(c, 404);
+        let (_, body) = get(&format!("{base}/map"), None);
+        assert!(String::from_utf8(body).unwrap().contains("/map/pois/"));
         s.stop();
     }
 
