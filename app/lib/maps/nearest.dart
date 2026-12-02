@@ -154,3 +154,27 @@ Future<void> openLocationSettings() async {
     await Geolocator.openAppSettings();
   } catch (_) {}
 }
+
+/// Пошук місць на карті за назвою, адресою чи видом («аптека Шевченка»):
+/// кожне слово запиту має трапитися хоч у чомусь.
+List<Poi> searchPois(List<Poi> items, String query, {int limit = 30}) {
+  final words = query
+      .toLowerCase()
+      .replaceAll('’', "'")
+      .split(RegExp(r'\s+'))
+      .where((w) => w.length >= 2)
+      .toList();
+  if (words.isEmpty) return const [];
+  final out = <Poi>[];
+  for (final p in items) {
+    final cat = poiCategory(p.category)?.label ?? '';
+    final hay = '${p.name} ${p.kind} ${p.address} $cat'
+        .toLowerCase()
+        .replaceAll('’', "'");
+    if (words.every(hay.contains)) {
+      out.add(p);
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}

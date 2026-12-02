@@ -69,4 +69,34 @@ void main() {
     expect(const Located(error: locationDeniedForever).needsSettings, isTrue);
     expect(const Located(error: locationOff).needsSettings, isFalse);
   });
+
+  test('пошук на карті: усі слова, будь-яке поле', () {
+    const items = [
+      Poi(
+        lon: 0,
+        lat: 0,
+        category: 'pharmacy',
+        name: 'Аптека Добробут',
+        address: 'вул. Шевченка, 5',
+      ),
+      Poi(
+        lon: 0,
+        lat: 0,
+        category: 'shelter',
+        kind: 'Підвал',
+        address: 'вул. Шевченка, 12',
+      ),
+      Poi(
+        lon: 0,
+        lat: 0,
+        category: 'medical',
+        name: 'Лікарня №3',
+        address: 'просп. Перемоги, 1',
+      ),
+    ];
+    expect(searchPois(items, 'шевченка').length, 2);
+    expect(searchPois(items, 'аптека шевченка').single.name, 'Аптека Добробут');
+    expect(searchPois(items, 'укриття').single.kind, 'Підвал');
+    expect(searchPois(items, 'а'), isEmpty);
+  });
 }

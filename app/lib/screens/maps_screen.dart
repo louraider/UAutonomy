@@ -345,6 +345,24 @@ class _MapsScreenState extends State<MapsScreen> {
     ),
   );
 
+  /// Пошук укриття, лікарні, аптеки за назвою чи адресою.
+  Future<void> _searchPlaces() async {
+    final picked = await showModalBottomSheet<Poi>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => _PoiSearch(pois: _pois),
+    );
+    if (picked == null || !mounted) return;
+    if (!_layers.contains(picked.category)) {
+      _setLayers({..._layers, picked.category});
+    }
+    try {
+      _camera.move(LatLng(picked.lat, picked.lon), 17);
+    } catch (_) {}
+    showPoiDetails(context, picked, source: _pois.sources[picked.source]);
+  }
+
   Future<void> _placeSheet(MyPlace p) => showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -401,10 +419,16 @@ class _MapsScreenState extends State<MapsScreen> {
       // (а не першу за абеткою Вінницьку), з кнопкою завантаження.
       final preferred = widget.prefs?.region;
       final chosen = regions.where((r) => r.id == preferred).firstOrNull;
-      _select(
-        keep ??
-            (installed.isNotEmpty ? installed.first : chosen ?? regions.first),
-      );
+      final next = keep ?? (installed.isNotEmpty ? installed.first : chosen);
+      // Нічого не встановлено й область не вибрано: просимо вибрати, а не
+      // відкриваємо першу за абеткою Вінницьку.
+      if (next == null) {
+        _region = null;
+        _header = null;
+        _pois = PoiSet.empty;
+      } else {
+        _select(next);
+      }
     });
   }
 
@@ -437,9 +461,13 @@ class _MapsScreenState extends State<MapsScreen> {
             const Icon(Icons.map_outlined, size: 48),
             const SizedBox(height: 12),
             Text(
-              'Карта «${r?.title ?? ''}» ще не завантажена. '
-              'Завантажте її один раз, і вона працюватиме без інтернету. '
-              'Іншу область виберіть у списку вгорі.',
+              r == null
+                  ? 'Виберіть свою область у списку вгорі. Її карту '
+                        'достатньо завантажити один раз, і вона працюватиме '
+                        'без інтернету.'
+                  : 'Карта «${r.title}» ще не завантажена. '
+                        'Завантажте її один раз, і вона працюватиме без '
+                        'інтернету. Іншу область виберіть у списку вгорі.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -638,6 +666,12 @@ class _MapsScreenState extends State<MapsScreen> {
           child: Row(
             children: [
               Expanded(child: _regionPicker(r)),
+              if (!_pois.isEmpty)
+                IconButton(
+                  tooltip: 'Знайти на карті',
+                  icon: const Icon(Icons.search),
+                  onPressed: _searchPlaces,
+                ),
               if (_store != null)
                 IconButton(
                   tooltip: 'Мої місця',
@@ -729,6 +763,7 @@ class _MapsScreenState extends State<MapsScreen> {
   Widget _regionPicker(RegionView? r) => DropdownButton<String>(
     isExpanded: true,
     value: r?.id,
+    hint: const Text('Виберіть область'),
     items: [
       for (final x in _regions)
         DropdownMenuItem(
@@ -784,4 +819,78 @@ vtr.Theme mapTheme({bool night = false}) {
   var data = fix(vtr_light.lightThemeData()) as Map<String, dynamic>;
   if (night) data = nightMapStyle(data) as Map<String, dynamic>;
   return vtr.ThemeReader().read(data);
+}
+
+class _PoiSearch extends StatefulWidget {
+  const _PoiSearch({required this.pois});
+
+  final PoiSet pois;
+
+  @override
+  State<_PoiSearch> createState() => _PoiSearchState();
+}
+
+class _PoiSearchState extends State<_PoiSearch> {
+  List<Poi> _found = const [];
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: inset),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * .7,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: TextField(
+                autofocus: true,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search),
+                  hintText: 'Укриття, лікарня, аптека, вулиця…',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (q) => setState(() {
+                  _q = q;
+                  _found = searchPois(widget.pois.items, q);
+                }),
+              ),
+            ),
+            Expanded(
+              child: _q.trim().length >= 2 && _found.isEmpty
+                  ? const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        'Нічого не знайшлося. Спробуйте назву вулиці або '
+                        'вид місця: «укриття», «аптека».',
+                      ),
+                    )
+                  : ListView(
+                      children: [
+                        for (final p in _found)
+                          ListTile(
+                            leading: Icon(
+                              poiCategory(p.category)?.icon ?? Icons.place,
+                              color: poiCategory(p.category)?.color,
+                            ),
+                            title: Text(
+                              p.name.isNotEmpty
+                                  ? p.name
+                                  : poiCategory(p.category)?.label ?? '',
+                            ),
+                            subtitle: p.address.isEmpty
+                                ? null
+                                : Text(p.address),
+                            onTap: () => Navigator.of(context).pop(p),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
