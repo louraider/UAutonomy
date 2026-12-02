@@ -170,6 +170,44 @@ void main() {
     expect(m.queue, isEmpty);
   });
 
+  for (final (model, promises) in [('gemma-e2b', true), (null, false)]) {
+    testWidgets('Привітання обіцяє помічника ШІ, лише якщо він є в наборі: '
+        '$model', (tester) async {
+      final dir = Directory.systemTemp.createTempSync('uaut-welcome-ai');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final b = FakeBackend(sampleCatalog)..recommendedModel = model;
+      final m = DownloadManager(b);
+      await _pump(
+        tester,
+        WelcomeScreen(
+          manager: m,
+          prefs: DownloadPrefs(dir.path),
+          onDone: (_) {},
+        ),
+      );
+      await tester.tap(find.text('Підготувати до роботи без інтернету'));
+      await tester.pumpAndSettle();
+      expect(find.text(prepareIntro(offersModel: promises)), findsOneWidget);
+    });
+  }
+
+  testWidgets('Привітання без інтернету не обіцяє помічника ШІ', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-welcome-off');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final b = FakeBackend(sampleCatalog)
+      ..catalogError = 'AnyhowException(dns error: failed to lookup address)';
+    final m = DownloadManager(b);
+    await _pump(
+      tester,
+      WelcomeScreen(manager: m, prefs: DownloadPrefs(dir.path), onDone: (_) {}),
+    );
+    await tester.tap(find.text('Підготувати до роботи без інтернету'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('помічника ШІ'), findsNothing);
+  });
+
   testWidgets('Набір: усе зняли — «Нічого не вибрано», а не «усе є»', (
     tester,
   ) async {

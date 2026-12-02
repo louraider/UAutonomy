@@ -423,12 +423,16 @@ class RecommendedSetCard extends StatefulWidget {
     required this.prefs,
     this.onStarted,
     this.elevated = true,
+    this.intro,
   });
 
   final DownloadManager manager;
   final DownloadPrefs? prefs;
   final VoidCallback? onStarted;
   final bool elevated;
+
+  /// Вступ над карткою; знає, чи є в наборі модель ШІ.
+  final Widget Function(bool offersModel)? intro;
 
   @override
   State<RecommendedSetCard> createState() => _RecommendedSetCardState();
@@ -479,7 +483,18 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
     return ListenableBuilder(
       listenable: widget.manager,
       builder: (context, _) {
-        final body = _body(context);
+        final m = widget.manager;
+        final intro = widget.intro?.call(
+          m.catalogStatus == CatalogStatus.ready &&
+              m.recommendedSet().any((p) => p.kind == 'model'),
+        );
+        final card = _body(context);
+        final body = intro == null
+            ? card
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [intro, card],
+              );
         return widget.elevated
             ? Card(
                 margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),

@@ -6,6 +6,13 @@ import 'package:uautonomy/downloads/download_widgets.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/widgets/brand.dart';
 
+/// Вступ до набору для роботи без інтернету.
+String prepareIntro({required bool offersModel}) => offersModel
+    ? 'Карту області, медичну енциклопедію й помічника ШІ '
+          'краще завантажити зараз, поки є зв’язок.'
+    : 'Карту області й медичну енциклопедію краще завантажити зараз, '
+          'поки є зв’язок.';
+
 /// Перший запуск. Термінові картки вже на пристрої, тож першою дією
 /// пропонуємо відкрити довідку. Завантаження карти, енциклопедії й моделі
 /// — друга дія: раніше людина бачила список на 3,7 ГБ і думала, що без
@@ -83,17 +90,20 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 )
               else ...[
                 const SizedBox(height: 8),
-                Text(
-                  'Карту області, медичну енциклопедію й помічника ШІ '
-                  'краще завантажити зараз, поки є зв’язок.',
-                  style: t.bodyLarge,
-                ),
-                const SizedBox(height: 16),
                 RecommendedSetCard(
                   manager: widget.manager,
                   prefs: widget.prefs,
                   elevated: false,
                   onStarted: () => widget.onDone(true),
+                  // Помічника згадуємо, лише коли каталог справді пропонує
+                  // модель: на телефоні з 2–3 ГБ ОЗП її в наборі немає.
+                  intro: (offersModel) => Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Text(
+                      prepareIntro(offersModel: offersModel),
+                      style: t.bodyLarge,
+                    ),
+                  ),
                 ),
               ],
               const SizedBox(height: 16),

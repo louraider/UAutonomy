@@ -44,6 +44,14 @@ impl ShareState {
             device_name: "Автономія".into(),
         }
     }
+
+    /// Назва пристрою, яку варто показати людям, або `None`, якщо вона
+    /// нічого не каже: Android та iOS повертають «localhost».
+    pub fn device_label(&self) -> Option<&str> {
+        let n = self.device_name.trim();
+        let generic = n.is_empty() || n.eq_ignore_ascii_case("localhost") || n == "Автономія";
+        (!generic).then_some(n)
+    }
 }
 
 pub struct ShareServer {
@@ -709,12 +717,15 @@ const e=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));\
 return `<div class=hit><a href='${href}'>${e(h.title)}</a><br><small>${e(h.snippet||'')}</small> <span class=src>${e(h.source)}${h.reviewed?'':' · не перевірено'}</span></div>`}).join('')||'<p>Нічого не знайдено</p>'},200)}</script>";
     format!(
         "<!doctype html><html lang=uk><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>\
-<title>Автономія</title><style>{CSS}</style></head><body><h1>Автономія</h1><p>Офлайн-бібліотека з пристрою «{name}». Працює без інтернету.</p>\
+<title>Автономія</title><style>{CSS}</style></head><body><h1>Автономія</h1><p>{origin}. Працює без інтернету.</p>\
 <p class=warn>У небезпеці телефонуйте 112. Неперевірені фахівцем матеріали позначені.</p>\
 <input id=q placeholder='Пошук: кровотеча, вода, укриття…' autofocus><div id=r></div>{maps_h}\
 <h2>Термінові картки</h2>{cards}{zim_h}{apps_h}<h2>Пакети на цьому пристрої</h2><ul>{packs}</ul>\
 <p class=src>Щоб завантажити пакети в застосунок «Автономія», відкрийте в ньому вкладку «Пакети», вставте цю адресу в поле «Адреса каталогу або іншого пристрою» і натисніть стрілку.</p>{script}</body></html>",
-        name = esc(&st.device_name),
+        origin = match st.device_label() {
+            Some(n) => format!("Офлайн-бібліотека з пристрою «{}»", esc(n)),
+            None => "Офлайн-бібліотека «Автономії»".to_string(),
+        },
         maps_h = if st.store.installed().iter().any(|p| p.kind == PackKind::Map) {
             "<p><a href='/map'><b>Офлайн-карти</b></a></p>"
         } else {
@@ -799,6 +810,22 @@ mod tests {
         let (c, _) = get(&format!("{base}/packs/pocket/manifest.json"), None);
         assert_eq!(c, 200);
         s.stop();
+    }
+
+    #[test]
+    fn generic_host_names_are_not_shown_as_device() {
+        let t = tempfile::tempdir().unwrap();
+        let store = crate::store::tests::test_store(t.path());
+        let mut st = ShareState::new(store, Library::new(Vec::new()));
+        // Android і iOS віддають «localhost» замість назви пристрою.
+        for generic in ["localhost", "", "  ", "LOCALHOST"] {
+            st.device_name = generic.into();
+            let html = index_html(&st);
+            assert!(!html.contains("з пристрою"), "{generic:?}");
+            assert!(html.contains("Офлайн-бібліотека «Автономії»"));
+        }
+        st.device_name = "Ноутбук-Олі".into();
+        assert!(index_html(&st).contains("з пристрою «Ноутбук-Олі»"));
     }
 
     #[test]

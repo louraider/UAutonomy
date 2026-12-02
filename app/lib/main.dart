@@ -53,6 +53,9 @@ Future<void> _excludeFromBackup(String path) async {
   } catch (_) {}
 }
 
+/// Інтерфейс лише українською, незалежно від мови системи.
+const appLocale = Locale('uk');
+
 class UAutonomyApp extends StatelessWidget {
   const UAutonomyApp({super.key, this.startupError, this.dataDir});
 
@@ -66,6 +69,11 @@ class UAutonomyApp extends StatelessWidget {
       builder: (context, mode, _) => MaterialApp(
         title: 'Автономія',
         debugShowCheckedModeBanner: false,
+        // Без цього системні підписи Flutter англійські: «Back», «Dismiss»,
+        // меню «Copy/Paste» у полях, підказки для читалки екрана.
+        locale: appLocale,
+        supportedLocales: const [appLocale],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: mode,

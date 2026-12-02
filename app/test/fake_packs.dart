@@ -80,7 +80,10 @@ class FakeBackend implements PackBackend {
   List<PackView> installed() => installedList;
 
   @override
-  Future<String?> recommendedModelId() async => 'gemma-e2b';
+  Future<String?> recommendedModelId() async => recommendedModel;
+
+  /// `null` — пристрій не потягне жодної моделі (2–3 ГБ ОЗП).
+  String? recommendedModel = 'gemma-e2b';
 
   bool modelDefault = true;
 
