@@ -45,3 +45,12 @@ GPC/Do Not Track чи після вимкнення на `/privacy`. Засто�
   запускайте його знову. CI (`build_seo.py --check`) падає, якщо файли відстали.
 - Нову сторінку додавайте в `PAGES` у тому ж скрипті, щоб вона потрапила в
   sitemap і `llms-full.txt`, і дайте їй `<link rel="canonical">`.
+
+## Пошта домену
+
+Пошту `@uautonomy.app` (support@, illia@ тощо) приймає Resend. Вебхук
+`email.received` у Resend викликає `site/api/inbound-email.mjs`
+(`https://uautonomy.app/api/inbound-email`), яка пересилає лист на адресу з
+`FORWARD_TO` із Reply-To відправника. Змінні у Vercel: `RESEND_API_KEY`,
+`RESEND_WEBHOOK_SECRET`, `FORWARD_TO`. Копія кожного листа лишається в Resend
+(Emails → Receiving).
