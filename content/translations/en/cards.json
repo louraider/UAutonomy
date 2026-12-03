@@ -1250,5 +1250,196 @@
    "101",
    "toy"
   ]
+ },
+ "hh-blackout-prepare": {
+  "uk_hash": "31db103c1e5a6fa4",
+  "title": "How to prepare for a long power cut",
+  "summary": "Water and food for at least 3 days, charged power banks, torches, a battery FM radio, a camping stove and a fire extinguisher nearby.",
+  "steps": [
+   "Water for 3 days: 3 litres of drinking water per person per day, plus 10–12 litres for washing and cooking.",
+   "Food that needs no fridge and no cooker: tinned food, dried meat, porridges and soups you just pour boiling water over, crispbread, dried fruit, nuts, chocolate, energy bars.",
+   "Charge power banks and portable power stations in advance.",
+   "Torches, battery or rechargeable lamps, candles, matches, spare batteries.",
+   "First aid kit: all the medicines you take regularly.",
+   "A battery FM radio or walkie-talkie; think about how to get online without mains power.",
+   "A camping gas stove or a dry-fuel stove for cooking (see the card on camping stoves).",
+   "A fire extinguisher near where you light candles or use the stove.",
+   "Seal gaps in windows, get warm clothes and blankets ready, and a warm spot for pets.",
+   "Outdoors at night: wear reflective clothing or reflective bands on a sleeve or bag.",
+   "Write down the addresses of the nearest warming points (\"invincibility points\") or save the map offline."
+  ],
+  "warnings": [
+   "Never leave candles or a stove unattended."
+  ],
+  "tags": [
+   "blackout",
+   "power cut",
+   "prepare",
+   "supplies",
+   "power bank",
+   "torch",
+   "radio",
+   "warming point"
+  ]
+ },
+ "hh-food-no-power": {
+  "uk_hash": "3cf19d7ce1db589d",
+  "title": "Fridge without power: keeping food safe and what to throw out",
+  "summary": "Keep the fridge shut: it stays cold for about 4 hours, the freezer up to 48. Food that was warmer than 4 °C for more than 2 hours may be unsafe.",
+  "steps": [
+   "Keep a few bags of ice or cooling packs in the freezer in advance.",
+   "When the power goes, do not open the doors unless you must.",
+   "Move perishable food to the coldest part or into a cool bag with ice.",
+   "If the power is off for more than 4 hours, put ice on the bottom shelf of the fridge and the top shelf of the freezer.",
+   "A full compartment warms up more slowly: fill empty space with bottles of water, without blocking the vents.",
+   "When the power is back, check the temperature. Food that still has ice crystals or is no warmer than 4 °C can be refrozen or cooked.",
+   "Throw out anything that was warmer than 4 °C for more than 2 hours, or that smells, looks or feels odd.",
+   "Cook portions you will eat in one go, and buy perishable food in small amounts."
+  ],
+  "warnings": [
+   "Never taste food to check whether it has gone off.",
+   "When in doubt, throw it out."
+  ],
+  "tags": [
+   "fridge",
+   "freezer",
+   "food",
+   "gone off",
+   "food poisoning",
+   "blackout",
+   "power cut"
+  ]
+ },
+ "hh-gas-burner": {
+  "uk_hash": "fe2f9a35acceff73",
+  "title": "Camping gas stove at home: cooking safely",
+  "summary": "These stoves are made for outdoors. At home only with ventilation, on a level surface, attended, and without large pots.",
+  "steps": [
+   "Buy certified stoves and canisters from licensed shops and follow the manufacturer's instructions.",
+   "Check the canister and connections before use.",
+   "In a living room, always ventilate.",
+   "Put the stove on a level, stable surface, away from anything that burns easily.",
+   "No large pots and no long cooking: the pot heats the canister, and it can explode.",
+   "Never leave a lit stove even for a minute. Keep children and pets away from the flame.",
+   "Keep canisters out of the sun and away from heat.",
+   "Turn the stove off at once if the flame flares up or goes out by itself, you hear hissing or smell gas, or the canister wobbles, comes loose or gets hot."
+  ],
+  "warnings": [
+   "A camping stove is not made for long burning or for heating a room."
+  ],
+  "tags": [
+   "camping stove",
+   "gas canister",
+   "cooking without power",
+   "blackout"
+  ]
+ },
+ "hh-gas-leak": {
+  "uk_hash": "ce704204266ba98c",
+  "title": "Smell of gas in a flat, stairwell or street",
+  "summary": "Shut off the gas, get people out, open windows and doors, call 104.",
+  "steps": [
+   "In a flat: close the taps on the cooker, water heater or boiler and the gas supply valve in front of them.",
+   "Get people out of this and neighbouring rooms.",
+   "Open windows and doors to air the place.",
+   "Call the gas emergency service on 104. If you can, call once you are outside.",
+   "In a stairwell, basement or street: call 104, air the stairwell or basement, and keep people away from where it smells of gas until the crew arrives.",
+   "After an explosion or fire: shut off the gas if you can, call 104 and 101, and 103 if anyone is hurt.",
+   "Then do what the crew tells you."
+  ],
+  "warnings": [
+   "Do not switch lights on or off, use open flames or smoke while there is a smell of gas.",
+   "Do not repair gas appliances yourself."
+  ],
+  "tags": [
+   "gas",
+   "smell of gas",
+   "gas leak",
+   "104",
+   "cooker",
+   "boiler",
+   "gas explosion"
+  ]
+ },
+ "hh-elevator": {
+  "uk_hash": "4c46bcfa05ab4063",
+  "title": "Stuck in a lift when the power went out",
+  "summary": "Stay calm and do not open the doors yourself. Press the dispatcher call button or phone the lift emergency service; if nobody answers, call 101.",
+  "steps": [
+   "Stay calm: you are safe in the lift and there is enough air.",
+   "Do not press every button, jump, or force the doors.",
+   "Press the dispatcher call button or phone the lift emergency service. Give the address and entrance.",
+   "If nobody answers or they cannot come, call 101.",
+   "No signal: call out to neighbours and passers-by and ask them to phone the lift emergency service.",
+   "If you get hot: take off outer clothes and sip water. If it does not help, sit on your things with your legs stretched out.",
+   "When the crew arrives, do what they say."
+  ],
+  "warnings": [
+   "Photograph the lift emergency number in the lift or entrance in advance.",
+   "During power cuts, take the stairs."
+  ],
+  "tags": [
+   "lift",
+   "elevator",
+   "stuck",
+   "blackout",
+   "power cut",
+   "dispatcher"
+  ]
+ },
+ "hh-mercury": {
+  "uk_hash": "6735827540e6fbf7",
+  "title": "A mercury thermometer broke",
+  "summary": "Get people and pets out, close the door, open a small window. Collect the mercury with paper and tape into a glass jar. No vacuum cleaner, broom or cloth.",
+  "steps": [
+   "Get everyone who is not cleaning out of the room, especially children and pets.",
+   "Close the doors to other rooms and open a small window, without a draught.",
+   "Shine a torch low along the floor: mercury beads glint. Check corners and cracks.",
+   "Work from the edges to the centre, starting with the big drops: roll them with a needle or knitting needle onto a sheet of paper folded in half.",
+   "Pick up tiny drops with sticky tape, and draw them out of cracks with a syringe.",
+   "Put the mercury, tape and broken glass in a glass jar with water and close it tightly. Keep it on the balcony and ask the rescue service on 101 where to hand it in.",
+   "Roll a carpet that mercury got onto from the edges to the centre into an intact bag: the mercury cannot be removed from it.",
+   "Once all visible mercury is collected: mix 1 litre of chlorine bleach (\"Bilyzna\") with 8 litres of water and, wearing rubber gloves, treat the spot, especially cracks, with the windows closed. After 3 hours, wet-clean and air the room for a long time.",
+   "For another 10–15 days, wet-clean and air the flat every day."
+  ],
+  "warnings": [
+   "Do not vacuum, sweep or wipe with a cloth: the mercury breaks into finer dust.",
+   "Never throw mercury in the bin, rubbish chute or toilet."
+  ],
+  "tags": [
+   "mercury",
+   "thermometer",
+   "broken",
+   "demercurisation"
+  ]
+ },
+ "cp-flood": {
+  "uk_hash": "54c71e0c8dd4c89e",
+  "title": "Flood: what to do before, during and after",
+  "summary": "Pack documents and medicines in a waterproof bag, switch off power and gas, move higher. After a flood, drink only boiled water and do not eat food that was in the water.",
+  "steps": [
+   "Flood threat: listen only to official announcements and keep your phone free.",
+   "Pack documents, a power bank, medicines, clothes, water and food; documents and power bank in a waterproof bag.",
+   "Warn neighbours, help children, older people and people with disabilities.",
+   "Unplug appliances and turn off the gas; move valuables higher.",
+   "Take care of pets. If you cannot take them, untie them and let them go.",
+   "Find out where your community's evacuation meeting point is.",
+   "Water rising suddenly: switch off power and gas, put out the stove fire, close windows and doors and go to the top floor, attic or roof. Signal to rescuers.",
+   "If you end up in the water: shed heavy clothes and shoes, hold on to something that floats. Do not overload boats.",
+   "After the flood: before going in, make sure the house is not at risk of collapse. Do not use electricity or appliances until everything is dry.",
+   "Boil drinking water. Do not eat food that was in the water, even jars and tins. Disinfect all flooded belongings and dishes.",
+   "Pump out a flooded basement gradually, about a third of the water per day."
+  ],
+  "warnings": [
+   "Do not use the mains until the house is completely dry.",
+   "Throw away food from the flood, even jars."
+  ],
+  "tags": [
+   "flood",
+   "flooding",
+   "rising water",
+   "evacuation",
+   "dam"
+  ]
  }
 }

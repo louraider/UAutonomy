@@ -520,6 +520,18 @@ pub fn topic(question: &str) -> Option<Topic> {
         return Some(Topic::Mines);
     }
     if word_hits(&norm, MEDICAL_PREFIXES, MEDICAL_WORDS) {
+        // «Застрягли в ліфті» не медичне: «застряг» у списку заради
+        // «кістка застрягла в горлі». Якщо це ліфт, перевіряємо без нього.
+        if norm.contains("ліфт") {
+            let without: Vec<&str> = MEDICAL_PREFIXES
+                .iter()
+                .copied()
+                .filter(|p| !p.starts_with("застряг"))
+                .collect();
+            if !word_hits(&norm, &without, MEDICAL_WORDS) {
+                return None;
+            }
+        }
         return Some(Topic::Medical);
     }
     None
@@ -608,6 +620,18 @@ mod tests {
         let p = build_prompt(&lib, "космос", 4, 4000);
         assert!(p.passages.is_empty());
         assert!(p.user.contains("не знайдено"));
+    }
+
+    #[test]
+    fn stuck_in_lift_is_not_medical() {
+        assert_eq!(topic("застрягли в ліфті, світла немає"), None);
+        assert_eq!(topic("застрягла в ліфті"), None);
+        // Але травма в ліфті лишається медичною.
+        assert_eq!(
+            topic("застряг у ліфті, сильна кровотеча"),
+            Some(Topic::Medical)
+        );
+        assert_eq!(topic("кістка застрягла в горлі"), Some(Topic::Medical));
     }
 
     fn lib_with(cards: Vec<Card>) -> Library {
