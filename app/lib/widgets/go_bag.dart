@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
 
 /// Картка, під якою з'являється чек-лист.
@@ -6,58 +7,82 @@ const goBagCardId = 'cp-go-bag';
 
 /// Пункти з картки «Тривожний рюкзак і запаси вдома» (ДСНС), по одному
 /// предмету, щоб можна було відмічати зібране.
-const goBagGroups = <(String, List<(String, String)>)>[
+List<(String, List<(String, String)>)> get goBagGroups => [
   (
-    'Завжди при собі',
+    tr('Завжди при собі', 'Always on you'),
     [
-      ('passport', 'Паспорт'),
+      ('passport', tr('Паспорт', 'Passport')),
       (
         'blood-note',
-        'Записка з групою крові, хронічними хворобами й алергіями',
+        tr(
+          'Записка з групою крові, хронічними хворобами й алергіями',
+          'A note with your blood type, chronic illnesses and allergies',
+        ),
       ),
     ],
   ),
   (
-    'У рюкзаку',
+    tr('У рюкзаку', 'In the bag'),
     [
-      ('doc-copies', 'Копії документів'),
-      ('cash', 'Гроші'),
-      ('meds', 'Ліки, які ви приймаєте'),
-      ('first-aid', 'Аптечка з турнікетом'),
-      ('water', 'Вода'),
-      ('food', 'Їжа тривалого зберігання'),
-      ('torch', 'Ліхтарик і запасні батарейки'),
-      ('powerbank', 'Павербанк'),
-      ('clothes', 'Змінний і теплий одяг'),
-      ('hygiene', 'Засоби гігієни'),
+      ('doc-copies', tr('Копії документів', 'Copies of documents')),
+      ('cash', tr('Гроші', 'Cash')),
+      ('meds', tr('Ліки, які ви приймаєте', 'Medicines you take')),
+      (
+        'first-aid',
+        tr('Аптечка з турнікетом', 'First aid kit with a tourniquet'),
+      ),
+      ('water', tr('Вода', 'Water')),
+      ('food', tr('Їжа тривалого зберігання', 'Long-life food')),
+      (
+        'torch',
+        tr('Ліхтарик і запасні батарейки', 'Torch and spare batteries'),
+      ),
+      ('powerbank', tr('Павербанк', 'Power bank')),
+      ('clothes', tr('Змінний і теплий одяг', 'Spare and warm clothes')),
+      ('hygiene', tr('Засоби гігієни', 'Hygiene items')),
     ],
   ),
   (
-    'Для дітей',
+    tr('Для дітей', 'For children'),
     [
-      ('kid-clothes', 'Змінний і теплий одяг'),
-      ('kid-meds', 'Ліки'),
-      ('kid-hygiene', 'Засоби гігієни'),
-      ('kid-toy', 'Улюблена іграшка'),
+      ('kid-clothes', tr('Змінний і теплий одяг', 'Spare and warm clothes')),
+      ('kid-meds', tr('Ліки', 'Medicines')),
+      ('kid-hygiene', tr('Засоби гігієни', 'Hygiene items')),
+      ('kid-toy', tr('Улюблена іграшка', 'A favourite toy')),
     ],
   ),
   (
-    'Для тварин',
+    tr('Для тварин', 'For pets'),
     [
-      ('pet-docs', 'Документи'),
-      ('pet-bowl', 'Миска'),
-      ('pet-food', 'Вода і корм на кілька днів'),
+      ('pet-docs', tr('Документи', 'Documents')),
+      ('pet-bowl', tr('Миска', 'A bowl')),
+      (
+        'pet-food',
+        tr('Вода і корм на кілька днів', 'Water and food for a few days'),
+      ),
     ],
   ),
   (
-    'Вдома',
+    tr('Вдома', 'At home'),
     [
-      ('home-water', 'Запас питної і технічної води'),
-      ('home-food', 'Продукти тривалого зберігання'),
-      ('home-kit', 'Аптечка'),
-      ('extinguisher', 'Вогнегасник'),
-      ('lights', 'Ліхтарі, свічки'),
-      ('stove', 'Чим готувати їжу без газу й електрики'),
+      (
+        'home-water',
+        tr(
+          'Запас питної і технічної води',
+          'Drinking and household water supply',
+        ),
+      ),
+      ('home-food', tr('Продукти тривалого зберігання', 'Long-life food')),
+      ('home-kit', tr('Аптечка', 'First aid kit')),
+      ('extinguisher', tr('Вогнегасник', 'Fire extinguisher')),
+      ('lights', tr('Ліхтарі, свічки', 'Torches, candles')),
+      (
+        'stove',
+        tr(
+          'Чим готувати їжу без газу й електрики',
+          'A way to cook without gas or power',
+        ),
+      ),
     ],
   ),
 ];
@@ -82,8 +107,14 @@ class GoBagButton extends StatelessWidget {
           icon: const Icon(Icons.checklist),
           label: Text(
             n == 0
-                ? 'Перевірити рюкзак і запаси'
-                : 'Рюкзак і запаси: зібрано $n із $goBagTotal',
+                ? tr(
+                    'Перевірити рюкзак і запаси',
+                    'Check your go-bag and supplies',
+                  )
+                : tr(
+                    'Рюкзак і запаси: зібрано $n із $goBagTotal',
+                    'Go-bag and supplies: $n of $goBagTotal packed',
+                  ),
           ),
         ),
       );
@@ -98,7 +129,7 @@ class GoBagScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Рюкзак і запаси')),
+      appBar: AppBar(title: Text(tr('Рюкзак і запаси', 'Go-bag and supplies'))),
       body: ValueListenableBuilder(
         valueListenable: goBagChecks.items,
         builder: (context, done, _) {
@@ -112,8 +143,12 @@ class GoBagScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text(
-                  'Відмічайте зібране. Відмітки лишаються на цьому пристрої. '
-                  'Що з цього потрібно саме вам, вирішуйте за обставинами.',
+                  tr(
+                    'Відмічайте зібране. Відмітки лишаються на цьому пристрої. '
+                        'Що з цього потрібно саме вам, вирішуйте за обставинами.',
+                    'Tick what you have packed. Ticks stay on this device. '
+                        'Decide what you need based on your situation.',
+                  ),
                   style: t.bodyMedium,
                 ),
               ),
@@ -137,7 +172,7 @@ class GoBagScreen extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: TextButton(
                       onPressed: () => goBagChecks.set(const []),
-                      child: const Text('Зняти всі відмітки'),
+                      child: Text(tr('Зняти всі відмітки', 'Clear all ticks')),
                     ),
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/widgets/emergency_tools.dart';
 
 /// Картки з реанімацією і скільки натискань перед двома вдихами.
@@ -62,7 +63,7 @@ class CprMetronomeButton extends StatelessWidget {
         ),
       ),
       icon: const Icon(Icons.favorite_outline),
-      label: const Text('Метроном натискань'),
+      label: Text(tr('Метроном натискань', 'Compression metronome')),
     ),
   );
 }
@@ -160,7 +161,7 @@ class _CprMetronomeState extends State<CprMetronome> {
     final breathing = _count.breathing;
     return KeepScreenOn(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Метроном реанімації')),
+        appBar: AppBar(title: Text(tr('Метроном реанімації', 'CPR metronome'))),
         body: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: breathing ? _resume : null,
@@ -170,8 +171,12 @@ class _CprMetronomeState extends State<CprMetronome> {
               child: Column(
                 children: [
                   Text(
-                    'Натискайте в такт: $cprPerMinute за хвилину, '
-                    'на глибину 5–6 см (дитині на третину грудної клітки).',
+                    tr(
+                      'Натискайте в такт: $cprPerMinute за хвилину, '
+                          'на глибину 5–6 см (дитині на третину грудної клітки).',
+                      'Press to the beat: $cprPerMinute a minute, 5–6 cm '
+                          'deep (for a child, a third of the chest depth).',
+                    ),
                     style: t.bodyLarge,
                     textAlign: TextAlign.center,
                   ),
@@ -184,16 +189,20 @@ class _CprMetronomeState extends State<CprMetronome> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    '2 вдихи',
+                                    tr('2 вдихи', '2 breaths'),
                                     style: t.displayMedium?.copyWith(
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'Натискання продовжаться через '
-                                    '$_breathLeft с. Торкніться екрана, '
-                                    'щоб почати раніше.',
+                                    tr(
+                                      'Натискання продовжаться через '
+                                          '$_breathLeft с. Торкніться екрана, '
+                                          'щоб почати раніше.',
+                                      'Compressions resume in $_breathLeft s. '
+                                          'Tap the screen to start sooner.',
+                                    ),
                                     style: t.bodyLarge,
                                     textAlign: TextAlign.center,
                                   ),
@@ -227,13 +236,19 @@ class _CprMetronomeState extends State<CprMetronome> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
-                        'Минуло $minutes хв. Якщо є помічник, поміняйтеся.',
+                        tr(
+                          'Минуло $minutes хв. Якщо є помічник, поміняйтеся.',
+                          '$minutes min passed. If someone can help, swap.',
+                        ),
                         style: t.titleMedium?.copyWith(color: scheme.error),
                         textAlign: TextAlign.center,
                       ),
                     ),
                   Text(
-                    'Час ${_elapsed()} · циклів ${_count.cycles}',
+                    tr(
+                      'Час ${_elapsed()} · циклів ${_count.cycles}',
+                      'Time ${_elapsed()} · cycles ${_count.cycles}',
+                    ),
                     style: t.titleMedium,
                   ),
                   const SizedBox(height: 8),
@@ -243,9 +258,17 @@ class _CprMetronomeState extends State<CprMetronome> {
                       _count.onlyCompressions = v;
                       if (v) _resume();
                     }),
-                    title: const Text('Лише натискання, без вдихів'),
-                    subtitle: const Text(
-                      'Якщо немає маски чи іншого засобу захисту.',
+                    title: Text(
+                      tr(
+                        'Лише натискання, без вдихів',
+                        'Compressions only, no breaths',
+                      ),
+                    ),
+                    subtitle: Text(
+                      tr(
+                        'Якщо немає маски чи іншого засобу захисту.',
+                        'If you have no face mask or other barrier.',
+                      ),
                     ),
                   ),
                 ],

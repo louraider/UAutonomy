@@ -115,8 +115,12 @@ class _MapsScreenState extends State<MapsScreen> {
       if (other == null) {
         showError(
           context,
-          'Ви поза завантаженими картами. Завантажте карту своєї області '
-          'в «Пакетах», щоб шукати укриття поруч.',
+          tr(
+            'Ви поза завантаженими картами. Завантажте карту своєї області '
+                'в «Пакетах», щоб шукати укриття поруч.',
+            'You are outside the downloaded maps. Download your region’s map '
+                'in “Downloads” to find shelters nearby.',
+          ),
         );
         return;
       }
@@ -129,7 +133,13 @@ class _MapsScreenState extends State<MapsScreen> {
     }
     final near = nearestPois(pois.items, lat, lon);
     if (near.isEmpty) {
-      showError(context, 'Для цієї області немає даних про укриття.');
+      showError(
+        context,
+        tr(
+          'Для цієї області немає даних про укриття.',
+          'There is no shelter data for this region.',
+        ),
+      );
       return;
     }
     final me = LatLng(lat, lon);
@@ -169,14 +179,14 @@ class _MapsScreenState extends State<MapsScreen> {
 
   void _locateProblem(Located at) {
     if (!at.needsSettings) {
-      showError(context, at.error ?? locationFailed);
+      showError(context, at.error ?? LocateProblem.failed.message);
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(at.error!),
         action: SnackBarAction(
-          label: 'Налаштування',
+          label: tr('Налаштування', 'Settings'),
           onPressed: openLocationSettings,
         ),
       ),
@@ -196,11 +206,18 @@ class _MapsScreenState extends State<MapsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Найближчі укриття', style: t.titleLarge),
+              Text(
+                tr('Найближчі укриття', 'Nearest shelters'),
+                style: t.titleLarge,
+              ),
               if (accuracy != null && accuracy > 100)
                 Text(
-                  'Місце визначено приблизно, з точністю до '
-                  '${distanceText(accuracy)}.',
+                  tr(
+                    'Місце визначено приблизно, з точністю до '
+                        '${distanceText(accuracy)}.',
+                    'Your location is approximate, accurate to '
+                        '${distanceText(accuracy)}.',
+                  ),
                   style: t.bodySmall,
                 ),
               const SizedBox(height: 8),
@@ -234,8 +251,12 @@ class _MapsScreenState extends State<MapsScreen> {
                 ),
               const SizedBox(height: 4),
               Text(
-                'Відстань по прямій. Дані з відкритих джерел можуть бути '
-                'застарілими: дорогою дивіться на знаки «Укриття».',
+                tr(
+                  'Відстань по прямій. Дані з відкритих джерел можуть бути '
+                      'застарілими: дорогою дивіться на знаки «Укриття».',
+                  'Straight-line distance. Open data may be out of date: on '
+                      'the way, look for “Укриття” (shelter) signs.',
+                ),
                 style: t.bodySmall,
               ),
             ],
@@ -611,7 +632,7 @@ class _MapsScreenState extends State<MapsScreen> {
                 width: 28,
                 height: 28,
                 child: Semantics(
-                  label: 'Ви тут',
+                  label: tr('Ви тут', 'You are here'),
                   child: Container(
                     decoration: BoxDecoration(
                       color: brand.blue,
@@ -677,12 +698,12 @@ class _MapsScreenState extends State<MapsScreen> {
           // іконку, невидиму на нічній карті.
           openButton: (context, open) => IconButton(
             onPressed: open,
-            tooltip: 'Джерела даних карти',
+            tooltip: tr('Джерела даних карти', 'Map data sources'),
             icon: Icon(Icons.info_outlined, color: brand.ink),
           ),
           closeButton: (context, close) => IconButton(
             onPressed: close,
-            tooltip: 'Закрити',
+            tooltip: tr('Закрити', 'Close'),
             icon: Icon(Icons.cancel_outlined, color: brand.ink),
           ),
           attributions: [
@@ -711,7 +732,7 @@ class _MapsScreenState extends State<MapsScreen> {
               Expanded(child: _regionPicker(r)),
               if (!_pois.isEmpty)
                 IconButton(
-                  tooltip: 'Знайти на карті',
+                  tooltip: tr('Знайти на карті', 'Search the map'),
                   icon: const Icon(Icons.search),
                   onPressed: _searchPlaces,
                 ),
@@ -768,13 +789,13 @@ class _MapsScreenState extends State<MapsScreen> {
                           child: Column(
                             children: [
                               IconButton.filledTonal(
-                                tooltip: 'Наблизити',
+                                tooltip: tr('Наблизити', 'Zoom in'),
                                 onPressed: () => _zoom(1),
                                 icon: const Icon(Icons.add),
                               ),
                               const SizedBox(height: 8),
                               IconButton.filledTonal(
-                                tooltip: 'Віддалити',
+                                tooltip: tr('Віддалити', 'Zoom out'),
                                 onPressed: () => _zoom(-1),
                                 icon: const Icon(Icons.remove),
                               ),
@@ -797,8 +818,8 @@ class _MapsScreenState extends State<MapsScreen> {
                                 : const Icon(Icons.near_me),
                             label: Text(
                               _locating
-                                  ? 'Визначаю, де ви…'
-                                  : 'Найближче укриття',
+                                  ? tr('Визначаю, де ви…', 'Finding you…')
+                                  : tr('Найближче укриття', 'Nearest shelter'),
                             ),
                           ),
                         ),
@@ -814,7 +835,7 @@ class _MapsScreenState extends State<MapsScreen> {
   Widget _regionPicker(RegionView? r) => DropdownButton<String>(
     isExpanded: true,
     value: r?.id,
-    hint: const Text('Виберіть область'),
+    hint: Text(tr('Виберіть область', 'Choose a region')),
     items: [
       for (final x in _regions)
         DropdownMenuItem(
@@ -900,10 +921,13 @@ class _PoiSearchState extends State<_PoiSearch> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: TextField(
                 autofocus: true,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search),
-                  hintText: 'Укриття, лікарня, аптека, вулиця…',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: tr(
+                    'Укриття, лікарня, аптека, вулиця…',
+                    'Shelter, hospital, pharmacy, street…',
+                  ),
+                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (q) => setState(() {
                   _q = q;
@@ -913,11 +937,15 @@ class _PoiSearchState extends State<_PoiSearch> {
             ),
             Expanded(
               child: _q.trim().length >= 2 && _found.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.all(16),
+                  ? Padding(
+                      padding: const EdgeInsets.all(16),
                       child: Text(
-                        'Нічого не знайшлося. Спробуйте назву вулиці або '
-                        'вид місця: «укриття», «аптека».',
+                        tr(
+                          'Нічого не знайшлося. Спробуйте назву вулиці або '
+                              'вид місця: «укриття», «аптека».',
+                          'Nothing found. Try a street name or a kind of '
+                              'place: “shelter”, “pharmacy”.',
+                        ),
                       ),
                     )
                   : ListView(

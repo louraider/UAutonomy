@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/app_tabs.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -62,7 +63,7 @@ class NearestShelterBar extends StatelessWidget {
       ),
       onPressed: () => openNearestShelter(context),
       icon: const Icon(Icons.near_me),
-      label: const Text('Найближче укриття'),
+      label: Text(tr('Найближче укриття', 'Nearest shelter')),
     ),
   );
 }
@@ -135,7 +136,7 @@ class _DialTextState extends State<DialText> {
               TextSpan(
                 text: s,
                 style: link,
-                semanticsLabel: 'Набрати $s',
+                semanticsLabel: tr('Набрати $s', 'Dial $s'),
                 recognizer:
                     (TapGestureRecognizer()
                           ..onTap = () =>

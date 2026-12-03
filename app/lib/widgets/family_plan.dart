@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Контакт близької людини.
@@ -109,8 +110,11 @@ class FamilyPlanButton extends StatelessWidget {
       icon: const Icon(Icons.family_restroom),
       label: Text(
         d.isEmpty
-            ? 'Сімейний план: кому дзвонити й де зустрітися'
-            : 'Сімейний план: відкрити',
+            ? tr(
+                'Сімейний план: кому дзвонити й де зустрітися',
+                'Family plan: who to call and where to meet',
+              )
+            : tr('Сімейний план: відкрити', 'Family plan: open'),
       ),
     ),
   );
@@ -199,11 +203,11 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
     final phone = Platform.isAndroid || Platform.isIOS;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Сімейний план'),
+        title: Text(tr('Сімейний план', 'Family plan')),
         actions: [
           if (!_editing)
             IconButton(
-              tooltip: 'Змінити',
+              tooltip: tr('Змінити', 'Edit'),
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => setState(() => _editing = true),
             ),
@@ -214,13 +218,18 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
         children: _editing
             ? [
                 Text(
-                  'Домовтеся заздалегідь, кому дзвонити і де зустрітися, '
-                  'якщо зв’язку немає або додому не можна. Дані лишаються '
-                  'лише на цьому пристрої.',
+                  tr(
+                    'Домовтеся заздалегідь, кому дзвонити і де зустрітися, '
+                        'якщо зв’язку немає або додому не можна. Дані лишаються '
+                        'лише на цьому пристрої.',
+                    'Agree in advance who to call and where to meet if there '
+                        'is no signal or you cannot go home. The data stays on '
+                        'this device only.',
+                  ),
                   style: t.bodyMedium,
                 ),
                 const SizedBox(height: 16),
-                Text('Контакти', style: t.titleMedium),
+                Text(tr('Контакти', 'Contacts'), style: t.titleMedium),
                 const SizedBox(height: 8),
                 for (var i = 0; i < _names.length; i++)
                   Padding(
@@ -232,7 +241,10 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
                           child: TextField(
                             controller: _names[i],
                             textCapitalization: TextCapitalization.words,
-                            decoration: _box('Ім’я', 'Мама'),
+                            decoration: _box(
+                              tr('Ім’я', 'Name'),
+                              tr('Мама', 'Mum'),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -240,11 +252,11 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
                           child: TextField(
                             controller: _phones[i],
                             keyboardType: TextInputType.phone,
-                            decoration: _box('Телефон', '+380…'),
+                            decoration: _box(tr('Телефон', 'Phone'), '+380…'),
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Прибрати контакт',
+                          tooltip: tr('Прибрати контакт', 'Remove contact'),
                           icon: const Icon(Icons.close),
                           onPressed: _names.length < 2
                               ? null
@@ -261,7 +273,7 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
                   child: TextButton.icon(
                     onPressed: () => setState(_addRow),
                     icon: const Icon(Icons.person_add_alt),
-                    label: const Text('Додати контакт'),
+                    label: Text(tr('Додати контакт', 'Add contact')),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -271,8 +283,14 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
                   minLines: 1,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: _box(
-                    'Де зустрічаємось поруч з домом',
-                    'Біля школи № 5, головний вхід',
+                    tr(
+                      'Де зустрічаємось поруч з домом',
+                      'Meeting place near home',
+                    ),
+                    tr(
+                      'Біля школи № 5, головний вхід',
+                      'School No. 5, main entrance',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -282,8 +300,14 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
                   minLines: 1,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: _box(
-                    'Де зустрічаємось, якщо треба їхати',
-                    'У тітки у Вінниці, вул. Соборна, 10',
+                    tr(
+                      'Де зустрічаємось, якщо треба їхати',
+                      'Meeting place if we have to leave',
+                    ),
+                    tr(
+                      'У тітки у Вінниці, вул. Соборна, 10',
+                      'At our aunt’s in Vinnytsia, 10 Soborna St',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -293,16 +317,25 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
                   minLines: 2,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: _box(
-                    'Ще домовленості',
-                    'Хто забирає дітей, де ключі й документи',
+                    tr('Ще домовленості', 'Other arrangements'),
+                    tr(
+                      'Хто забирає дітей, де ключі й документи',
+                      'Who picks up the children, where the keys and documents are',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                FilledButton(onPressed: _save, child: const Text('Зберегти')),
+                FilledButton(
+                  onPressed: _save,
+                  child: Text(tr('Зберегти', 'Save')),
+                ),
               ]
             : [
                 if (d.contacts.isNotEmpty) ...[
-                  Text('Кому дзвонити', style: t.titleMedium),
+                  Text(
+                    tr('Кому дзвонити', 'Who to call'),
+                    style: t.titleMedium,
+                  ),
                   for (final c in d.contacts)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -315,7 +348,10 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
                           : SelectableText(c.phone, style: t.titleMedium),
                       trailing: phone && c.phone.isNotEmpty
                           ? IconButton.filledTonal(
-                              tooltip: 'Подзвонити: ${c.name}',
+                              tooltip: tr(
+                                'Подзвонити: ${c.name}',
+                                'Call ${c.name}',
+                              ),
                               icon: const Icon(Icons.call),
                               onPressed: () =>
                                   launchUrl(Uri(scheme: 'tel', path: c.phone)),
@@ -325,9 +361,21 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
                   const SizedBox(height: 12),
                 ],
                 for (final (label, v) in [
-                  ('Зустрічаємось поруч з домом', d.meetNear),
-                  ('Зустрічаємось, якщо треба їхати', d.meetFar),
-                  ('Домовленості', d.notes),
+                  (
+                    tr(
+                      'Зустрічаємось поруч з домом',
+                      'Meeting place near home',
+                    ),
+                    d.meetNear,
+                  ),
+                  (
+                    tr(
+                      'Зустрічаємось, якщо треба їхати',
+                      'Meeting place if we have to leave',
+                    ),
+                    d.meetFar,
+                  ),
+                  (tr('Домовленості', 'Arrangements'), d.notes),
                 ])
                   if (v.isNotEmpty)
                     Padding(
@@ -347,8 +395,12 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
                     ),
                 const SizedBox(height: 8),
                 Text(
-                  'Зберігається лише на цьому пристрої. Запишіть номери й '
-                  'місця зустрічі ще й на папері: телефон може сісти.',
+                  tr(
+                    'Зберігається лише на цьому пристрої. Запишіть номери й '
+                        'місця зустрічі ще й на папері: телефон може сісти.',
+                    'Stored on this device only. Also write the numbers and '
+                        'meeting places on paper: a phone can run flat.',
+                  ),
                   style: t.bodySmall,
                 ),
               ],

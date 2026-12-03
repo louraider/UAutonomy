@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/maps/nearest.dart';
 import 'package:uautonomy/screens/packs_screen.dart' show plainDescription;
 import 'package:uautonomy/widgets/cpr_metronome.dart';
 import 'package:uautonomy/widgets/emergency_tools.dart';
@@ -11,6 +13,7 @@ import 'package:uautonomy/widgets/saved_lists.dart';
 void main() {
   setUp(() => KeepScreenOn.enabled = false);
   familyPlanTests();
+  englishTests();
 
   test('номери служб у тексті, але не частини інших чисел', () {
     List<String> phones(String s) => [
@@ -152,5 +155,22 @@ void familyPlanTests() {
       FamilyPlanData.fromJson(d.toJson()).contacts.single.phone,
       '+380501234567',
     );
+  });
+}
+
+void englishTests() {
+  testWidgets('нові екрани англійською', (tester) async {
+    appLang.value = AppLang.en;
+    addTearDown(() => appLang.value = AppLang.uk);
+    FamilyPlan.save(const FamilyPlanData());
+    await tester.pumpWidget(const MaterialApp(home: FamilyPlanScreen()));
+    expect(find.text('Family plan'), findsOne);
+    expect(find.text('Add contact'), findsOne);
+    await tester.pumpWidget(const MaterialApp(home: GoBagScreen()));
+    expect(find.text('Go-bag and supplies'), findsOne);
+    expect(find.text('Passport'), findsOne);
+    expect(directionText(50, 30, 50.01, 30), 'north');
+    expect(distanceText(1234), '1.2 km');
+    expect(LocateProblem.off.message, startsWith('Location is off'));
   });
 }

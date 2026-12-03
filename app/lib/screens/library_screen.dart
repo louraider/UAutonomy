@@ -458,7 +458,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     ];
     if (recent.isEmpty) return const [];
     return [
-      const SliverToBoxAdapter(child: _SectionLabel('Нещодавні')),
+      SliverToBoxAdapter(child: _SectionLabel(tr('Нещодавні', 'Recent'))),
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(0, 0, 0, 12),
         sliver: SliverToBoxAdapter(
@@ -469,7 +469,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   if (i > 0) const Divider(indent: 56),
                   ListTile(
                     leading: const Icon(Icons.history),
-                    title: Text(c.title),
+                    title: Text(cardIn(c).title),
                     onTap: () => _openCard(c),
                   ),
                 ],

@@ -2,16 +2,47 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 
 /// Поля медкартки: ключ і підпис. Порядок — як їх питають медики.
-const medFields = <(String, String, String)>[
-  ('name', 'Ім’я', 'Як до вас звертатися'),
-  ('blood', 'Група крові й резус', 'Наприклад, II (A) Rh+'),
-  ('allergies', 'Алергії', 'Ліки, продукти, укуси комах'),
-  ('conditions', 'Хронічні хвороби', 'Діабет, астма, епілепсія, серце…'),
-  ('meds', 'Ліки, які приймаєте', 'Назва і доза'),
-  ('contact', 'Кому повідомити', 'Ім’я і телефон близької людини'),
-  ('notes', 'Інше важливе', 'Вагітність, кардіостимулятор, імплант…'),
+List<(String, String, String)> get medFields => [
+  ('name', tr('Ім’я', 'Name'), tr('Як до вас звертатися', 'What to call you')),
+  (
+    'blood',
+    tr('Група крові й резус', 'Blood type and Rh'),
+    tr('Наприклад, II (A) Rh+', 'For example, A Rh+'),
+  ),
+  (
+    'allergies',
+    tr('Алергії', 'Allergies'),
+    tr('Ліки, продукти, укуси комах', 'Medicines, foods, insect stings'),
+  ),
+  (
+    'conditions',
+    tr('Хронічні хвороби', 'Chronic conditions'),
+    tr(
+      'Діабет, астма, епілепсія, серце…',
+      'Diabetes, asthma, epilepsy, heart…',
+    ),
+  ),
+  (
+    'meds',
+    tr('Ліки, які приймаєте', 'Medicines you take'),
+    tr('Назва і доза', 'Name and dose'),
+  ),
+  (
+    'contact',
+    tr('Кому повідомити', 'Who to contact'),
+    tr('Ім’я і телефон близької людини', 'Name and phone of someone close'),
+  ),
+  (
+    'notes',
+    tr('Інше важливе', 'Other important'),
+    tr(
+      'Вагітність, кардіостимулятор, імплант…',
+      'Pregnancy, pacemaker, implant…',
+    ),
+  ),
 ];
 
 /// Медкартка на випадок біди: лише в теці застосунку на пристрої.
@@ -86,11 +117,11 @@ class _MedCardScreenState extends State<MedCardScreen> {
     final d = MedCard.data.value;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Моя медкартка'),
+        title: Text(tr('Моя медкартка', 'My medical card')),
         actions: [
           if (!_editing)
             IconButton(
-              tooltip: 'Змінити',
+              tooltip: tr('Змінити', 'Edit'),
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => setState(() => _editing = true),
             ),
@@ -101,9 +132,14 @@ class _MedCardScreenState extends State<MedCardScreen> {
         children: [
           if (_editing) ...[
             Text(
-              'Заповніть те, що варто знати медикам, якщо ви не зможете '
-              'сказати самі. Дані лишаються лише на цьому пристрої й нікуди '
-              'не надсилаються. Будь-яке поле можна лишити порожнім.',
+              tr(
+                'Заповніть те, що варто знати медикам, якщо ви не зможете '
+                    'сказати самі. Дані лишаються лише на цьому пристрої й нікуди '
+                    'не надсилаються. Будь-яке поле можна лишити порожнім.',
+                'Fill in what medics should know if you cannot tell them '
+                    'yourself. The data stays on this device only and is not '
+                    'sent anywhere. Any field can be left empty.',
+              ),
               style: t.bodyMedium,
             ),
             const SizedBox(height: 12),
@@ -122,7 +158,7 @@ class _MedCardScreenState extends State<MedCardScreen> {
                   ),
                 ),
               ),
-            FilledButton(onPressed: _save, child: const Text('Зберегти')),
+            FilledButton(onPressed: _save, child: Text(tr('Зберегти', 'Save'))),
           ] else ...[
             for (final (k, label, _) in medFields)
               if ((d[k] ?? '').isNotEmpty)
@@ -143,8 +179,12 @@ class _MedCardScreenState extends State<MedCardScreen> {
                 ),
             const SizedBox(height: 8),
             Text(
-              'Зберігається лише на цьому пристрої. Паперову записку з групою '
-              'крові й алергіями все одно варто мати при собі.',
+              tr(
+                'Зберігається лише на цьому пристрої. Паперову записку з групою '
+                    'крові й алергіями все одно варто мати при собі.',
+                'Stored on this device only. Still carry a paper note with '
+                    'your blood type and allergies.',
+              ),
               style: t.bodySmall,
             ),
           ],

@@ -66,8 +66,11 @@ void main() {
   });
 
   test('заборона назавжди веде в налаштування', () {
-    expect(const Located(error: locationDeniedForever).needsSettings, isTrue);
-    expect(const Located(error: locationOff).needsSettings, isFalse);
+    expect(
+      const Located(problem: LocateProblem.deniedForever).needsSettings,
+      isTrue,
+    );
+    expect(const Located(problem: LocateProblem.off).needsSettings, isFalse);
   });
 
   test('пошук на карті: усі слова, будь-яке поле', () {

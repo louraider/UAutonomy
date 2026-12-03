@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:geolocator/geolocator.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/maps/poi_data.dart';
 
 /// Відстань між двома точками в метрах (формула гаверсинуса).
@@ -26,26 +27,37 @@ String directionText(double lat1, double lon1, double lat2, double lon2) {
       math.cos(rad(lat1)) * math.sin(rad(lat2)) -
       math.sin(rad(lat1)) * math.cos(rad(lat2)) * math.cos(rad(lon2 - lon1));
   final deg = (math.atan2(y, x) * 180 / math.pi + 360) % 360;
-  const names = [
-    'на північ',
-    'на північний схід',
-    'на схід',
-    'на південний схід',
-    'на південь',
-    'на південний захід',
-    'на захід',
-    'на північний захід',
-  ];
+  final names = isEn
+      ? const [
+          'north',
+          'north-east',
+          'east',
+          'south-east',
+          'south',
+          'south-west',
+          'west',
+          'north-west',
+        ]
+      : const [
+          'на північ',
+          'на північний схід',
+          'на схід',
+          'на південний схід',
+          'на південь',
+          'на південний захід',
+          'на захід',
+          'на північний захід',
+        ];
   return names[((deg + 22.5) ~/ 45) % 8];
 }
 
 /// «80 м», «1,2 км», «14 км» (як на сторінці «Укриття поруч» сайту).
 String distanceText(double m) {
-  if (m < 1000) return '${math.max(10, (m / 10).round() * 10)} м';
+  if (m < 1000) return '${math.max(10, (m / 10).round() * 10)} ${tr('м', 'm')}';
   final km = m / 1000;
   return km < 10
-      ? '${km.toStringAsFixed(1).replaceAll('.', ',')} км'
-      : '${km.round()} км';
+      ? '${isEn ? km.toStringAsFixed(1) : km.toStringAsFixed(1).replaceAll('.', ',')} ${tr('км', 'km')}'
+      : '${km.round()} ${tr('км', 'km')}';
 }
 
 /// Укриття з відстанню від людини.
@@ -99,29 +111,54 @@ bool insideBbox(List<double> bbox, double lat, double lon) =>
 
 /// Де людина: координати і точність у метрах, або пояснення, чому ні.
 class Located {
-  const Located({this.lat, this.lon, this.accuracy, this.error});
+  const Located({this.lat, this.lon, this.accuracy, this.problem});
 
   final double? lat;
   final double? lon;
   final double? accuracy;
-  final String? error;
+  final LocateProblem? problem;
+
+  /// Чому місце не визначено, словами для людини.
+  String? get error => problem?.message;
 
   /// Людина заборонила доступ назавжди: допоможуть лише налаштування.
-  bool get needsSettings => error == locationDeniedForever;
+  bool get needsSettings => problem == LocateProblem.deniedForever;
 }
 
-const locationOff =
-    'Геолокацію вимкнено. Увімкніть її (GPS) у налаштуваннях пристрою '
-    'й спробуйте ще раз. Інтернет для цього не потрібен.';
-const locationDenied =
-    'Без дозволу на геолокацію застосунок не знає, де ви. Місце нікуди '
-    'не надсилається, воно потрібне лише для пошуку укриття на карті.';
-const locationDeniedForever =
-    'Доступ до геолокації заборонено. Дозвольте його в налаштуваннях '
-    'застосунку, щоб шукати найближче укриття.';
-const locationFailed =
-    'Не вдалося визначити місце. Відійдіть від стін і вікон ближче до '
-    'відкритого неба й спробуйте ще раз.';
+enum LocateProblem {
+  off,
+  denied,
+  deniedForever,
+  failed;
+
+  String get message => switch (this) {
+    off => tr(
+      'Геолокацію вимкнено. Увімкніть її (GPS) у налаштуваннях пристрою '
+          'й спробуйте ще раз. Інтернет для цього не потрібен.',
+      'Location is off. Turn it on (GPS) in the device settings and try '
+          'again. No internet is needed.',
+    ),
+    denied => tr(
+      'Без дозволу на геолокацію застосунок не знає, де ви. Місце нікуди '
+          'не надсилається, воно потрібне лише для пошуку укриття на карті.',
+      'Without location permission the app does not know where you are. '
+          'Your location is not sent anywhere; it is only used to find a '
+          'shelter on the map.',
+    ),
+    deniedForever => tr(
+      'Доступ до геолокації заборонено. Дозвольте його в налаштуваннях '
+          'застосунку, щоб шукати найближче укриття.',
+      'Location access is blocked. Allow it in the app settings to find '
+          'the nearest shelter.',
+    ),
+    failed => tr(
+      'Не вдалося визначити місце. Відійдіть від стін і вікон ближче до '
+          'відкритого неба й спробуйте ще раз.',
+      'Could not find your location. Move away from walls towards open '
+          'sky and try again.',
+    ),
+  };
+}
 
 typedef Locator = Future<Located> Function();
 
@@ -130,18 +167,18 @@ typedef Locator = Future<Located> Function();
 Future<Located> locateMe() async {
   try {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      return const Located(error: locationOff);
+      return const Located(problem: LocateProblem.off);
     }
     var perm = await Geolocator.checkPermission();
     if (perm == LocationPermission.denied) {
       perm = await Geolocator.requestPermission();
     }
     if (perm == LocationPermission.deniedForever) {
-      return const Located(error: locationDeniedForever);
+      return const Located(problem: LocateProblem.deniedForever);
     }
     if (perm == LocationPermission.denied ||
         perm == LocationPermission.unableToDetermine) {
-      return const Located(error: locationDenied);
+      return const Located(problem: LocateProblem.denied);
     }
     Position? p;
     try {
@@ -164,10 +201,10 @@ Future<Located> locateMe() async {
         forceAndroidLocationManager: true,
       );
     }
-    if (p == null) return const Located(error: locationFailed);
+    if (p == null) return const Located(problem: LocateProblem.failed);
     return Located(lat: p.latitude, lon: p.longitude, accuracy: p.accuracy);
   } catch (_) {
-    return const Located(error: locationFailed);
+    return const Located(problem: LocateProblem.failed);
   }
 }
 
@@ -190,7 +227,8 @@ List<Poi> searchPois(List<Poi> items, String query, {int limit = 30}) {
   if (words.isEmpty) return const [];
   final out = <Poi>[];
   for (final p in items) {
-    final cat = poiCategory(p.category)?.label ?? '';
+    final c = poiCategory(p.category);
+    final cat = c == null ? '' : '${c.labelUk} ${c.labelEn}';
     final hay = '${p.name} ${p.kind} ${p.address} $cat'
         .toLowerCase()
         .replaceAll('’', "'");
