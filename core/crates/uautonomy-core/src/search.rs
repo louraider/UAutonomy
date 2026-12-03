@@ -160,7 +160,7 @@ impl Library {
                 review_required: c.review_required.clone(),
                 pack_id: pack_id.to_string(),
             };
-            self.add_doc(doc, &c.tags.join(" "));
+            self.add_doc(doc, &c.search_terms());
             self.cards.push(c);
         }
     }
@@ -223,7 +223,7 @@ impl Library {
             if drop(&d) {
                 continue;
             }
-            let extra = card.as_ref().map(|c| c.tags.join(" ")).unwrap_or_default();
+            let extra = card.as_ref().map(|c| c.search_terms()).unwrap_or_default();
             if let Some(c) = card {
                 self.cards.push(c);
             }

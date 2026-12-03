@@ -4,19 +4,23 @@ import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 
 /// Вид важливого місця на карті: значок, колір, назва фільтра.
 class PoiCategory {
   const PoiCategory(
     this.id,
-    this.label,
+    this.labelUk,
     this.icon,
     this.color, {
+    required this.labelEn,
     this.onByDefault = true,
   });
 
   final String id;
-  final String label;
+  final String labelUk;
+  final String labelEn;
+  String get label => tr(labelUk, labelEn);
   final IconData icon;
   final Color color;
 
@@ -27,23 +31,61 @@ class PoiCategory {
 /// Порядок тут - порядок фільтрів над картою. Ідентифікатори збігаються з
 /// tools/maps/pois.py (CATEGORIES).
 const poiCategories = <PoiCategory>[
-  PoiCategory('shelter', 'Укриття', Icons.shield, Color(0xFF5B3FC4)),
+  PoiCategory(
+    'shelter',
+    'Укриття',
+    Icons.shield,
+    Color(0xFF5B3FC4),
+    labelEn: 'Shelters',
+  ),
   PoiCategory(
     'resilience',
     'Пункти незламності',
     Icons.bolt,
     Color(0xFFB8860B),
+    labelEn: 'Invincibility points (heat, power)',
   ),
-  PoiCategory('medical', 'Лікарні', Icons.local_hospital, Color(0xFFC42B1C)),
-  PoiCategory('pharmacy', 'Аптеки', Icons.medication, Color(0xFF1E8A4C)),
-  PoiCategory('water', 'Вода', Icons.water_drop, Color(0xFF1F6FD1)),
-  PoiCategory('police', 'Поліція', Icons.local_police, Color(0xFF1B2F6B)),
-  PoiCategory('fire', 'Пожежні', Icons.fire_truck, Color(0xFFD9541E)),
+  PoiCategory(
+    'medical',
+    'Лікарні',
+    Icons.local_hospital,
+    Color(0xFFC42B1C),
+    labelEn: 'Hospitals',
+  ),
+  PoiCategory(
+    'pharmacy',
+    'Аптеки',
+    Icons.medication,
+    Color(0xFF1E8A4C),
+    labelEn: 'Pharmacies',
+  ),
+  PoiCategory(
+    'water',
+    'Вода',
+    Icons.water_drop,
+    Color(0xFF1F6FD1),
+    labelEn: 'Water',
+  ),
+  PoiCategory(
+    'police',
+    'Поліція',
+    Icons.local_police,
+    Color(0xFF1B2F6B),
+    labelEn: 'Police',
+  ),
+  PoiCategory(
+    'fire',
+    'Пожежні',
+    Icons.fire_truck,
+    Color(0xFFD9541E),
+    labelEn: 'Fire stations',
+  ),
   PoiCategory(
     'fuel',
     'АЗС',
     Icons.local_gas_station,
     Color(0xFF55606E),
+    labelEn: 'Petrol stations',
     onByDefault: false,
   ),
 ];

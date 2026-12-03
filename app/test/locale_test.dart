@@ -2,7 +2,7 @@
 // для читалки екрана) мають бути українською, а не англійською.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:uautonomy/main.dart' show appLocale;
+import 'package:uautonomy/l10n.dart';
 
 void main() {
   testWidgets('Системні підписи українською', (tester) async {
@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         locale: appLocale,
-        supportedLocales: const [appLocale],
+        supportedLocales: supportedAppLocales,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: Builder(
           builder: (context) {

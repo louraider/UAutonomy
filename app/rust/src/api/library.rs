@@ -18,6 +18,16 @@ pub struct CardView {
     pub source_quote: Option<String>,
     /// Адреса офіційного тексту.
     pub source_url: Option<String>,
+    /// Переклад англійською, якщо є. Джерело й цитата лишаються українськими.
+    pub en: Option<CardTextView>,
+}
+
+/// Назва, кроки й застереження картки іншою мовою.
+pub struct CardTextView {
+    pub title: String,
+    pub summary: Option<String>,
+    pub steps: Vec<String>,
+    pub warnings: Vec<String>,
 }
 
 impl From<&Card> for CardView {
@@ -37,6 +47,12 @@ impl From<&Card> for CardView {
             review_required: c.review_required.clone(),
             source_quote: c.source_quote.clone(),
             source_url: c.source_url.clone(),
+            en: c.en.as_ref().map(|t| CardTextView {
+                title: t.title.clone(),
+                summary: t.summary.clone(),
+                steps: t.steps.clone(),
+                warnings: t.warnings.clone(),
+            }),
         }
     }
 }

@@ -24,6 +24,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:uautonomy/distribution.dart';
+import 'package:uautonomy/l10n.dart';
 
 const String statsKey = String.fromEnvironment('UAUTONOMY_STATS_KEY');
 const String _statsHost = String.fromEnvironment('UAUTONOMY_STATS_HOST');
@@ -108,7 +109,8 @@ final Map<String, Object> _systemProps = {
     'linux' => 'Linux',
     final o => o,
   },
-  'locale': 'uk',
+  // Мова інтерфейсу: скільки людей користуються англійською.
+  'locale': appLang.value.name,
   'appVersion': const String.fromEnvironment(
     'UAUTONOMY_BUILD',
     defaultValue: '0',

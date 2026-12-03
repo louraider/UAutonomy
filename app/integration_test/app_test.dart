@@ -15,6 +15,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/ai/ai_service.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/main.dart';
 import 'package:uautonomy/screens/library_screen.dart';
 import 'package:uautonomy/screens/share_screen.dart';
@@ -77,6 +78,9 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
+    // Тест перевіряє українські тексти, а емулятор CI англійський.
+    appLangChoice.value = AppLang.uk;
+    applyLang();
     await RustLib.init();
     final dir = await Directory.systemTemp.createTemp('uautonomy-e2e');
     await openLibrary(dataDir: dir.path);

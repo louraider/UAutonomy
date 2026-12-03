@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/content_lang.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/library_screen.dart';
 import 'package:uautonomy/src/rust/api/ai.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
@@ -82,11 +84,14 @@ class _ReferenceSearchState extends State<ReferenceSearch> {
           textInputAction: TextInputAction.search,
           onSubmitted: (_) => _find(),
           decoration: InputDecoration(
-            labelText: 'Знайти в довідці',
-            hintText: 'Наприклад: кровотеча, опік, вода',
+            labelText: tr('Знайти в довідці', 'Search the guide'),
+            hintText: tr(
+              'Наприклад: кровотеча, опік, вода',
+              'For example: bleeding, burn, water',
+            ),
             border: const OutlineInputBorder(),
             suffixIcon: IconButton(
-              tooltip: 'Знайти',
+              tooltip: tr('Знайти', 'Search'),
               icon: const Icon(Icons.search),
               onPressed: _find,
             ),
@@ -100,8 +105,11 @@ class _ReferenceSearchState extends State<ReferenceSearch> {
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Text(
-              'За запитом «${_query.text.trim()}» нічого не знайдено. '
-              'Спробуйте коротше слово.',
+              tr(
+                'За запитом «${_query.text.trim()}» нічого не знайдено. '
+                    'Спробуйте коротше слово.',
+                'Nothing found for “${_query.text.trim()}”. Try a shorter word.',
+              ),
               style: t.bodyMedium,
             ),
           ),
@@ -154,9 +162,9 @@ class RoutedAnswer extends StatelessWidget {
             color: scheme.secondaryContainer,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(route.message, style: t.bodyLarge),
+          child: Text(routeMessage(route), style: t.bodyLarge),
         ),
-        for (final c in route.cards)
+        for (final c in route.cards.map(cardIn))
           Card(
             margin: const EdgeInsets.only(top: 8),
             child: ListTile(

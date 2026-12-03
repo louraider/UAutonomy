@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/widgets/markdown_view.dart';
 
@@ -41,16 +42,25 @@ Future<bool> ensureTermsAccepted(BuildContext context) async {
     context: context,
     barrierDismissible: false,
     builder: (ctx) => AlertDialog(
-      title: const Text('Умови використання ШІ'),
-      content: const SingleChildScrollView(
+      title: Text(tr('Умови використання ШІ', 'AI terms of use')),
+      content: SingleChildScrollView(
         child: Text(
-          'Відповіді ШІ можуть бути хибними. Помічник не замінює лікаря, '
-          'рятувальників чи офіційні сповіщення, а медичні картки ще не '
-          'перевірив лікар. $emergencyNote\n\n'
-          'Моделі не можна використовувати з порушенням закону чи для '
-          'заборонених цілей (Gemma Prohibited Use Policy): злочини, насильство, '
-          'ненависть, шахрайство, стеження, обман, видавання себе за фахівця тощо.\n\n'
-          'Погоджуючись, ви приймаєте Умови використання «Автономії».',
+          tr(
+            'Відповіді ШІ можуть бути хибними. Помічник не замінює лікаря, '
+                'рятувальників чи офіційні сповіщення, а медичні картки ще не '
+                'перевірив лікар. $emergencyNote\n\n'
+                'Моделі не можна використовувати з порушенням закону чи для '
+                'заборонених цілей (Gemma Prohibited Use Policy): злочини, насильство, '
+                'ненависть, шахрайство, стеження, обман, видавання себе за фахівця тощо.\n\n'
+                'Погоджуючись, ви приймаєте Умови використання «Автономії».',
+            'AI answers can be wrong. The assistant does not replace a doctor, '
+                'rescuers or official alerts, and the medical cards have not yet '
+                'been checked by a doctor. $emergencyNote\n\n'
+                'The model must not be used to break the law or for prohibited '
+                'purposes (Gemma Prohibited Use Policy): crime, violence, hate, '
+                'fraud, surveillance, deception, impersonating a professional, etc.\n\n'
+                'By agreeing you accept the Autonomy Terms of Use (in Ukrainian).',
+          ),
         ),
       ),
       actions: [
@@ -58,15 +68,15 @@ Future<bool> ensureTermsAccepted(BuildContext context) async {
           onPressed: () => Navigator.of(
             ctx,
           ).push(MaterialPageRoute<void>(builder: (_) => const TermsScreen())),
-          child: const Text('Прочитати повністю'),
+          child: Text(tr('Прочитати повністю', 'Read in full')),
         ),
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Скасувати'),
+          child: Text(tr('Скасувати', 'Cancel')),
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Погоджуюсь'),
+          child: Text(tr('Погоджуюсь', 'I agree')),
         ),
       ],
     ),
@@ -83,7 +93,7 @@ class TermsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Умови використання')),
+      appBar: AppBar(title: Text(tr('Умови використання', 'Terms of use'))),
       body: FutureBuilder<String>(
         future: rootBundle.loadString(termsAsset),
         builder: (context, snap) {
@@ -93,17 +103,33 @@ class TermsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (isEn) ...[
+                const Text(
+                  'The terms of use are published in Ukrainian; that text is '
+                  'the binding one. In short: the app gives reference '
+                  'information, not medical or professional advice; AI answers '
+                  'can be wrong; in an emergency call 112.',
+                ),
+                const SizedBox(height: 16),
+              ],
               MarkdownView(data: snap.data!),
               const SizedBox(height: 16),
               ListTile(
                 leading: const Icon(Icons.description),
-                title: const Text('Gemma Terms of Use (англ.)'),
+                title: Text(
+                  tr('Gemma Terms of Use (англ.)', 'Gemma Terms of Use'),
+                ),
                 onTap: () =>
                     _openText(context, 'Gemma Terms of Use', gemmaTermsAsset),
               ),
               ListTile(
                 leading: const Icon(Icons.description),
-                title: const Text('Gemma Prohibited Use Policy (англ.)'),
+                title: Text(
+                  tr(
+                    'Gemma Prohibited Use Policy (англ.)',
+                    'Gemma Prohibited Use Policy',
+                  ),
+                ),
                 onTap: () => _openText(
                   context,
                   'Gemma Prohibited Use Policy',

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/maps/poi_data.dart';
 import 'package:uautonomy/theme.dart';
 
@@ -155,7 +156,10 @@ class PoiZoomHint extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Text(
-              'Наблизьте карту, щоб побачити укриття, лікарні та інші місця',
+              tr(
+                'Наблизьте карту, щоб побачити укриття, лікарні та інші місця',
+                'Zoom in to see shelters, hospitals and other places',
+              ),
               style: TextStyle(color: b.ink, fontSize: 13),
               textAlign: TextAlign.center,
             ),
@@ -221,7 +225,7 @@ Future<void> showPoiDetails(BuildContext context, Poi p, {PoiSource? source}) {
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   icon: const Icon(Icons.copy, size: 18),
-                  label: const Text('Копіювати координати'),
+                  label: Text(tr('Копіювати координати', 'Copy coordinates')),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: coords));
                     Navigator.of(context).pop();
@@ -231,15 +235,29 @@ Future<void> showPoiDetails(BuildContext context, Poi p, {PoiSource? source}) {
               const SizedBox(height: 4),
               Text(
                 p.official
-                    ? 'Офіційні відкриті дані: ${source?.credit ?? 'громада'}. '
-                          'Їх оновлюють разом із картою, тож вони можуть '
-                          'відставати: коли є зв\'язок, звіряйте з «Дією».'
+                    ? tr(
+                        'Офіційні відкриті дані: ${source?.credit ?? 'громада'}. '
+                            'Їх оновлюють разом із картою, тож вони можуть '
+                            'відставати: коли є зв\'язок, звіряйте з «Дією».',
+                        'Official open data: ${source?.credit ?? 'local council'}. '
+                            'Updated together with the map, so it may lag '
+                            'behind: when online, check against the Diia app.',
+                      )
                     : c.id == 'shelter' || c.id == 'resilience'
-                    ? 'Дані з OpenStreetMap, їх додають волонтери. Список може '
-                          'бути неповним або застарілим: коли є зв\'язок, '
-                          'звіряйте з картою укриттів у «Дії» чи на сайті громади.'
-                    : 'Дані з OpenStreetMap, їх додають волонтери. Години й '
-                          'телефони могли змінитися.',
+                    ? tr(
+                        'Дані з OpenStreetMap, їх додають волонтери. Список може '
+                            'бути неповним або застарілим: коли є зв\'язок, '
+                            'звіряйте з картою укриттів у «Дії» чи на сайті громади.',
+                        'Data from OpenStreetMap, added by volunteers. The list may '
+                            'be incomplete or outdated: when online, check the '
+                            'shelter map in the Diia app or on the city website.',
+                      )
+                    : tr(
+                        'Дані з OpenStreetMap, їх додають волонтери. Години й '
+                            'телефони могли змінитися.',
+                        'Data from OpenStreetMap, added by volunteers. Opening '
+                            'hours and phone numbers may have changed.',
+                      ),
                 style: TextStyle(color: b.muted, fontSize: 12),
               ),
             ],

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/distribution.dart';
 import 'package:uautonomy/legal/terms.dart';
@@ -12,18 +13,27 @@ const privacyUrl = 'https://uautonomy.app/privacy';
 const playStoreUrl =
     'https://play.google.com/store/apps/details?id=org.uautonomy.app';
 
-String get _device =>
-    Platform.isAndroid || Platform.isIOS ? 'телефоні' : 'комп\'ютері';
+String get _device => Platform.isAndroid || Platform.isIOS
+    ? tr('телефоні', 'your phone')
+    : tr('комп\'ютері', 'your computer');
 
 /// Що саме надсилає статистика. Той самий перелік є на uautonomy.app/privacy:
 /// міняючи одне, міняйте й друге.
-const statsWhatIsSent = [
-  'які вкладки, розділи й картки відкривають;',
-  'чи знайшов пошук щось (без тексту пошуку);',
-  'як закінчилось запитання до помічника: була відповідь, не знайшлося джерел, помилка (без тексту запитання й відповіді);',
-  'які пакети встановили і чи вдалося;',
-  'система (Android, Windows, iOS), номер версії й звідки встановлено застосунок.',
-];
+List<String> get statsWhatIsSent => isEn
+    ? const [
+        'which tabs, sections and cards are opened;',
+        'whether a search found anything (without the search text);',
+        'how a question to the assistant ended: answered, no sources found, error (without the question or answer text);',
+        'which packs were installed and whether it worked;',
+        'the system (Android, Windows, iOS), version number and where the app was installed from.',
+      ]
+    : const [
+        'які вкладки, розділи й картки відкривають;',
+        'чи знайшов пошук щось (без тексту пошуку);',
+        'як закінчилось запитання до помічника: була відповідь, не знайшлося джерел, помилка (без тексту запитання й відповіді);',
+        'які пакети встановили і чи вдалося;',
+        'система (Android, Windows, iOS), номер версії й звідки встановлено застосунок.',
+      ];
 
 /// Запит згоди на статистику. Показується раз, при першому запуску збірки,
 /// де статистика є. «Так» основна кнопка, але людина завжди обирає сама.
@@ -34,26 +44,40 @@ Future<void> askStatsConsent(BuildContext context, {Stats? stats}) async {
     context: context,
     barrierDismissible: false,
     builder: (ctx) => AlertDialog(
-      title: const Text('Допоможете зробити «Автономію» кращою?'),
+      title: Text(
+        tr(
+          'Допоможете зробити «Автономію» кращою?',
+          'Help make Autonomy better?',
+        ),
+      ),
       content: SingleChildScrollView(
         child: Text(
-          'Застосунок може надсилати нам анонімну статистику: які розділи '
-          'й які картки відкривають, на які запитання помічник не знайшов відповіді, чи '
-          'встановились пакети. Так ми бачимо, що дописати й виправити.\n\n'
-          'Тексту ваших запитань, імені, контактів і номера пристрою ми не '
-          'отримуємо. Без інтернету статистика чекає на $_device і '
-          'надсилається пізніше.\n\n'
-          'Передумаєте — вимкніть у налаштуваннях: значок шестерні у вкладці «Довідка».',
+          tr(
+            'Застосунок може надсилати нам анонімну статистику: які розділи '
+                'й які картки відкривають, на які запитання помічник не знайшов відповіді, чи '
+                'встановились пакети. Так ми бачимо, що дописати й виправити.\n\n'
+                'Тексту ваших запитань, імені, контактів і номера пристрою ми не '
+                'отримуємо. Без інтернету статистика чекає на $_device і '
+                'надсилається пізніше.\n\n'
+                'Передумаєте — вимкніть у налаштуваннях: значок шестерні у вкладці «Довідка».',
+            'The app can send us anonymous statistics: which sections and '
+                'cards are opened, which questions the assistant could not answer, '
+                'whether packs were installed. This shows us what to add and fix.\n\n'
+                'We do not receive the text of your questions, your name, contacts '
+                'or device number. Without the internet the statistics wait on '
+                '$_device and are sent later.\n\n'
+                'If you change your mind, turn it off in the settings: the gear icon on the “Guide” tab.',
+          ),
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Ні'),
+          child: Text(tr('Ні', 'No')),
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Так'),
+          child: Text(tr('Так', 'Yes')),
         ),
       ],
     ),
@@ -83,26 +107,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final t = Theme.of(context).textTheme;
     final available = _stats.available;
     return Scaffold(
-      appBar: AppBar(title: const Text('Налаштування')),
+      appBar: AppBar(title: Text(tr('Налаштування', 'Settings'))),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Text('Тема', style: t.titleMedium),
+            child: Text('Мова · Language', style: t.titleMedium),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: ValueListenableBuilder(
+              valueListenable: appLangChoice,
+              builder: (context, choice, _) => SegmentedButton<AppLang?>(
+                segments: [
+                  ButtonSegment(
+                    value: null,
+                    label: Text(tr('Як у системі', 'System')),
+                  ),
+                  const ButtonSegment(
+                    value: AppLang.uk,
+                    label: Text('Українська'),
+                  ),
+                  const ButtonSegment(
+                    value: AppLang.en,
+                    label: Text('English'),
+                  ),
+                ],
+                selected: {choice},
+                onSelectionChanged: (s) => appLangChoice.value = s.first,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text(tr('Тема', 'Theme'), style: t.titleMedium),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: ValueListenableBuilder(
               valueListenable: appThemeMode,
               builder: (context, mode, _) => SegmentedButton<ThemeMode>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: ThemeMode.system,
-                    label: Text('Як у системі'),
+                    label: Text(tr('Як у системі', 'System')),
                   ),
-                  ButtonSegment(value: ThemeMode.light, label: Text('Світла')),
-                  ButtonSegment(value: ThemeMode.dark, label: Text('Темна')),
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    label: Text(tr('Світла', 'Light')),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    label: Text(tr('Темна', 'Dark')),
+                  ),
                 ],
                 selected: {mode},
                 onSelectionChanged: (s) => appThemeMode.value = s.first,
@@ -111,11 +169,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const Divider(),
           SwitchListTile(
-            title: const Text('Анонімна статистика'),
+            title: Text(tr('Анонімна статистика', 'Anonymous statistics')),
             subtitle: Text(
               available
-                  ? 'Показує нам, що дописати й виправити. Тексту запитань не надсилає.'
-                  : 'У цій збірці статистики немає.',
+                  ? tr(
+                      'Показує нам, що дописати й виправити. Тексту запитань не надсилає.',
+                      'Shows us what to add and fix. Never sends the text of questions.',
+                    )
+                  : tr(
+                      'У цій збірці статистики немає.',
+                      'This build has no statistics.',
+                    ),
             ),
             value: _stats.enabled,
             onChanged: available
@@ -128,7 +192,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           if (available)
             ExpansionTile(
-              title: const Text('Що саме надсилається'),
+              title: Text(tr('Що саме надсилається', 'What exactly is sent')),
               childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               expandedCrossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -139,11 +203,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 const SizedBox(height: 8),
                 Text(
-                  'Статистику приймає Aptabase на серверах у ЄС. Він визначає '
-                  'за IP-адресою лише країну, а саму адресу не зберігає. '
-                  'Номер сеансу випадковий і новий на кожному запуску, тож '
-                  'різні дні однієї людини між собою не пов\'язати. Коли ви '
-                  'вимикаєте статистику, ще не надіслані події стираються.',
+                  tr(
+                    'Статистику приймає Aptabase на серверах у ЄС. Він визначає '
+                        'за IP-адресою лише країну, а саму адресу не зберігає. '
+                        'Номер сеансу випадковий і новий на кожному запуску, тож '
+                        'різні дні однієї людини між собою не пов\'язати. Коли ви '
+                        'вимикаєте статистику, ще не надіслані події стираються.',
+                    'Statistics are received by Aptabase on servers in the EU. It '
+                        'derives only the country from the IP address and does not '
+                        'store the address. The session number is random and new on '
+                        'every launch, so different days of one person cannot be '
+                        'linked. When you turn statistics off, events not yet sent are deleted.',
+                  ),
                   style: t.bodySmall,
                 ),
               ],
@@ -151,26 +222,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.rate_review_outlined),
-            title: const Text('Надіслати відгук'),
-            subtitle: const Text('Що подобається, чого бракує, що не працює'),
+            title: Text(tr('Надіслати відгук', 'Send feedback')),
+            subtitle: Text(
+              tr(
+                'Що подобається, чого бракує, що не працює',
+                'What you like, what is missing, what does not work',
+              ),
+            ),
             onTap: () => showFeedbackSheet(context),
           ),
           if (distChannel == 'play')
             ListTile(
               leading: const Icon(Icons.star_outline),
-              title: const Text('Оцінити в Google Play'),
+              title: Text(tr('Оцінити в Google Play', 'Rate on Google Play')),
               onTap: () => _openUrl(context, playStoreUrl),
             ),
           ListTile(
             leading: const Icon(Icons.gavel_outlined),
-            title: const Text('Умови використання'),
+            title: Text(tr('Умови використання', 'Terms of use')),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const TermsScreen()),
             ),
           ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
-            title: const Text('Політика приватності'),
+            title: Text(tr('Політика приватності', 'Privacy policy')),
             subtitle: const Text('uautonomy.app/privacy'),
             onTap: () => _openUrl(context, privacyUrl),
           ),
@@ -192,8 +268,8 @@ String _versionLine() {
     _ => 'uautonomy.app',
   };
   return build.isEmpty
-      ? 'Збірка для розробки · $from'
-      : 'Збірка $build · $from';
+      ? tr('Збірка для розробки · $from', 'Development build · $from')
+      : tr('Збірка $build · $from', 'Build $build · $from');
 }
 
 Future<void> _openUrl(BuildContext context, String url) async {
@@ -202,8 +278,13 @@ Future<void> _openUrl(BuildContext context, String url) async {
     ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   } catch (_) {}
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Відкрийте в браузері: $url')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          tr('Відкрийте в браузері: $url', 'Open in a browser: $url'),
+        ),
+      ),
+    );
   }
 }
 
@@ -248,9 +329,12 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
       await Clipboard.setData(ClipboardData(text: _body));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Не вдалося відкрити. Текст скопійовано: надішліть його на $supportEmail.',
+            tr(
+              'Не вдалося відкрити. Текст скопійовано: надішліть його на $supportEmail.',
+              'Could not open. The text was copied: send it to $supportEmail.',
+            ),
           ),
         ),
       );
@@ -265,10 +349,17 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
     final mail = Uri(
       scheme: 'mailto',
       path: supportEmail,
-      query: _query({'subject': 'Автономія: відгук', 'body': _body}),
+      query: _query({
+        'subject': tr('Автономія: відгук', 'Autonomy: feedback'),
+        'body': _body,
+      }),
     );
     final github = Uri.parse(issuesUrl).replace(
-      query: _query({'title': 'Відгук', 'body': _body, 'labels': 'feedback'}),
+      query: _query({
+        'title': tr('Відгук', 'Feedback'),
+        'body': _body,
+        'labels': 'feedback',
+      }),
     );
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -278,11 +369,19 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Надіслати відгук', style: t.titleLarge),
+              Text(
+                tr('Надіслати відгук', 'Send feedback'),
+                style: t.titleLarge,
+              ),
               const SizedBox(height: 8),
-              const Text(
-                'Що подобається, чого бракує, що не працює? Лист піде з вашої '
-                'пошти, і ви побачите його перед надсиланням. Без інтернету він почекає у вихідних.',
+              Text(
+                tr(
+                  'Що подобається, чого бракує, що не працює? Лист піде з вашої '
+                      'пошти, і ви побачите його перед надсиланням. Без інтернету він почекає у вихідних.',
+                  'What do you like, what is missing, what does not work? The email '
+                      'goes from your own mail app and you will see it before sending. '
+                      'Without the internet it waits in the outbox. English is fine.',
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -291,28 +390,36 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                 maxLines: 10,
                 autofocus: true,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'Ваш відгук',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  hintText: tr('Ваш відгук', 'Your feedback'),
+                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 4),
               Text(
-                'До тексту додамо номер версії і систему, щоб легше знайти помилку.',
+                tr(
+                  'До тексту додамо номер версії і систему, щоб легше знайти помилку.',
+                  'The version number and system are added to the text to help find bugs.',
+                ),
                 style: t.bodySmall,
               ),
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: empty ? null : () => _send(mail),
                 icon: const Icon(Icons.mail_outline),
-                label: const Text('Написати листом'),
+                label: Text(tr('Написати листом', 'Send by email')),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: empty ? null : () => _send(github),
                 icon: const Icon(Icons.open_in_new),
-                label: const Text('Написати на GitHub (публічно)'),
+                label: Text(
+                  tr(
+                    'Написати на GitHub (публічно)',
+                    'Write on GitHub (public)',
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               TextButton.icon(
@@ -322,12 +429,16 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
                         await Clipboard.setData(ClipboardData(text: _body));
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Текст скопійовано')),
+                          SnackBar(
+                            content: Text(
+                              tr('Текст скопійовано', 'Text copied'),
+                            ),
+                          ),
                         );
                         Navigator.of(context).pop();
                       },
                 icon: const Icon(Icons.copy),
-                label: const Text('Скопіювати текст'),
+                label: Text(tr('Скопіювати текст', 'Copy text')),
               ),
             ],
           ),

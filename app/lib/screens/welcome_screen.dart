@@ -3,15 +3,24 @@ import 'dart:io' show Platform;
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/widgets/brand.dart';
 
 /// Вступ до набору для роботи без інтернету.
 String prepareIntro({required bool offersModel}) => offersModel
-    ? 'Карту області, медичну енциклопедію й помічника ШІ '
-          'краще завантажити зараз, поки є зв’язок.'
-    : 'Карту області й медичну енциклопедію краще завантажити зараз, '
-          'поки є зв’язок.';
+    ? tr(
+        'Карту області, медичну енциклопедію й помічника ШІ '
+            'краще завантажити зараз, поки є зв’язок.',
+        'Better download the regional map, the medical encyclopedia and the '
+            'AI assistant now, while you have a connection.',
+      )
+    : tr(
+        'Карту області й медичну енциклопедію краще завантажити зараз, '
+            'поки є зв’язок.',
+        'Better download the regional map and the medical encyclopedia now, '
+            'while you have a connection.',
+      );
 
 /// Перший запуск. Термінові картки вже на пристрої, тож першою дією
 /// пропонуємо відкрити довідку. Завантаження карти, енциклопедії й моделі
@@ -42,8 +51,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final device = Platform.isAndroid || Platform.isIOS
-        ? 'телефоні'
-        : 'комп’ютері';
+        ? tr('телефоні', 'phone')
+        : tr('комп’ютері', 'computer');
     return Scaffold(
       body: SafeArea(
         child: ContentWidth(
@@ -56,7 +65,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Вітаємо в «Автономії»',
+                        tr('Вітаємо в «Автономії»', 'Welcome to Autonomy'),
                         style: t.headlineMedium,
                       ),
                     ),
@@ -65,8 +74,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
               ),
               Text(
-                'Термінові картки вже на $device: кровотеча, опіки, '
-                'тривога, укриття, міни. Вони працюють без інтернету.',
+                tr(
+                  'Термінові картки вже на $device: кровотеча, опіки, '
+                      'тривога, укриття, міни. Вони працюють без інтернету.',
+                  'Emergency cards are already on your $device: bleeding, burns, '
+                      'air raid alerts, shelters, mines. They work without the internet.',
+                ),
                 style: t.bodyLarge,
               ),
               const SizedBox(height: 20),
@@ -76,7 +89,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
                 onPressed: () => widget.onDone(false),
                 icon: const Icon(Icons.menu_book),
-                label: const Text('Відкрити довідку'),
+                label: Text(tr('Відкрити довідку', 'Open the guide')),
               ),
               const SizedBox(height: 12),
               if (!_prepare)
@@ -86,7 +99,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                   onPressed: () => setState(() => _prepare = true),
                   icon: const Icon(Icons.download),
-                  label: const Text('Підготувати до роботи без інтернету'),
+                  label: Text(
+                    tr(
+                      'Підготувати до роботи без інтернету',
+                      'Get ready to work offline',
+                    ),
+                  ),
                 )
               else ...[
                 const SizedBox(height: 8),
@@ -108,7 +126,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ],
               const SizedBox(height: 16),
               Text(
-                'Усе це можна завантажити й пізніше, на вкладці «Пакети».',
+                tr(
+                  'Усе це можна завантажити й пізніше, на вкладці «Пакети».',
+                  'You can also download all this later on the “Downloads” tab.',
+                ),
                 style: t.bodySmall,
                 textAlign: TextAlign.center,
               ),

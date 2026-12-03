@@ -27,7 +27,29 @@
   ],
   "review_required": null,
   "reviewed": false,
-  "updated": "2026-11-22"
+  "updated": "2026-11-22",
+  "en": {
+   "title": "Alert signals: what they mean",
+   "summary": "A continuous siren means an air raid alert: go to a shelter immediately. \"Attention everyone\": turn on the radio or TV. Leave only after the all-clear.",
+   "steps": [
+    "\"Attention everyone\" (Uvaha vsim): long sirens, factory and car horns, loudspeakers. Turn on the radio or TV: an official message is broadcast within 5 minutes.",
+    "Listen for where and what happened, how long it will last and what to do. Keep the receiver on, there may be new messages. Pass the information on to your neighbours.",
+    "Air raid alert (povitriana tryvoha): sirens sound continuously, repeated on radio, TV and the \"Air Alert\" (Povitriana tryvoha) app. Go to a shelter or a safe place in your flat immediately.",
+    "All-clear (vidbii): announced by sirens, radio, TV, official Telegram channels and the app. Do not leave the shelter until the all-clear."
+   ],
+   "warnings": [
+    "Do not leave the shelter before the all-clear: it is life-threatening."
+   ],
+   "tags": [
+    "siren",
+    "air raid",
+    "alert",
+    "all clear",
+    "alarm",
+    "signal",
+    "attention everyone"
+   ]
+  }
  },
  {
   "id": "cp-air-raid-home",
@@ -62,7 +84,32 @@
   "review_required": null,
   "reviewed": false,
   "updated": "2026-11-22",
-  "editorial_notes": "Попередження про зйомку вибухів додано редакцією."
+  "editorial_notes": "Попередження про зйомку вибухів додано редакцією.",
+  "en": {
+   "title": "Air raid alert while you are at home",
+   "summary": "Go to a shelter. If you can't make it in time, put two walls between you and the street and stay away from windows.",
+   "steps": [
+    "If there is time, shut off the gas and water, switch off the electricity, close the windows.",
+    "Take your emergency bag, documents, medicines and water.",
+    "Go to the nearest shelter. If you cannot get out on your own, tell your neighbours.",
+    "If you can't reach a shelter in time: stand behind the second load-bearing wall from the street (hallway, vestibule, entrance hall). There must be two walls between you and the street.",
+    "Keep away from windows and glass doors.",
+    "The bathroom is relatively safe if there is no gas boiler in it.",
+    "Do not take flammable substances, strong-smelling or bulky things into the shelter."
+   ],
+   "warnings": [
+    "Do not stand near windows and do not film explosions on your phone."
+   ],
+   "tags": [
+    "air raid",
+    "alert",
+    "home",
+    "flat",
+    "apartment",
+    "two walls",
+    "windows"
+   ]
+  }
  },
  {
   "id": "cp-two-walls",
@@ -90,7 +137,26 @@
   ],
   "review_required": null,
   "reviewed": false,
-  "updated": "2026-11-22"
+  "updated": "2026-11-22",
+  "en": {
+   "title": "The rule of two walls and two exits",
+   "summary": "At least two walls between you and the explosion. At least two exits in a shelter.",
+   "steps": [
+    "The first wall takes the blast, the second protects you from fragments and glass.",
+    "Take cover behind the second load-bearing wall from the front of the building: hallway, vestibule, entrance hall. Load-bearing walls are thicker.",
+    "The most dangerous rooms are corner rooms with outside walls, and the top and bottom floors.",
+    "Stairwells in brick and panel buildings can be vulnerable; monolithic stairs in buildings from after the 1990s are stronger.",
+    "A shelter must have at least two exits. A basement or garage with one exit can become a trap if it collapses or catches fire."
+   ],
+   "warnings": [],
+   "tags": [
+    "two walls",
+    "shelter",
+    "hallway",
+    "load-bearing wall",
+    "safe place"
+   ]
+  }
  },
  {
   "id": "cp-shelling-outdoors",
@@ -123,7 +189,31 @@
   "review_required": null,
   "reviewed": false,
   "updated": "2026-11-22",
-  "editorial_notes": "Попередження про відео місць влучань додано редакцією (загальновідоме правило, першоджерело не знайдено)."
+  "editorial_notes": "Попередження про відео місць влучань додано редакцією (загальновідоме правило, першоджерело не знайдено).",
+  "en": {
+   "title": "Caught outdoors during shelling",
+   "summary": "Run to the nearest shelter. If there is none, lie down in a pit or ditch with your head away from the explosions and cover your head with your hands.",
+   "steps": [
+    "Take cover in the nearest shelter, underpass or metro station.",
+    "If there is no shelter, use the terrain: a ditch, trench or crater.",
+    "If shelling starts suddenly, lie on the ground with your head pointing away from the explosions, cover your head with your hands or a bag.",
+    "Do not stand, do not run across open ground under fire, do not watch the explosions.",
+    "Do not leave cover until the shelling is over.",
+    "Do not pick up weapons, ammunition or fragments."
+   ],
+   "warnings": [
+    "Do not film or post the places that were hit: it helps the enemy adjust their fire."
+   ],
+   "tags": [
+    "shelling",
+    "street",
+    "outdoors",
+    "explosion",
+    "ditch",
+    "artillery",
+    "missile"
+   ]
+  }
  },
  {
   "id": "cp-shelter",
@@ -154,7 +244,30 @@
   ],
   "review_required": null,
   "reviewed": false,
-  "updated": "2026-11-22"
+  "updated": "2026-11-22",
+  "en": {
+   "title": "How to choose a shelter and behave in it",
+   "summary": "Find 2–3 shelters near where you stay in advance and walk the route. Once inside, find out where the exits and the fire extinguisher are.",
+   "steps": [
+    "Shelters can be bomb shelters, radiation shelters, basements, ground floors, underground car parks and underpasses, metro stations. Preferably with two or more exits.",
+    "Look for signs saying \"Ukryttia\" (Shelter) or \"Ob'iekt tsyvilnoho zakhystu\" (Civil protection facility). If it is locked and nobody in charge is there, contact the local authorities.",
+    "Write down 2–3 addresses of the nearest shelters in case the first one is full. Walk the route in advance.",
+    "When you go in, find out straight away where the exits and fire extinguishers are.",
+    "Children are placed separately; people who feel unwell are better off closer to the ventilation.",
+    "Do not smoke, do not make noise, do not light candles without permission. Move as little as possible.",
+    "Listen to the radio and do not leave until the all-clear is announced."
+   ],
+   "warnings": [],
+   "tags": [
+    "shelter",
+    "bomb shelter",
+    "basement",
+    "metro",
+    "car park",
+    "parking",
+    "bunker"
+   ]
+  }
  },
  {
   "id": "cp-go-bag",
@@ -187,7 +300,30 @@
   "review_required": null,
   "reviewed": false,
   "updated": "2026-11-22",
-  "editorial_notes": "Склад рюкзака (павербанк, турнікет, копії документів, гроші) доповнено редакцією; першоджерело переліку не наводить."
+  "editorial_notes": "Склад рюкзака (павербанк, турнікет, копії документів, гроші) доповнено редакцією; першоджерело переліку не наводить.",
+  "en": {
+   "title": "Emergency bag and supplies at home",
+   "summary": "Documents, medicines, water, food, torch, power bank, first aid kit, warm clothes. At home: a supply of water and food and a way to cook without gas or electricity.",
+   "steps": [
+    "Always carry your passport and a note with your blood type, chronic illnesses and allergies.",
+    "In the bag: copies of documents, money, medicines, a first aid kit with a tourniquet, water, long-life food, a torch with spare batteries, a power bank, a change of clothes and warm clothes, hygiene items.",
+    "For children: a change of clothes and warm clothes, medicines, hygiene items, a favourite toy.",
+    "For pets: documents, a bowl, water and food for at least a few days.",
+    "At home: a supply of drinking and household water, long-life food, a first aid kit, a fire extinguisher, torches, candles, a way to cook without gas or electricity.",
+    "Before winter, think about how you will keep warm without central heating.",
+    "Keep your car in working order with spare fuel."
+   ],
+   "warnings": [],
+   "tags": [
+    "go bag",
+    "emergency bag",
+    "grab bag",
+    "supplies",
+    "documents",
+    "preparation",
+    "kit"
+   ]
+  }
  },
  {
   "id": "cp-evacuation",
@@ -217,7 +353,28 @@
   ],
   "review_required": null,
   "reviewed": false,
-  "updated": "2026-11-22"
+  "updated": "2026-11-22",
+  "en": {
+   "title": "Evacuation",
+   "summary": "Leave at the first opportunity, take documents, medicines and your emergency bag. If you can't go yourself, send children and elderly relatives.",
+   "steps": [
+    "Listen to official announcements about evacuation.",
+    "Leave the danger zone with your family at the first opportunity.",
+    "If you cannot leave, send children and elderly relatives to family or friends in a safer region.",
+    "Take documents, money, securities, medicines and your emergency bag.",
+    "Keep your car in working order and fuelled.",
+    "On stairs and at exits keep to the right, let children, elderly people and people with disabilities go first."
+   ],
+   "warnings": [
+    "Do not tell strangers about your plans and route."
+   ],
+   "tags": [
+    "evacuation",
+    "leave",
+    "departure",
+    "documents"
+   ]
+  }
  },
  {
   "id": "cp-chemical",
@@ -259,7 +416,33 @@
   "source_quote_ref": [
    "P18:5.7"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Chemical hazard",
+   "summary": "Unusual smoke or smell, dead animals: shut yourself in at home, cover your nose and mouth with a damp cloth, follow the State Emergency Service (DSNS). Leave across the wind for at least 1.5 km.",
+   "steps": [
+    "Signs: smoke or fog of an unusual colour, a sharp strange smell, many dead animals, leaves that have suddenly dried up.",
+    "Turn on the radio or TV and follow the instructions of the State Emergency Service (DSNS).",
+    "Seal the flat: close the windows, doors and ventilation. Switch off electrical appliances and the gas.",
+    "Cover your nose and mouth with a cloth soaked in water. Put on boots, a raincoat, gloves and a hat.",
+    "If evacuation is announced, leave quickly and calmly, by the stairs, not the lift.",
+    "Move at right angles to the wind direction for at least 1.5 km. Do not run, so as not to stir up dust.",
+    "Do not touch objects, do not step on drops or powders, do not eat or drink during evacuation.",
+    "If there are drops on your clothes, take them off. Wash irritated skin with soap and water, and rinse eyes with water for at least 15 minutes.",
+    "Call 103 (ambulance) or 101 (rescue service) and follow their instructions.",
+    "Go back indoors only after specialists have checked the air."
+   ],
+   "warnings": [],
+   "tags": [
+    "chemical",
+    "ammonia",
+    "chlorine",
+    "accident",
+    "smell",
+    "gas",
+    "evacuation"
+   ]
+  }
  },
  {
   "id": "cp-radiation",
@@ -298,7 +481,34 @@
   ],
   "review_required": "medic",
   "reviewed": false,
-  "updated": "2026-12-03"
+  "updated": "2026-12-03",
+  "en": {
+   "title": "Radiation accident: shelter and iodine",
+   "summary": "Go to a shelter, close windows and doors, do not air the room. Take potassium iodide only after an official announcement and in the dose for your age; it is not given to people over 40.",
+   "steps": [
+    "Go to a shelter or stay indoors. Close windows and doors tightly, do not air the room.",
+    "Put food in bags or closed containers. Store a supply of clean water.",
+    "Do not leave the shelter until the local authorities officially say you can. Follow their announcements.",
+    "Take potassium iodide only when the authorities announce iodine prophylaxis. Distribution points will be set up near your home.",
+    "It works best taken 6 hours or less before the radioactive cloud arrives. It still works if taken as the cloud arrives and up to 6 hours after. Do not take it later than 24 hours after.",
+    "Dose: under 1 month — 16 mg; 1 month to 3 years — 32 mg; 3 to 12 years — 62.5 mg; 13 to 18 years, adults under 40, pregnant and breastfeeding women — 125 mg.",
+    "Potassium iodide is not given to people over 40."
+   ],
+   "warnings": [
+    "Do not drink iodine tincture or Lugol's solution: it does not protect and causes harm.",
+    "Do not take iodine products in advance \"just in case\": long use suppresses the thyroid."
+   ],
+   "tags": [
+    "radiation",
+    "nuclear",
+    "nuclear power plant",
+    "ZNPP",
+    "iodine",
+    "potassium iodide",
+    "KI",
+    "accident"
+   ]
+  }
  },
  {
   "id": "cp-house-fire",
@@ -337,7 +547,34 @@
   ],
   "review_required": null,
   "reviewed": false,
-  "updated": "2026-12-03"
+  "updated": "2026-12-03",
+  "en": {
+   "title": "Fire in a house or flat",
+   "summary": "Call 101 or 112 and give the address and floor. Get out staying low, nose and mouth covered with a damp cloth, by the stairs, not the lift. Close doors firmly behind you.",
+   "steps": [
+    "Call 101 (fire and rescue) or 112. Give the full address, the floor, where exactly the fire is and how many people may be inside.",
+    "Warn your neighbours: knock on doors, shout.",
+    "Before opening a door, touch it. If it is hot, look for another way out.",
+    "If there is smoke, cover your nose and mouth with a damp cloth and move bent low or on your knees.",
+    "In an apartment block use the stairs. Do not use the lift: it may stop if the power goes.",
+    "As you leave, close doors firmly behind you to slow the fire.",
+    "Way out cut off: go to the room furthest from the fire, close the door tightly, open the window and call for the rescuers.",
+    "If there is a balcony, go out onto it and close the door to the room behind you."
+   ],
+   "warnings": [
+    "Do not try to put out the fire yourself: it is dangerous.",
+    "Do not open windows and doors without need: fresh air feeds the fire."
+   ],
+   "tags": [
+    "fire",
+    "flames",
+    "smoke",
+    "burning",
+    "flat",
+    "house",
+    "101"
+   ]
+  }
  },
  {
   "id": "cp-under-rubble",
@@ -380,7 +617,37 @@
   ],
   "review_required": "medic",
   "reviewed": false,
-  "updated": "2026-12-03"
+  "updated": "2026-12-03",
+  "en": {
+   "title": "Trapped under rubble",
+   "summary": "Do not panic and save your strength. Signal: knock, call out, especially when rescuers announce silence. If you have signal, call 101. Do not light a flame and do not move slabs yourself.",
+   "steps": [
+    "Calm down and save your strength: rescuers search for people under rubble.",
+    "Signal: knock on pipes or slabs, call out. Loudest when rescuers announce a \"minute of silence\" and listen.",
+    "If you have signal, call 101 (rescue service) or your family and say where you are.",
+    "Once you have been noticed, lie still and wait: the rescuers will act.",
+    "If no one hears you, look at what is around you and carefully free your arms and legs.",
+    "If an arm or leg is pinned, rub it above the place where it is pinned.",
+    "Keep warm: wrap yourself in clothes or any fabric nearby.",
+    "Once you are out, check yourself, give yourself first aid and keep calling the rescuers.",
+    "A child is with you: check for injuries, hug them, breathe slowly together. Tell stories, reassure them.",
+    "A child is apart from you: call to them, ask if they are conscious, where it hurts, whether they can move.",
+    "No water: do not swallow saliva straight away, make chewing movements. Teach the child to do the same."
+   ],
+   "warnings": [
+    "Do not strike matches or lighters: there may be gas.",
+    "Do not clear the rubble yourself or shift slabs or beams: everything may collapse."
+   ],
+   "tags": [
+    "rubble",
+    "collapse",
+    "collapsed building",
+    "trapped",
+    "strike",
+    "child",
+    "101"
+   ]
+  }
  },
  {
   "id": "fa-cpr-adult",
@@ -427,7 +694,39 @@
   "source_quote_ref": [
    "P1:3"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Adult is unresponsive and not breathing: CPR",
+   "summary": "If an adult is unconscious and not breathing normally, call 103 and start chest compressions immediately: 30 compressions, 2 breaths.",
+   "steps": [
+    "Make sure you are not in danger.",
+    "Gently shake the person's shoulder and speak to them loudly.",
+    "If they do not respond, shout for help. Speak to one specific person: \"You, in the blue jacket, call 103.\"",
+    "Lay the person on their back and open the airway. If there could be an injury (fall from height, road accident), move the neck as little as possible.",
+    "Check breathing for up to 10 seconds: look at the chest, listen and feel with your cheek. If in doubt, assume they are not breathing.",
+    "If they are breathing normally but unconscious: recovery position, call 103, check breathing every 3–5 minutes. If there could be an injury, do not turn them on their side, keep the airway open by pushing the lower jaw forward.",
+    "If they are not breathing: call 103 (put it on speaker) or ask someone to call, and start straight away.",
+    "Press on the centre of the chest: 5–6 cm deep, 100–120 times a minute.",
+    "After 30 compressions give 2 breaths (with a mask or other protective barrier), each no longer than 5 seconds. Without a protective barrier you can do compressions only.",
+    "Pauses in compressions no longer than 10 seconds. Swap with a helper every 2 minutes.",
+    "If someone brings an automated external defibrillator (AED), switch it on and follow its voice instructions.",
+    "Stop only when the person starts breathing, moving or opens their eyes, when you are in danger, or when you are completely exhausted."
+   ],
+   "warnings": [
+    "If you are alone, do not go looking for an AED: do not leave the person, do CPR.",
+    "Do not make long pauses in compressions."
+   ],
+   "tags": [
+    "CPR",
+    "resuscitation",
+    "cardiac arrest",
+    "heart",
+    "not breathing",
+    "unconscious",
+    "AED",
+    "defibrillator"
+   ]
+  }
  },
  {
   "id": "fa-aed",
@@ -466,7 +765,29 @@
    "P1:4.6",
    "P2:3.8"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "How to use an automated external defibrillator (AED)",
+   "summary": "An AED analyses the heart rhythm itself and gives voice prompts. Switch it on, attach the pads and follow the instructions without stopping compressions.",
+   "steps": [
+    "Keep doing chest compressions while another rescuer gets the AED ready.",
+    "Switch the AED on and follow its voice instructions exactly.",
+    "Stick the pads on the bare chest as shown in the picture. If there are several rescuers, attach the pads without stopping compressions.",
+    "Before the shock, make sure nobody is touching the person.",
+    "After the shock, continue compressions straight away.",
+    "If the person starts breathing, do not remove the pads until the ambulance arrives.",
+    "For children aged 8 or older, or weighing more than 25 kg, use the AED as for adults. For younger children child settings are better; if there are none, adult settings can be used."
+   ],
+   "warnings": [
+    "Do not touch the person while the AED analyses the rhythm and delivers a shock."
+   ],
+   "tags": [
+    "AED",
+    "defibrillator",
+    "CPR",
+    "resuscitation"
+   ]
+  }
  },
  {
   "id": "fa-cpr-child",
@@ -512,7 +833,37 @@
    "P2:4",
    "P2:5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Child is unresponsive and not breathing: CPR",
+   "summary": "For a child: first 5 rescue breaths, then 15 compressions and 2 breaths. If you are alone, call 103 after the first 5 breaths.",
+   "steps": [
+    "Make sure you are not in danger.",
+    "Touch the child's shoulder and speak to them loudly.",
+    "If they do not respond, shout for help. Have someone call 103 and bring an AED.",
+    "Lay the child on their back, open the airway, look in the mouth: remove any visible foreign objects.",
+    "Check breathing for up to 10 seconds. If in doubt, assume they are not breathing.",
+    "If they are breathing but unconscious: recovery position, call 103, watch them.",
+    "If they are not breathing: give 5 rescue breaths.",
+    "If you are alone, call 103 on speaker after the 5 breaths.",
+    "If there are no signs of life: 15 chest compressions to a third of the depth of the chest, 100–120 a minute, then 2 breaths (each up to 5 seconds).",
+    "If you have no mask or other protective barrier, do compressions only and add breaths as soon as you can.",
+    "Swap every 2 minutes. As soon as an AED arrives, switch it on and follow the instructions.",
+    "If the child suddenly collapsed in front of you (a likely heart cause), skip the 5 breaths and start compressions straight away.",
+    "If it is unclear whether it is a child or an adult, do CPR as for an adult."
+   ],
+   "warnings": [
+    "Do not stop for long: pauses no longer than 10 seconds."
+   ],
+   "tags": [
+    "child",
+    "infant",
+    "baby",
+    "CPR",
+    "resuscitation",
+    "not breathing"
+   ]
+  }
  },
  {
   "id": "fa-choking",
@@ -554,7 +905,33 @@
    "P3:4",
    "P3:5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Choking",
+   "summary": "If they can cough, let them cough. If they can neither speak nor breathe: 5 blows between the shoulder blades, then 5 abdominal thrusts, in turn.",
+   "steps": [
+    "If the person can speak, cough and breathe (partial blockage), encourage them to keep coughing.",
+    "If they cannot speak or breathe and the cough is silent (complete blockage): calm them and explain what you are going to do.",
+    "Lean the person forward and give up to 5 sharp blows with the heel of your hand between the shoulder blades.",
+    "If that does not help, give up to 5 abdominal thrusts.",
+    "Alternate 5 back blows and 5 abdominal thrusts until the object comes out.",
+    "For a baby under 1 year, give chest thrusts instead of abdominal thrusts.",
+    "Once breathing is back, still call 103: the person must be checked by a medic.",
+    "If the person becomes unconscious: lay them on their back, call 103 and start CPR. Before each breath look in the mouth and remove the object only if you can clearly see it."
+   ],
+   "warnings": [
+    "Do not put your fingers blindly down the throat: you can push the object further in."
+   ],
+   "tags": [
+    "choking",
+    "choke",
+    "airway",
+    "foreign body",
+    "cough",
+    "child",
+    "Heimlich"
+   ]
+  }
  },
  {
   "id": "fa-bleeding",
@@ -601,7 +978,38 @@
    "P4:4",
    "P4:5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Severe bleeding",
+   "summary": "Press on the wound as hard as you can. If bleeding from an arm or leg does not stop, apply a tourniquet 5–7 cm above the wound and write down the time.",
+   "steps": [
+    "Make sure you are not in danger. Shout for people to help.",
+    "If you have gloves, put them on.",
+    "If the wound on the arm or leg is clearly visible, press on it with your hands as hard as you can.",
+    "Apply a tight bandage and check whether the bleeding has stopped. If it has, call 103 and follow the dispatcher's instructions.",
+    "If the bleeding does not stop, apply a tourniquet 5–7 cm above the wound, not on the elbow or the knee.",
+    "If you cannot see the wound (clothing, darkness), apply the tourniquet as high on the limb as possible.",
+    "Write down the exact time it was applied on the tourniquet or somewhere visible, and be sure to tell the medics.",
+    "If the bleeding continues, tighten the tourniquet more or apply a second one above the first. If that does not help either, press on the wound or pack it tightly.",
+    "Wound in the groin, armpit, buttock or base of the neck: pack it tightly with a haemostatic dressing or gauze and press: 3 minutes after a haemostatic dressing, 10 minutes after plain gauze.",
+    "Call 103, cover the casualty and watch them until the ambulance arrives.",
+    "If the person loses consciousness and is not breathing, start CPR."
+   ],
+   "warnings": [
+    "Do not remove or loosen the tourniquet before the medics arrive.",
+    "Do not apply a tourniquet over a joint (elbow, knee)."
+   ],
+   "tags": [
+    "bleeding",
+    "blood",
+    "haemorrhage",
+    "hemorrhage",
+    "tourniquet",
+    "wound",
+    "wound packing",
+    "injury"
+   ]
+  }
  },
  {
   "id": "fa-amputation",
@@ -642,7 +1050,33 @@
   "source_quote_ref": [
    "P14:3"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Severed limb or part of a limb (traumatic amputation)",
+   "summary": "Stop the bleeding with a tourniquet. For an amputation above the hand or foot, always apply a tourniquet, even if there is little blood.",
+   "steps": [
+    "Make sure you are not in danger.",
+    "If there is heavy bleeding, act as for severe bleeding.",
+    "If the limb is torn off above the wrist or above the foot, you must apply a tourniquet, even if no blood is flowing.",
+    "Calm the person and call 103.",
+    "Put a clean sterile dressing on the stump and immobilise it.",
+    "Lay the person on their back and raise their legs (shock position), cover them with a blanket.",
+    "Find the severed part, wrap it in sterile gauze or a clean cloth, put it in a plastic bag and squeeze the air out.",
+    "Put the bag in a container with cold water or ice and hand it to the medics.",
+    "Watch the person. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [
+    "Do not put the severed part directly on ice or in water: only in the bag."
+   ],
+   "tags": [
+    "amputation",
+    "severed",
+    "torn off",
+    "limb",
+    "explosion",
+    "tourniquet"
+   ]
+  }
  },
  {
   "id": "fa-stroke",
@@ -684,7 +1118,32 @@
    "P5:4",
    "P5:5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Suspected stroke",
+   "summary": "Face suddenly drooping, an arm or leg weak, speech disturbed: call 103 immediately and write down the time it started.",
+   "steps": [
+    "Signs: sudden drooping of one side of the face; weakness or numbness of an arm or leg on one side; problems speaking or understanding; sudden worsening of vision; trouble walking, dizziness; severe headache for no reason.",
+    "Calm the person and explain what you are doing.",
+    "Call 103 and follow the dispatcher's instructions.",
+    "Make the person comfortable, preferably with the head raised by 15–30 degrees.",
+    "Do not give food or drink.",
+    "Find out the exact time the symptoms started and tell the medics.",
+    "Do not cancel the call even if the signs have gone: the person must go to hospital.",
+    "If they get worse, call 103 again. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [
+    "Do not give food, water or tablets: the person may choke."
+   ],
+   "tags": [
+    "stroke",
+    "face",
+    "speech",
+    "numbness",
+    "paralysis",
+    "FAST"
+   ]
+  }
  },
  {
   "id": "fa-heart-attack",
@@ -722,7 +1181,29 @@
    "P6:3",
    "P6:4"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Suspected heart attack",
+   "summary": "Squeezing pain behind the breastbone spreading to the left arm, neck or jaw: call 103, keep calm, fresh air, chew 162–325 mg of aspirin if not allergic.",
+   "steps": [
+    "Signs: discomfort or squeezing pain in the centre of the chest, pain spreading to the left arm, neck or lower jaw; fear, sudden shortness of breath, cold sweat, nausea, dizziness.",
+    "Calm the person and call 103.",
+    "Put the person in the most comfortable position, loosen tight clothing, make sure there is fresh air.",
+    "If they are not allergic, give them a 162–325 mg tablet of acetylsalicylic acid (aspirin) to chew.",
+    "Do not leave the person alone. Find out when the pain started and tell the medics.",
+    "If they get worse, call 103 again. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [
+    "Do not give aspirin if they are allergic to it."
+   ],
+   "tags": [
+    "heart attack",
+    "heart",
+    "chest pain",
+    "aspirin",
+    "cardiac"
+   ]
+  }
  },
  {
   "id": "fa-chest-wound",
@@ -764,7 +1245,34 @@
    "P7:3",
    "P7:4"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Penetrating chest wound",
+   "summary": "A wound that \"sucks\" air or bleeds with froth: seal it with an airtight (occlusive) dressing while the person breathes out.",
+   "steps": [
+    "Signs: frothy bright red blood from the wound, you can hear air being sucked in when they breathe in, several wounds close together.",
+    "Make sure you are not in danger, call 103.",
+    "Ask the person to breathe out as far as they can and apply an occlusive dressing. If you have no special one, use material that does not let air through and tape it down on all sides.",
+    "If you have nothing, cover the wound with your gloved palm.",
+    "Put dressings on all the wounds.",
+    "If after the dressing their condition gets sharply worse (breathlessness increasing), remove it.",
+    "Do not pull out a foreign object from the wound, secure it firmly.",
+    "Make the person comfortable, cover them with a blanket, watch them until the medics arrive."
+   ],
+   "warnings": [
+    "Do not pull an object out of the wound (exception: it gets in the way of CPR).",
+    "Do not pack a chest wound."
+   ],
+   "tags": [
+    "chest",
+    "wound",
+    "occlusive dressing",
+    "chest seal",
+    "lung",
+    "shrapnel",
+    "gunshot"
+   ]
+  }
  },
  {
   "id": "fa-chest-blunt",
@@ -800,7 +1308,28 @@
    "P8:3",
    "P8:4"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Blow to the chest, suspected broken ribs",
+   "summary": "Pain, bruises, crackling under the skin, shortness of breath after a blow to the chest: call 103, comfortable position, watch the person.",
+   "steps": [
+    "Signs: bruises and haematomas on the chest; crackling under your fingers \"like snow\"; pain, the person sits in a forced position; the chest is uneven; rapid shallow breathing, pallor, cold sweat, confusion.",
+    "Make sure you are not in danger.",
+    "Calm the person, call 103.",
+    "Let them take the most comfortable position (often half-sitting).",
+    "Cover them with a blanket and watch them until the medics arrive.",
+    "If they get worse, call again. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [],
+   "tags": [
+    "ribs",
+    "broken ribs",
+    "blow",
+    "chest",
+    "road accident",
+    "car crash"
+   ]
+  }
  },
  {
   "id": "fa-abdomen-wound",
@@ -841,7 +1370,33 @@
    "P9:3",
    "P9:4"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Abdominal wound",
+   "summary": "Cover the wound with a clean dressing. Do not push organs that have come out back in. Do not pull out an object stuck in the wound.",
+   "steps": [
+    "Signs: internal organs visible in the wound; several wounds close together; an object stuck in the wound; pallor, cold sweat, rapid breathing.",
+    "Make sure you are not in danger, call 103.",
+    "Make the person comfortable.",
+    "Cover the whole wound with a clean sterile gauze dressing and fix it carefully with tape.",
+    "Do not push organs that have come out back in, just cover them.",
+    "Do not pull out an object stuck in the wound, secure it. If it has fallen out by itself, give it to the medics.",
+    "Cover the person, watch them until the medics arrive."
+   ],
+   "warnings": [
+    "Do not push organs back into the abdomen.",
+    "Do not pack an abdominal wound.",
+    "Do not give anything to drink or eat."
+   ],
+   "tags": [
+    "abdomen",
+    "belly",
+    "stomach",
+    "wound",
+    "organs",
+    "shrapnel"
+   ]
+  }
  },
  {
   "id": "fa-spine",
@@ -882,7 +1437,31 @@
    "P11:4",
    "P11:5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Suspected spinal injury",
+   "summary": "After a fall from height, a dive into water, a road accident or an explosion, assume the spine is injured: keep the head in line with the body and do not move the person unless necessary.",
+   "steps": [
+    "Suspect a spinal injury after: a fall from height, a dive into water, a heavy blow to the body, a road accident, a lightning strike or electric shock, an explosion.",
+    "Signs: severe pain in the neck or back; tingling or numbness in the fingers; arms or legs do not move; deformity or wounds on the back.",
+    "Call 103.",
+    "Hold the head with your hands in line with the body. If straightening it causes pain, hold the head in the position it is in.",
+    "Move the person only if absolutely necessary, on a board or stretcher, with as little movement of the spine as possible.",
+    "For a gunshot wound in the area of the spine with no signs of spinal cord damage, extra immobilisation is not needed.",
+    "Cover them with a blanket, watch them until the medics arrive."
+   ],
+   "warnings": [
+    "Do not sit or lift the person up, do not force the head to turn."
+   ],
+   "tags": [
+    "spine",
+    "neck",
+    "back",
+    "fall",
+    "paralysis",
+    "spinal injury"
+   ]
+  }
  },
  {
   "id": "fa-fracture",
@@ -922,7 +1501,30 @@
    "P13:4",
    "P13:5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Broken arm or leg",
+   "summary": "With an open fracture, first stop the bleeding and cover the wound. Apply a splint only if you have been trained to.",
+   "steps": [
+    "Signs: limb in an unnatural position, pain, swelling, movement where there should be none, crunching; with an open fracture there is a wound, blood, bone fragments are visible.",
+    "Make sure you are not in danger, call 103.",
+    "Open fracture: cut the clothing, look at the wound. If there is heavy bleeding, act as for bleeding. Apply a clean sterile dressing.",
+    "Help the person find the position that hurts least.",
+    "Immobilise the limb with a splint or improvised materials only if you have been trained to. Check the pulse below the fracture before and after.",
+    "Cover them with a blanket and watch them until the medics arrive."
+   ],
+   "warnings": [
+    "Do not set the bone or straighten the limb."
+   ],
+   "tags": [
+    "fracture",
+    "broken bone",
+    "bone",
+    "splint",
+    "leg",
+    "arm"
+   ]
+  }
  },
  {
   "id": "fa-crush",
@@ -961,7 +1563,31 @@
   "source_quote_ref": [
    "P15:3"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Person trapped (rubble, slab, vehicle)",
+   "summary": "Trapped less than 10 minutes ago: free them. More than 10 minutes (or the person is unconscious): do not free them before the medics arrive; if you must evacuate, apply a tourniquet first.",
+   "steps": [
+    "Make sure you are not in danger (further collapse, fire, gas).",
+    "Calm the person and find out exactly when they were trapped. If the person is unconscious, assume more than 10 minutes have passed.",
+    "Call 103 or 112 immediately and follow the dispatcher's instructions.",
+    "If less than 10 minutes have passed, free the trapped part of the body. Then follow the card for bleeding, fracture or shock.",
+    "If more than 10 minutes have passed, do not free the trapped part before the medics arrive.",
+    "If you have to evacuate urgently and more than 10 minutes have passed, apply a tourniquet to the trapped limb before freeing it.",
+    "Cover the person and watch them until the ambulance arrives."
+   ],
+   "warnings": [
+    "After prolonged crushing, freeing the limb suddenly without a tourniquet can be fatal."
+   ],
+   "tags": [
+    "rubble",
+    "crush",
+    "crush injury",
+    "trapped",
+    "collapse",
+    "debris"
+   ]
+  }
  },
  {
   "id": "fa-shock",
@@ -997,7 +1623,27 @@
    "P16:3",
    "P16:5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Shock",
+   "summary": "Pale, cold, clammy, weak, thirsty after an injury or bleeding: lay them down, raise the legs, cover them, call 103.",
+   "steps": [
+    "Signs: pallor, cold clammy skin, weakness, restlessness, thirst, dry mouth, rapid or slow breathing, confusion or unconsciousness.",
+    "Causes: heavy external or internal bleeding, injury, anaphylaxis, heart attack.",
+    "Call 103. If you can, deal with the cause (for example, stop the bleeding).",
+    "Lay the person flat if it does not make breathing worse, and put a box or a roll of clothes under the legs so that the feet are at the level of the chin.",
+    "Put clothes under the head if it does not interfere with breathing.",
+    "Cover them with a thermal blanket or a blanket.",
+    "Watch them until the medics arrive. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [],
+   "tags": [
+    "shock",
+    "pale",
+    "pallor",
+    "blood loss"
+   ]
+  }
  },
  {
   "id": "fa-opioid",
@@ -1037,7 +1683,31 @@
    "P17:5",
    "P17:6"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Opioid overdose",
+   "summary": "Very slow breathing (fewer than 10 breaths a minute), pinpoint pupils, blue lips: call 103, give naloxone if you are trained.",
+   "steps": [
+    "Signs: fewer than 10 breaths a minute or not breathing; weak or no pulse; the person does not respond; very small pupils (less than 2 mm); pale skin, blue lips and fingertips.",
+    "Make sure you are not in danger (needles, syringes).",
+    "Call 103.",
+    "If you are trained and have naloxone: 2 mg into the nose (1 ml of 1 mg/ml solution into each nostril) or 0.4–2 mg into a muscle (outer side of the upper arm or thigh). The nose is the easiest.",
+    "If there is no effect, repeat the naloxone after 3–5 minutes.",
+    "Watch them until the medics arrive. If they get worse, call again.",
+    "If the person is not breathing, start CPR and also give naloxone during it if you have it."
+   ],
+   "warnings": [
+    "Naloxone must be given only by a trained person."
+   ],
+   "tags": [
+    "opioids",
+    "overdose",
+    "naloxone",
+    "drugs",
+    "heroin",
+    "fentanyl"
+   ]
+  }
  },
  {
   "id": "fa-poisoning",
@@ -1079,7 +1749,33 @@
    "P18:5",
    "P18:6"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Poisoning with an unknown substance",
+   "summary": "Your own safety first. Substance on the skin or in the eyes: rinse with water for 15–20 minutes. Keep the packaging for the medics.",
+   "steps": [
+    "Make sure you are not in danger: a sharp smell, gas, spilled liquid. Do not enter a smoky or gas-filled room.",
+    "Signs: stinging eyes, burns on the lips or skin, pain in the mouth, throat or stomach; drooling, nausea, vomiting; difficulty breathing; agitation, delirium, seizures; unusual skin colour.",
+    "Look around: open containers, medicine packaging, bottles, syringes. Find out what the person took and how much.",
+    "Call 103.",
+    "Unconscious but breathing normally: recovery position.",
+    "Substance on the skin or in the eyes: rinse with plenty of clean water at room temperature for at least 15–20 minutes. After rinsing, put a sterile dressing on a chemical burn.",
+    "Keep containers, packaging and syringes and give them to the medics.",
+    "If the person is not breathing, start CPR, protecting yourself from the substance."
+   ],
+   "warnings": [
+    "Do not give mouth-to-mouth breaths if the substance may be on the casualty's lips: compressions only, or use a mask."
+   ],
+   "tags": [
+    "poisoning",
+    "poison",
+    "chemicals",
+    "pills",
+    "overdose",
+    "rinse",
+    "mushrooms"
+   ]
+  }
  },
  {
   "id": "fa-co-poisoning",
@@ -1123,7 +1819,35 @@
   "source_quote_ref": [
    "P18:5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Carbon monoxide poisoning",
+   "summary": "Headache, drowsiness, nausea near a generator, stove or gas cooker: switch the appliance off, open the windows, get people out into fresh air, call 103.",
+   "steps": [
+    "Carbon monoxide has no smell and no colour. Sources: generators, stoves, fireplaces, gas cookers and gas water heaters, anything burning without good ventilation.",
+    "Mild signs: headache, drowsiness, dizziness, tiredness, shortness of breath, nausea, vomiting.",
+    "Severe signs: loss of balance, problems with vision or memory, loss of consciousness. People who are asleep or drunk can die without any warning symptoms.",
+    "Switch off gas and fuel appliances, open the windows and doors. Do not stay in the room.",
+    "Lead or carry people out into fresh air.",
+    "Undo their collar and belt, put something under their head.",
+    "Call 101 or 112 (rescue service), 104 (gas emergency service) and 103 (ambulance).",
+    "Unconscious but breathing: recovery position. Not breathing: CPR.",
+    "Even with mild symptoms see a doctor: oxygen treatment is only given in hospital."
+   ],
+   "warnings": [
+    "Do not heat your home with a gas cooker or oven.",
+    "Do not run a generator in a flat, on a balcony, in a stairwell, garage or basement."
+   ],
+   "tags": [
+    "carbon monoxide",
+    "CO",
+    "generator",
+    "stove",
+    "poisoning",
+    "blackout",
+    "gas"
+   ]
+  }
  },
  {
   "id": "fa-hypothermia",
@@ -1170,7 +1894,36 @@
    "P20:6",
    "P20:7"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Hypothermia and frostbite",
+   "summary": "Move them somewhere warm, remove wet clothes, give a warm non-alcoholic drink. Do not rub frostbitten areas or warm them with a hot-water bottle.",
+   "steps": [
+    "Signs of hypothermia: body temperature below 35 °C, shivering, slow breathing, pale cold skin, confusion.",
+    "Signs of frostbite: pallor and loss of feeling (1st degree), blisters with clear fluid (2nd), dark blisters and dead tissue (3rd–4th).",
+    "Stop the exposure to cold: move the person into a warm room.",
+    "Call 103.",
+    "Carefully, without force, remove wet and cold clothes and shoes.",
+    "If the person is conscious, give a warm non-alcoholic drink.",
+    "Put a dry sterile dressing on frostbitten areas without pressure; immobilise the limb if needed.",
+    "Cover them with a thermal blanket or a blanket, watch them until the medics arrive.",
+    "If the person is not breathing, start CPR and warm them if possible."
+   ],
+   "warnings": [
+    "Do not rub or massage frostbitten areas (including with snow).",
+    "Do not apply a hot-water bottle, hot water or other heat sources locally.",
+    "Do not burst blisters.",
+    "Do not give alcohol."
+   ],
+   "tags": [
+    "cold",
+    "hypothermia",
+    "frostbite",
+    "winter",
+    "freezing",
+    "blackout"
+   ]
+  }
  },
  {
   "id": "fa-eye",
@@ -1209,7 +1962,31 @@
   "source_quote_ref": [
    "P22:3"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Eye injury or chemical in the eye",
+   "summary": "Chemical in the eye: rinse with running water for 10–20 minutes. Cover an injured eye with a shield without pressure, do not remove an object.",
+   "steps": [
+    "Make sure you are not in danger, call 103.",
+    "Chemical in the eye: rinse with plenty of clean running water for 10–20 minutes so that the water does not get into the healthy eye. Wear gloves if possible.",
+    "Eye injury: cover the eye with an eye shield or something that does not press on the eyeball, put a clean pad on top and fix it carefully.",
+    "Do not remove a foreign object from an eye wound, secure it.",
+    "If the eye has come out, do not try to put it back.",
+    "Watch the person until the medics arrive."
+   ],
+   "warnings": [
+    "Do not press on the eye and do not apply a tight bandage.",
+    "Do not rub the eye."
+   ],
+   "tags": [
+    "eye",
+    "eyes",
+    "chemical",
+    "fragment",
+    "splinter",
+    "rinse"
+   ]
+  }
  },
  {
   "id": "fa-hypoglycemia",
@@ -1248,7 +2025,31 @@
    "P27:3",
    "P27:4"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Low blood sugar (hypoglycaemia)",
+   "summary": "A person with diabetes is suddenly confused, aggressive or \"seems drunk\": if they can swallow, give 15–20 g of glucose or a sweet drink.",
+   "steps": [
+    "Signs: sudden dizziness or fainting; mood swings, aggression, confusion, behaving as if drunk.",
+    "Call 103.",
+    "If the person is conscious and can swallow, give 15–20 g of glucose (tablets) or sweets, a sugar cube, half a glass of sweet tea or juice.",
+    "If there is no improvement after 15 minutes, give glucose again.",
+    "Once they feel better, offer them something to eat.",
+    "A child who refuses to eat or drink can have half a teaspoon of sugar put under the tongue.",
+    "If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [
+    "Do not pour liquid or put food into the mouth of an unconscious person."
+   ],
+   "tags": [
+    "sugar",
+    "diabetes",
+    "hypoglycemia",
+    "hypoglycaemia",
+    "glucose",
+    "insulin"
+   ]
+  }
  },
  {
   "id": "fa-combat",
@@ -1296,7 +2097,39 @@
    "P29:4",
    "P29:5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Wounded under fire: three zones",
+   "summary": "Under fire: first take cover, then only a tourniquet for bleeding from a limb. Full help when you are somewhere safer.",
+   "steps": [
+    "Direct threat zone (still under fire): if you can, move to cover and help yourself. Do not expose yourself to new injuries.",
+    "In this zone the only help is: put out fire on the body; stop heavy bleeding from a limb with a tourniquet (as high as possible if you cannot see the wound) or with pressure.",
+    "An unconscious person who cannot be carried: turn them onto their stomach or into the recovery position.",
+    "Before carrying a casualty, assess the route, the person's weight and the danger.",
+    "Indirect threat zone (nearby but not under fire): check for bleeding and stop it; ask \"Can you hear me?\"; check breathing for up to 10 seconds; not breathing: CPR if possible.",
+    "Unconscious but breathing: recovery position.",
+    "Severe facial wound in a conscious person: sit them up, leaning the body forward.",
+    "Check the chest: cover a penetrating wound with a dressing made of material that does not let air through. If their condition then gets sharply worse, remove it and do not apply it again. Check the whole body from head to toe, check the tourniquets, dress wounds and burns.",
+    "Write down the time each tourniquet was applied. Do not remove or loosen a tourniquet until a medic has examined the person.",
+    "Call 103 and follow the instructions. If the fighting gets closer, act again as in the direct threat zone.",
+    "In the safe evacuation zone, follow the usual first aid cards."
+   ],
+   "warnings": [
+    "Do not pack or press hard on head wounds.",
+    "Do not pack chest or abdominal wounds.",
+    "Do not put a pressure dressing on an eye."
+   ],
+   "tags": [
+    "shelling",
+    "combat",
+    "under fire",
+    "wounded",
+    "tourniquet",
+    "explosion",
+    "shrapnel",
+    "TCCC"
+   ]
+  }
  },
  {
   "id": "fa-recovery-position",
@@ -1330,7 +2163,26 @@
   "source_quote_ref": [
    "P1:3.5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Unconscious but breathing",
+   "summary": "The person does not respond but breathes normally: recovery position, call 103, check breathing every 3–5 minutes.",
+   "steps": [
+    "Make sure the person is breathing normally (check for up to 10 seconds).",
+    "Lay them on their side in a stable position so that the tongue does not block the airway and vomit can drain out.",
+    "Call 103.",
+    "Check breathing every 3–5 minutes.",
+    "If you suspect a spinal injury, do not turn them on their side: keep the airway open by pushing the lower jaw forward.",
+    "If they stop breathing, turn them onto their back and start CPR."
+   ],
+   "warnings": [],
+   "tags": [
+    "unconscious",
+    "recovery position",
+    "breathing",
+    "fainted"
+   ]
+  }
  },
  {
   "category": "first_aid",
@@ -1368,7 +2220,29 @@
    "P10:3",
    "P10:4"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Blow to the abdomen, suspected internal bleeding",
+   "summary": "Bruises on the abdomen, pain, pallor, rapid breathing after a blow: call 103, comfortable or shock position, cover them, watch them.",
+   "steps": [
+    "Signs: bruises or haematomas on the front or side of the abdomen; abdominal pain; signs of internal bleeding: rapid shallow breathing, pale cold clammy skin, impaired consciousness.",
+    "Make sure you are not in danger.",
+    "Calm the person and explain what you are doing.",
+    "Call 103 and follow the dispatcher's instructions.",
+    "Let them take the most comfortable position. If there are signs of shock, lay them down and raise their legs (shock position).",
+    "Cover them with a thermal blanket or a blanket, watch them until the medics arrive. If they get worse, call again.",
+    "If the person loses consciousness and is not breathing, start CPR."
+   ],
+   "warnings": [],
+   "tags": [
+    "abdomen",
+    "belly",
+    "blow",
+    "internal bleeding",
+    "abdominal injury",
+    "car crash"
+   ]
+  }
  },
  {
   "category": "first_aid",
@@ -1413,7 +2287,36 @@
    "P12:3",
    "P12:5"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Head injury",
+   "summary": "A blow to the head, confusion, vomiting, blood or clear fluid from the nose or ears: call 103, keep the head in line with the body, cover a wound without pressure.",
+   "steps": [
+    "Signs: wounds or bruises on the head and face; confusion or loss of consciousness; severe pain in the head or neck; tingling, numbness, weakness in the arms or legs; deformity of the head; seizures; problems with breathing or vision; nausea, vomiting; persistent headache; blood or clear fluid from the nose or ears.",
+    "Suspect an injury after a fall from height, a dive into water, a road accident, an electric shock or lightning strike, an explosion.",
+    "Make sure you are not in danger. Calm the person.",
+    "Call 103 and follow the dispatcher's instructions.",
+    "Hold the head with your hands in line with the body. If straightening it hurts, hold the head in the position it is in.",
+    "A neck collar is applied only by trained people and together with medics.",
+    "Cover a head wound with a gauze dressing and fix it without strong pressure.",
+    "Move the person only if necessary, on a board or stretcher, with as little movement of the spine as possible.",
+    "Cover them with a blanket, watch them until the medics arrive. If they get worse, call again. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [
+    "Do not probe a head wound or press on it.",
+    "Do not treat the wound with antiseptic.",
+    "Do not try to put bone fragments back in place."
+   ],
+   "tags": [
+    "head",
+    "concussion",
+    "head injury",
+    "brain injury",
+    "hit head",
+    "vomiting",
+    "child hit head"
+   ]
+  }
  },
  {
   "category": "first_aid",
@@ -1455,7 +2358,32 @@
    "P19:3",
    "P19:4"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Burn (fire, boiling water, hot objects)",
+   "summary": "Stop the heat, remove jewellery, cool the burn with room-temperature water for at least 20 minutes, then a dry sterile dressing. Leave blisters alone.",
+   "steps": [
+    "Make sure you are not in danger.",
+    "Stop the exposure to heat. If clothing is smouldering, take it off.",
+    "Remove jewellery from the burned area.",
+    "Calm the person and call 103.",
+    "Cool the burn by pouring room-temperature water over it for at least 20 minutes, if the burn covers no more than 20% of the body in an adult or 10% in a child.",
+    "After cooling, apply a clean sterile dry gauze dressing without pressure.",
+    "If the burn is larger than 20% of the body in an adult or 10% in a child, cover the person with a thermal blanket or a blanket.",
+    "Watch them until the medics arrive. If they get worse, call again. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [
+    "Do not pierce or tear blisters. If a blister bursts by accident, apply the same dry dressing."
+   ],
+   "tags": [
+    "burn",
+    "burned",
+    "scald",
+    "boiling water",
+    "fire",
+    "blister"
+   ]
+  }
  },
  {
   "category": "first_aid",
@@ -1495,7 +2423,31 @@
   "source_quote_ref": [
    "P21:4"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Seizure",
+   "summary": "During a seizure: flat surface, something soft under the head, support the head. Do not force the mouth open or put anything in it. Call 103.",
+   "steps": [
+    "Make sure you are not in danger.",
+    "Call 103 immediately and follow the dispatcher's instructions.",
+    "During the seizure, move the person onto a flat surface and put something soft (a blanket) under their head.",
+    "Support the head for the whole seizure, but do not hold the person down by force.",
+    "After the seizure: if the person is unconscious, put them in the recovery position. If conscious, calm them and explain what you are doing.",
+    "Watch them until the medics arrive. If they get worse, call again. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [
+    "Do not force the mouth open and do not put a spoon or other objects into it.",
+    "Do not pour liquid or give medicines during the seizure.",
+    "Do not hold the person down by force."
+   ],
+   "tags": [
+    "seizure",
+    "fit",
+    "convulsions",
+    "epilepsy",
+    "shaking"
+   ]
+  }
  },
  {
   "category": "first_aid",
@@ -1536,7 +2488,31 @@
    "P23:3",
    "P23:4"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Heatstroke",
+   "summary": "Hot red dry skin, high temperature, confusion: call 103, move to a cool place, cool them (cold packs, fan with damp cloths). If conscious, give them water.",
+   "steps": [
+    "Signs: high body temperature (sometimes up to 41 °C); red, hot, dry skin; irritability or loss of consciousness; rapid shallow breathing.",
+    "Make sure you are not in danger. Calm the person.",
+    "Call 103 and follow the dispatcher's instructions.",
+    "Stop the exposure to heat: move them into a cool room.",
+    "Cool them by any available means: put cold packs around the body, or fan them after putting damp cloths on the body.",
+    "Trained people with a special thermometer can measure the core temperature: if it is above 40 °C, the person is fully immersed in water at 18–26 °C (head above the water) until the temperature drops below 39 °C.",
+    "If the person is conscious, give plenty of fluids to drink.",
+    "Watch them until the medics arrive. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [
+    "Do not give drinks to an unconscious person."
+   ],
+   "tags": [
+    "heatstroke",
+    "sunstroke",
+    "heat",
+    "overheating",
+    "temperature"
+   ]
+  }
  },
  {
   "category": "first_aid",
@@ -1574,7 +2550,29 @@
   "source_quote_ref": [
    "P24:3"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Electric shock or lightning strike",
+   "summary": "Do not touch the person until the power is off. Power must be cut by trained people; otherwise call 112. Then call 103 and treat the injuries.",
+   "steps": [
+    "Make sure you are not in danger. Do not touch a person who may still be live.",
+    "Only trained people should switch off the power or pull away a wire. If you are not trained, call 112.",
+    "Call 103 and follow the dispatcher's instructions.",
+    "A person struck by lightning does not carry a current: it is safe to touch and help them.",
+    "Once the current has stopped, treat the injuries they have (burns, bleeding, fractures).",
+    "Watch them until the medics arrive. If they get worse, call again. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [
+    "Do not touch the person with bare hands until you are sure the power is off."
+   ],
+   "tags": [
+    "electric shock",
+    "electricity",
+    "electrocution",
+    "wire",
+    "lightning"
+   ]
+  }
  },
  {
   "category": "first_aid",
@@ -1616,7 +2614,34 @@
   "source_quote_ref": [
    "P25:3"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Drowning: the person has been pulled out of the water",
+   "summary": "Not breathing: 5 rescue breaths, then 30 compressions and 2 breaths (15:2 for a child). If they were diving, protect the neck.",
+   "steps": [
+    "Make sure you are not in danger. Do not jump into the water if you are not trained in water rescue.",
+    "Shake the person's shoulder and speak to them loudly. Call a specific person to help.",
+    "Open the airway. If the person was diving or was injured, assume there is a neck injury.",
+    "Check breathing for up to 10 seconds. If in doubt, assume they are not breathing.",
+    "If they are not breathing: 5 rescue breaths with a mask or other protective barrier, each about 1 second, so that the chest rises. Without a protective barrier the breaths can be skipped.",
+    "Call 103 (on speaker) or ask someone to call and bring an AED. If you are alone, do not go looking for an AED.",
+    "If there are no signs of life: 30 compressions 5–6 cm deep at 100–120 a minute and 2 breaths. For a child the ratio is 15:2.",
+    "Swap every 2 minutes. Pauses no longer than 10 seconds.",
+    "AED: before attaching the pads, dry the chest; the person must not lie in water.",
+    "Stop when the person starts breathing or moving, when you are in danger, or when you are exhausted."
+   ],
+   "warnings": [
+    "Do not make long pauses in compressions."
+   ],
+   "tags": [
+    "drowning",
+    "drowned",
+    "water",
+    "pulled from water",
+    "CPR",
+    "resuscitation"
+   ]
+  }
  },
  {
   "category": "first_aid",
@@ -1657,7 +2682,32 @@
    "P26:3",
    "P26:4"
   ],
-  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22"
+  "source_url": "https://zakon.rada.gov.ua/laws/show/z0356-22",
+  "en": {
+   "title": "Severe allergic reaction (anaphylaxis)",
+   "summary": "Rash, swollen lips or tongue, difficulty breathing, vomiting, weakness after a sting, medicine or food: call 103. Adrenaline (epinephrine) auto-injector if you are trained and there is one in the kit.",
+   "steps": [
+    "Signs (in combination): hives, itching, swelling of the tongue or lips; rapid breathing, shortness of breath, wheezing; vomiting, abdominal pain, diarrhoea; restlessness, signs of shock, loss of consciousness.",
+    "Make sure you are not in danger. Calm the person.",
+    "Call 103 and follow the dispatcher's instructions.",
+    "If you are trained and the kit has an epinephrine (adrenaline) auto-injector, use it.",
+    "If after 5 minutes their condition has not improved or has got worse, give the next dose with an auto-injector.",
+    "Watch them until the medics arrive. If they get worse, call again. If they lose consciousness and are not breathing, start CPR."
+   ],
+   "warnings": [
+    "The official order gives no doses: use only an auto-injector according to its instructions."
+   ],
+   "tags": [
+    "allergy",
+    "anaphylaxis",
+    "adrenaline",
+    "epinephrine",
+    "EpiPen",
+    "swelling",
+    "bee sting",
+    "allergic reaction"
+   ]
+  }
  },
  {
   "id": "fa-panic-attack",
@@ -1695,7 +2745,34 @@
   ],
   "review_required": "medic",
   "reviewed": false,
-  "updated": "2026-12-03"
+  "updated": "2026-12-03",
+  "en": {
+   "title": "Panic attack",
+   "summary": "Sudden intense fear, a pounding heart, feeling short of breath. It is frightening but does not harm the body. Bring yourself back to the here and now: name 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste.",
+   "steps": [
+    "Remind yourself: the attack passes, usually within minutes, sometimes within an hour. It is frightening but causes no physical harm.",
+    "Name 5 things you can see: your hands, a table, the sky.",
+    "Name 4 things you can feel with your body: the floor under your feet, clothes on your skin.",
+    "Name 3 sounds you can hear: voices, cars, the wind.",
+    "Name 2 smells: coffee, soap, air from the window.",
+    "Name 1 taste: tea, chewing gum, just the taste in your mouth.",
+    "Helping someone else? Stay with them and guide them through these steps, asking calmly, one at a time.",
+    "Once you are safe, see a doctor: frequent attacks can be a sign of a disorder that can be treated."
+   ],
+   "warnings": [
+    "Chest pain spreading to the arm or jaw, weakness on one side of the body, loss of consciousness: this is not a panic attack. Call 103 (ambulance)."
+   ],
+   "tags": [
+    "panic",
+    "anxiety",
+    "fear",
+    "breathless",
+    "heartbeat",
+    "grounding",
+    "5-4-3-2-1",
+    "psychological first aid"
+   ]
+  }
  },
  {
   "id": "hh-water-disinfect",
@@ -1732,7 +2809,34 @@
   "reviewed": false,
   "updated": "2026-11-24",
   "source_url": "https://moz.gov.ua/uk/sposobi-znezarazhennja-vodi",
-  "editorial_notes": "Крок про відстоювання і проціджування каламутної води, а також обидва попередження додано редакцією. Розбіжність із джерелом: МОЗ пише про вугілля «знезараження триває 8 годин», картка каже, що вугілля не знезаражує (так вважають ВООЗ і більшість настанов). МОЗ радить для марганцівки «1–2 грами на літр», що, ймовірно, завелика доза; у картці лише колір. Обидва місця має вирішити медик чи санітарний лікар."
+  "editorial_notes": "Крок про відстоювання і проціджування каламутної води, а також обидва попередження додано редакцією. Розбіжність із джерелом: МОЗ пише про вугілля «знезараження триває 8 годин», картка каже, що вугілля не знезаражує (так вважають ВООЗ і більшість настанов). МОЗ радить для марганцівки «1–2 грами на літр», що, ймовірно, завелика доза; у картці лише колір. Обидва місця має вирішити медик чи санітарний лікар.",
+  "en": {
+   "title": "How to disinfect water at home",
+   "summary": "Most reliable: boil for at least 10 minutes. Otherwise: active chlorine tablets as instructed, wait 30–60 minutes.",
+   "steps": [
+    "Check the water: fill half a bottle and shake it. If it foams, smells of chemicals, fuel or rot, or is coloured (look in a white dish), do not drink it.",
+    "Let cloudy water settle first and pour it off carefully, then strain it through a clean cloth or a filter.",
+    "Boiling: at least 10 minutes. Let it cool and settle, pour it off without the sediment, store in a closed container.",
+    "Active chlorine tablets: dose exactly as the instructions say, wait 30–60 minutes.",
+    "Alcohol solution of iodine (only as a last resort): 3–4 drops per 1 litre, wait 30–60 minutes. Not suitable for people with thyroid disease.",
+    "Potassium permanganate: until pale pink (not bright pink), 30 minutes, then pour off without the sediment.",
+    "Activated charcoal (5 crushed tablets per 1 litre in gauze, at least 8 hours) removes smell but does not disinfect."
+   ],
+   "warnings": [
+    "Boiling does not remove fuel, poisons or chemicals.",
+    "Filtering on its own does not make water safe: it must also be disinfected."
+   ],
+   "tags": [
+    "water",
+    "boiling",
+    "chlorine",
+    "disinfect",
+    "purify",
+    "filter",
+    "drinking water",
+    "blackout"
+   ]
+  }
  },
  {
   "id": "hh-water-stock",
@@ -1766,7 +2870,30 @@
   "review_required": null,
   "reviewed": false,
   "updated": "2026-11-24",
-  "editorial_notes": "Норму питної води (3 л/добу, 72 год) звірено з пам'яткою ЦГЗ 24.11.2026; раніше крок 3 рахував 4 л/добу (12 л на 3 дні) і суперечив підсумку. Норма на гігієну 10–12 л досі з ТСН, потрібне першоджерело."
+  "editorial_notes": "Норму питної води (3 л/добу, 72 год) звірено з пам'яткою ЦГЗ 24.11.2026; раніше крок 3 рахував 4 л/добу (12 л на 3 дні) і суперечив підсумку. Норма на гігієну 10–12 л досі з ТСН, потрібне першоджерело.",
+  "en": {
+   "title": "How much water to store and how to keep it",
+   "summary": "For at least 3 days: no less than 3 litres of drinking water per person per day (9 litres for 3 days), plus water for washing and cooking.",
+   "steps": [
+    "Drinking water: no less than 3 litres per person per day.",
+    "For washing and cooking: another 10–12 litres per person per day.",
+    "Drinking water for at least 3 days (72 hours): 1 person 9 litres, 2 people 18 litres, 3 people 27 litres, 4 people 36 litres. Store more if you can.",
+    "Children, elderly people, sick people and animals need more.",
+    "Store in a cool place out of the sun, away from chemicals, in closed food-grade containers.",
+    "Keep drinking water and household water separate and label the containers.",
+    "Do not use canisters that held fuel, pesticides or household chemicals."
+   ],
+   "warnings": [
+    "Do not drink water from rivers, lakes or ponds without disinfecting it."
+   ],
+   "tags": [
+    "water",
+    "supply",
+    "how much water",
+    "storage",
+    "stock"
+   ]
+  }
  },
  {
   "id": "hh-generator",
@@ -1801,7 +2928,32 @@
   "review_required": null,
   "reviewed": false,
   "updated": "2026-11-24",
-  "editorial_notes": "Крок про підключення до мережі через електрика додано редакцією."
+  "editorial_notes": "Крок про підключення до мережі через електрика додано редакцією.",
+  "en": {
+   "title": "Generator: avoiding poisoning and fire",
+   "summary": "Outdoors only, at least 6 m from windows and doors. Refuel when it is switched off and cool. Install a carbon monoxide detector.",
+   "steps": [
+    "Keep the generator and the fuel outdoors only, at least 6 metres from windows, doors, vents and garages.",
+    "Protect the generator from rain and water: touching a wet generator is dangerous (electric shock).",
+    "Before refuelling, switch the generator off and let it cool: fuel on a hot engine catches fire.",
+    "Install a carbon monoxide detector in your home.",
+    "Buy certified generators and follow the manufacturer's instructions.",
+    "Leave connecting it to the home wiring to an electrician."
+   ],
+   "warnings": [
+    "Never run a generator in a flat, on a balcony, in a stairwell, basement or garage, even with the windows open.",
+    "Headache, drowsiness or nausea near a generator are signs of carbon monoxide poisoning: see the card \"Carbon monoxide poisoning\"."
+   ],
+   "tags": [
+    "generator",
+    "blackout",
+    "power cut",
+    "carbon monoxide",
+    "CO",
+    "fuel",
+    "fire"
+   ]
+  }
  },
  {
   "id": "hh-heating-safety",
@@ -1835,7 +2987,32 @@
   ],
   "review_required": null,
   "reviewed": false,
-  "updated": "2026-11-22"
+  "updated": "2026-11-22",
+  "en": {
+   "title": "Heating safely without electricity",
+   "summary": "Do not heat your home with a gas cooker. Use a stove or fireplace only with the damper open and a working chimney. Air the room.",
+   "steps": [
+    "Use only appliances made for heating.",
+    "Do not heat your home with a gas cooker or oven.",
+    "In a house with stove heating, always open the stove or chimney damper.",
+    "Check gas appliances, ventilation and chimneys regularly.",
+    "An extractor hood and a gas water heater must not be in the same room.",
+    "Air rooms with gas appliances often. Do not leave gas appliances on unattended.",
+    "Install a carbon monoxide detector."
+   ],
+   "warnings": [
+    "Do not burn anything in a stove or fireplace without ventilation, do not bring a barbecue or burner indoors."
+   ],
+   "tags": [
+    "heating",
+    "stove",
+    "gas cooker",
+    "blackout",
+    "winter",
+    "cold",
+    "carbon monoxide"
+   ]
+  }
  },
  {
   "id": "ms-found-object",
@@ -1871,7 +3048,35 @@
   ],
   "review_required": "deminer",
   "reviewed": false,
-  "updated": "2026-11-22"
+  "updated": "2026-11-22",
+  "en": {
+   "title": "You found a suspicious or explosive object",
+   "summary": "Do not approach, do not touch, walk away the same way you came and call 101 or 102.",
+   "steps": [
+    "Stop. Do not go closer and do not touch the object.",
+    "Do not move, lift, take apart, throw or hit it, and do not light a fire nearby.",
+    "Carefully move as far away as possible the same way you came.",
+    "Keep other people, especially children, away from the object.",
+    "Once you are at a safe distance, call 101 (State Emergency Service) or 102 (police).",
+    "Do not use a phone or radio near the object: call once you have moved away.",
+    "Remember or mark the place (without going closer) and the time you found it, wait for the specialists and show them the place."
+   ],
+   "warnings": [
+    "Only deminers clear explosives. Never try to make the object safe yourself.",
+    "Explosives stay dangerous for years, even in water or in the ground."
+   ],
+   "tags": [
+    "mine",
+    "shell",
+    "explosive",
+    "unexploded",
+    "ordnance",
+    "UXO",
+    "grenade",
+    "101",
+    "found"
+   ]
+  }
  },
  {
   "id": "ms-stepped-on-mine",
@@ -1898,7 +3103,24 @@
   "review_required": "deminer",
   "reviewed": false,
   "updated": "2026-11-24",
-  "editorial_notes": "Пораду «виходити по власних слідах» у перевірених джерелах не знайдено; її додасть лише сапер-рецензент. Кроки 1–3 звірено зі статтею ЮНІСЕФ 24.11.2026."
+  "editorial_notes": "Пораду «виходити по власних слідах» у перевірених джерелах не знайдено; її додасть лише сапер-рецензент. Кроки 1–3 звірено зі статтею ЮНІСЕФ 24.11.2026.",
+  "en": {
+   "title": "You stepped on a mine or are in a minefield",
+   "summary": "Do not move. Shout for help and call 101.",
+   "steps": [
+    "If you feel you have stepped on something suspicious, do not move.",
+    "Do not try to put something heavy on the mine in your place.",
+    "Shout for help and call 101.",
+    "If you realise you are in a mined area, stop and call 101. Do not walk on at random."
+   ],
+   "warnings": [],
+   "tags": [
+    "mine",
+    "minefield",
+    "stepped on",
+    "landmine"
+   ]
+  }
  },
  {
   "id": "ms-after-explosion",
@@ -1930,7 +3152,29 @@
   "review_required": "deminer",
   "reviewed": false,
   "updated": "2026-11-22",
-  "editorial_notes": "Останній крок (підказувати пораненому голосом) і попередження додано редакцією: потрібне рішення сапера."
+  "editorial_notes": "Останній крок (підказувати пораненому голосом) і попередження додано редакцією: потрібне рішення сапера.",
+  "en": {
+   "title": "Explosion nearby, people are injured",
+   "summary": "Do not run to the site of the explosion: there may be a second mine. Call 101 and 103.",
+   "steps": [
+    "Do not go near the site of the explosion to look or to help.",
+    "Explosive devices are often laid in pairs: the second one may go off when people gather.",
+    "Leave the dangerous place the same way you came.",
+    "Call 101 and 103 and give the exact location.",
+    "Help for a casualty in a minefield is given by rescuers and deminers. Talk the casualty through stopping the bleeding themselves (tourniquet)."
+   ],
+   "warnings": [
+    "Do not enter a mined area even to rescue someone: that is how most rescuers die."
+   ],
+   "tags": [
+    "explosion",
+    "injured",
+    "casualty",
+    "mine",
+    "second mine",
+    "blast"
+   ]
+  }
  },
  {
   "id": "ms-where-mines",
@@ -1966,7 +3210,32 @@
   "review_required": "deminer",
   "reviewed": false,
   "updated": "2026-11-22",
-  "editorial_notes": "Попередження про «трофеї» додано редакцією."
+  "editorial_notes": "Попередження про «трофеї» додано редакцією.",
+  "en": {
+   "title": "Where mines may be and how to behave in liberated areas",
+   "summary": "Walk only on checked roads where people already walk. Do not go into forests, fields or tree belts, and do not touch abandoned things.",
+   "steps": [
+    "Mines and booby traps can be in grass, bushes, near houses and fences, in trees, in forests, parks and on playgrounds where there was fighting.",
+    "Tripwires are hidden with branches along roads and paths, and placed near entrances to houses, positions and depots.",
+    "The enemy booby-traps valuable things: phones, weapons, first aid kits, food, toys, and also the bodies of the dead.",
+    "Do not go into forests, tree belts, fields or river floodplains, especially where there was fighting or occupation.",
+    "On foot, walk only on roads where everything is visible and where people have recently walked. By car, do not drive on roads nobody uses.",
+    "Do not approach abandoned vehicles, ammunition, shells or fragments. Do not pick things up in the street."
+   ],
+   "warnings": [
+    "Do not take \"trophies\" or souvenirs: this is one of the main causes of explosions."
+   ],
+   "tags": [
+    "mines",
+    "liberated",
+    "de-occupied",
+    "forest",
+    "field",
+    "tripwire",
+    "booby trap",
+    "souvenirs"
+   ]
+  }
  },
  {
   "id": "ms-ied-signs",
@@ -1997,7 +3266,30 @@
   ],
   "review_required": "deminer",
   "reviewed": false,
-  "updated": "2026-11-22"
+  "updated": "2026-11-22",
+  "en": {
+   "title": "Signs of an improvised explosive device",
+   "summary": "Wires, an antenna, ticking, blinking, batteries, a tripwire, an unknown car parked for a long time: move away and call 102 or 101.",
+   "steps": [
+    "Suspicious signs: wires or an antenna on an object; ticking or beeping; a blinking light; visible batteries; a stretched wire.",
+    "Suspicious car: parked near a building for a long time, owner unknown.",
+    "An unattended item in the entrance of a block of flats: first ask the neighbours. If it is not theirs, call 102 or 101. In an office or institution, tell the management.",
+    "Suspicious letter: very thick, springy, heavier than 50 g, grease stains, a smell, marked \"personal\". Do not open, bend, heat or wet it.",
+    "Move away, do not use a phone nearby, tell the police or the State Emergency Service."
+   ],
+   "warnings": [
+    "Do not bring suspicious objects indoors and do not throw them in the bin or in water."
+   ],
+   "tags": [
+    "IED",
+    "improvised explosive device",
+    "bomb",
+    "suspicious object",
+    "letter",
+    "car",
+    "package"
+   ]
+  }
  },
  {
   "id": "ms-children",
@@ -2028,6 +3320,28 @@
   ],
   "review_required": "deminer",
   "reviewed": false,
-  "updated": "2026-11-22"
+  "updated": "2026-11-22",
+  "en": {
+   "title": "How to explain mine safety to a child",
+   "summary": "The main rule for a child: \"Don't go near, don't touch, call an adult, call 101\".",
+   "steps": [
+    "Talk at a calm moment, not during a game or a cartoon, and keep it short.",
+    "Explain that the enemy can do harm even when you can't see them, but right now you are safe.",
+    "Show a drawing of a mine (not a photo) and explain that inside there is a mechanism that explodes.",
+    "Learn the rule: don't go near, don't touch, step away, tell an adult or call 101.",
+    "Gestures help: \"binoculars\" made with the hands (be careful), crossed arms (I don't touch), arm stretched out (don't go near), palm to the ear (I call).",
+    "Watch how the child reacts. If they are scared, hug them and remind them that it is safe now. Finish with a game or something relaxing."
+   ],
+   "warnings": [
+    "Mines can look like toys, phones or books: children must not pick up anything unfamiliar."
+   ],
+   "tags": [
+    "children",
+    "kids",
+    "mine safety",
+    "101",
+    "toy"
+   ]
+  }
  }
 ]

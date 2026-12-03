@@ -95,6 +95,25 @@ pub struct Card {
     /// Адреса офіційного тексту, з якого взято `source_quote`.
     #[serde(default)]
     pub source_url: Option<String>,
+    /// Переклад англійською для іноземців. Бере `tools/build_base_pack.py`
+    /// з `content/translations/en/cards.json`; кроків стільки ж, скільки
+    /// в оригіналі, порядок той самий.
+    #[serde(default)]
+    pub en: Option<CardText>,
+}
+
+/// Текст картки іншою мовою (без джерел: першоджерело лишається українським).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CardText {
+    pub title: String,
+    #[serde(default)]
+    pub summary: Option<String>,
+    pub steps: Vec<String>,
+    #[serde(default)]
+    pub warnings: Vec<String>,
+    /// Слова, якими шукають цією мовою.
+    #[serde(default)]
+    pub tags: Vec<String>,
 }
 
 impl Card {
@@ -116,7 +135,23 @@ impl Card {
             updated: None,
             source_quote: None,
             source_url: None,
+            en: None,
         }
+    }
+
+    /// Додаткові слова для пошуку: теги і, якщо є переклад, англійська
+    /// назва з тегами (іноземець шукає «bleeding», а не «кровотеча»).
+    pub fn search_terms(&self) -> String {
+        let mut s = self.tags.join(" ");
+        if let Some(en) = &self.en {
+            s.push(' ');
+            s.push_str(&en.title);
+            for t in &en.tags {
+                s.push(' ');
+                s.push_str(t);
+            }
+        }
+        s
     }
 
     /// Медична картка: домедична допомога або будь-яка, яку має перевірити медик.
@@ -259,6 +294,19 @@ mod tests {
         let c: Card = serde_json::from_str(json).unwrap();
         assert_eq!(c.review_required.as_deref(), Some("medic"));
         assert!(c.full_text().contains("Не робіть"));
+        assert!(c.en.is_none());
+    }
+
+    #[test]
+    fn card_reads_english_translation() {
+        let json = r#"{"id":"fa-bleeding","category":"first_aid","title":"Кровотеча",
+            "steps":["Тисніть"],"source":"Наказ 441","tags":["кров"],
+            "en":{"title":"Severe bleeding","steps":["Press"],"tags":["bleeding"]}}"#;
+        let c: Card = serde_json::from_str(json).unwrap();
+        let en = c.en.as_ref().unwrap();
+        assert_eq!(en.title, "Severe bleeding");
+        assert_eq!(en.steps, vec!["Press"]);
+        assert!(c.search_terms().contains("bleeding"));
     }
 
     #[test]

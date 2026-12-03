@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/family_plan.dart';
@@ -133,7 +134,10 @@ class SosBar extends StatelessWidget {
     final ink = dark ? b.onWarnTint : b.onMarker;
     return Semantics(
       button: true,
-      label: 'У небезпеці: 112, швидка 103, ДСНС 101. Показати номери',
+      label: tr(
+        'У небезпеці: 112, швидка 103, ДСНС 101. Показати номери',
+        'Emergency: 112, ambulance 103, rescue 101. Show numbers',
+      ),
       excludeSemantics: true,
       child: Material(
         color: fill,
@@ -160,13 +164,13 @@ class SosBar extends StatelessWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
-                      children: const [
-                        TextSpan(text: 'У небезпеці: '),
+                      children: [
+                        TextSpan(text: tr('У небезпеці: ', 'Emergency: ')),
                         TextSpan(
                           text: '112',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                          style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
-                        TextSpan(text: ' · 103 · 101'),
+                        const TextSpan(text: ' · 103 · 101'),
                       ],
                     ),
                   ),
@@ -181,12 +185,27 @@ class SosBar extends StatelessWidget {
   }
 }
 
-const emergencyServices = [
-  ('112', 'Єдиний номер екстрених служб'),
-  ('103', 'Швидка допомога'),
-  ('101', 'ДСНС: пожежа, завали, вибухонебезпечні предмети'),
-  ('102', 'Поліція'),
-  ('104', 'Аварійна газова служба: запах газу'),
+List<(String, String)> get emergencyServices => [
+  (
+    '112',
+    tr(
+      'Єдиний номер екстрених служб',
+      'Single emergency number (any emergency)',
+    ),
+  ),
+  ('103', tr('Швидка допомога', 'Ambulance')),
+  (
+    '101',
+    tr(
+      'ДСНС: пожежа, завали, вибухонебезпечні предмети',
+      'State Emergency Service: fire, collapsed buildings, explosive objects',
+    ),
+  ),
+  ('102', tr('Поліція', 'Police')),
+  (
+    '104',
+    tr('Аварійна газова служба: запах газу', 'Gas emergency: smell of gas'),
+  ),
 ];
 
 /// Панель з номерами служб. На телефоні рядок відкриває набирач з номером
@@ -196,8 +215,6 @@ Future<void> showEmergencyNumbers(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
-    // П'ять номерів не вміщаються в типову половину екрана телефона.
-    isScrollControlled: true,
     builder: (ctx) {
       final t = Theme.of(ctx).textTheme;
       return SafeArea(
@@ -212,8 +229,14 @@ Future<void> showEmergencyNumbers(BuildContext context) {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: Text(
                     phone
-                        ? 'Натисніть номер, і він з’явиться в набирачі.'
-                        : 'Наберіть номер з телефона.',
+                        ? tr(
+                            'Натисніть номер, і він з’явиться в набирачі.',
+                            'Tap a number to open it in the dialer.',
+                          )
+                        : tr(
+                            'Наберіть номер з телефона.',
+                            'Dial the number from a phone.',
+                          ),
                     style: t.bodyMedium,
                   ),
                 ),
@@ -235,9 +258,12 @@ Future<void> showEmergencyNumbers(BuildContext context) {
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.medical_information_outlined),
-                  title: const Text('Моя медкартка'),
-                  subtitle: const Text(
-                    'Група крові, алергії, ліки: показати медикам',
+                  title: Text(tr('Моя медкартка', 'My medical card')),
+                  subtitle: Text(
+                    tr(
+                      'Група крові, алергії, ліки: показати медикам',
+                      'Blood type, allergies, medicines: show to medics',
+                    ),
                   ),
                   onTap: () {
                     Navigator.of(ctx).pop();
@@ -246,9 +272,12 @@ Future<void> showEmergencyNumbers(BuildContext context) {
                 ),
                 ListTile(
                   leading: const Icon(Icons.family_restroom),
-                  title: const Text('Сімейний план'),
-                  subtitle: const Text(
-                    'Номери близьких і де зустрітися без зв’язку',
+                  title: Text(tr('Сімейний план', 'Family plan')),
+                  subtitle: Text(
+                    tr(
+                      'Номери близьких і де зустрітися без зв’язку',
+                      'Family numbers and where to meet without signal',
+                    ),
                   ),
                   onTap: () {
                     Navigator.of(ctx).pop();

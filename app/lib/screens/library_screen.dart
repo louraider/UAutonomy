@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/content_lang.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/screens/settings_screen.dart';
 import 'package:uautonomy/screens/step_reader.dart';
@@ -211,10 +213,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
           children: [
             const BrandMark(size: 64),
             const SizedBox(height: 16),
-            Text('Виберіть тему ліворуч', style: t.titleMedium),
+            Text(
+              tr('Виберіть тему ліворуч', 'Choose a topic on the left'),
+              style: t.titleMedium,
+            ),
             const SizedBox(height: 4),
             Text(
-              'Картка відкриється тут, а список лишиться на місці.',
+              tr(
+                'Картка відкриється тут, а список лишиться на місці.',
+                'The card opens here and the list stays in place.',
+              ),
               style: t.bodyMedium,
               textAlign: TextAlign.center,
             ),
@@ -232,14 +240,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
       slivers: [
         SliverToBoxAdapter(
           child: TabHeader(
-            title: 'Довідка',
+            title: tr('Довідка', 'Guide'),
             showMark: !_split,
             trailing: [
               // На ПК налаштування в бічній панелі навігації.
               if (MediaQuery.sizeOf(context).width < railFrom)
                 IconButton(
                   icon: const Icon(Icons.settings_outlined),
-                  tooltip: 'Налаштування і відгук',
+                  tooltip: tr('Налаштування і відгук', 'Settings and feedback'),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const SettingsScreen(),
@@ -256,14 +264,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
               SearchBar(
                 controller: _query,
                 focusNode: _searchFocus,
-                hintText: 'Пошук: кровотеча, вода, укриття…',
+                hintText: tr(
+                  'Пошук: кровотеча, вода, укриття…',
+                  'Search: bleeding, water, shelter…',
+                ),
                 leading: Icon(Icons.search, color: b.muted),
                 onChanged: _search,
                 trailing: [
                   if (searching)
                     IconButton(
                       icon: const Icon(Icons.clear),
-                      tooltip: 'Очистити',
+                      tooltip: tr('Очистити', 'Clear'),
                       onPressed: () {
                         _query.clear();
                         _search('');
@@ -284,11 +295,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ? SliverToBoxAdapter(child: _noHits(context))
               : SliverList.list(
                   children: [
-                    const _SectionLabel('Знайдено'),
+                    _SectionLabel(tr('Знайдено', 'Results')),
                     Card(
                       child: Column(
                         children: [
-                          for (final (i, h) in _hits.indexed) ...[
+                          for (final (i, h) in _hits.map(hitIn).indexed) ...[
                             if (i > 0) const Divider(indent: 56),
                             ListTile(
                               leading: Icon(switch (h.kind) {
@@ -332,13 +343,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: 'Усі теми',
+                    tooltip: tr('Усі теми', 'All topics'),
                     icon: const Icon(Icons.arrow_back),
                     onPressed: () => setState(() => _category = null),
                   ),
                   Expanded(
                     child: Text(
-                      category.title,
+                      categoryTitle(category.slug, category.title),
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
@@ -350,7 +361,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             child: Card(
               child: Column(
                 children: [
-                  for (final (i, c) in category.cards.indexed) ...[
+                  for (final (i, c) in category.cards.map(cardIn).indexed) ...[
                     if (i > 0) const Divider(indent: 16),
                     ListTile(
                       selected: c.id == _card?.id,
@@ -373,7 +384,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ] else ...[
           ..._recentSection(),
           if (_quick.isNotEmpty) ...[
-            const SliverToBoxAdapter(child: _SectionLabel('Що робити зараз')),
+            SliverToBoxAdapter(
+              child: _SectionLabel(tr('Що робити зараз', 'What to do now')),
+            ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               sliver: SliverList.list(
@@ -389,7 +402,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ],
           SliverToBoxAdapter(
             child: _SectionLabel(
-              _quick.isEmpty ? 'Що робити зараз' : 'Усі теми',
+              _quick.isEmpty
+                  ? tr('Що робити зараз', 'What to do now')
+                  : tr('Усі теми', 'All topics'),
             ),
           ),
           if (_useGrid(context))
@@ -487,24 +502,43 @@ class _LibraryScreenState extends State<LibraryScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'За запитом «${_query.text.trim()}» нічого не знайдено',
+            tr(
+              'За запитом «${_query.text.trim()}» нічого не знайдено',
+              'Nothing found for "${_query.text.trim()}"',
+            ),
             style: t.titleMedium,
           ),
           const SizedBox(height: 4),
-          Text('Спробуйте коротше слово або одне з цих:', style: t.bodyMedium),
+          Text(
+            tr(
+              'Спробуйте коротше слово або одне з цих:',
+              'Try a shorter word or one of these:',
+            ),
+            style: t.bodyMedium,
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final q in const [
-                'кровотеча',
-                'опік',
-                'укриття',
-                'вода',
-                'міна',
-                'блекаут',
-              ])
+              for (final q
+                  in isEn
+                      ? const [
+                          'bleeding',
+                          'burn',
+                          'shelter',
+                          'water',
+                          'mine',
+                          'blackout',
+                        ]
+                      : const [
+                          'кровотеча',
+                          'опік',
+                          'укриття',
+                          'вода',
+                          'міна',
+                          'блекаут',
+                        ])
                 ActionChip(label: Text(q), onPressed: () => ask(q)),
             ],
           ),
@@ -515,7 +549,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               OutlinedButton.icon(
                 onPressed: () => ask(''),
                 icon: const Icon(Icons.grid_view),
-                label: const Text('Переглянути теми'),
+                label: Text(tr('Переглянути теми', 'Browse topics')),
               ),
             ],
           ),
@@ -535,6 +569,7 @@ IconData categoryIcon(String slug) => switch (slug) {
 };
 
 String cardsCount(int n) {
+  if (isEn) return n == 1 ? '1 card' : '$n cards';
   final m10 = n % 10, m100 = n % 100;
   final word = m10 == 1 && m100 != 11
       ? 'картка'
@@ -595,7 +630,7 @@ class _CategoryTile extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                category.title,
+                categoryTitle(category.slug, category.title),
                 style: t.titleMedium?.copyWith(fontSize: 16, height: 1.2),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -655,7 +690,7 @@ class _QuickCard extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    card.title,
+                    cardIn(card).title,
                     style: t.titleMedium?.copyWith(fontSize: 17, height: 1.25),
                   ),
                 ),
@@ -690,7 +725,7 @@ class _CategoryRow extends StatelessWidget {
         ),
         child: Icon(categoryIcon(category.slug), color: b.blue, size: 22),
       ),
-      title: Text(category.title),
+      title: Text(categoryTitle(category.slug, category.title)),
       subtitle: Text(cardsCount(category.cards.length)),
       trailing: const Icon(Icons.chevron_right),
       onTap: onTap,
@@ -707,7 +742,7 @@ class CategoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(category.title)),
+      appBar: AppBar(title: Text(categoryTitle(category.slug, category.title))),
       body: ContentWidth(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 24),
@@ -715,7 +750,7 @@ class CategoryScreen extends StatelessWidget {
             Card(
               child: Column(
                 children: [
-                  for (final (i, c) in category.cards.indexed) ...[
+                  for (final (i, c) in category.cards.map(cardIn).indexed) ...[
                     if (i > 0) const Divider(indent: 16),
                     ListTile(
                       title: Text(c.title),
@@ -791,7 +826,7 @@ class _CardScreenState extends State<CardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final card = widget.card;
+    final card = cardIn(widget.card);
     final t = Theme.of(context).textTheme;
     final b = BrandColors.of(context);
     final cpr = cprCards[card.id];
@@ -821,10 +856,16 @@ class _CardScreenState extends State<CardScreen> {
                       TextButton.icon(
                         onPressed: _showQuote,
                         icon: const Icon(Icons.description_outlined, size: 18),
-                        label: const Text('Прочитати оригінал'),
+                        label: Text(
+                          tr('Прочитати оригінал', 'Read the original'),
+                        ),
                       ),
                   ],
                 ),
+                const SizedBox(height: 12),
+              ],
+              if (isEn) ...[
+                _TranslationNote(translated: shownTranslated(widget.card)),
                 const SizedBox(height: 12),
               ],
               if (card.summary != null) ...[
@@ -871,9 +912,9 @@ class _CardScreenState extends State<CardScreen> {
                         OutlinedButton.icon(
                           onPressed: () => _steps(card),
                           icon: const Icon(Icons.format_size),
-                          label: const Text('Читати по кроках'),
+                          label: Text(tr('Читати по кроках', 'Step by step')),
                         ),
-                        if (canSpeak)
+                        if (canSpeak && !isEn)
                           OutlinedButton.icon(
                             onPressed: () => _steps(card, speak: true),
                             icon: const Icon(Icons.volume_up_outlined),
@@ -888,7 +929,10 @@ class _CardScreenState extends State<CardScreen> {
               for (final (i, s) in card.steps.indexed)
                 MergeSemantics(
                   child: Semantics(
-                    label: 'Крок ${i + 1} із ${card.steps.length}',
+                    label: tr(
+                      'Крок ${i + 1} із ${card.steps.length}',
+                      'Step ${i + 1} of ${card.steps.length}',
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Row(
@@ -938,7 +982,7 @@ class _CardScreenState extends State<CardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Чого не робити',
+                        tr('Чого не робити', 'Do not'),
                         style: t.titleMedium?.copyWith(color: b.danger),
                       ),
                       const SizedBox(height: 6),
@@ -963,10 +1007,19 @@ class _CardScreenState extends State<CardScreen> {
                 _SourceQuote(key: _quoteKey, card: card, controller: _quote),
               ],
               const SizedBox(height: 20),
-              Text('Джерело: ${card.source}', style: t.bodySmall),
+              Text(
+                tr(
+                  'Джерело: ${card.source}',
+                  'Source (in Ukrainian): ${card.source}',
+                ),
+                style: t.bodySmall,
+              ),
               if (card.sourceUrl != null)
                 SelectableText(
-                  'Оригінал: ${card.sourceUrl}',
+                  tr(
+                    'Оригінал: ${card.sourceUrl}',
+                    'Original: ${card.sourceUrl}',
+                  ),
                   style: t.bodySmall,
                 ),
               const SizedBox(height: 16),
@@ -975,6 +1028,39 @@ class _CardScreenState extends State<CardScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Англійською: картка — переклад з української, правильний оригінал.
+/// Якщо перекладу ще немає, пояснюємо, чому текст український.
+class _TranslationNote extends StatelessWidget {
+  const _TranslationNote({required this.translated});
+
+  final bool translated;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final b = BrandColors.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.translate, size: 18, color: b.muted),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            translated
+                ? 'Translated from Ukrainian. If in doubt, the Ukrainian '
+                      'original applies. Emergency numbers in Ukraine: 112 (any '
+                      'emergency), 101 (rescue), 102 (police), 103 (ambulance).'
+                : 'This card has not been translated yet and is shown in '
+                      'Ukrainian. Emergency numbers in Ukraine: 112 (any '
+                      'emergency), 101 (rescue), 102 (police), 103 (ambulance).',
+            style: t.bodySmall?.copyWith(color: b.muted),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -998,12 +1084,24 @@ class _SourceQuote extends StatelessWidget {
         controller: controller,
         shape: const Border(),
         title: Text(
-          medical ? 'Дослівно з наказу МОЗ № 441' : 'Дослівно з джерела',
+          medical
+              ? tr(
+                  'Дослівно з наказу МОЗ № 441',
+                  'Verbatim from Ministry of Health Order No. 441 (Ukrainian)',
+                )
+              : tr(
+                  'Дослівно з джерела',
+                  'Verbatim from the source (Ukrainian)',
+                ),
           style: t.titleMedium,
         ),
-        subtitle: const Text(
-          'Офіційний текст. Кроки вище — переказ простими словами; '
-          'якщо вони розходяться, правильний цей текст.',
+        subtitle: Text(
+          tr(
+            'Офіційний текст. Кроки вище — переказ простими словами; '
+                'якщо вони розходяться, правильний цей текст.',
+            'The official text in Ukrainian. The steps above retell it in plain '
+                'words; if they differ, this text is the correct one.',
+          ),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -1052,7 +1150,7 @@ class DocScreen extends StatelessWidget {
           body: snap.connectionState != ConnectionState.done
               ? const Center(child: CircularProgressIndicator())
               : d == null
-              ? const Center(child: Text('Не вдалося відкрити'))
+              ? Center(child: Text(tr('Не вдалося відкрити', 'Could not open')))
               : ContentWidth(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
@@ -1070,7 +1168,7 @@ class DocScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Джерело: ${d.source}',
+                        tr('Джерело: ${d.source}', 'Source: ${d.source}'),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       if (d.reviewRequired == 'medic') ...[

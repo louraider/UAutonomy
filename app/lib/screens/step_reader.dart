@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/content_lang.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/theme.dart';
@@ -41,11 +43,12 @@ class _StepReaderState extends State<StepReader> {
   }
 
   void _say() {
-    final steps = widget.card.steps;
+    final card = cardIn(widget.card);
+    final steps = card.steps;
     Speech.speak(
       _i < steps.length
           ? 'Крок ${_i + 1}. ${steps[_i]}'
-          : warningsSpeech(widget.card.warnings),
+          : warningsSpeech(card.warnings),
     );
   }
 
@@ -55,7 +58,7 @@ class _StepReaderState extends State<StepReader> {
   }
 
   /// Сторінок на одну більше за кроки: остання — застереження й SOS.
-  int get _pages => widget.card.steps.length + 1;
+  int get _pages => cardIn(widget.card).steps.length + 1;
 
   void _go(int d) {
     final n = (_i + d).clamp(0, _pages - 1);
@@ -66,7 +69,7 @@ class _StepReaderState extends State<StepReader> {
 
   @override
   Widget build(BuildContext context) {
-    final card = widget.card;
+    final card = cardIn(widget.card);
     final t = Theme.of(context).textTheme;
     final b = BrandColors.of(context);
     final last = _i == card.steps.length;
@@ -93,7 +96,7 @@ class _StepReaderState extends State<StepReader> {
               actions: [
                 ValueListenableBuilder(
                   valueListenable: Speech.available,
-                  builder: (context, ok, _) => !ok
+                  builder: (context, ok, _) => !ok || isEn
                       ? const SizedBox.shrink()
                       : IconButton(
                           tooltip: _speaking
@@ -121,8 +124,11 @@ class _StepReaderState extends State<StepReader> {
                         children: [
                           Text(
                             last
-                                ? 'Після кроків'
-                                : 'Крок ${_i + 1} із ${card.steps.length}',
+                                ? tr('Після кроків', 'After the steps')
+                                : tr(
+                                    'Крок ${_i + 1} із ${card.steps.length}',
+                                    'Step ${_i + 1} of ${card.steps.length}',
+                                  ),
                             style: t.titleMedium?.copyWith(color: b.blue),
                           ),
                           if (!card.reviewed)
@@ -143,7 +149,7 @@ class _StepReaderState extends State<StepReader> {
                                 children: [
                                   if (card.warnings.isNotEmpty) ...[
                                     Text(
-                                      'Чого не робити',
+                                      tr('Чого не робити', 'Do not'),
                                       style: t.titleLarge?.copyWith(
                                         color: b.danger,
                                       ),
@@ -181,7 +187,7 @@ class _StepReaderState extends State<StepReader> {
                               ),
                               onPressed: _i == 0 ? null : () => _go(-1),
                               icon: const Icon(Icons.arrow_back),
-                              label: const Text('Назад'),
+                              label: Text(tr('Назад', 'Back')),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -196,7 +202,11 @@ class _StepReaderState extends State<StepReader> {
                               icon: Icon(
                                 last ? Icons.check : Icons.arrow_forward,
                               ),
-                              label: Text(last ? 'Готово' : 'Далі'),
+                              label: Text(
+                                last
+                                    ? tr('Готово', 'Done')
+                                    : tr('Далі', 'Next'),
+                              ),
                             ),
                           ),
                         ],

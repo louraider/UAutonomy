@@ -215,4 +215,31 @@ mod builtin_tests {
         // Справжні латинські слова не перекладаємо, якщо вони щось знаходять.
         assert!(lib.search("zzzqqq", 10).is_empty());
     }
+
+    /// Іноземець шукає англійською: картка знаходиться за перекладом.
+    #[test]
+    fn english_queries_find_translated_cards() {
+        let lib = super::builtin_base();
+        assert!(
+            lib.cards().iter().all(|c| c.en.is_some()),
+            "усі картки мають переклад"
+        );
+        for (q, id) in [
+            ("bleeding", "fa-bleeding"),
+            ("tourniquet", "fa-bleeding"),
+            ("shelter", "cp-shelter"),
+            ("air raid", "cp-air-raid-home"),
+            ("siren", "cp-signals"),
+            ("mine", "ms-found-object"),
+            ("CPR", "fa-cpr-adult"),
+            ("carbon monoxide", "fa-co-poisoning"),
+        ] {
+            let hits = lib.search(q, 5);
+            assert!(
+                hits.iter().any(|h| h.key == format!("card:{id}")),
+                "{q}: {:?}",
+                hits.iter().map(|h| &h.key).collect::<Vec<_>>()
+            );
+        }
+    }
 }

@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/brand.dart';
 
 /// Вкладки застосунку: значок, значок вибраної і підпис.
-const appDestinations = [
-  (Icons.menu_book_outlined, Icons.menu_book, 'Довідка'),
-  (Icons.forum_outlined, Icons.forum, 'Помічник'),
-  (Icons.map_outlined, Icons.map, 'Карти'),
-  (Icons.download_outlined, Icons.download, 'Пакети'),
-  (Icons.wifi_tethering, Icons.wifi_tethering, 'Обмін'),
+List<(IconData, IconData, String)> get appDestinations => [
+  (Icons.menu_book_outlined, Icons.menu_book, tr('Довідка', 'Guide')),
+  (Icons.forum_outlined, Icons.forum, tr('Помічник', 'Assistant')),
+  (Icons.map_outlined, Icons.map, tr('Карти', 'Maps')),
+  (Icons.download_outlined, Icons.download, tr('Пакети', 'Downloads')),
+  (Icons.wifi_tethering, Icons.wifi_tethering, tr('Обмін', 'Share')),
 ];
 
 /// До цієї ширини — нижня панель, як на телефоні.
@@ -77,7 +78,7 @@ class AdaptiveNav extends StatelessWidget {
                           const BrandMark(size: 36),
                           const SizedBox(width: 10),
                           Text(
-                            'Автономія',
+                            tr('Автономія', 'Autonomy'),
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                         ],
@@ -90,7 +91,10 @@ class AdaptiveNav extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: IconButton(
-                      tooltip: 'Налаштування і відгук',
+                      tooltip: tr(
+                        'Налаштування і відгук',
+                        'Settings and feedback',
+                      ),
                       icon: const Icon(Icons.settings_outlined),
                       onPressed: onSettings,
                     ),

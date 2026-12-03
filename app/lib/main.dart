@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/distribution.dart';
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/screens/chat_screen.dart';
 import 'package:uautonomy/screens/library_screen.dart';
@@ -37,6 +38,7 @@ Future<void> main() async {
   } catch (e) {
     error = '$e';
   }
+  LangPrefs(dir.path).bind();
   await Stats.instance.init(dir.path);
   ThemePrefs(dir.path).bind();
   await TourniquetClock.instance.init(dir.path);
@@ -64,21 +66,41 @@ Future<void> _excludeFromBackup(String path) async {
 
 final _navigator = GlobalKey<NavigatorState>();
 
-/// Інтерфейс лише українською, незалежно від мови системи.
-const appLocale = Locale('uk');
-
-class UAutonomyApp extends StatelessWidget {
+class UAutonomyApp extends StatefulWidget {
   const UAutonomyApp({super.key, this.startupError, this.dataDir});
 
   final String? startupError;
   final String? dataDir;
 
   @override
+  State<UAutonomyApp> createState() => _UAutonomyAppState();
+}
+
+class _UAutonomyAppState extends State<UAutonomyApp> {
+  @override
+  void initState() {
+    super.initState();
+    appLang.addListener(_onLang);
+  }
+
+  @override
+  void dispose() {
+    appLang.removeListener(_onLang);
+    super.dispose();
+  }
+
+  void _onLang() {
+    if (!mounted) return;
+    setState(() {});
+    rebuildAll(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
       valueListenable: appThemeMode,
       builder: (context, mode, _) => MaterialApp(
-        title: 'Автономія',
+        title: tr('Автономія', 'Autonomy'),
         navigatorKey: _navigator,
         // Esc на ПК: назад (з картки, налаштувань), а з іншої вкладки на
         // «Довідку». Діалоги закриваються Esc самі.
@@ -93,12 +115,15 @@ class UAutonomyApp extends StatelessWidget {
         // Без цього системні підписи Flutter англійські: «Back», «Dismiss»,
         // меню «Copy/Paste» у полях, підказки для читалки екрана.
         locale: appLocale,
-        supportedLocales: const [appLocale],
+        supportedLocales: supportedAppLocales,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: mode,
-        home: HomeScreen(startupError: startupError, dataDir: dataDir),
+        home: HomeScreen(
+          startupError: widget.startupError,
+          dataDir: widget.dataDir,
+        ),
       ),
     );
   }
@@ -269,7 +294,10 @@ class _HomeScreenState extends State<HomeScreen> {
             if (widget.startupError != null)
               MaterialBanner(
                 content: Text(
-                  'Не вдалося відкрити бібліотеку: ${widget.startupError}',
+                  tr(
+                    'Не вдалося відкрити бібліотеку: ${widget.startupError}',
+                    'Could not open the library: ${widget.startupError}',
+                  ),
                 ),
                 actions: const [SizedBox.shrink()],
               ),
@@ -278,24 +306,37 @@ class _HomeScreenState extends State<HomeScreen> {
                 leading: const Icon(Icons.system_update),
                 content: Text(
                   u.date.isEmpty
-                      ? 'Вийшла нова версія «Автономії».'
-                      : 'Вийшла нова версія «Автономії» від ${u.date}.',
+                      ? tr(
+                          'Вийшла нова версія «Автономії».',
+                          'A new version of Autonomy is out.',
+                        )
+                      : tr(
+                          'Вийшла нова версія «Автономії» від ${u.date}.',
+                          'A new version of Autonomy is out (${u.date}).',
+                        ),
                 ),
                 actions: [
                   TextButton(
                     onPressed: _dismissUpdate,
-                    child: const Text('Не зараз'),
+                    child: Text(tr('Не зараз', 'Not now')),
                   ),
                   FilledButton(
                     onPressed: () async {
                       final ok = await openDownload(u.url);
                       if (!ok && mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Завантажте з ${u.url}')),
+                          SnackBar(
+                            content: Text(
+                              tr(
+                                'Завантажте з ${u.url}',
+                                'Download from ${u.url}',
+                              ),
+                            ),
+                          ),
                         );
                       }
                     },
-                    child: const Text('Завантажити'),
+                    child: Text(tr('Завантажити', 'Download')),
                   ),
                 ],
               ),
