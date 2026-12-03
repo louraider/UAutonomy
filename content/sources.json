@@ -186,5 +186,110 @@
     "legal_status": "facts_restated",
     "license": "Факти (норма води і тривалість запасу) викладено власними словами. Текст пам'ятки не копіюємо.",
     "notes": "Пам'ятка на сайті ЦГЗ: «не менше 3 літрів питної води на одну людину на добу», запас «щонайменше на 72 години». Загальних сум у пам'ятці немає; 9 л на 3 доби — наш розрахунок. Слово і діло (15.10.2026) цитує ЦГЗ з тими самими цифрами. Норма на гігієну (10–12 л) і далі з вторинного джерела."
+  },
+  {
+    "id": "kyiv-blackout-prepare",
+    "title": "Як підготуватися до можливих відключень електроенергії, пов'язаних із ворожими обстрілами енергоструктури",
+    "short": "КМДА: підготовка до блекауту",
+    "publisher": "Київська міська державна адміністрація, Офіційний портал Києва (kyivcity.gov.ua)",
+    "kind": "public_guidance",
+    "document_date": "2026-01-07",
+    "urls": [
+      "https://kyivcity.gov.ua/bezpeka_ta_pravoporiadok/pam_yatky/yak_pidgotuvatisya_do_mozhlivikh_vidklyuchen_elektroenergi_povyazanikh_iz_vorozhimi_obstrilami_energostrukturi/"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "licensed",
+    "license": "Портал Києва поширює вміст за CC BY 4.0, «якщо не зазначено інше». Ми все одно переказуємо власними словами і зазначаємо джерело (© КМДА, CC BY 4.0).",
+    "notes": "14 пунктів, оновлено 07.01.2026. Київські канали (Київ Цифровий, Радіо Київ 98 FM) у картку не переносимо: застосунок для всієї України."
+  },
+  {
+    "id": "kyiv-elevator",
+    "title": "Що робити під час зупинки ліфтової кабіни?",
+    "short": "КМДА: застрягли в ліфті",
+    "publisher": "Київська міська державна адміністрація, Офіційний портал Києва (kyivcity.gov.ua)",
+    "kind": "public_guidance",
+    "document_date": "2022",
+    "urls": [
+      "https://kyivcity.gov.ua/bezpeka_ta_pravoporiadok/pam_yatky/scho_robiti_pid_chas_zupinki_liftovo_kabini/"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "licensed",
+    "license": "Портал Києва поширює вміст за CC BY 4.0, «якщо не зазначено інше». Ми все одно переказуємо власними словами і зазначаємо джерело (© КМДА, CC BY 4.0).",
+    "notes": "Пам'ятка Департаменту муніципальної безпеки, 7 пунктів. Дати на сторінці немає; рік за контекстом стабілізаційних відключень."
+  },
+  {
+    "id": "kyiv-gas-leak",
+    "title": "Що робити при витоку газу?",
+    "short": "КМДА: запах газу",
+    "publisher": "Київська міська державна адміністрація, Офіційний портал Києва (kyivcity.gov.ua)",
+    "kind": "public_guidance",
+    "document_date": "н/д",
+    "urls": [
+      "https://kyivcity.gov.ua/bezpeka_ta_pravoporiadok/pam_yatky/scho_robiti_pri_vitoku_gazu/"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "licensed",
+    "license": "Портал Києва поширює вміст за CC BY 4.0, «якщо не зазначено інше». Ми все одно переказуємо власними словами і зазначаємо джерело (© КМДА, CC BY 4.0).",
+    "notes": "Дії в квартирі, під'їзді, на вулиці, при вибуху. Про вимикачі й відкритий вогонь пам'ятка не пише; це додано редакцією, позначено в editorial_notes."
+  },
+  {
+    "id": "kyiv-gas-burner",
+    "title": "Як безпечно використовувати газові балони і туристичні газові пальники у закритих приміщеннях",
+    "short": "ДСНС/КМДА: туристичний пальник удома",
+    "publisher": "Київська міська державна адміністрація, Офіційний портал Києва (kyivcity.gov.ua); текст із позначкою «Джерело: ДСНС України»",
+    "kind": "public_guidance",
+    "document_date": "н/д",
+    "urls": [
+      "https://kyivcity.gov.ua/bezpeka_ta_pravoporiadok/pam_yatky/yak_bezpechno_vikoristovuvati_gazovi_baloni_i_turistichni_gazovi_palniki_u_zakritikh_primischennyakh/"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "facts_restated",
+    "license": "Текст позначено «Джерело: ДСНС України», тож CC BY 4.0 порталу на нього може не поширюватися. Факти викладено власними словами.",
+    "notes": "Ознаки несправності пальника і правила користування."
+  },
+  {
+    "id": "kyiv-flood",
+    "title": "Що робити у випадку підтоплення території?",
+    "short": "КМДА: повінь і підтоплення",
+    "publisher": "Київська міська державна адміністрація, Офіційний портал Києва (kyivcity.gov.ua)",
+    "kind": "public_guidance",
+    "document_date": "н/д",
+    "urls": [
+      "https://kyivcity.gov.ua/bezpeka_ta_pravoporiadok/pam_yatky/shcho_robyty_u_vypadku_poveni/"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "licensed",
+    "license": "Портал Києва поширює вміст за CC BY 4.0, «якщо не зазначено інше». Ми все одно переказуємо власними словами і зазначаємо джерело (© КМДА, CC BY 4.0).",
+    "notes": "Три частини: загроза, раптове затоплення, після повені. Київський номер служби порятунку не переносимо."
+  },
+  {
+    "id": "kyiv-mercury",
+    "title": "Що робити, якщо розбився градусник?",
+    "short": "КМДА: розбився ртутний градусник",
+    "publisher": "Київська міська державна адміністрація, Офіційний портал Києва (kyivcity.gov.ua)",
+    "kind": "public_guidance",
+    "document_date": "н/д",
+    "urls": [
+      "https://kyivcity.gov.ua/bezpeka_ta_pravoporiadok/pam_yatky/shcho_robyty_yakshcho_rozbyvsia_hradusnyk/"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "licensed",
+    "license": "Портал Києва поширює вміст за CC BY 4.0, «якщо не зазначено інше». Ми все одно переказуємо власними словами і зазначаємо джерело (© КМДА, CC BY 4.0).",
+    "notes": "Механічна і хімічна демеркуризація. Пропорція «Білизни» 1 л на 8 л води з пам'ятки."
+  },
+  {
+    "id": "moz-food-blackout",
+    "title": "Як безпечно зберігати їжу, коли вимкнули світло?",
+    "short": "МОЗ: їжа без холодильника",
+    "publisher": "Міністерство охорони здоров'я України (moz.gov.ua)",
+    "kind": "public_guidance",
+    "document_date": "2024-06-11",
+    "urls": [
+      "https://moz.gov.ua/uk/yak-bezpechno-zberigati-yizhu-koli-vimknuli-svitlo"
+    ],
+    "accessed": "2026-12-03",
+    "legal_status": "facts_restated",
+    "license": "Факти (години, температура 4 °C) викладено власними словами. Текст статті не копіюємо.",
+    "notes": "Холодильник тримає холод до 4 год, морозилка до 48 год, якщо не відчиняти; понад 2 год вище 4 °C може бути небезпечно."
   }
 ]
