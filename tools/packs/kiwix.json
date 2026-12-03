@@ -8,5 +8,11 @@
   {"id": "zim-wikipedia-uk-nopic", "dir": "wikipedia", "prefix": "wikipedia_uk_all_nopic",
    "title": "Вікіпедія українською (повні статті без зображень)", "tier": "community", "license": "CC-BY-SA-4.0"},
   {"id": "zim-mdwiki-en", "dir": "other", "prefix": "mdwiki_en_all_maxi",
-   "title": "WikiProject Medicine: медична енциклопедія (англ.)", "tier": "family", "license": "CC-BY-SA-4.0"}
+   "title": "WikiProject Medicine: медична енциклопедія (англ.)", "tier": "family", "license": "CC-BY-SA-4.0"},
+  {"id": "zim-wikibooks-uk", "dir": "wikibooks", "prefix": "wikibooks_uk_all_maxi",
+   "title": "Вікіпідручник українською", "tier": "pocket", "license": "CC-BY-SA-4.0",
+   "description": "Підручники й посібники з Вікіпідручника (uk.wikibooks.org), офлайн. Близько 20 МБ."},
+  {"id": "zim-appropedia-en", "dir": "other", "prefix": "appropedia_en_all_maxi",
+   "title": "Appropedia: вода, енергія, саморобні рішення (англ.)", "tier": "family", "license": "CC-BY-SA-4.0",
+   "description": "Вікі про прості технології для автономного життя: очищення води, сонячна енергія, печі, туалети, городництво. Англійською, близько 0,6 ГБ. Є і в Lastbook."}
 ]
