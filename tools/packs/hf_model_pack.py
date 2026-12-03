@@ -54,7 +54,7 @@ def build(m: dict, out: Path) -> None:
         "tier": "pocket",
         "kind": "model",
         "title": m["title"],
-        "description": m.get("description") or f"Модель ШІ для роботи без інтернету ({m['repo']}).",
+        "description": m.get("description") or "Модель ШІ для роботи без інтернету.",
         "version": entry.get("oid", "1")[:12],
         "content_license": m.get("license", "Apache-2.0"),
         "model_id": m["model_id"],

@@ -519,6 +519,211 @@
   }
  },
  {
+  "id": "cp-radiation",
+  "category": "civil_protection",
+  "title": "Радіаційна аварія: укриття і йод",
+  "summary": "Ідіть в укриття, зачиніть вікна й двері, не провітрюйте. Калій йодид пийте лише після офіційного оповіщення і в дозі за віком; людям за 40 його не призначають.",
+  "steps": [
+   "Перейдіть в укриття або лишайтеся в приміщенні. Щільно зачиніть вікна і двері, не провітрюйте.",
+   "Сховайте їжу в пакети чи закриті ємності. Наберіть запас чистої води.",
+   "Не виходьте з укриття, доки місцева влада офіційно не скаже, що можна. Стежте за її повідомленнями.",
+   "Калій йодид приймайте лише тоді, коли влада оголосить йодну профілактику. Пункти видачі визначать поруч із домом.",
+   "Найкраще прийняти за 6 годин і менше до приходу радіаційної хмари. Він ще діє, якщо прийняти разом з її приходом і до 6 годин після. Пізніше ніж через 24 години не приймайте.",
+   "Доза: до 1 місяця — 16 мг; від 1 місяця до 3 років — 32 мг; від 3 до 12 років — 62,5 мг; від 13 до 18 років, дорослі до 40 років, вагітні й ті, хто годує груддю, — 125 мг.",
+   "Людям, старшим за 40 років, калій йодид не призначають."
+  ],
+  "warnings": [
+   "Не пийте спиртовий розчин йоду чи розчин Люголя: не захищає і шкодить.",
+   "Не приймайте йодовмісні препарати «про запас» заздалегідь: довгий прийом пригнічує щитоподібну залозу."
+  ],
+  "source": "МОЗ України, «Пам’ятка: йодна профілактика у разі радіаційної аварії»",
+  "source_ids": [
+   "moz-iodine"
+  ],
+  "source_ref": "розділи «Прийом калій йодиду», «Де брати калій йодид», «Кому і в яких дозах»",
+  "source_url": "https://moz.gov.ua/uk/jodna-profilaktika-u-razi-radiacijnoi-avarii",
+  "editorial_notes": "Усі дози й строки з пам'ятки МОЗ без змін. Медику перевірити, чи актуальні дози і вікова межа 40 років.",
+  "tags": [
+   "радіація",
+   "АЕС",
+   "ЗАЕС",
+   "йод",
+   "калій йодид",
+   "йодна профілактика",
+   "ядерний",
+   "аварія"
+  ],
+  "review_required": "medic",
+  "reviewed": false,
+  "updated": "2026-12-03",
+  "en": {
+   "title": "Radiation accident: shelter and iodine",
+   "summary": "Go to a shelter, close windows and doors, do not air the room. Take potassium iodide only after an official announcement and in the dose for your age; it is not given to people over 40.",
+   "steps": [
+    "Go to a shelter or stay indoors. Close windows and doors tightly, do not air the room.",
+    "Put food in bags or closed containers. Store a supply of clean water.",
+    "Do not leave the shelter until the local authorities officially say you can. Follow their announcements.",
+    "Take potassium iodide only when the authorities announce iodine prophylaxis. Distribution points will be set up near your home.",
+    "It works best taken 6 hours or less before the radioactive cloud arrives. It still works if taken as the cloud arrives and up to 6 hours after. Do not take it later than 24 hours after.",
+    "Dose: under 1 month — 16 mg; 1 month to 3 years — 32 mg; 3 to 12 years — 62.5 mg; 13 to 18 years, adults under 40, pregnant and breastfeeding women — 125 mg.",
+    "Potassium iodide is not given to people over 40."
+   ],
+   "warnings": [
+    "Do not drink iodine tincture or Lugol's solution: it does not protect and causes harm.",
+    "Do not take iodine products in advance \"just in case\": long use suppresses the thyroid."
+   ],
+   "tags": [
+    "radiation",
+    "nuclear",
+    "nuclear power plant",
+    "ZNPP",
+    "iodine",
+    "potassium iodide",
+    "KI",
+    "accident"
+   ]
+  }
+ },
+ {
+  "id": "cp-house-fire",
+  "category": "civil_protection",
+  "title": "Пожежа в будинку чи квартирі",
+  "summary": "Викличте 101 або 112, назвіть адресу й поверх. Виходьте пригнувшись, ніс і рот під вологою тканиною, сходами, не ліфтом. Двері за собою щільно зачиняйте.",
+  "steps": [
+   "Подзвоніть 101 або 112. Назвіть повну адресу, поверх, де саме горить і скільки людей може бути всередині.",
+   "Попередьте сусідів: стукайте у двері, кличте.",
+   "Перш ніж відчинити двері, торкніться їх. Гарячі — шукайте інший вихід.",
+   "Якщо є дим, закрийте ніс і рот вологою тканиною й рухайтеся пригнувшись або навколішки.",
+   "У багатоповерхівці йдіть сходами. Ліфтом не користуйтеся: він може зупинитися без світла.",
+   "Виходячи, щільно зачиняйте за собою двері, щоб вогонь не поширювався.",
+   "Вихід відрізано: перейдіть у кімнату, найдальшу від вогню, щільно зачиніть двері, відчиніть вікно й кличте рятувальників.",
+   "Є балкон — вийдіть на нього й зачиніть за собою двері в кімнату."
+  ],
+  "warnings": [
+   "Не гасіть пожежу самі: це небезпечно.",
+   "Не відчиняйте вікна й двері без потреби: свіже повітря роздмухує вогонь."
+  ],
+  "source": "Сутисківська громада, «Дії при пожежі в житловому будинку» (офіцер-рятувальник громади)",
+  "source_ids": [
+   "sutysky-fire"
+  ],
+  "source_ref": "розділи «Негайно викликайте рятувальників», «Евакуація», «Якщо вихід заблоковано»",
+  "source_url": "https://sutysky-rada.gov.ua/news/1759147863/",
+  "editorial_notes": "Джерело тимчасове: допис громади з порадами рятувальника, бо сайт ДСНС закритий перевіркою на бота. Замінити на пам'ятку ДСНС.",
+  "tags": [
+   "пожежа",
+   "вогонь",
+   "дим",
+   "горить",
+   "квартира",
+   "будинок",
+   "101"
+  ],
+  "review_required": null,
+  "reviewed": false,
+  "updated": "2026-12-03",
+  "en": {
+   "title": "Fire in a house or flat",
+   "summary": "Call 101 or 112 and give the address and floor. Get out staying low, nose and mouth covered with a damp cloth, by the stairs, not the lift. Close doors firmly behind you.",
+   "steps": [
+    "Call 101 (fire and rescue) or 112. Give the full address, the floor, where exactly the fire is and how many people may be inside.",
+    "Warn your neighbours: knock on doors, shout.",
+    "Before opening a door, touch it. If it is hot, look for another way out.",
+    "If there is smoke, cover your nose and mouth with a damp cloth and move bent low or on your knees.",
+    "In an apartment block use the stairs. Do not use the lift: it may stop if the power goes.",
+    "As you leave, close doors firmly behind you to slow the fire.",
+    "Way out cut off: go to the room furthest from the fire, close the door tightly, open the window and call for the rescuers.",
+    "If there is a balcony, go out onto it and close the door to the room behind you."
+   ],
+   "warnings": [
+    "Do not try to put out the fire yourself: it is dangerous.",
+    "Do not open windows and doors without need: fresh air feeds the fire."
+   ],
+   "tags": [
+    "fire",
+    "flames",
+    "smoke",
+    "burning",
+    "flat",
+    "house",
+    "101"
+   ]
+  }
+ },
+ {
+  "id": "cp-under-rubble",
+  "category": "civil_protection",
+  "title": "Під завалом",
+  "summary": "Не панікуйте й бережіть сили. Подавайте сигнали: стукайте, кличте, особливо коли рятувальники оголошують тишу. Є зв'язок — дзвоніть 101. Не розпалюйте вогонь і не розбирайте плити самі.",
+  "steps": [
+   "Заспокойтеся і бережіть сили: рятувальники шукають людей під завалами.",
+   "Подавайте сигнали: стукайте по трубах чи плитах, кличте. Найголосніше — коли рятувальники оголошують «хвилину тиші» і слухають.",
+   "Є зв'язок — подзвоніть 101 або близьким, скажіть, де ви.",
+   "Вас помітили — лежіть і чекайте, рятувальники діють самі.",
+   "Вас не чути — оцініть, що довкола, і обережно звільніть руки й ноги.",
+   "Затиснуло руку чи ногу — розтирайте її вище місця, де затиснуто.",
+   "Бережіть тепло: загорніться в одяг чи тканину, що є поруч.",
+   "Вибралися — огляньте себе, надайте собі допомогу і далі кличте рятувальників.",
+   "Поруч дитина: огляньте, чи немає травм, обійміть, дихайте разом повільно. Розповідайте історії, заспокоюйте.",
+   "Дитина окремо від вас: кличте її, питайте, чи вона при тямі, де болить, чи може рухатися.",
+   "Немає води: не ковтайте слину одразу, робіть жувальні рухи. Навчіть цьому дитину."
+  ],
+  "warnings": [
+   "Не запалюйте сірники й запальнички: може бути газ.",
+   "Не розбирайте завал самі й не зсувайте плити чи балки: все може обвалитися."
+  ],
+  "source": "Роз'яснення ДСНС (АрміяInform, 2023); ДСНС і ЮНІСЕФ, «Під завалами разом з дитиною» (kmu.gov.ua, 2024)",
+  "source_ids": [
+   "dsns-rubble",
+   "dsns-unicef-rubble"
+  ],
+  "source_ref": "переліки «що робити» і «чого не робити»; поради для дитини",
+  "source_url": "https://armyinform.com.ua/2023/01/18/shho-robyty-yakshho-vy-opynylys-pid-zavalom-rozyasnennya-dsns/",
+  "editorial_notes": "«Може бути газ» як пояснення заборони вогню додала редакція. Медику перевірити пораду розтирати затиснуту кінцівку вище місця затиску (див. також картку про синдром здавлення).",
+  "tags": [
+   "завал",
+   "обвал",
+   "руйнування",
+   "будинок",
+   "приліт",
+   "дитина",
+   "101"
+  ],
+  "review_required": "medic",
+  "reviewed": false,
+  "updated": "2026-12-03",
+  "en": {
+   "title": "Trapped under rubble",
+   "summary": "Do not panic and save your strength. Signal: knock, call out, especially when rescuers announce silence. If you have signal, call 101. Do not light a flame and do not move slabs yourself.",
+   "steps": [
+    "Calm down and save your strength: rescuers search for people under rubble.",
+    "Signal: knock on pipes or slabs, call out. Loudest when rescuers announce a \"minute of silence\" and listen.",
+    "If you have signal, call 101 (rescue service) or your family and say where you are.",
+    "Once you have been noticed, lie still and wait: the rescuers will act.",
+    "If no one hears you, look at what is around you and carefully free your arms and legs.",
+    "If an arm or leg is pinned, rub it above the place where it is pinned.",
+    "Keep warm: wrap yourself in clothes or any fabric nearby.",
+    "Once you are out, check yourself, give yourself first aid and keep calling the rescuers.",
+    "A child is with you: check for injuries, hug them, breathe slowly together. Tell stories, reassure them.",
+    "A child is apart from you: call to them, ask if they are conscious, where it hurts, whether they can move.",
+    "No water: do not swallow saliva straight away, make chewing movements. Teach the child to do the same."
+   ],
+   "warnings": [
+    "Do not strike matches or lighters: there may be gas.",
+    "Do not clear the rubble yourself or shift slabs or beams: everything may collapse."
+   ],
+   "tags": [
+    "rubble",
+    "collapse",
+    "collapsed building",
+    "trapped",
+    "strike",
+    "child",
+    "101"
+   ]
+  }
+ },
+ {
   "id": "fa-cpr-adult",
   "category": "first_aid",
   "title": "Дорослий не реагує і не дихає: серцево-легенева реанімація",
@@ -2575,6 +2780,71 @@
     "swelling",
     "bee sting",
     "allergic reaction"
+   ]
+  }
+ },
+ {
+  "id": "fa-panic-attack",
+  "category": "first_aid",
+  "title": "Панічна атака",
+  "summary": "Раптовий сильний страх, серце калатає, бракує повітря. Це лякає, але не шкодить тілу. Поверніться в «тут і зараз»: назвіть 5 речей, які бачите, 4 відчуваєте, 3 чуєте, 2 нюхаєте, 1 на смак.",
+  "steps": [
+   "Нагадайте собі: напад минає, зазвичай за кілька хвилин, інколи за годину. Він лякає, але фізичної шкоди не завдає.",
+   "Назвіть 5 речей, які бачите: свої руки, стіл, небо.",
+   "Назвіть 4 речі, які відчуваєте тілом: підлогу під ногами, одяг на шкірі.",
+   "Назвіть 3 звуки, які чуєте: голоси, машини, вітер.",
+   "Назвіть 2 запахи: каву, мило, повітря з вікна.",
+   "Назвіть 1 смак: чай, жуйку, просто смак у роті.",
+   "Допомагаєте іншій людині? Будьте поруч і проведіть її цими кроками, питайте спокійно по одному.",
+   "Коли будете в безпеці, зверніться до лікаря: часті напади можуть бути ознакою розладу, який лікують."
+  ],
+  "warnings": [
+   "Біль у грудях, що віддає в руку чи щелепу, слабкість однієї половини тіла, втрата свідомості — це не панічна атака. Викличте 103."
+  ],
+  "source": "МОЗ України, «Панічні атаки: алгоритм дій»",
+  "source_ids": [
+   "moz-panic"
+  ],
+  "source_ref": "розділ «Як впоратися з панічними атаками?»",
+  "source_url": "https://moz.gov.ua/uk/panichni-ataki-algoritm-dij",
+  "editorial_notes": "Крок про допомогу іншій людині і попередження про біль у грудях та 103 додала редакція: у джерелі їх немає. Медику перевірити, чи правильно відмежовано панічну атаку від серцевого нападу й інсульту.",
+  "tags": [
+   "паніка",
+   "тривога",
+   "страх",
+   "задуха",
+   "серцебиття",
+   "заземлення",
+   "психологічна допомога"
+  ],
+  "review_required": "medic",
+  "reviewed": false,
+  "updated": "2026-12-03",
+  "en": {
+   "title": "Panic attack",
+   "summary": "Sudden intense fear, a pounding heart, feeling short of breath. It is frightening but does not harm the body. Bring yourself back to the here and now: name 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste.",
+   "steps": [
+    "Remind yourself: the attack passes, usually within minutes, sometimes within an hour. It is frightening but causes no physical harm.",
+    "Name 5 things you can see: your hands, a table, the sky.",
+    "Name 4 things you can feel with your body: the floor under your feet, clothes on your skin.",
+    "Name 3 sounds you can hear: voices, cars, the wind.",
+    "Name 2 smells: coffee, soap, air from the window.",
+    "Name 1 taste: tea, chewing gum, just the taste in your mouth.",
+    "Helping someone else? Stay with them and guide them through these steps, asking calmly, one at a time.",
+    "Once you are safe, see a doctor: frequent attacks can be a sign of a disorder that can be treated."
+   ],
+   "warnings": [
+    "Chest pain spreading to the arm or jaw, weakness on one side of the body, loss of consciousness: this is not a panic attack. Call 103 (ambulance)."
+   ],
+   "tags": [
+    "panic",
+    "anxiety",
+    "fear",
+    "breathless",
+    "heartbeat",
+    "grounding",
+    "5-4-3-2-1",
+    "psychological first aid"
    ]
   }
  },

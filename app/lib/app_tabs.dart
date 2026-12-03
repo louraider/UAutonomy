@@ -23,3 +23,12 @@ void openReceiveFromOther(BuildContext context) {
   appTabRequest.value = AppTab.share;
   Navigator.of(context).popUntil((r) => r.isFirst);
 }
+
+/// «Найближче укриття» з головної: «Карти» самі визначають місце.
+final nearestShelterRequest = ValueNotifier<bool>(false);
+
+void openNearestShelter(BuildContext context) {
+  nearestShelterRequest.value = true;
+  appTabRequest.value = AppTab.maps;
+  Navigator.of(context).popUntil((r) => r.isFirst);
+}

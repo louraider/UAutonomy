@@ -10,6 +10,7 @@ import 'package:uautonomy/maps/my_places.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/maps/my_places_list.dart';
+import 'package:uautonomy/maps/nearest.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/map_night.dart';
 import 'package:uautonomy/maps/poi_data.dart';
@@ -30,7 +31,11 @@ class MapsScreen extends StatefulWidget {
     required this.version,
     required this.onOpenPacks,
     this.prefs,
+    this.locate = locateMe,
   });
+
+  /// Як дізнатися, де людина (у тестах підміняється).
+  final Locator locate;
 
   /// Звідси беремо область, яку людина вибрала для завантаження.
   final DownloadPrefs? prefs;
@@ -81,12 +86,207 @@ class _MapsScreenState extends State<MapsScreen> {
           if (c.onByDefault) c.id,
       };
 
+  /// Де людина, коли вона шукала укриття, і що знайшли.
+  LatLng? _me;
+  List<NearPoi> _near = const [];
+  bool _locating = false;
+
+  /// Що показати, коли відкриється карта іншої області.
+  LatLngBounds? _fitTo;
+
+  Future<void> _findShelter() async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    final at = await widget.locate();
+    if (!mounted) return;
+    setState(() => _locating = false);
+    final lat = at.lat, lon = at.lon;
+    if (lat == null || lon == null) {
+      _locateProblem(at);
+      return;
+    }
+    // Людина в іншій області, ніж показана карта: відкриваємо її область.
+    var r = _region;
+    var pois = _pois;
+    if (r == null || r.mapPath == null || !insideBbox(r.bbox, lat, lon)) {
+      final other = _regions
+          .where((x) => x.mapPath != null && insideBbox(x.bbox, lat, lon))
+          .firstOrNull;
+      if (other == null) {
+        showError(
+          context,
+          tr(
+            'Ви поза завантаженими картами. Завантажте карту своєї області '
+                'в «Пакетах», щоб шукати укриття поруч.',
+            'You are outside the downloaded maps. Download your region’s map '
+                'in “Downloads” to find shelters nearby.',
+          ),
+        );
+        return;
+      }
+      r = other;
+      pois = await PoiSet.loadBeside(other.mapPath!);
+      if (!mounted) return;
+    } else if (pois.isEmpty) {
+      pois = await PoiSet.loadBeside(r.mapPath!);
+      if (!mounted) return;
+    }
+    final near = nearestPois(pois.items, lat, lon);
+    if (near.isEmpty) {
+      showError(
+        context,
+        tr(
+          'Для цієї області немає даних про укриття.',
+          'There is no shelter data for this region.',
+        ),
+      );
+      return;
+    }
+    final me = LatLng(lat, lon);
+    final fit = LatLngBounds.fromPoints([
+      me,
+      LatLng(near.first.poi.lat, near.first.poi.lon),
+    ]);
+    setState(() {
+      _me = me;
+      _near = near;
+      if (!_layers.contains('shelter')) {
+        _layers = {..._layers, 'shelter'};
+        widget.prefs?.mapLayers = _layers;
+      }
+      if (r!.id != _region?.id) {
+        _select(r);
+        _pois = pois;
+        _cameraKey = null;
+        _fitTo = fit;
+      }
+    });
+    if (_fitTo == null) _fit(fit);
+    _shelterSheet(at.accuracy);
+  }
+
+  void _fit(LatLngBounds b) {
+    try {
+      _camera.fitCamera(
+        CameraFit.bounds(
+          bounds: b,
+          padding: const EdgeInsets.fromLTRB(48, 48, 48, 160),
+          maxZoom: 17,
+        ),
+      );
+    } catch (_) {}
+  }
+
+  void _locateProblem(Located at) {
+    if (!at.needsSettings) {
+      showError(context, at.error ?? LocateProblem.failed.message);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(at.error!),
+        action: SnackBarAction(
+          label: tr('Налаштування', 'Settings'),
+          onPressed: openLocationSettings,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _shelterSheet(double? accuracy) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) {
+      final t = Theme.of(ctx).textTheme;
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('Найближчі укриття', 'Nearest shelters'),
+                style: t.titleLarge,
+              ),
+              if (accuracy != null && accuracy > 100)
+                Text(
+                  tr(
+                    'Місце визначено приблизно, з точністю до '
+                        '${distanceText(accuracy)}.',
+                    'Your location is approximate, accurate to '
+                        '${distanceText(accuracy)}.',
+                  ),
+                  style: t.bodySmall,
+                ),
+              const SizedBox(height: 8),
+              for (final (i, n) in _near.indexed)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(child: Text('${i + 1}')),
+                  title: Text(
+                    '${distanceText(n.meters)} ${n.direction}',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    [
+                      if (n.poi.name.isNotEmpty) n.poi.name,
+                      if (n.poi.kind.isNotEmpty && n.poi.kind != n.poi.name)
+                        n.poi.kind,
+                      if (n.poi.address.isNotEmpty) n.poi.address,
+                      if (n.poi.note.isNotEmpty) n.poi.note,
+                    ].join('\n'),
+                  ),
+                  isThreeLine: true,
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _fit(
+                      LatLngBounds.fromPoints([
+                        _me!,
+                        LatLng(n.poi.lat, n.poi.lon),
+                      ]),
+                    );
+                  },
+                ),
+              const SizedBox(height: 4),
+              Text(
+                tr(
+                  'Відстань по прямій. Дані з відкритих джерел можуть бути '
+                      'застарілими: дорогою дивіться на знаки «Укриття».',
+                  'Straight-line distance. Open data may be out of date: on '
+                      'the way, look for “Укриття” (shelter) signs.',
+                ),
+                style: t.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
   @override
   void initState() {
     super.initState();
     widget.version.addListener(_reload);
+    nearestShelterRequest.addListener(_onShelterRequest);
     _places = _store?.load() ?? const [];
     _reload();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onShelterRequest());
+  }
+
+  void _onShelterRequest() {
+    if (!nearestShelterRequest.value || !mounted) return;
+    nearestShelterRequest.value = false;
+    _findShelter();
+  }
+
+  void _zoom(double by) {
+    try {
+      final c = _camera.camera;
+      _camera.move(c.center, (c.zoom + by).clamp(5, 18));
+    } catch (_) {}
   }
 
   Future<void> _addPlace(LatLng at) async {
@@ -176,6 +376,24 @@ class _MapsScreenState extends State<MapsScreen> {
     ),
   );
 
+  /// Пошук укриття, лікарні, аптеки за назвою чи адресою.
+  Future<void> _searchPlaces() async {
+    final picked = await showModalBottomSheet<Poi>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => _PoiSearch(pois: _pois),
+    );
+    if (picked == null || !mounted) return;
+    if (!_layers.contains(picked.category)) {
+      _setLayers({..._layers, picked.category});
+    }
+    try {
+      _camera.move(LatLng(picked.lat, picked.lon), 17);
+    } catch (_) {}
+    showPoiDetails(context, picked, source: _pois.sources[picked.source]);
+  }
+
   Future<void> _placeSheet(MyPlace p) => showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -211,6 +429,7 @@ class _MapsScreenState extends State<MapsScreen> {
   @override
   void dispose() {
     widget.version.removeListener(_reload);
+    nearestShelterRequest.removeListener(_onShelterRequest);
     super.dispose();
   }
 
@@ -231,10 +450,16 @@ class _MapsScreenState extends State<MapsScreen> {
       // (а не першу за абеткою Вінницьку), з кнопкою завантаження.
       final preferred = widget.prefs?.region;
       final chosen = regions.where((r) => r.id == preferred).firstOrNull;
-      _select(
-        keep ??
-            (installed.isNotEmpty ? installed.first : chosen ?? regions.first),
-      );
+      final next = keep ?? (installed.isNotEmpty ? installed.first : chosen);
+      // Нічого не встановлено й область не вибрано: просимо вибрати, а не
+      // відкриваємо першу за абеткою Вінницьку.
+      if (next == null) {
+        _region = null;
+        _header = null;
+        _pois = PoiSet.empty;
+      } else {
+        _select(next);
+      }
     });
   }
 
@@ -267,14 +492,22 @@ class _MapsScreenState extends State<MapsScreen> {
             const Icon(Icons.map_outlined, size: 48),
             const SizedBox(height: 12),
             Text(
-              tr(
-                'Карта «${r?.title ?? ''}» ще не завантажена. '
-                    'Завантажте її один раз, і вона працюватиме без інтернету. '
-                    'Іншу область виберіть у списку вгорі.',
-                'The map “${r == null ? '' : regionName(r.id, r.title)}” is not '
-                    'downloaded yet. Download it once and it will work offline. '
-                    'Choose another region in the list at the top.',
-              ),
+              r == null
+                  ? tr(
+                      'Виберіть свою область у списку вгорі. Її карту '
+                          'достатньо завантажити один раз, і вона працюватиме '
+                          'без інтернету.',
+                      'Choose your region in the list at the top. Download its '
+                          'map once and it will work offline.',
+                    )
+                  : tr(
+                      'Карта «${r.title}» ще не завантажена. '
+                          'Завантажте її один раз, і вона працюватиме без '
+                          'інтернету. Іншу область виберіть у списку вгорі.',
+                      'The map “${regionName(r.id, r.title)}” is not '
+                          'downloaded yet. Download it once and it will work offline. '
+                          'Choose another region in the list at the top.',
+                    ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -336,6 +569,10 @@ class _MapsScreenState extends State<MapsScreen> {
       _camera = MapController();
       _cameraKey = key;
     }
+    final fitTo = _fitTo;
+    if (fitTo != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _fitTo = null);
+    }
     final keep = go == null ? _keepView : null;
     final brand = BrandColors.of(context);
     final mine = [
@@ -346,7 +583,13 @@ class _MapsScreenState extends State<MapsScreen> {
       key: ValueKey(key),
       mapController: _camera,
       options: MapOptions(
-        initialCameraFit: go != null || keep != null
+        initialCameraFit: fitTo != null
+            ? CameraFit.bounds(
+                bounds: fitTo,
+                padding: const EdgeInsets.fromLTRB(48, 48, 48, 160),
+                maxZoom: 17,
+              )
+            : go != null || keep != null
             ? null
             : CameraFit.bounds(
                 bounds: bounds,
@@ -381,6 +624,29 @@ class _MapsScreenState extends State<MapsScreen> {
         ),
         PoiMarkers(pois: _pois, enabled: _layers),
         if (!_pois.isEmpty && _layers.isNotEmpty) const PoiZoomHint(),
+        if (_me case final me?)
+          MarkerLayer(
+            markers: [
+              Marker(
+                point: me,
+                width: 28,
+                height: 28,
+                child: Semantics(
+                  label: tr('Ви тут', 'You are here'),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: brand.blue,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: const [
+                        BoxShadow(blurRadius: 4, color: Colors.black38),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         MarkerLayer(
           markers: [
             for (final p in mine)
@@ -428,6 +694,18 @@ class _MapsScreenState extends State<MapsScreen> {
         ),
         // TextSourceAttribution сам додає «©».
         RichAttributionWidget(
+          // Типові кнопки мають англійську підказку «Attributions» і чорну
+          // іконку, невидиму на нічній карті.
+          openButton: (context, open) => IconButton(
+            onPressed: open,
+            tooltip: tr('Джерела даних карти', 'Map data sources'),
+            icon: Icon(Icons.info_outlined, color: brand.ink),
+          ),
+          closeButton: (context, close) => IconButton(
+            onPressed: close,
+            tooltip: tr('Закрити', 'Close'),
+            icon: Icon(Icons.cancel_outlined, color: brand.ink),
+          ),
           attributions: [
             TextSourceAttribution(
               tr('учасники OpenStreetMap', 'OpenStreetMap contributors'),
@@ -452,6 +730,12 @@ class _MapsScreenState extends State<MapsScreen> {
           child: Row(
             children: [
               Expanded(child: _regionPicker(r)),
+              if (!_pois.isEmpty)
+                IconButton(
+                  tooltip: tr('Знайти на карті', 'Search the map'),
+                  icon: const Icon(Icons.search),
+                  onPressed: _searchPlaces,
+                ),
               if (_store != null)
                 IconButton(
                   tooltip: tr('Мої місця', 'My places'),
@@ -494,7 +778,53 @@ class _MapsScreenState extends State<MapsScreen> {
                         ),
                       );
                     }
-                    return _map(r, h);
+                    return Stack(
+                      children: [
+                        Positioned.fill(child: _map(r, h)),
+                        // Масштаб кнопками: мишею на ПК і тим, кому важко
+                        // зводити пальці.
+                        Positioned(
+                          right: 12,
+                          bottom: 72,
+                          child: Column(
+                            children: [
+                              IconButton.filledTonal(
+                                tooltip: tr('Наблизити', 'Zoom in'),
+                                onPressed: () => _zoom(1),
+                                icon: const Icon(Icons.add),
+                              ),
+                              const SizedBox(height: 8),
+                              IconButton.filledTonal(
+                                tooltip: tr('Віддалити', 'Zoom out'),
+                                onPressed: () => _zoom(-1),
+                                icon: const Icon(Icons.remove),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          left: 12,
+                          bottom: 16,
+                          child: FloatingActionButton.extended(
+                            heroTag: 'nearest-shelter',
+                            onPressed: _locating ? null : _findShelter,
+                            icon: _locating
+                                ? const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.near_me),
+                            label: Text(
+                              _locating
+                                  ? tr('Визначаю, де ви…', 'Finding you…')
+                                  : tr('Найближче укриття', 'Nearest shelter'),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
                   },
                 ),
         ),
@@ -505,6 +835,7 @@ class _MapsScreenState extends State<MapsScreen> {
   Widget _regionPicker(RegionView? r) => DropdownButton<String>(
     isExpanded: true,
     value: r?.id,
+    hint: Text(tr('Виберіть область', 'Choose a region')),
     items: [
       for (final x in _regions)
         DropdownMenuItem(
@@ -562,4 +893,87 @@ vtr.Theme mapTheme({bool night = false}) {
   var data = fix(vtr_light.lightThemeData()) as Map<String, dynamic>;
   if (night) data = nightMapStyle(data) as Map<String, dynamic>;
   return vtr.ThemeReader().read(data);
+}
+
+class _PoiSearch extends StatefulWidget {
+  const _PoiSearch({required this.pois});
+
+  final PoiSet pois;
+
+  @override
+  State<_PoiSearch> createState() => _PoiSearchState();
+}
+
+class _PoiSearchState extends State<_PoiSearch> {
+  List<Poi> _found = const [];
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: inset),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * .7,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: TextField(
+                autofocus: true,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: tr(
+                    'Укриття, лікарня, аптека, вулиця…',
+                    'Shelter, hospital, pharmacy, street…',
+                  ),
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (q) => setState(() {
+                  _q = q;
+                  _found = searchPois(widget.pois.items, q);
+                }),
+              ),
+            ),
+            Expanded(
+              child: _q.trim().length >= 2 && _found.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        tr(
+                          'Нічого не знайшлося. Спробуйте назву вулиці або '
+                              'вид місця: «укриття», «аптека».',
+                          'Nothing found. Try a street name or a kind of '
+                              'place: “shelter”, “pharmacy”.',
+                        ),
+                      ),
+                    )
+                  : ListView(
+                      children: [
+                        for (final p in _found)
+                          ListTile(
+                            leading: Icon(
+                              poiCategory(p.category)?.icon ?? Icons.place,
+                              color: poiCategory(p.category)?.color,
+                            ),
+                            title: Text(
+                              p.name.isNotEmpty
+                                  ? p.name
+                                  : p.kind.isNotEmpty
+                                  ? p.kind
+                                  : poiCategory(p.category)?.label ?? '',
+                            ),
+                            subtitle: p.address.isEmpty
+                                ? null
+                                : Text(p.address),
+                            onTap: () => Navigator.of(context).pop(p),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

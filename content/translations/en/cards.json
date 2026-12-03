@@ -1441,5 +1441,120 @@
    "evacuation",
    "dam"
   ]
+ },
+ "fa-panic-attack": {
+  "uk_hash": "81a9ba65aa33c259",
+  "title": "Panic attack",
+  "summary": "Sudden intense fear, a pounding heart, feeling short of breath. It is frightening but does not harm the body. Bring yourself back to the here and now: name 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste.",
+  "steps": [
+   "Remind yourself: the attack passes, usually within minutes, sometimes within an hour. It is frightening but causes no physical harm.",
+   "Name 5 things you can see: your hands, a table, the sky.",
+   "Name 4 things you can feel with your body: the floor under your feet, clothes on your skin.",
+   "Name 3 sounds you can hear: voices, cars, the wind.",
+   "Name 2 smells: coffee, soap, air from the window.",
+   "Name 1 taste: tea, chewing gum, just the taste in your mouth.",
+   "Helping someone else? Stay with them and guide them through these steps, asking calmly, one at a time.",
+   "Once you are safe, see a doctor: frequent attacks can be a sign of a disorder that can be treated."
+  ],
+  "warnings": [
+   "Chest pain spreading to the arm or jaw, weakness on one side of the body, loss of consciousness: this is not a panic attack. Call 103 (ambulance)."
+  ],
+  "tags": [
+   "panic",
+   "anxiety",
+   "fear",
+   "breathless",
+   "heartbeat",
+   "grounding",
+   "5-4-3-2-1",
+   "psychological first aid"
+  ]
+ },
+ "cp-radiation": {
+  "uk_hash": "ba0cfe7a4b3e5a1b",
+  "title": "Radiation accident: shelter and iodine",
+  "summary": "Go to a shelter, close windows and doors, do not air the room. Take potassium iodide only after an official announcement and in the dose for your age; it is not given to people over 40.",
+  "steps": [
+   "Go to a shelter or stay indoors. Close windows and doors tightly, do not air the room.",
+   "Put food in bags or closed containers. Store a supply of clean water.",
+   "Do not leave the shelter until the local authorities officially say you can. Follow their announcements.",
+   "Take potassium iodide only when the authorities announce iodine prophylaxis. Distribution points will be set up near your home.",
+   "It works best taken 6 hours or less before the radioactive cloud arrives. It still works if taken as the cloud arrives and up to 6 hours after. Do not take it later than 24 hours after.",
+   "Dose: under 1 month — 16 mg; 1 month to 3 years — 32 mg; 3 to 12 years — 62.5 mg; 13 to 18 years, adults under 40, pregnant and breastfeeding women — 125 mg.",
+   "Potassium iodide is not given to people over 40."
+  ],
+  "warnings": [
+   "Do not drink iodine tincture or Lugol's solution: it does not protect and causes harm.",
+   "Do not take iodine products in advance \"just in case\": long use suppresses the thyroid."
+  ],
+  "tags": [
+   "radiation",
+   "nuclear",
+   "nuclear power plant",
+   "ZNPP",
+   "iodine",
+   "potassium iodide",
+   "KI",
+   "accident"
+  ]
+ },
+ "cp-house-fire": {
+  "uk_hash": "6947623a15d675fa",
+  "title": "Fire in a house or flat",
+  "summary": "Call 101 or 112 and give the address and floor. Get out staying low, nose and mouth covered with a damp cloth, by the stairs, not the lift. Close doors firmly behind you.",
+  "steps": [
+   "Call 101 (fire and rescue) or 112. Give the full address, the floor, where exactly the fire is and how many people may be inside.",
+   "Warn your neighbours: knock on doors, shout.",
+   "Before opening a door, touch it. If it is hot, look for another way out.",
+   "If there is smoke, cover your nose and mouth with a damp cloth and move bent low or on your knees.",
+   "In an apartment block use the stairs. Do not use the lift: it may stop if the power goes.",
+   "As you leave, close doors firmly behind you to slow the fire.",
+   "Way out cut off: go to the room furthest from the fire, close the door tightly, open the window and call for the rescuers.",
+   "If there is a balcony, go out onto it and close the door to the room behind you."
+  ],
+  "warnings": [
+   "Do not try to put out the fire yourself: it is dangerous.",
+   "Do not open windows and doors without need: fresh air feeds the fire."
+  ],
+  "tags": [
+   "fire",
+   "flames",
+   "smoke",
+   "burning",
+   "flat",
+   "house",
+   "101"
+  ]
+ },
+ "cp-under-rubble": {
+  "uk_hash": "cf8541f397c5174a",
+  "title": "Trapped under rubble",
+  "summary": "Do not panic and save your strength. Signal: knock, call out, especially when rescuers announce silence. If you have signal, call 101. Do not light a flame and do not move slabs yourself.",
+  "steps": [
+   "Calm down and save your strength: rescuers search for people under rubble.",
+   "Signal: knock on pipes or slabs, call out. Loudest when rescuers announce a \"minute of silence\" and listen.",
+   "If you have signal, call 101 (rescue service) or your family and say where you are.",
+   "Once you have been noticed, lie still and wait: the rescuers will act.",
+   "If no one hears you, look at what is around you and carefully free your arms and legs.",
+   "If an arm or leg is pinned, rub it above the place where it is pinned.",
+   "Keep warm: wrap yourself in clothes or any fabric nearby.",
+   "Once you are out, check yourself, give yourself first aid and keep calling the rescuers.",
+   "A child is with you: check for injuries, hug them, breathe slowly together. Tell stories, reassure them.",
+   "A child is apart from you: call to them, ask if they are conscious, where it hurts, whether they can move.",
+   "No water: do not swallow saliva straight away, make chewing movements. Teach the child to do the same."
+  ],
+  "warnings": [
+   "Do not strike matches or lighters: there may be gas.",
+   "Do not clear the rubble yourself or shift slabs or beams: everything may collapse."
+  ],
+  "tags": [
+   "rubble",
+   "collapse",
+   "collapsed building",
+   "trapped",
+   "strike",
+   "child",
+   "101"
+  ]
  }
 }

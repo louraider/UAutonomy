@@ -303,6 +303,12 @@ class _PacksScreenState extends State<PacksScreen> {
         p.kind == 'model' &&
         p.modelId != null &&
         p.modelId == (_rec?.modelId ?? _m.recommendedModelId);
+    final rec = _rec;
+    final tooBig =
+        p.kind == 'model' &&
+        rec != null &&
+        p.modelId != null &&
+        !rec.runnableModels.contains(p.modelId);
     return ListTile(
       leading: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
       title: Text(packTitle(p)),
@@ -317,11 +323,17 @@ class _PacksScreenState extends State<PacksScreen> {
                   'рекомендовано для цього пристрою',
                   'recommended for this device',
                 ),
+              if (tooBig)
+                tr(
+                  'не для цього пристрою: замало пам’яті чи місця',
+                  'not for this device: too little memory or space',
+                ),
               if (_m.stateOf(p.id) == PackState.update)
                 tr('є нова версія', 'new version available'),
             ].join(' · '),
           ),
-          if (p.description.isNotEmpty) Text(p.description),
+          if (plainDescription(p.description) case final d when d.isNotEmpty)
+            Text(d),
           PackStatusLine(manager: _m, id: p.id),
         ],
       ),
@@ -513,8 +525,8 @@ class _PacksScreenState extends State<PacksScreen> {
               title: Text(
                 _m.catalogUrl.toLowerCase().startsWith('https://')
                     ? tr(
-                        'Підпис каталогу перевірено: його підписано ключем проєкту.',
-                        'Catalogue signature verified: it is signed with the project key.',
+                        'Каталог справжній: перевірено, що він від «Автономії».',
+                        'The catalogue is genuine: verified to come from Autonomy.',
                       )
                     : tr(
                         'Каталог з іншого пристрою. Перед встановленням застосунок перевірить підпис кожного пакета.',
@@ -611,3 +623,8 @@ class _PacksScreenState extends State<PacksScreen> {
     );
   }
 }
+
+/// Опис пакета без технічних хвостів каталогу: «(unsloth/…-GGUF)»,
+/// «(wikipedia_uk_….zim)». Людині вони нічого не кажуть.
+String plainDescription(String s) =>
+    s.replaceAll(RegExp(r'\s*\([^()]*(?:/|\.zim|GGUF)[^()]*\)'), '').trim();

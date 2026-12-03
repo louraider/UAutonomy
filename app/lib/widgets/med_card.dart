@@ -1,0 +1,195 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/l10n.dart';
+
+/// Поля медкартки: ключ і підпис. Порядок — як їх питають медики.
+List<(String, String, String)> get medFields => [
+  ('name', tr('Ім’я', 'Name'), tr('Як до вас звертатися', 'What to call you')),
+  (
+    'blood',
+    tr('Група крові й резус', 'Blood type and Rh'),
+    tr('Наприклад, II (A) Rh+', 'For example, A Rh+'),
+  ),
+  (
+    'allergies',
+    tr('Алергії', 'Allergies'),
+    tr('Ліки, продукти, укуси комах', 'Medicines, foods, insect stings'),
+  ),
+  (
+    'conditions',
+    tr('Хронічні хвороби', 'Chronic conditions'),
+    tr(
+      'Діабет, астма, епілепсія, серце…',
+      'Diabetes, asthma, epilepsy, heart…',
+    ),
+  ),
+  (
+    'meds',
+    tr('Ліки, які приймаєте', 'Medicines you take'),
+    tr('Назва і доза', 'Name and dose'),
+  ),
+  (
+    'contact',
+    tr('Кому повідомити', 'Who to contact'),
+    tr('Ім’я і телефон близької людини', 'Name and phone of someone close'),
+  ),
+  (
+    'notes',
+    tr('Інше важливе', 'Other important'),
+    tr(
+      'Вагітність, кардіостимулятор, імплант…',
+      'Pregnancy, pacemaker, implant…',
+    ),
+  ),
+];
+
+/// Медкартка на випадок біди: лише в теці застосунку на пристрої.
+class MedCard {
+  MedCard._();
+
+  static final data = ValueNotifier<Map<String, String>>(const {});
+  static File? _file;
+
+  static Future<void> init(String dataDir) async {
+    _file = File('$dataDir/med_card.json');
+    try {
+      final f = _file!;
+      if (await f.exists()) {
+        final m = jsonDecode(await f.readAsString()) as Map<String, dynamic>;
+        data.value = {for (final e in m.entries) e.key: '${e.value}'};
+      }
+    } catch (_) {}
+  }
+
+  static bool get isEmpty => data.value.values.every((v) => v.trim().isEmpty);
+
+  static void save(Map<String, String> v) {
+    data.value = Map.unmodifiable(v);
+    try {
+      final f = _file;
+      if (f == null) return;
+      if (isEmpty) {
+        if (f.existsSync()) f.deleteSync();
+      } else {
+        f.writeAsStringSync(jsonEncode(v));
+      }
+    } catch (_) {}
+  }
+}
+
+void openMedCard(BuildContext context) =>
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const MedCardScreen()));
+
+/// Перегляд великими літерами (показати медику) і редагування.
+class MedCardScreen extends StatefulWidget {
+  const MedCardScreen({super.key});
+
+  @override
+  State<MedCardScreen> createState() => _MedCardScreenState();
+}
+
+class _MedCardScreenState extends State<MedCardScreen> {
+  late bool _editing = MedCard.isEmpty;
+  late final _c = {
+    for (final (k, _, _) in medFields)
+      k: TextEditingController(text: MedCard.data.value[k] ?? ''),
+  };
+
+  @override
+  void dispose() {
+    for (final c in _c.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _save() {
+    MedCard.save({for (final e in _c.entries) e.key: e.value.text.trim()});
+    setState(() => _editing = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final d = MedCard.data.value;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tr('Моя медкартка', 'My medical card')),
+        actions: [
+          if (!_editing)
+            IconButton(
+              tooltip: tr('Змінити', 'Edit'),
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => setState(() => _editing = true),
+            ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+        children: [
+          if (_editing) ...[
+            Text(
+              tr(
+                'Заповніть те, що варто знати медикам, якщо ви не зможете '
+                    'сказати самі. Дані лишаються лише на цьому пристрої й нікуди '
+                    'не надсилаються. Будь-яке поле можна лишити порожнім.',
+                'Fill in what medics should know if you cannot tell them '
+                    'yourself. The data stays on this device only and is not '
+                    'sent anywhere. Any field can be left empty.',
+              ),
+              style: t.bodyMedium,
+            ),
+            const SizedBox(height: 12),
+            for (final (k, label, hint) in medFields)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextField(
+                  controller: _c[k],
+                  minLines: 1,
+                  maxLines: 3,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: label,
+                    hintText: hint,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+            FilledButton(onPressed: _save, child: Text(tr('Зберегти', 'Save'))),
+          ] else ...[
+            for (final (k, label, _) in medFields)
+              if ((d[k] ?? '').isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: t.labelLarge),
+                      SelectableText(
+                        d[k]!,
+                        style: t.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            const SizedBox(height: 8),
+            Text(
+              tr(
+                'Зберігається лише на цьому пристрої. Паперову записку з групою '
+                    'крові й алергіями все одно варто мати при собі.',
+                'Stored on this device only. Still carry a paper note with '
+                    'your blood type and allergies.',
+              ),
+              style: t.bodySmall,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

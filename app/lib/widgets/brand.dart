@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/widgets/family_plan.dart';
+import 'package:uautonomy/widgets/med_card.dart';
 
 /// Знак «Автономії»: синій квадрат, горизонталі й жовта мітка «ви тут».
 /// Чим менший знак, тим менше горизонталей, щоб він не розпливався.
@@ -199,6 +201,11 @@ List<(String, String)> get emergencyServices => [
       'State Emergency Service: fire, collapsed buildings, explosive objects',
     ),
   ),
+  ('102', tr('Поліція', 'Police')),
+  (
+    '104',
+    tr('Аварійна газова служба: запах газу', 'Gas emergency: smell of gas'),
+  ),
 ];
 
 /// Панель з номерами служб. На телефоні рядок відкриває набирач з номером
@@ -211,43 +218,74 @@ Future<void> showEmergencyNumbers(BuildContext context) {
     builder: (ctx) {
       final t = Theme.of(ctx).textTheme;
       return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(
-                  phone
-                      ? tr(
-                          'Натисніть номер, і він з’явиться в набирачі.',
-                          'Tap a number to open it in the dialer.',
-                        )
-                      : tr(
-                          'Наберіть номер з телефона.',
-                          'Dial the number from a phone.',
-                        ),
-                  style: t.bodyMedium,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text(
+                    phone
+                        ? tr(
+                            'Натисніть номер, і він з’явиться в набирачі.',
+                            'Tap a number to open it in the dialer.',
+                          )
+                        : tr(
+                            'Наберіть номер з телефона.',
+                            'Dial the number from a phone.',
+                          ),
+                    style: t.bodyMedium,
+                  ),
                 ),
-              ),
-              for (final (number, name) in emergencyServices)
+                for (final (number, name) in emergencyServices)
+                  ListTile(
+                    minTileHeight: 64,
+                    leading: Text(
+                      number,
+                      style: t.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    title: Text(name),
+                    trailing: phone ? const Icon(Icons.call) : null,
+                    onTap: phone
+                        ? () => launchUrl(Uri(scheme: 'tel', path: number))
+                        : null,
+                  ),
+                const Divider(),
                 ListTile(
-                  minTileHeight: 64,
-                  leading: Text(
-                    number,
-                    style: t.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                  leading: const Icon(Icons.medical_information_outlined),
+                  title: Text(tr('Моя медкартка', 'My medical card')),
+                  subtitle: Text(
+                    tr(
+                      'Група крові, алергії, ліки: показати медикам',
+                      'Blood type, allergies, medicines: show to medics',
                     ),
                   ),
-                  title: Text(name),
-                  trailing: phone ? const Icon(Icons.call) : null,
-                  onTap: phone
-                      ? () => launchUrl(Uri(scheme: 'tel', path: number))
-                      : null,
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    openMedCard(context);
+                  },
                 ),
-            ],
+                ListTile(
+                  leading: const Icon(Icons.family_restroom),
+                  title: Text(tr('Сімейний план', 'Family plan')),
+                  subtitle: Text(
+                    tr(
+                      'Номери близьких і де зустрітися без зв’язку',
+                      'Family numbers and where to meet without signal',
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    openFamilyPlan(context);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       );

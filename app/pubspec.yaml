@@ -48,6 +48,8 @@ dependencies:
   vector_tile_renderer: ^6.1.0
   llamadart_llama_cpp_flutter: ^0.20.5
   url_launcher: ^6.3.3
+  geolocator: ^14.0.1
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:
@@ -162,7 +164,8 @@ msix_config:
   logo_path: ../brand/mark-512.png
   # Українська основна; англійська, щоб у Store була сторінка UAutonomy.
   languages: uk-ua,en-us
-  # Обмін піднімає вебсервер у локальній мережі.
-  capabilities: internetClient,internetClientServer,privateNetworkClientServer
+  # Обмін піднімає вебсервер у локальній мережі; location для
+  # «Найближчого укриття» на карті.
+  capabilities: internetClient,internetClientServer,privateNetworkClientServer,location
   output_name: avtonomiia
   build_windows: false
