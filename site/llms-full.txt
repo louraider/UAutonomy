@@ -368,7 +368,7 @@ Privacy: this program will not transfer any information to other networked syste
 
 Ємність
 
-Ємність Вт·год (зарядна станція) мА·год (павербанк)
+Ємність Вт·год (станція) мА·год (павербанк)
 
 Ємність станції зазвичай написано на корпусі у Вт·год (Wh).
 
@@ -582,7 +582,7 @@ The app switches to English automatically if your phone or computer is not set t
 
 ## What is inside
 
-- Emergency cards in English: 49 step-by-step cards on air raid alerts, shelters, the rule of two walls, shelling outdoors, evacuation, chemical hazards, mine safety, first aid (bleeding and tourniquets, CPR, burns, fractures and more), water, heating and generators during blackouts.
+- Emergency cards in English: 60 step-by-step cards on air raid alerts, shelters, the rule of two walls, shelling outdoors, evacuation, chemical hazards, mine safety, first aid (bleeding and tourniquets, CPR, burns, fractures and more), water, heating and generators during blackouts.
 
 - Offline maps of Ukrainian regions with shelters, invincibility points, hospitals, pharmacies and water. Street names on the maps are in Ukrainian.
 
