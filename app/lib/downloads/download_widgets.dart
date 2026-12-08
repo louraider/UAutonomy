@@ -286,9 +286,18 @@ class CatalogProblem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          manager.catalogError ?? offlineError,
-          style: TextStyle(color: scheme.error),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.cloud_off_outlined, size: 20, color: scheme.error),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                manager.catalogError ?? offlineError,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         Text(

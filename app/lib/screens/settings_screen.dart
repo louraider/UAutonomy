@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/distribution.dart';
 import 'package:uautonomy/legal/terms.dart';
@@ -107,154 +108,158 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final t = Theme.of(context).textTheme;
     final available = _stats.available;
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Налаштування', 'Settings'))),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Text('Мова · Language', style: t.titleMedium),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: ValueListenableBuilder(
-              valueListenable: appLangChoice,
-              builder: (context, choice, _) => SegmentedButton<AppLang?>(
-                segments: [
-                  ButtonSegment(
-                    value: null,
-                    label: Text(tr('Як у системі', 'System')),
-                  ),
-                  const ButtonSegment(
-                    value: AppLang.uk,
-                    label: Text('Українська'),
-                  ),
-                  const ButtonSegment(
-                    value: AppLang.en,
-                    label: Text('English'),
-                  ),
-                ],
-                selected: {choice},
-                onSelectionChanged: (s) => appLangChoice.value = s.first,
-              ),
+      appBar: pageBar(context, title: Text(tr('Налаштування', 'Settings'))),
+      body: ContentWidth(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Text('Мова · Language', style: t.titleMedium),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Text(tr('Тема', 'Theme'), style: t.titleMedium),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: ValueListenableBuilder(
-              valueListenable: appThemeMode,
-              builder: (context, mode, _) => SegmentedButton<ThemeMode>(
-                segments: [
-                  ButtonSegment(
-                    value: ThemeMode.system,
-                    label: Text(tr('Як у системі', 'System')),
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.light,
-                    label: Text(tr('Світла', 'Light')),
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.dark,
-                    label: Text(tr('Темна', 'Dark')),
-                  ),
-                ],
-                selected: {mode},
-                onSelectionChanged: (s) => appThemeMode.value = s.first,
-              ),
-            ),
-          ),
-          const Divider(),
-          SwitchListTile(
-            title: Text(tr('Анонімна статистика', 'Anonymous statistics')),
-            subtitle: Text(
-              available
-                  ? tr(
-                      'Показує нам, що дописати й виправити. Тексту запитань не надсилає.',
-                      'Shows us what to add and fix. Never sends the text of questions.',
-                    )
-                  : tr(
-                      'У цій збірці статистики немає.',
-                      'This build has no statistics.',
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: ValueListenableBuilder(
+                valueListenable: appLangChoice,
+                builder: (context, choice, _) => SegmentedButton<AppLang?>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: null,
+                      label: Text(tr('Як у системі', 'System')),
                     ),
-            ),
-            value: _stats.enabled,
-            onChanged: available
-                ? (v) {
-                    // Рішення діє одразу, файл допишеться слідом.
-                    _stats.setConsent(v);
-                    setState(() {});
-                  }
-                : null,
-          ),
-          if (available)
-            ExpansionTile(
-              title: Text(tr('Що саме надсилається', 'What exactly is sent')),
-              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final line in statsWhatIsSent)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text('• $line'),
-                  ),
-                const SizedBox(height: 8),
-                Text(
-                  tr(
-                    'Статистику приймає Aptabase на серверах у ЄС. Він визначає '
-                        'за IP-адресою лише країну, а саму адресу не зберігає. '
-                        'Номер сеансу випадковий і новий на кожному запуску, тож '
-                        'різні дні однієї людини між собою не пов\'язати. Коли ви '
-                        'вимикаєте статистику, ще не надіслані події стираються.',
-                    'Statistics are received by Aptabase on servers in the EU. It '
-                        'derives only the country from the IP address and does not '
-                        'store the address. The session number is random and new on '
-                        'every launch, so different days of one person cannot be '
-                        'linked. When you turn statistics off, events not yet sent are deleted.',
-                  ),
-                  style: t.bodySmall,
+                    const ButtonSegment(
+                      value: AppLang.uk,
+                      label: Text('Українська'),
+                    ),
+                    const ButtonSegment(
+                      value: AppLang.en,
+                      label: Text('English'),
+                    ),
+                  ],
+                  selected: {choice},
+                  onSelectionChanged: (s) => appLangChoice.value = s.first,
                 ),
-              ],
-            ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.rate_review_outlined),
-            title: Text(tr('Надіслати відгук', 'Send feedback')),
-            subtitle: Text(
-              tr(
-                'Що подобається, чого бракує, що не працює',
-                'What you like, what is missing, what does not work',
               ),
             ),
-            onTap: () => showFeedbackSheet(context),
-          ),
-          if (distChannel == 'play')
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Text(tr('Тема', 'Theme'), style: t.titleMedium),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: ValueListenableBuilder(
+                valueListenable: appThemeMode,
+                builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: ThemeMode.system,
+                      label: Text(tr('Як у системі', 'System')),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      label: Text(tr('Світла', 'Light')),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      label: Text(tr('Темна', 'Dark')),
+                    ),
+                  ],
+                  selected: {mode},
+                  onSelectionChanged: (s) => appThemeMode.value = s.first,
+                ),
+              ),
+            ),
+            const Divider(),
+            SwitchListTile(
+              title: Text(tr('Анонімна статистика', 'Anonymous statistics')),
+              subtitle: Text(
+                available
+                    ? tr(
+                        'Показує нам, що дописати й виправити. Тексту запитань не надсилає.',
+                        'Shows us what to add and fix. Never sends the text of questions.',
+                      )
+                    : tr(
+                        'У цій збірці статистики немає.',
+                        'This build has no statistics.',
+                      ),
+              ),
+              value: _stats.enabled,
+              onChanged: available
+                  ? (v) {
+                      // Рішення діє одразу, файл допишеться слідом.
+                      _stats.setConsent(v);
+                      setState(() {});
+                    }
+                  : null,
+            ),
+            if (available)
+              ExpansionTile(
+                title: Text(tr('Що саме надсилається', 'What exactly is sent')),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final line in statsWhatIsSent)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text('• $line'),
+                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    tr(
+                      'Статистику приймає Aptabase на серверах у ЄС. Він визначає '
+                          'за IP-адресою лише країну, а саму адресу не зберігає. '
+                          'Номер сеансу випадковий і новий на кожному запуску, тож '
+                          'різні дні однієї людини між собою не пов\'язати. Коли ви '
+                          'вимикаєте статистику, ще не надіслані події стираються.',
+                      'Statistics are received by Aptabase on servers in the EU. It '
+                          'derives only the country from the IP address and does not '
+                          'store the address. The session number is random and new on '
+                          'every launch, so different days of one person cannot be '
+                          'linked. When you turn statistics off, events not yet sent are deleted.',
+                    ),
+                    style: t.bodySmall,
+                  ),
+                ],
+              ),
+            const Divider(),
             ListTile(
-              leading: const Icon(Icons.star_outline),
-              title: Text(tr('Оцінити в Google Play', 'Rate on Google Play')),
-              onTap: () => _openUrl(context, playStoreUrl),
+              leading: const Icon(Icons.rate_review_outlined),
+              title: Text(tr('Надіслати відгук', 'Send feedback')),
+              subtitle: Text(
+                tr(
+                  'Що подобається, чого бракує, що не працює',
+                  'What you like, what is missing, what does not work',
+                ),
+              ),
+              onTap: () => showFeedbackSheet(context),
             ),
-          ListTile(
-            leading: const Icon(Icons.gavel_outlined),
-            title: Text(tr('Умови використання', 'Terms of use')),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const TermsScreen()),
+            if (distChannel == 'play')
+              ListTile(
+                leading: const Icon(Icons.star_outline),
+                title: Text(tr('Оцінити в Google Play', 'Rate on Google Play')),
+                onTap: () => _openUrl(context, playStoreUrl),
+              ),
+            ListTile(
+              leading: const Icon(Icons.gavel_outlined),
+              title: Text(tr('Умови використання', 'Terms of use')),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const TermsScreen()),
+              ),
             ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.privacy_tip_outlined),
-            title: Text(tr('Політика приватності', 'Privacy policy')),
-            subtitle: const Text('uautonomy.app/privacy'),
-            onTap: () => _openUrl(context, privacyUrl),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Text(_versionLine(), style: t.bodySmall),
-          ),
-        ],
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(tr('Політика приватності', 'Privacy policy')),
+              subtitle: const Text('uautonomy.app/privacy'),
+              onTap: () => _openUrl(context, privacyUrl),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Text(_versionLine(), style: t.bodySmall),
+            ),
+          ],
+        ),
       ),
     );
   }

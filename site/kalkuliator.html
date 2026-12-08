@@ -48,11 +48,11 @@
 <form class="calc" id="calc" onsubmit="return false">
   <fieldset>
     <legend>Ємність</legend>
-    <div class="calc-row">
-      <label for="cap">Ємність</label>
+    <div class="calc-row two">
+      <label for="cap" class="sr-only">Ємність</label>
       <input id="cap" type="number" inputmode="decimal" min="1" step="any" value="1024">
       <select id="unit" aria-label="Одиниця ємності">
-        <option value="wh">Вт·год (зарядна станція)</option>
+        <option value="wh">Вт·год (станція)</option>
         <option value="mah">мА·год (павербанк)</option>
       </select>
     </div>
@@ -103,10 +103,19 @@
 <footer>
   <div class="wrap">
     <a class="brand" href="/"><img src="/favicon.svg" alt="">автономія</a>
+    <span>Безкоштовно, без реклами й облікових записів</span>
     <a href="/kartky">Картки</a>
-    <a href="https://t.me/uatonomy">Telegram-канал</a>
+    <a href="/ukryttia-poruch">Укриття й пункти незламності поруч</a>
+    <a href="/kalkuliator">Калькулятор зарядної станції</a>
+    <a href="/pamiatka">Пам'ятка для друку</a>
+    <a href="/orhanizatsiiam">Для громад і організацій</a>
     <a href="/pidtrymaty">Підтримати</a>
+    <a href="https://t.me/uatonomy">Telegram-канал</a>
+    <a href="https://github.com/louraider/UAutonomy/issues">Повідомити про помилку</a>
+    <a href="/terms">Умови використання</a>
     <a href="/privacy">Приватність</a>
+    <a href="/code-signing">Цифровий підпис (Code signing policy)</a>
+    <a href="/en">English</a>
   </div>
 </footer>
 <script>

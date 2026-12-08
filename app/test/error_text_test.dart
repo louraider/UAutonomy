@@ -19,6 +19,15 @@ void main() {
     expect(regions, ['Автономна', 'Івано-Франківська', 'Київ', 'Київська']);
   });
 
+  test('інші мережеві збої без технічних подробиць', () {
+    expect(
+      errorText(
+        'AnyhowException(помилка мережі: io: invalid peer certificate: UnknownIssuer)',
+      ),
+      networkError,
+    );
+  });
+
   test('інші помилки лишаються як є', () {
     expect(errorText('Файл не знайдено'), 'Файл не знайдено');
   });

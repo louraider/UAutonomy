@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/widgets/brand.dart';
 
 /// Поля медкартки: ключ і підпис. Порядок — як їх питають медики.
 List<(String, String, String)> get medFields => [
@@ -116,7 +117,8 @@ class _MedCardScreenState extends State<MedCardScreen> {
     final t = Theme.of(context).textTheme;
     final d = MedCard.data.value;
     return Scaffold(
-      appBar: AppBar(
+      appBar: pageBar(
+        context,
         title: Text(tr('Моя медкартка', 'My medical card')),
         actions: [
           if (!_editing)
@@ -127,68 +129,73 @@ class _MedCardScreenState extends State<MedCardScreen> {
             ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          if (_editing) ...[
-            Text(
-              tr(
-                'Заповніть те, що варто знати медикам, якщо ви не зможете '
-                    'сказати самі. Дані лишаються лише на цьому пристрої й нікуди '
-                    'не надсилаються. Будь-яке поле можна лишити порожнім.',
-                'Fill in what medics should know if you cannot tell them '
-                    'yourself. The data stays on this device only and is not '
-                    'sent anywhere. Any field can be left empty.',
-              ),
-              style: t.bodyMedium,
-            ),
-            const SizedBox(height: 12),
-            for (final (k, label, hint) in medFields)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: TextField(
-                  controller: _c[k],
-                  minLines: 1,
-                  maxLines: 3,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: label,
-                    hintText: hint,
-                    border: const OutlineInputBorder(),
-                  ),
+      body: ContentWidth(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+          children: [
+            if (_editing) ...[
+              Text(
+                tr(
+                  'Заповніть те, що варто знати медикам, якщо ви не зможете '
+                      'сказати самі. Дані лишаються лише на цьому пристрої й нікуди '
+                      'не надсилаються. Будь-яке поле можна лишити порожнім.',
+                  'Fill in what medics should know if you cannot tell them '
+                      'yourself. The data stays on this device only and is not '
+                      'sent anywhere. Any field can be left empty.',
                 ),
+                style: t.bodyMedium,
               ),
-            FilledButton(onPressed: _save, child: Text(tr('Зберегти', 'Save'))),
-          ] else ...[
-            for (final (k, label, _) in medFields)
-              if ((d[k] ?? '').isNotEmpty)
+              const SizedBox(height: 12),
+              for (final (k, label, hint) in medFields)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label, style: t.labelLarge),
-                      SelectableText(
-                        d[k]!,
-                        style: t.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: TextField(
+                    controller: _c[k],
+                    minLines: 1,
+                    maxLines: 3,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: label,
+                      hintText: hint,
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
                 ),
-            const SizedBox(height: 8),
-            Text(
-              tr(
-                'Зберігається лише на цьому пристрої. Паперову записку з групою '
-                    'крові й алергіями все одно варто мати при собі.',
-                'Stored on this device only. Still carry a paper note with '
-                    'your blood type and allergies.',
+              FilledButton(
+                onPressed: _save,
+                child: Text(tr('Зберегти', 'Save')),
               ),
-              style: t.bodySmall,
-            ),
+            ] else ...[
+              for (final (k, label, _) in medFields)
+                if ((d[k] ?? '').isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(label, style: t.labelLarge),
+                        SelectableText(
+                          d[k]!,
+                          style: t.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              const SizedBox(height: 8),
+              Text(
+                tr(
+                  'Зберігається лише на цьому пристрої. Паперову записку з групою '
+                      'крові й алергіями все одно варто мати при собі.',
+                  'Stored on this device only. Still carry a paper note with '
+                      'your blood type and allergies.',
+                ),
+                style: t.bodySmall,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

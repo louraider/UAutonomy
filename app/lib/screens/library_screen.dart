@@ -320,7 +320,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   Text(
-                                    h.source,
+                                    shortSource(h.source),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: monoLabel(context),
@@ -727,7 +727,7 @@ class _CategoryRow extends StatelessWidget {
       ),
       title: Text(categoryTitle(category.slug, category.title)),
       subtitle: Text(cardsCount(category.cards.length)),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: const RowChevron(),
       onTap: onTap,
     );
   }
@@ -742,7 +742,10 @@ class CategoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(categoryTitle(category.slug, category.title))),
+      appBar: pageBar(
+        context,
+        title: Text(categoryTitle(category.slug, category.title)),
+      ),
       body: ContentWidth(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 24),
@@ -761,7 +764,7 @@ class CategoryScreen extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: const RowChevron(),
                       onTap: () => openCard(context, c),
                     ),
                   ],
@@ -832,7 +835,9 @@ class _CardScreenState extends State<CardScreen> {
     final cpr = cprCards[card.id];
     return KeepScreenOn(
       child: Scaffold(
-        appBar: widget.standalone ? AppBar() : null,
+        appBar: widget.standalone
+            ? pageBar(context, title: const SizedBox())
+            : null,
         body: ContentWidth(
           child: ListView(
             padding: EdgeInsets.fromLTRB(
@@ -1146,7 +1151,7 @@ class DocScreen extends StatelessWidget {
       builder: (context, snap) {
         final d = snap.data;
         return Scaffold(
-          appBar: AppBar(title: Text(d?.title ?? '')),
+          appBar: pageBar(context, title: Text(d?.title ?? '')),
           body: snap.connectionState != ConnectionState.done
               ? const Center(child: CircularProgressIndicator())
               : d == null

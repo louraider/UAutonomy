@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/content_lang.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/screens/library_screen.dart';
 import 'package:uautonomy/src/rust/api/ai.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
@@ -131,10 +132,13 @@ class _ReferenceSearchState extends State<ReferenceSearch> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
-                    Text(h.source, style: monoLabel(context, color: b.muted)),
+                    Text(
+                      shortSource(h.source),
+                      style: monoLabel(context, color: b.muted),
+                    ),
                   ],
                 ),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const RowChevron(),
                 onTap: () => _open(h),
               ),
             ),
@@ -180,7 +184,7 @@ class RoutedAnswer extends StatelessWidget {
                   ],
                 ],
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const RowChevron(),
               onTap: () => openCard(context, c),
             ),
           ),

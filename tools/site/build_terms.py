@@ -8,6 +8,13 @@ import html
 import pathlib
 import re
 
+from footer import footer
+
+GEMMA_LINKS = (
+    'Повні тексти англійською: <a href="https://ai.google.dev/gemma/terms">Gemma Terms of Use</a>, '
+    '<a href="https://ai.google.dev/gemma/prohibited_use_policy">Gemma Prohibited Use Policy</a>'
+)
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MD = ROOT / "app/assets/legal/terms_uk.md"
 DART = ROOT / "app/lib/legal/terms.dart"
@@ -18,6 +25,7 @@ LINKS = {
     "ai.google.dev/gemma/prohibited_use_policy": "https://ai.google.dev/gemma/prohibited_use_policy",
     "github.com/louraider/UAutonomy/issues": "https://github.com/louraider/UAutonomy/issues",
     "uautonomy.app/terms": "https://uautonomy.app/terms",
+    "uautonomy.app/privacy": "/privacy",
 }
 
 
@@ -65,7 +73,7 @@ def body(md: str) -> str:
 def main():
     version = re.search(r"termsVersion = '([^']+)'", DART.read_text()).group(1)
     content = body(MD.read_text())
-    OUT.write_text(TEMPLATE.replace("{{VERSION}}", version).replace("{{BODY}}", content))
+    OUT.write_text(TEMPLATE.replace("{{VERSION}}", version).replace("{{BODY}}", content).replace("{{FOOTER}}", footer(GEMMA_LINKS)))
     print(f"{OUT.relative_to(ROOT)}: редакція {version}")
 
 
@@ -94,12 +102,7 @@ TEMPLATE = """<!doctype html>
 <main id="main" class="wrap doc" data-terms-version="{{VERSION}}">
 {{BODY}}
 </main>
-<footer>
-  <div class="wrap">
-    <a class="brand" href="/"><img src="/favicon.svg" alt="">автономія</a>
-    <span>Повні тексти англійською: <a href="https://ai.google.dev/gemma/terms">Gemma Terms of Use</a>, <a href="https://ai.google.dev/gemma/prohibited_use_policy">Gemma Prohibited Use Policy</a></span>
-  </div>
-</footer>
+{{FOOTER}}
 </body>
 </html>
 """

@@ -522,6 +522,7 @@ class _MapsScreenState extends State<MapsScreen> {
             TextButton(
               onPressed: widget.onOpenPacks,
               child: Text(
+                textAlign: TextAlign.center,
                 tr(
                   'Інші області й усе рекомендоване в «Пакетах»',
                   'Other regions and everything recommended in “Downloads”',
@@ -531,6 +532,7 @@ class _MapsScreenState extends State<MapsScreen> {
             TextButton(
               onPressed: () => openReceiveFromOther(context),
               child: Text(
+                textAlign: TextAlign.center,
                 tr(
                   'Немає інтернету? Отримати з іншого пристрою',
                   'No internet? Get it from another device',
@@ -729,7 +731,16 @@ class _MapsScreenState extends State<MapsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
           child: Row(
             children: [
-              Expanded(child: _regionPicker(r)),
+              // На ПК список не тягнеться на все вікно.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: _regionPicker(r),
+                  ),
+                ),
+              ),
               if (!_pois.isEmpty)
                 IconButton(
                   tooltip: tr('Знайти на карті', 'Search the map'),
@@ -832,8 +843,23 @@ class _MapsScreenState extends State<MapsScreen> {
     );
   }
 
-  Widget _regionPicker(RegionView? r) => DropdownButton<String>(
+  // Вигляд як у поля пошуку на «Довідці»: раніше тут була сіра лінія
+  // підкреслення, єдина така в застосунку.
+  Widget _regionPicker(RegionView? r) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerLowest,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: DropdownButtonHideUnderline(child: _regionDropdown(r)),
+    ),
+  );
+
+  Widget _regionDropdown(RegionView? r) => DropdownButton<String>(
     isExpanded: true,
+    borderRadius: BorderRadius.circular(14),
     value: r?.id,
     hint: Text(tr('Виберіть область', 'Choose a region')),
     items: [

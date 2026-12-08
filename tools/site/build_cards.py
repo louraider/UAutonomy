@@ -12,6 +12,8 @@ import html
 import json
 import pathlib
 
+from footer import footer
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = "https://uautonomy.app"
 
@@ -107,22 +109,7 @@ HEAD = """<!doctype html>
 <main id="main" class="wrap doc">
 """
 
-FOOT = """</main>
-<footer>
-  <div class="wrap">
-    <a class="brand" href="/"><img src="/favicon.svg" alt="">автономія</a>
-    <a href="/kartky">Усі картки</a>
-    <a href="/kalkuliator">Калькулятор зарядної станції</a>
-    <a href="/ukryttia-poruch">Укриття поруч</a>
-    <a href="https://t.me/uatonomy">Telegram-канал</a>
-    <a href="/pidtrymaty">Підтримати</a>
-    <a href="/privacy">Приватність</a>
-    <a href="/terms">Умови використання</a>
-  </div>
-</footer>
-</body>
-</html>
-"""
+FOOT = "</main>\n" + footer() + "\n</body>\n</html>\n"
 
 CTA = """<aside class="cta">
   <p><strong>Ця картка є в застосунку «Автономія» і працює без інтернету та світла.</strong> Там же офлайн-карти вашої області, Вікіпедія і ШІ-помічник українською. Безкоштовно, без реклами. Нові картки й поради перед відключеннями — у <a href=\"https://t.me/uatonomy\">Telegram-каналі</a>.</p>

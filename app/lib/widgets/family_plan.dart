@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/widgets/brand.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Контакт близької людини.
@@ -202,7 +203,8 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
     final d = FamilyPlan.data.value;
     final phone = Platform.isAndroid || Platform.isIOS;
     return Scaffold(
-      appBar: AppBar(
+      appBar: pageBar(
+        context,
         title: Text(tr('Сімейний план', 'Family plan')),
         actions: [
           if (!_editing)
@@ -213,197 +215,200 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
             ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: _editing
-            ? [
-                Text(
-                  tr(
-                    'Домовтеся заздалегідь, кому дзвонити і де зустрітися, '
-                        'якщо зв’язку немає або додому не можна. Дані лишаються '
-                        'лише на цьому пристрої.',
-                    'Agree in advance who to call and where to meet if there '
-                        'is no signal or you cannot go home. The data stays on '
-                        'this device only.',
-                  ),
-                  style: t.bodyMedium,
-                ),
-                const SizedBox(height: 16),
-                Text(tr('Контакти', 'Contacts'), style: t.titleMedium),
-                const SizedBox(height: 8),
-                for (var i = 0; i < _names.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _names[i],
-                            textCapitalization: TextCapitalization.words,
-                            decoration: _box(
-                              tr('Ім’я', 'Name'),
-                              tr('Мама', 'Mum'),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            controller: _phones[i],
-                            keyboardType: TextInputType.phone,
-                            decoration: _box(tr('Телефон', 'Phone'), '+380…'),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: tr('Прибрати контакт', 'Remove contact'),
-                          icon: const Icon(Icons.close),
-                          onPressed: _names.length < 2
-                              ? null
-                              : () => setState(() {
-                                  _names.removeAt(i).dispose();
-                                  _phones.removeAt(i).dispose();
-                                }),
-                        ),
-                      ],
-                    ),
-                  ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () => setState(_addRow),
-                    icon: const Icon(Icons.person_add_alt),
-                    label: Text(tr('Додати контакт', 'Add contact')),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _near,
-                  maxLines: 2,
-                  minLines: 1,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: _box(
-                    tr(
-                      'Де зустрічаємось поруч з домом',
-                      'Meeting place near home',
-                    ),
-                    tr(
-                      'Біля школи № 5, головний вхід',
-                      'School No. 5, main entrance',
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _far,
-                  maxLines: 2,
-                  minLines: 1,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: _box(
-                    tr(
-                      'Де зустрічаємось, якщо треба їхати',
-                      'Meeting place if we have to leave',
-                    ),
-                    tr(
-                      'У тітки у Вінниці, вул. Соборна, 10',
-                      'At our aunt’s in Vinnytsia, 10 Soborna St',
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _notes,
-                  maxLines: 4,
-                  minLines: 2,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: _box(
-                    tr('Ще домовленості', 'Other arrangements'),
-                    tr(
-                      'Хто забирає дітей, де ключі й документи',
-                      'Who picks up the children, where the keys and documents are',
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: _save,
-                  child: Text(tr('Зберегти', 'Save')),
-                ),
-              ]
-            : [
-                if (d.contacts.isNotEmpty) ...[
+      body: ContentWidth(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+          children: _editing
+              ? [
                   Text(
-                    tr('Кому дзвонити', 'Who to call'),
-                    style: t.titleMedium,
-                  ),
-                  for (final c in d.contacts)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        c.name.isEmpty ? c.phone : c.name,
-                        style: t.titleLarge,
-                      ),
-                      subtitle: c.name.isEmpty
-                          ? null
-                          : SelectableText(c.phone, style: t.titleMedium),
-                      trailing: phone && c.phone.isNotEmpty
-                          ? IconButton.filledTonal(
-                              tooltip: tr(
-                                'Подзвонити: ${c.name}',
-                                'Call ${c.name}',
-                              ),
-                              icon: const Icon(Icons.call),
-                              onPressed: () =>
-                                  launchUrl(Uri(scheme: 'tel', path: c.phone)),
-                            )
-                          : null,
-                    ),
-                  const SizedBox(height: 12),
-                ],
-                for (final (label, v) in [
-                  (
                     tr(
-                      'Зустрічаємось поруч з домом',
-                      'Meeting place near home',
+                      'Домовтеся заздалегідь, кому дзвонити і де зустрітися, '
+                          'якщо зв’язку немає або додому не можна. Дані лишаються '
+                          'лише на цьому пристрої.',
+                      'Agree in advance who to call and where to meet if there '
+                          'is no signal or you cannot go home. The data stays on '
+                          'this device only.',
                     ),
-                    d.meetNear,
+                    style: t.bodyMedium,
                   ),
-                  (
-                    tr(
-                      'Зустрічаємось, якщо треба їхати',
-                      'Meeting place if we have to leave',
-                    ),
-                    d.meetFar,
-                  ),
-                  (tr('Домовленості', 'Arrangements'), d.notes),
-                ])
-                  if (v.isNotEmpty)
+                  const SizedBox(height: 16),
+                  Text(tr('Контакти', 'Contacts'), style: t.titleMedium),
+                  const SizedBox(height: 8),
+                  for (var i = 0; i < _names.length; i++)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: Column(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(label, style: t.labelLarge),
-                          SelectableText(
-                            v,
-                            style: t.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
+                          Expanded(
+                            child: TextField(
+                              controller: _names[i],
+                              textCapitalization: TextCapitalization.words,
+                              decoration: _box(
+                                tr('Ім’я', 'Name'),
+                                tr('Мама', 'Mum'),
+                              ),
                             ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              controller: _phones[i],
+                              keyboardType: TextInputType.phone,
+                              decoration: _box(tr('Телефон', 'Phone'), '+380…'),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: tr('Прибрати контакт', 'Remove contact'),
+                            icon: const Icon(Icons.close),
+                            onPressed: _names.length < 2
+                                ? null
+                                : () => setState(() {
+                                    _names.removeAt(i).dispose();
+                                    _phones.removeAt(i).dispose();
+                                  }),
                           ),
                         ],
                       ),
                     ),
-                const SizedBox(height: 8),
-                Text(
-                  tr(
-                    'Зберігається лише на цьому пристрої. Запишіть номери й '
-                        'місця зустрічі ще й на папері: телефон може сісти.',
-                    'Stored on this device only. Also write the numbers and '
-                        'meeting places on paper: a phone can run flat.',
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => setState(_addRow),
+                      icon: const Icon(Icons.person_add_alt),
+                      label: Text(tr('Додати контакт', 'Add contact')),
+                    ),
                   ),
-                  style: t.bodySmall,
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _near,
+                    maxLines: 2,
+                    minLines: 1,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: _box(
+                      tr(
+                        'Де зустрічаємось поруч з домом',
+                        'Meeting place near home',
+                      ),
+                      tr(
+                        'Біля школи № 5, головний вхід',
+                        'School No. 5, main entrance',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _far,
+                    maxLines: 2,
+                    minLines: 1,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: _box(
+                      tr(
+                        'Де зустрічаємось, якщо треба їхати',
+                        'Meeting place if we have to leave',
+                      ),
+                      tr(
+                        'У тітки у Вінниці, вул. Соборна, 10',
+                        'At our aunt’s in Vinnytsia, 10 Soborna St',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _notes,
+                    maxLines: 4,
+                    minLines: 2,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: _box(
+                      tr('Ще домовленості', 'Other arrangements'),
+                      tr(
+                        'Хто забирає дітей, де ключі й документи',
+                        'Who picks up the children, where the keys and documents are',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: _save,
+                    child: Text(tr('Зберегти', 'Save')),
+                  ),
+                ]
+              : [
+                  if (d.contacts.isNotEmpty) ...[
+                    Text(
+                      tr('Кому дзвонити', 'Who to call'),
+                      style: t.titleMedium,
+                    ),
+                    for (final c in d.contacts)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          c.name.isEmpty ? c.phone : c.name,
+                          style: t.titleLarge,
+                        ),
+                        subtitle: c.name.isEmpty
+                            ? null
+                            : SelectableText(c.phone, style: t.titleMedium),
+                        trailing: phone && c.phone.isNotEmpty
+                            ? IconButton.filledTonal(
+                                tooltip: tr(
+                                  'Подзвонити: ${c.name}',
+                                  'Call ${c.name}',
+                                ),
+                                icon: const Icon(Icons.call),
+                                onPressed: () => launchUrl(
+                                  Uri(scheme: 'tel', path: c.phone),
+                                ),
+                              )
+                            : null,
+                      ),
+                    const SizedBox(height: 12),
+                  ],
+                  for (final (label, v) in [
+                    (
+                      tr(
+                        'Зустрічаємось поруч з домом',
+                        'Meeting place near home',
+                      ),
+                      d.meetNear,
+                    ),
+                    (
+                      tr(
+                        'Зустрічаємось, якщо треба їхати',
+                        'Meeting place if we have to leave',
+                      ),
+                      d.meetFar,
+                    ),
+                    (tr('Домовленості', 'Arrangements'), d.notes),
+                  ])
+                    if (v.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(label, style: t.labelLarge),
+                            SelectableText(
+                              v,
+                              style: t.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  const SizedBox(height: 8),
+                  Text(
+                    tr(
+                      'Зберігається лише на цьому пристрої. Запишіть номери й '
+                          'місця зустрічі ще й на папері: телефон може сісти.',
+                      'Stored on this device only. Also write the numbers and '
+                          'meeting places on paper: a phone can run flat.',
+                    ),
+                    style: t.bodySmall,
+                  ),
+                ],
+        ),
       ),
     );
   }
