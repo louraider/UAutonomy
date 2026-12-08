@@ -17,6 +17,8 @@ import html
 import json
 import pathlib
 
+from footer import footer
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = "https://uautonomy.app"
 DATA = ROOT / "tools/maps/official/pois-official.json"
@@ -145,18 +147,13 @@ def page(d) -> str:
 <p>Помітили закрите укриття чи помилку в адресі? Найшвидше її виправить розпорядник даних, тобто ваша міська, селищна чи сільська рада. Нам теж можна написати в <a href="https://t.me/uatonomy">Telegram-канал</a>.</p>
 
 <h2>Джерела</h2>
-<p class="note">Дані: {attrib}. Ліцензія <a href="https://creativecommons.org/licenses/by/4.0/deed.uk">CC BY 4.0</a>. Ми скоротили набори до потрібних полів і виправили очевидні помилки координат.</p>
+<p class="note">Ліцензія <a href="https://creativecommons.org/licenses/by/4.0/deed.uk">CC BY 4.0</a>. Ми скоротили набори до потрібних полів і виправили очевидні помилки координат.</p>
+<details class="sources">
+<summary>Усі {len(by_pub)} розпорядників даних</summary>
+<p class="note">{attrib}.</p>
+</details>
 </main>
-<footer>
-  <div class="wrap">
-    <a class="brand" href="/"><img src="/favicon.svg" alt="">автономія</a>
-    <a href="/kartky">Картки</a>
-    <a href="/kalkuliator">Калькулятор зарядної станції</a>
-    <a href="https://t.me/uatonomy">Telegram-канал</a>
-    <a href="/pidtrymaty">Підтримати</a>
-    <a href="/privacy">Приватність</a>
-  </div>
-</footer>
+{footer()}
 <script src="/ukryttia-poruch.js"></script>
 </body>
 </html>
