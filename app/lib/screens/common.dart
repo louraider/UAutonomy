@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uautonomy/l10n.dart';
 
-/// Позначка для матеріалів, які ще не перевірив фахівець.
+/// Позначка для матеріалів, які ще не перевірив фахівець. Спокійна,
+/// сіро-блакитна: жовтий колір тут читався як попередження про збій, а
+/// жовтим у застосунку позначено лише екстрені номери.
 class UnreviewedBadge extends StatelessWidget {
   const UnreviewedBadge({super.key, this.who});
 
@@ -16,28 +18,25 @@ class UnreviewedBadge extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final label = switch (who) {
       'medic' => tr('Не перевірено лікарем', 'Not yet checked by a doctor'),
-      'deminer' => tr(
-        'Ще не перевірено сапером',
-        'Not yet checked by a deminer',
-      ),
-      _ => tr('Ще не перевірено фахівцем', 'Not yet checked by a specialist'),
+      'deminer' => tr('Не перевірено сапером', 'Not yet checked by a deminer'),
+      _ => tr('Не перевірено фахівцем', 'Not yet checked by a specialist'),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: scheme.tertiaryContainer,
+        color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.info_outline, size: 16, color: scheme.onTertiaryContainer),
+          Icon(Icons.info_outline, size: 16, color: scheme.onSurfaceVariant),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               label,
               style: TextStyle(
-                color: scheme.onTertiaryContainer,
+                color: scheme.onSurfaceVariant,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -53,6 +52,84 @@ String get emergencyNote => tr(
   'У небезпеці телефонуйте 112 (103 швидка, 101 ДСНС).',
   'In an emergency call 112 (103 ambulance, 101 rescue service).',
 );
+
+/// Пояснення, яку модель ШІ радимо. Ядро пише його українською й зі
+/// знаком «≈», якого немає в шрифті застосунку; тут текст складається
+/// заново мовою інтерфейсу.
+String recommendationText(String reason) {
+  final low = RegExp(r'^На пристрої ([\d.]+) ГБ ОЗП: цього замало')
+      .firstMatch(reason);
+  if (low != null) {
+    final ram = low[1];
+    return tr(
+      'На пристрої $ram ГБ пам’яті: цього замало для ШІ. Довідка, пошук і карти працюють повністю.',
+      'This device has $ram GB of memory, not enough for AI. The guide, search and maps work fully.',
+    );
+  }
+  final best = RegExp(
+    r'^([\d.]+) ГБ ОЗП: рекомендуємо (.+) \(≈([\d.]+) ГБ\)\.$',
+  ).firstMatch(reason);
+  if (best != null) {
+    final ram = best[1];
+    final model = modelTitle(best[2]!);
+    final size = best[3];
+    return tr(
+      'Пам’яті $ram ГБ: радимо $model, файл близько $size ГБ.',
+      '$ram GB of memory: we recommend $model, a file of about $size GB.',
+    );
+  }
+  final slow = RegExp(r'^([\d.]+) ГБ ОЗП: (.+) запуститься').firstMatch(reason);
+  if (slow != null) {
+    final ram = slow[1];
+    final model = modelTitle(slow[2]!);
+    return tr(
+      'Пам’яті $ram ГБ: $model запуститься, але може працювати повільно.',
+      '$ram GB of memory: $model will run, but may be slow.',
+    );
+  }
+  return reason;
+}
+
+/// Назва моделі мовою інтерфейсу: каталог дописує українською, для чого
+/// вона («(ПК)», «(телефон)»).
+String modelTitle(String title) {
+  if (!isEn) return title;
+  const words = {
+    '(слабкий ПК)': '(low-end PC)',
+    '(ПК)': '(PC)',
+    '(телефон)': '(phone)',
+    '(лише вручну)': '(manual only)',
+  };
+  var out = title;
+  words.forEach((uk, en) => out = out.replaceAll(uk, en));
+  return out;
+}
+
+/// Коротке джерело для рядка під результатом пошуку: «Наказ МОЗ № 441
+/// від 09.03.2022, Порядок при…» обрізалось посередині слова. Англійською
+/// назви документів не перекладаємо, лише хто видав.
+String shortSource(String source) {
+  var s = source.split(';').first.trim();
+  if (s.startsWith('Наказ МОЗ')) s = s.split(',').first.trim();
+  if (!isEn) return s;
+  const orgs = {
+    'Наказ МОЗ № 441': 'Health Ministry Order 441',
+    'МОЗ': 'Ministry of Health of Ukraine',
+    'Центр громадського здоров': 'Public Health Center of Ukraine',
+    'ДСНС': 'State Emergency Service of Ukraine',
+    'Листівка ДСНС': 'State Emergency Service of Ukraine',
+    'Пам\'ятка «Що робити, коли чутно сигнал':
+        'State Emergency Service of Ukraine',
+    '«Дії населення': 'State Emergency Service of Ukraine',
+    'КМДА': 'Kyiv City Administration',
+    'ЮНІСЕФ': 'UNICEF Ukraine',
+    'ОДА (Одеса)': 'Odesa Regional Administration',
+  };
+  for (final e in orgs.entries) {
+    if (s.startsWith(e.key)) return e.value;
+  }
+  return 'Source in Ukrainian';
+}
 
 String formatBytes(num bytes) {
   if (bytes >= 1e9) {
@@ -116,8 +193,36 @@ String errorText(Object e) {
     'timed out',
   ];
   if (offlineSigns.any(lower.contains)) return offlineError;
+  // Решта мережевих збоїв (сертифікат, відповідь сервера, обрив): людині
+  // не потрібні подробиці на кшталт «io: invalid peer certificate».
+  if (lower.startsWith('помилка мережі')) return networkError;
+  if (lower.contains('пошкоджено або підмінено')) {
+    return tr(
+      'Файл завантажився з помилкою. Спробуйте ще раз: завантаження продовжиться з того ж місця.',
+      'The file did not download correctly. Try again: the download will continue where it stopped.',
+    );
+  }
+  if (lower.startsWith('пакет не пройшов перевірку підпису')) {
+    return tr(
+      'Цей пакет не від «Автономії» або його змінили, тож ми його не встановили.',
+      'This pack is not from Autonomy or has been changed, so it was not installed.',
+    );
+  }
+  if (lower.startsWith('помилка файлу')) {
+    return tr(
+      'Не вдалося записати чи прочитати файл. Перевірте, чи є вільне місце.',
+      'Could not read or write a file. Check that there is free space.',
+    );
+  }
   return s;
 }
+
+/// Мережа є, але з сервером не склалося: обмежений Wi-Fi із входом через
+/// сторінку, фільтр провайдера чи сервер тимчасово недоступний.
+String get networkError => tr(
+  'Не вдалося з’єднатися з сервером. Якщо це Wi-Fi із входом через сторінку, спершу увійдіть у браузері. Або спробуйте іншу мережу чи пізніше.',
+  'Could not reach the server. If this Wi-Fi needs you to sign in on a web page, do that in the browser first. Or try another network or later.',
+);
 
 /// Повертає локальний шлях до вибраного файлу. На Android вибір часто
 /// дає лише content://, тоді копіюємо потоком у [destDir].

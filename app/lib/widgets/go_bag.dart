@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
 
 /// Картка, під якою з'являється чек-лист.
@@ -129,56 +130,63 @@ class GoBagScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Рюкзак і запаси', 'Go-bag and supplies'))),
-      body: ValueListenableBuilder(
-        valueListenable: goBagChecks.items,
-        builder: (context, done, _) {
-          final set = done.toSet();
-          void toggle(String id, bool on) => goBagChecks.set(
-            on ? [...done, id] : done.where((x) => x != id).toList(),
-          );
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 32),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(
-                  tr(
-                    'Відмічайте зібране. Відмітки лишаються на цьому пристрої. '
-                        'Що з цього потрібно саме вам, вирішуйте за обставинами.',
-                    'Tick what you have packed. Ticks stay on this device. '
-                        'Decide what you need based on your situation.',
-                  ),
-                  style: t.bodyMedium,
-                ),
-              ),
-              for (final (title, items) in goBagGroups) ...[
+      appBar: pageBar(
+        context,
+        title: Text(tr('Рюкзак і запаси', 'Go-bag and supplies')),
+      ),
+      body: ContentWidth(
+        child: ValueListenableBuilder(
+          valueListenable: goBagChecks.items,
+          builder: (context, done, _) {
+            final set = done.toSet();
+            void toggle(String id, bool on) => goBagChecks.set(
+              on ? [...done, id] : done.where((x) => x != id).toList(),
+            );
+            return ListView(
+              padding: const EdgeInsets.only(bottom: 32),
+              children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Text(title, style: t.titleMedium),
-                ),
-                for (final (id, label) in items)
-                  CheckboxListTile(
-                    value: set.contains(id),
-                    onChanged: (v) => toggle(id, v ?? false),
-                    title: Text(label),
-                    controlAffinity: ListTileControlAffinity.leading,
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text(
+                    tr(
+                      'Відмічайте зібране. Відмітки лишаються на цьому пристрої. '
+                          'Що з цього потрібно саме вам, вирішуйте за обставинами.',
+                      'Tick what you have packed. Ticks stay on this device. '
+                          'Decide what you need based on your situation.',
+                    ),
+                    style: t.bodyMedium,
                   ),
-              ],
-              if (done.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: () => goBagChecks.set(const []),
-                      child: Text(tr('Зняти всі відмітки', 'Clear all ticks')),
+                ),
+                for (final (title, items) in goBagGroups) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                    child: Text(title, style: t.titleMedium),
+                  ),
+                  for (final (id, label) in items)
+                    CheckboxListTile(
+                      value: set.contains(id),
+                      onChanged: (v) => toggle(id, v ?? false),
+                      title: Text(label),
+                      controlAffinity: ListTileControlAffinity.leading,
+                    ),
+                ],
+                if (done.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () => goBagChecks.set(const []),
+                        child: Text(
+                          tr('Зняти всі відмітки', 'Clear all ticks'),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

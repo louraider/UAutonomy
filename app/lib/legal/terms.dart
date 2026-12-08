@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/widgets/markdown_view.dart';
 
@@ -93,52 +94,55 @@ class TermsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Умови використання', 'Terms of use'))),
-      body: FutureBuilder<String>(
-        future: rootBundle.loadString(termsAsset),
-        builder: (context, snap) {
-          if (!snap.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (isEn) ...[
-                const Text(
-                  'The terms of use are published in Ukrainian; that text is '
-                  'the binding one. In short: the app gives reference '
-                  'information, not medical or professional advice; AI answers '
-                  'can be wrong; in an emergency call 112.',
-                ),
+      // Назва вже є першим заголовком тексту; двічі поспіль виглядало як збій.
+      appBar: pageBar(context, title: const SizedBox()),
+      body: ContentWidth(
+        child: FutureBuilder<String>(
+          future: rootBundle.loadString(termsAsset),
+          builder: (context, snap) {
+            if (!snap.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (isEn) ...[
+                  const Text(
+                    'The terms of use are published in Ukrainian; that text is '
+                    'the binding one. In short: the app gives reference '
+                    'information, not medical or professional advice; AI answers '
+                    'can be wrong; in an emergency call 112.',
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                MarkdownView(data: snap.data!),
                 const SizedBox(height: 16),
-              ],
-              MarkdownView(data: snap.data!),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: const Icon(Icons.description),
-                title: Text(
-                  tr('Gemma Terms of Use (англ.)', 'Gemma Terms of Use'),
+                ListTile(
+                  leading: const Icon(Icons.description),
+                  title: Text(
+                    tr('Gemma Terms of Use (англ.)', 'Gemma Terms of Use'),
+                  ),
+                  onTap: () =>
+                      _openText(context, 'Gemma Terms of Use', gemmaTermsAsset),
                 ),
-                onTap: () =>
-                    _openText(context, 'Gemma Terms of Use', gemmaTermsAsset),
-              ),
-              ListTile(
-                leading: const Icon(Icons.description),
-                title: Text(
-                  tr(
-                    'Gemma Prohibited Use Policy (англ.)',
+                ListTile(
+                  leading: const Icon(Icons.description),
+                  title: Text(
+                    tr(
+                      'Gemma Prohibited Use Policy (англ.)',
+                      'Gemma Prohibited Use Policy',
+                    ),
+                  ),
+                  onTap: () => _openText(
+                    context,
                     'Gemma Prohibited Use Policy',
+                    gemmaPolicyAsset,
                   ),
                 ),
-                onTap: () => _openText(
-                  context,
-                  'Gemma Prohibited Use Policy',
-                  gemmaPolicyAsset,
-                ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -147,7 +151,7 @@ class TermsScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(title)),
+          appBar: pageBar(context, title: Text(title)),
           body: FutureBuilder<String>(
             future: rootBundle.loadString(asset),
             builder: (context, snap) => snap.hasData

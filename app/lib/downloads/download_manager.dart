@@ -278,6 +278,10 @@ class DownloadManager extends ChangeNotifier {
     catalogUrl = u;
     catalogStatus = CatalogStatus.loading;
     catalogError = null;
+    // Каталог часто просять з initState панелі, тобто посеред побудови
+    // екрана; сповіщення в ту ж мить давало «setState() called during
+    // build». Сповіщаємо одразу після кадру.
+    await Future<void>.value();
     notifyListeners();
     try {
       catalog = await _backend.fetchCatalog(u);
@@ -609,6 +613,7 @@ class DownloadPrefs {
 /// лишаємо як у каталозі.
 String packTitle(PackView p) {
   final r = p.region;
+  if (isEn && p.kind == 'model') return modelTitle(p.title);
   if (!isEn || p.kind != 'map' || r == null) return p.title;
   return 'Map: ${DownloadManager.regionTitle(p)}';
 }

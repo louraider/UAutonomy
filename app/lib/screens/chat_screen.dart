@@ -333,7 +333,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         if (rec != null) ...[
           const SizedBox(height: 4),
-          Text(rec.reason, style: t.bodySmall),
+          Text(recommendationText(rec.reason), style: t.bodySmall),
         ],
         const SizedBox(height: 12),
         // Модель завантажується тут же, одним натиском, без пошуку в каталозі.
@@ -352,13 +352,14 @@ class _ChatScreenState extends State<ChatScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            TextButton(
+            TextButton.icon(
               onPressed: widget.onOpenPacks,
-              child: Text(
+              icon: const Icon(Icons.list_alt),
+              label: Text(
                 tr('Інші моделі в «Пакетах»', 'Other models in “Downloads”'),
               ),
             ),
-            OutlinedButton.icon(
+            TextButton.icon(
               onPressed: _importModel,
               icon: const Icon(Icons.upload_file),
               label: Text(tr('Вибрати файл моделі', 'Choose a model file')),

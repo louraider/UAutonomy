@@ -91,7 +91,8 @@ class _StepReaderState extends State<StepReader> {
         autofocus: true,
         child: KeepScreenOn(
           child: Scaffold(
-            appBar: AppBar(
+            appBar: pageBar(
+              context,
               title: Text(card.title, maxLines: 1),
               actions: [
                 ValueListenableBuilder(

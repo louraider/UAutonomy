@@ -200,7 +200,7 @@ ThemeData buildTheme(Brightness brightness) {
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: textTheme.titleLarge,
+      titleTextStyle: textTheme.titleLarge?.copyWith(fontSize: 20, height: 1.2),
     ),
     cardTheme: CardThemeData(
       color: b.surface,
@@ -353,7 +353,10 @@ ThemeData buildTheme(Brightness brightness) {
       backgroundColor: b.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      titleTextStyle: textTheme.titleLarge,
+      titleTextStyle: textTheme.titleLarge?.copyWith(
+        fontSize: 20,
+        height: 1.25,
+      ),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: b.surface,

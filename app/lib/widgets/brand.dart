@@ -310,3 +310,106 @@ class ContentWidth extends StatelessWidget {
     ),
   );
 }
+
+/// Верхня панель вкладених екранів. На ПК заголовок і «Назад» стоять над
+/// колонкою тексту, а не в лівому краю вікна: раніше заголовок «висів»
+/// окремо від сторінки.
+AppBar pageBar(
+  BuildContext context, {
+  required Widget title,
+  List<Widget> actions = const [],
+  double maxWidth = 760,
+}) {
+  final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
+  return AppBar(
+    automaticallyImplyLeading: false,
+    titleSpacing: 0,
+    title: Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Row(
+          children: [
+            if (canPop)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: BackButton(),
+              )
+            else
+              const SizedBox(width: 16),
+            Expanded(child: title),
+            ...actions,
+            const SizedBox(width: 4),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Нумерований список кроків у тому ж вигляді, що й кроки на картці.
+/// Рядки можуть починатися з «1. »: номер малюємо самі.
+class NumberedSteps extends StatelessWidget {
+  const NumberedSteps(this.steps, {super.key});
+
+  final List<String> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = BrandColors.of(context);
+    final t = Theme.of(context).textTheme;
+    final clean = [
+      for (final s in steps)
+        if (s.trim().isNotEmpty)
+          s.trim().replaceFirst(RegExp(r'^\d+\.\s*'), ''),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, s) in clean.indexed)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: b.blue,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    '${i + 1}',
+                    style: TextStyle(
+                      fontFamily: displayFont,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                      color: b.onBlue,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(s, style: t.bodyMedium),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Стрілка «відкрити» в кінці рядка списку: всюди одного, приглушеного
+/// кольору. Раніше в «Що робити зараз» вона була сіра, а в «Усіх темах» синя.
+class RowChevron extends StatelessWidget {
+  const RowChevron({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(Icons.chevron_right, color: BrandColors.of(context).muted);
+}

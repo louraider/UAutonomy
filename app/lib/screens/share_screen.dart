@@ -384,7 +384,10 @@ class _ShareScreenState extends State<ShareScreen> {
                 Center(child: SelectableText(other, style: t.bodySmall)),
               const SizedBox(height: 16),
             ],
-            if (!running) ...[Text(_howTo), const SizedBox(height: 16)],
+            if (!running) ...[
+              NumberedSteps(_howTo.split('\n')),
+              const SizedBox(height: 16),
+            ],
             _toggleButton(),
             if (running) ...[
               const SizedBox(height: 8),
@@ -400,7 +403,7 @@ class _ShareScreenState extends State<ShareScreen> {
                 childrenPadding: const EdgeInsets.only(bottom: 8),
                 expandedCrossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_howTo),
+                  NumberedSteps(_howTo.split('\n')),
                   const SizedBox(height: 8),
                   Text(
                     tr(

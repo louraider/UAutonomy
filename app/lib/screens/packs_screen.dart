@@ -286,7 +286,7 @@ class _PacksScreenState extends State<PacksScreen> {
           ),
         if (r != null) ...[
           const SizedBox(height: 8),
-          Text(r.reason),
+          Text(recommendationText(r.reason)),
           Text(
             tr(
               'Рекомендований набір: ${_tierTitles[r.packTier] ?? r.packTier}',
@@ -432,7 +432,7 @@ class _PacksScreenState extends State<PacksScreen> {
           // наприкінці згорнуті технічні дані.
           DownloadQueueCard(manager: _m),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(
               tr('На пристрої', 'On this device'),
               style: t.titleMedium,
@@ -440,10 +440,12 @@ class _PacksScreenState extends State<PacksScreen> {
           ),
           if (_installed.isEmpty)
             ListTile(
-              title: Text(
+              leading: const Icon(Icons.offline_pin_outlined),
+              title: Text(tr('Термінові картки', 'Emergency cards')),
+              subtitle: Text(
                 tr(
-                  'Лише базовий пакет (термінові картки)',
-                  'Only the base pack (emergency cards)',
+                  'Вбудовані в застосунок і працюють без інтернету',
+                  'Built into the app and work offline',
                 ),
               ),
             ),
@@ -612,7 +614,7 @@ class _PacksScreenState extends State<PacksScreen> {
                 'AI model restrictions, medical disclaimer, licences',
               ),
             ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const RowChevron(),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const TermsScreen()),
             ),
