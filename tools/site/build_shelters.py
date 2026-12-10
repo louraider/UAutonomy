@@ -17,7 +17,7 @@ import html
 import json
 import pathlib
 
-from footer import footer
+from footer import doc_header, footer
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = "https://uautonomy.app"
@@ -101,11 +101,7 @@ def page(d) -> str:
 <body>
 <!-- Згенеровано tools/site/build_seo.py з tools/maps/official/pois-official.json. Не правте вручну. -->
 <a class="skip" href="#main">До змісту</a>
-<header class="doc-top">
-  <div class="wrap top">
-    <a class="brand" href="/"><img src="/mark-on-blue.svg" alt=""><span>автономія</span></a>
-  </div>
-</header>
+{doc_header("/ukryttia-poruch")}
 <main id="main" class="wrap doc">
 <h1>Укриття й пункти незламності поруч</h1>
 <p class="lead-doc">Натисніть кнопку, дозвольте браузеру визначити місце, і побачите найближчі укриття, пункти незламності й обігріву з відкритих даних громад. Ваші координати не покидають браузер: список завантажується повністю, а відстань рахує сама сторінка.</p>
@@ -128,7 +124,7 @@ def page(d) -> str:
 
 <div class="cta">
   <p><strong>Ці самі дані ми додаємо в офлайн-карти застосунку «Автономія».</strong> Карту області можна завантажити заздалегідь, і вона працюватиме без інтернету та світла. Безкоштовно, без реклами.</p>
-  <p class="cta-links"><a class="dl primary" href="/android">Завантажити для Android</a> <a class="dl ghost" href="/windows">Для Windows</a></p>
+  <p class="cta-links"><a class="dl primary" href="/android">Завантажити для Android</a> <a class="dl ghost" href="/store">Для Windows</a></p>
 </div>
 
 <h2>Що є в даних</h2>

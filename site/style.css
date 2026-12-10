@@ -54,6 +54,7 @@ code { font: 14px var(--mono); background: var(--surface); border: 1px solid var
 .top nav::-webkit-scrollbar { display: none; }
 .top nav a { color: inherit; opacity: .85; text-decoration: none; font-size: 15px; font-weight: 600; padding: 10px 8px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
 .top nav a:hover { opacity: 1; background: rgba(255,255,255,.12); }
+.top nav a[aria-current="page"] { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
 /* Перший екран: синій з горизонталями */
 .hero { background: var(--hero); color: #FFFFFF; position: relative; overflow: hidden; }
@@ -258,7 +259,12 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
   .features, .install { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {
-  .top nav { display: none; }
+  /* На телефоні меню лишається: окремим рядком, що гортається вбік. Край
+     розмитий, щоб було видно, що далі є ще пункти. */
+  .top nav { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); padding-right: 24px; }
+  .top nav a { font-size: 14px; padding: 8px; }
+  /* Жовта цятка візерунка лягала на кнопку «Завантажити для Android». */
+  .hero .topo circle { display: none; }
   .features, .install, .honest { grid-template-columns: minmax(0, 1fr); }
   section { padding-block: 52px; }
   .dl { flex: 1 1 100%; }

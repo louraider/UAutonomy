@@ -12,7 +12,7 @@ import html
 import json
 import pathlib
 
-from footer import footer
+from footer import doc_header, footer
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = "https://uautonomy.app"
@@ -101,11 +101,7 @@ HEAD = """<!doctype html>
 <body>
 <!-- Згенеровано tools/site/build_seo.py з content/cards/. Не правте вручну. -->
 <a class="skip" href="#main">До змісту</a>
-<header class="doc-top">
-  <div class="wrap top">
-    <a class="brand" href="/"><img src="/mark-on-blue.svg" alt=""><span>автономія</span></a>
-  </div>
-</header>
+@@HEADER@@
 <main id="main" class="wrap doc">
 """
 
@@ -113,7 +109,7 @@ FOOT = "</main>\n" + footer() + "\n</body>\n</html>\n"
 
 CTA = """<aside class="cta">
   <p><strong>Ця картка є в застосунку «Автономія» і працює без інтернету та світла.</strong> Там же офлайн-карти вашої області, Вікіпедія і ШІ-помічник українською. Безкоштовно, без реклами. Нові картки й поради перед відключеннями — у <a href=\"https://t.me/uatonomy\">Telegram-каналі</a>.</p>
-  <p class="cta-links"><a class="dl primary" href="/android">Завантажити для Android</a> <a class="dl ghost" href="/windows">Для Windows</a></p>
+  <p class="cta-links"><a class="dl primary" href="/android">Завантажити для Android</a> <a class="dl ghost" href="/store">Для Windows</a></p>
 </aside>
 """
 
@@ -141,7 +137,7 @@ def card_page(item, siblings) -> str:
         ],
     }
     parts = [HEAD.format(title=e(f"{title} · Автономія"), og_title=a(title), desc=a(c["summary"]),
-                         url=url, jsonld=script_ld(ld))]
+                         url=url, jsonld=script_ld(ld)).replace("@@HEADER@@", doc_header("/kartky"))]
     parts.append(f'<nav class="crumbs" aria-label="Шлях"><a href="/">Автономія</a> / <a href="/kartky">Картки</a></nav>\n')
     parts.append(f"<h1>{e(title)}</h1>\n<p class=\"lead-doc\">{e(c['summary'])}</p>\n")
     parts.append("<h2>Що робити</h2>\n<ol class=\"steps\">\n")
@@ -179,7 +175,7 @@ def index_page(items) -> str:
     desc = ("Що робити під час повітряної тривоги, обстрілу, евакуації і блекауту: короткі покрокові картки "
             "за матеріалами ДСНС і МОЗ. Ті самі картки працюють офлайн у застосунку «Автономія».")
     parts = [HEAD.format(title="Картки «що робити зараз» · Автономія", og_title="Картки «що робити зараз»",
-                         desc=a(desc), url=url, jsonld=script_ld(ld))]
+                         desc=a(desc), url=url, jsonld=script_ld(ld)).replace("@@HEADER@@", doc_header("/kartky"))]
     parts.append("<h1>Картки «що робити зараз»</h1>\n")
     parts.append("<p class=\"lead-doc\">Короткі покрокові інструкції на випадок тривоги, обстрілу, евакуації і "
                  "відключень світла. Ті самі картки є в застосунку «Автономія» і відкриваються без інтернету.</p>\n")
@@ -192,7 +188,7 @@ def index_page(items) -> str:
     parts.append("<p>Головне з цих карток на одній сторінці A4: <a href=\"/pamiatka\">пам'ятка для друку</a>.</p>\n")
     parts.append("<p class=\"note\">Картки першої допомоги й мінної безпеки з'являться тут після перевірки лікарем "
                  "і сапером. У застосунку вони вже є з позначкою «ще не перевірено».</p>\n")
-    parts.append(CTA.replace("Ця картка є", "Ці картки є"))
+    parts.append(CTA.replace("Ця картка є", "Ці картки є").replace("і працює без", "і працюють без"))
     parts.append(FOOT)
     return "".join(parts)
 
