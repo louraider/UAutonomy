@@ -245,7 +245,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           working-directory: app
-          script: flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=NETWORK_TESTS=true
+          # Іноді flutter test зависає одразу після встановлення APK і не
+          # друкує нічого до таймауту всієї задачі (75 хв). Тому кожна спроба
+          # обмежена 20 хв, а після збою чи зависання — одна повторна спроба.
+          # Справжня помилка в тестах впаде обидва рази.
+          script: timeout --kill-after=30s 20m flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=NETWORK_TESTS=true || (echo "::warning::наскрізний тест на емуляторі не пройшов або завис, повтор"; timeout --kill-after=30s 20m flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=NETWORK_TESTS=true)
 
   windows:
     name: Windows
