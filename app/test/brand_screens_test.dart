@@ -234,7 +234,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Виберіть тему ліворуч'), findsOneWidget);
+    expect(find.byType(ReadinessPanel), findsOneWidget);
     await tester.tap(find.text('Мінна безпека'));
     await tester.pumpAndSettle();
     // Розділ відкрився в лівій колонці, а не новим екраном.
