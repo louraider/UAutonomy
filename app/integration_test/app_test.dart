@@ -181,6 +181,11 @@ void main() {
       200,
       scrollable: shareList,
     );
+    // scrollUntilVisible стрибає до кнопки без нового кадру, а ListView
+    // будує й рядки трохи нижче екрана. Без кадру tap бере стару позицію
+    // кнопки (під нижньою панеллю вкладок) і промахується.
+    await tester.ensureVisible(find.text('Вимкнути обмін'));
+    await settle(tester, 300);
 
     await tester.tap(find.text('Вимкнути обмін'));
     await settle(tester, 1000);
