@@ -82,6 +82,8 @@ void main() {
     goBagChecks.set(const []);
     await tester.pumpWidget(const MaterialApp(home: GoBagScreen()));
     await tester.scrollUntilVisible(find.text('Павербанк'), 200);
+    await tester.ensureVisible(find.text('Павербанк'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Павербанк'));
     await tester.pump();
     expect(goBagChecks.items.value, ['powerbank']);
@@ -89,6 +91,10 @@ void main() {
       const MaterialApp(home: Scaffold(body: GoBagButton())),
     );
     expect(find.text('Рюкзак і запаси: зібрано 1 із $goBagTotal'), findsOne);
+    await tester.pumpWidget(const MaterialApp(home: GoBagScreen()));
+    expect(find.text('Зібрано 1 із $goBagTotal'), findsOne);
+    await tester.scrollUntilVisible(find.text('У рюкзаку'), 200);
+    expect(find.text('1 із 10'), findsOne);
   });
 
   testWidgets('метроном рахує натискання в такт', (tester) async {
@@ -139,10 +145,14 @@ void familyPlanTests() {
     await tester.pump();
     expect(find.widgetWithText(TextField, 'Ім’я'), findsNWidgets(2));
     await tester.enterText(
-      find.widgetWithText(TextField, 'Де зустрічаємось поруч з домом'),
+      find.widgetWithText(TextField, 'Поруч з домом'),
       'Біля школи',
     );
-    await tester.ensureVisible(find.text('Зберегти'));
+    await tester.scrollUntilVisible(
+      find.text('Зберегти'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Зберегти'));
     await tester.pump();

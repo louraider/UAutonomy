@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/widgets/brand.dart';
+import 'package:uautonomy/widgets/form_section.dart';
 
 /// Поля медкартки: ключ і підпис. Порядок — як їх питають медики.
 List<(String, String, String)> get medFields => [
@@ -44,6 +45,17 @@ List<(String, String, String)> get medFields => [
       'Pregnancy, pacemaker, implant…',
     ),
   ),
+];
+
+/// Поля медкартки по групах: (значок, заголовок, ключі полів).
+List<(IconData, String, List<String>)> get medGroups => [
+  (Icons.person_outline, tr('Про вас', 'About you'), ['name', 'blood']),
+  (
+    Icons.medical_information_outlined,
+    tr('Здоров’я', 'Health'),
+    ['allergies', 'conditions', 'meds', 'notes'],
+  ),
+  (Icons.call_outlined, tr('Кому повідомити', 'Who to contact'), ['contact']),
 ];
 
 /// Медкартка на випадок біди: лише в теці застосунку на пристрої.
@@ -145,43 +157,53 @@ class _MedCardScreenState extends State<MedCardScreen> {
                 ),
                 style: t.bodyMedium,
               ),
-              const SizedBox(height: 12),
-              for (final (k, label, hint) in medFields)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: TextField(
-                    controller: _c[k],
-                    minLines: 1,
-                    maxLines: 3,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: label,
-                      hintText: hint,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
+              const SizedBox(height: 16),
+              for (final (icon, title, keys) in medGroups)
+                FormSection(
+                  icon: icon,
+                  title: title,
+                  children: [
+                    for (final (k, label, hint) in medFields)
+                      if (keys.contains(k))
+                        TextField(
+                          controller: _c[k],
+                          minLines: 1,
+                          maxLines: 3,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: formBox(label, hint),
+                        ),
+                  ],
                 ),
+              const SizedBox(height: 4),
               FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
                 onPressed: _save,
                 child: Text(tr('Зберегти', 'Save')),
               ),
             ] else ...[
-              for (final (k, label, _) in medFields)
-                if ((d[k] ?? '').isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label, style: t.labelLarge),
-                        SelectableText(
-                          d[k]!,
-                          style: t.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+              for (final (icon, title, keys) in medGroups)
+                if (keys.any((k) => (d[k] ?? '').isNotEmpty))
+                  FormSection(
+                    icon: icon,
+                    title: title,
+                    children: [
+                      for (final (k, label, _) in medFields)
+                        if (keys.contains(k) && (d[k] ?? '').isNotEmpty)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(label, style: t.labelLarge),
+                              SelectableText(
+                                d[k]!,
+                                style: t.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
+                    ],
                   ),
               const SizedBox(height: 8),
               Text(
