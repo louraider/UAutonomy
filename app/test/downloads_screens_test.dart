@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/downloads/download_widgets.dart';
+import 'package:uautonomy/maps/overview_map.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/screens/receive_panel.dart';
 import 'package:uautonomy/screens/welcome_screen.dart';
@@ -99,12 +100,15 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Вікіпедія: медицина'), findsNothing);
+    expect(find.text('Крок 1 із 3: Довідка вже працює'), findsOneWidget);
     await _save(tester, 'welcome-0');
     await tester.tap(find.text('Підготувати до роботи без інтернету'));
     await tester.pumpAndSettle();
     // Спершу лише область: енциклопедія й ШІ з'являються після неї.
     expect(find.text('Знайдіть свою область'), findsOneWidget);
     expect(find.textContaining('Вікіпедія: медицина'), findsNothing);
+    expect(find.text('Крок 2 із 3: Ваша область'), findsOneWidget);
+    expect(find.byType(UkraineOverviewMap), findsOneWidget);
     await _save(tester, 'welcome-1');
 
     await tester.enterText(find.byType(TextField), 'льв');
@@ -113,10 +117,16 @@ void main() {
     expect(find.widgetWithText(ActionChip, 'Київська'), findsNothing);
     await tester.enterText(find.byType(TextField), 'ки');
     await tester.pump();
+    await tester.ensureVisible(find.widgetWithText(ActionChip, 'Київська'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ActionChip, 'Київська'));
     await tester.pumpAndSettle();
     expect(DownloadPrefs(dir.path).region, 'kyivska');
     expect(find.text('Ваша область: Київська'), findsOneWidget);
+    expect(find.byType(UkraineOverviewMap), findsNothing);
+    await tester.drag(find.byType(ListView).first, const Offset(0, 3000));
+    await tester.pumpAndSettle();
+    expect(find.text('Крок 3 із 3: Що завантажити'), findsOneWidget);
     expect(
       find.text('Карта: Київ'),
       findsOneWidget,
@@ -144,6 +154,33 @@ void main() {
     expect(started, isTrue);
     expect(m.queue, ['map-kyivska', 'map-kyiv', recommendedEncyclopediaId]);
     expect(b.started, ['map-kyivska']);
+  });
+
+  testWidgets('Перший запуск: область можна натиснути на карті', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-welcome-map');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final m = DownloadManager(FakeBackend(sampleCatalog));
+    await _pump(
+      tester,
+      WelcomeScreen(manager: m, prefs: DownloadPrefs(dir.path), onDone: (_) {}),
+    );
+    await tester.tap(find.text('Підготувати до роботи без інтернету'));
+    await tester.pumpAndSettle();
+    final map = tester.widget<UkraineOverviewMap>(
+      find.byType(UkraineOverviewMap),
+    );
+    // Області без карти в каталозі натискання не вибирає.
+    map.onTap('odeska');
+    await tester.pumpAndSettle();
+    expect(DownloadPrefs(dir.path).region, isNull);
+    expect(find.text('Крок 2 із 3: Ваша область'), findsOneWidget);
+    map.onTap('lvivska');
+    await tester.pumpAndSettle();
+    expect(DownloadPrefs(dir.path).region, 'lvivska');
+    expect(find.text('Ваша область: Львівська'), findsOneWidget);
+    expect(find.text('Крок 3 із 3: Що завантажити'), findsOneWidget);
   });
 
   testWidgets('Привітання: «Відкрити довідку» закриває екран без завантажень', (
