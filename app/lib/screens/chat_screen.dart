@@ -16,6 +16,7 @@ import 'package:uautonomy/src/rust/api/ai.dart';
 import 'package:uautonomy/src/rust/api/device.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/stats/ai_stats.dart';
+import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/markdown_view.dart';
 
@@ -306,6 +307,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _noModel() {
     final rec = _rec;
     final t = Theme.of(context).textTheme;
+    final b = BrandColors.of(context);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -319,54 +321,122 @@ class _ChatScreenState extends State<ChatScreen> {
         const SizedBox(height: 12),
         const ReferenceSearch(),
         const SizedBox(height: 24),
-        const Divider(),
-        const SizedBox(height: 8),
-        Text(tr('Додати відповіді ШІ', 'Add AI answers'), style: t.titleMedium),
-        const SizedBox(height: 4),
-        Text(
-          tr(
-            'Модель відповідає своїми словами з опорою на довідку. '
-                'Працює на пристрої, без інтернету.',
-            'The model answers in its own words based on the guide. It runs '
-                'on the device, offline, and answers only in Ukrainian.',
+        // Одна головна дія: завантажити рекомендовану модель. Інші способи
+        // (інша модель, свій файл) сховані за одним тихим посиланням, щоб не
+        // змагатися з нею за увагу.
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: b.tint,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(Icons.auto_awesome, color: b.blue, size: 22),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        tr(
+                          'Відповіді своїми словами',
+                          'Answers in plain words',
+                        ),
+                        style: t.titleMedium,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  tr(
+                    'Помічник ШІ відповідає на запитання з опорою на довідку. '
+                        'Працює на пристрої, без інтернету.',
+                    'The AI assistant answers questions based on the guide. '
+                        'It runs on the device, offline, and answers only in '
+                        'Ukrainian.',
+                  ),
+                ),
+                const SizedBox(height: 14),
+                // Якщо жодна модель не потягне на цьому пристрої (2–3 ГБ ОЗП),
+                // кнопки немає: інакше вона просила б інтернет, щоб завантажити
+                // те, що все одно не запуститься.
+                if (rec == null || rec.modelId != null)
+                  PackDownloadPanel(
+                    manager: DownloadManager.instance,
+                    find: (m) =>
+                        m.modelPack(rec?.modelId) ??
+                        m.modelPack(m.recommendedModelId),
+                    label: tr('помічника ШІ', 'the AI assistant'),
+                  ),
+                if (rec != null) ...[
+                  const SizedBox(height: 8),
+                  Text(recommendationText(rec.reason), style: t.bodySmall),
+                ],
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: _otherWays,
+                    child: Text(
+                      tr(
+                        'Інші способи додати модель',
+                        'Other ways to add a model',
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        if (rec != null) ...[
-          const SizedBox(height: 4),
-          Text(recommendationText(rec.reason), style: t.bodySmall),
-        ],
-        const SizedBox(height: 12),
-        // Модель завантажується тут же, одним натиском, без пошуку в каталозі.
-        // Якщо жодна модель не потягне на цьому пристрої (2–3 ГБ ОЗП), панель
-        // не показуємо: інакше там писало «У каталозі поки немає: модель»
-        // чи просило інтернет, щоб завантажити те, що все одно не запуститься.
-        if (rec == null || rec.modelId != null)
-          PackDownloadPanel(
-            manager: DownloadManager.instance,
-            find: (m) =>
-                m.modelPack(rec?.modelId) ?? m.modelPack(m.recommendedModelId),
-            label: tr('модель', 'model'),
-          ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+      ],
+    );
+  }
+
+  /// Інша модель з каталогу або свій файл: для тих, хто знає, чого хоче.
+  void _otherWays() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            TextButton.icon(
-              onPressed: widget.onOpenPacks,
-              icon: const Icon(Icons.list_alt),
-              label: Text(
+            ListTile(
+              leading: const Icon(Icons.list_alt),
+              title: Text(
                 tr('Інші моделі в «Пакетах»', 'Other models in “Downloads”'),
               ),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                widget.onOpenPacks();
+              },
             ),
-            TextButton.icon(
-              onPressed: _importModel,
-              icon: const Icon(Icons.upload_file),
-              label: Text(tr('Вибрати файл моделі', 'Choose a model file')),
+            ListTile(
+              leading: const Icon(Icons.upload_file),
+              title: Text(tr('Вибрати файл моделі', 'Choose a model file')),
+              subtitle: Text(
+                tr(
+                  'Файл GGUF з флешки або з диска.',
+                  'A GGUF file from a USB stick or a disk.',
+                ),
+              ),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                _importModel();
+              },
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 
