@@ -26,9 +26,10 @@
     return norm(q).split(/[\s,.;:№#"«»()]+/).filter(function (w) { return w && !STOP[w]; });
   }
 
-  function item(it, meters) {
+  function item(it, meters, n) {
     var li = el('li');
     var head = el('p', 'near-head');
+    head.appendChild(el('span', 'near-n' + (SHELTER_KINDS[it[2]] ? '' : ' res'), String(n)));
     head.appendChild(el('strong', null, data.kinds[it[2]]));
     if (meters != null) head.appendChild(document.createTextNode(' · ' + fmt(meters)));
     li.appendChild(head);
@@ -62,18 +63,20 @@
     rows = rows.filter(function (r) { return r[0] <= MAX_KM * 1000; }).slice(0, 10);
     list.textContent = '';
     if (!rows.length) {
+      hideMap();
       say('У межах ' + MAX_KM + ' км у наших даних нічого немає. Громада могла не опублікувати координати: питайте в місцевій раді.');
       return;
     }
     say('Найближчі ' + rows.length + ' за прямою відстанню. Справжній шлях довший.');
-    rows.forEach(function (r) { list.appendChild(item(r[1], r[0])); });
+    rows.forEach(function (r, i) { list.appendChild(item(r[1], r[0], i + 1)); });
+    showMap(rows);
   }
 
   var SHOW = 20;
   function renderQuery() {
     var ws = words(query);
     list.textContent = '';
-    if (!ws.length) { say('Введіть місто й вулицю, наприклад: Львів, Городоцька.'); return; }
+    if (!ws.length) { hideMap(); say('Введіть місто й вулицю, наприклад: Львів, Городоцька.'); return; }
     var found = data.items.filter(function (it) {
       if (!wanted(it)) return false;
       // Міста в адресі часто немає («вул. Городоцька, 36»), тож шукаємо ще
@@ -82,6 +85,7 @@
       return ws.every(function (w) { return hay.indexOf(w) >= 0; });
     });
     if (!found.length) {
+      hideMap();
       say('За запитом «' + query.trim() + '» нічого не знайшлося. Спробуйте лише назву вулиці або міста. ' +
         'Громада могла не опублікувати дані: питайте в місцевій раді.');
       return;
@@ -93,7 +97,64 @@
     say(found.length > SHOW
       ? 'Знайдено ' + found.length + ', показано перші ' + SHOW + '. Додайте номер будинку чи назву міста, щоб звузити.'
       : 'Знайдено ' + found.length + '.');
-    shown.forEach(function (r) { list.appendChild(item(r[1], r[0])); });
+    shown.forEach(function (r, i) { list.appendChild(item(r[1], r[0], i + 1)); });
+    showMap(shown);
+  }
+
+  // Карта: Leaflet і плитки OpenStreetMap вантажимо лише тоді, коли є що
+  // показати, тобто після пошуку. Номери на карті збігаються з номерами в списку.
+  var mapEl = document.getElementById('near-map'), map = null, pins = null, leaflet = null;
+  function loadLeaflet() {
+    if (leaflet) return leaflet;
+    leaflet = new Promise(function (ok, fail) {
+      var css = document.createElement('link');
+      css.rel = 'stylesheet'; css.href = '/vendor/leaflet/leaflet.css';
+      document.head.appendChild(css);
+      var js = document.createElement('script');
+      js.src = '/vendor/leaflet/leaflet.js';
+      js.onload = function () { ok(window.L); };
+      js.onerror = function () { leaflet = null; fail(new Error('leaflet')); };
+      document.head.appendChild(js);
+    });
+    return leaflet;
+  }
+  function hideMap() { if (mapEl) mapEl.hidden = true; }
+  function showMap(rows) {
+    if (!mapEl || !rows.length) { hideMap(); return; }
+    loadLeaflet().then(function (L) {
+      mapEl.hidden = false;
+      if (!map) {
+        map = L.map(mapEl, { scrollWheelZoom: false });
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+        pins = L.layerGroup().addTo(map);
+      }
+      pins.clearLayers();
+      var pts = [];
+      rows.forEach(function (r, i) {
+        var it = r[1], p = [it[0], it[1]];
+        pts.push(p);
+        var icon = L.divIcon({
+          className: 'near-pin' + (SHELTER_KINDS[it[2]] ? '' : ' res'),
+          html: String(i + 1), iconSize: [28, 28], iconAnchor: [14, 14]
+        });
+        var pop = el('div');
+        pop.appendChild(el('strong', null, (i + 1) + '. ' + data.kinds[it[2]]));
+        if (it[3]) pop.appendChild(el('div', null, it[3]));
+        if (it[4]) pop.appendChild(el('div', null, it[4]));
+        L.marker(p, { icon: icon, title: (i + 1) + '. ' + data.kinds[it[2]] }).bindPopup(pop).addTo(pins);
+      });
+      if (here) {
+        pts.push(here);
+        L.circleMarker(here, { radius: 8, color: '#FFFFFF', weight: 3, fillColor: '#1F4FD1', fillOpacity: 1 })
+          .bindPopup(el('div', null, 'Ви тут')).addTo(pins);
+      }
+      map.invalidateSize();
+      if (pts.length === 1) map.setView(pts[0], 16);
+      else map.fitBounds(pts, { padding: [24, 24], maxZoom: 16 });
+    }).catch(hideMap);
   }
 
   function render() {
