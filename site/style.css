@@ -208,6 +208,11 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
 .near { margin: 24px 0; }
 .near .dl { border: 0; font: inherit; font-weight: 700; cursor: pointer; min-height: 48px; padding: 12px 18px; }
 .near .dl:disabled { opacity: .6; cursor: progress; }
+.near-search { margin: 16px 0 0; }
+.near-search label { display: block; font-weight: 700; margin-bottom: 6px; }
+.near-q-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.near-q-row input { flex: 1 1 220px; min-width: 0; min-height: 48px; font: inherit; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.near-q-row input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .near-filter { border: 0; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .near-filter legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
 .near-filter label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }

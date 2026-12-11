@@ -15,14 +15,48 @@
   function cat() { var c = document.querySelector('input[name=cat]:checked'); return c ? c.value : 'all'; }
   function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }
 
-  function render() {
-    if (!data || !here) return;
-    var want = cat(), rows = [];
+  // Режим списку: найближчі до вас (geo) або знайдені за адресою (query).
+  var mode = null, query = '';
+
+  function norm(t) { return (t || '').toLowerCase().replace(/[’ʼ`´]/g, "'").replace(/ё/g, 'е'); }
+  // Слова, які нічого не звужують: «вул. Городоцька» шукаємо як «городоцька».
+  var STOP = { 'вул': 1, 'вулиця': 1, 'просп': 1, 'проспект': 1, 'пров': 1, 'провулок': 1, 'пл': 1, 'площа': 1,
+    'бульв': 1, 'бульвар': 1, 'м': 1, 'місто': 1, 'смт': 1, 'с': 1, 'село': 1, 'буд': 1, 'будинок': 1 };
+  function words(q) {
+    return norm(q).split(/[\s,.;:№#"«»()]+/).filter(function (w) { return w && !STOP[w]; });
+  }
+
+  function item(it, meters) {
+    var li = el('li');
+    var head = el('p', 'near-head');
+    head.appendChild(el('strong', null, data.kinds[it[2]]));
+    if (meters != null) head.appendChild(document.createTextNode(' · ' + fmt(meters)));
+    li.appendChild(head);
+    if (it[3]) li.appendChild(el('p', null, it[3]));
+    if (it[4]) li.appendChild(el('p', null, it[4]));
+    var extra = [it[5], it[6]].filter(Boolean).join('; ');
+    if (extra) li.appendChild(el('p', 'near-note', extra));
+    var src = el('p', 'near-note');
+    var a = el('a', null, 'На карті');
+    a.href = 'https://www.openstreetmap.org/?mlat=' + it[0] + '&mlon=' + it[1] + '#map=18/' + it[0] + '/' + it[1];
+    a.rel = 'noopener';
+    src.appendChild(a);
+    src.appendChild(document.createTextNode(' · Дані: ' + data.sources[it[7]]));
+    li.appendChild(src);
+    return li;
+  }
+
+  function wanted(it) {
+    var want = cat(), shelter = SHELTER_KINDS[it[2]];
+    if (want === 'shelter' && !shelter) return false;
+    if (want === 'resilience' && shelter) return false;
+    return true;
+  }
+
+  function renderNear() {
+    var rows = [];
     data.items.forEach(function (it) {
-      var shelter = SHELTER_KINDS[it[2]];
-      if (want === 'shelter' && !shelter) return;
-      if (want === 'resilience' && shelter) return;
-      rows.push([dist(here[0], here[1], it[0], it[1]), it]);
+      if (wanted(it)) rows.push([dist(here[0], here[1], it[0], it[1]), it]);
     });
     rows.sort(function (a, b) { return a[0] - b[0]; });
     rows = rows.filter(function (r) { return r[0] <= MAX_KM * 1000; }).slice(0, 10);
@@ -32,25 +66,40 @@
       return;
     }
     say('Найближчі ' + rows.length + ' за прямою відстанню. Справжній шлях довший.');
-    rows.forEach(function (r) {
-      var it = r[1], li = el('li');
-      var head = el('p', 'near-head');
-      head.appendChild(el('strong', null, data.kinds[it[2]]));
-      head.appendChild(document.createTextNode(' · ' + fmt(r[0])));
-      li.appendChild(head);
-      if (it[3]) li.appendChild(el('p', null, it[3]));
-      if (it[4]) li.appendChild(el('p', null, it[4]));
-      var extra = [it[5], it[6]].filter(Boolean).join('; ');
-      if (extra) li.appendChild(el('p', 'near-note', extra));
-      var src = el('p', 'near-note');
-      var a = el('a', null, 'На карті');
-      a.href = 'https://www.openstreetmap.org/?mlat=' + it[0] + '&mlon=' + it[1] + '#map=18/' + it[0] + '/' + it[1];
-      a.rel = 'noopener';
-      src.appendChild(a);
-      src.appendChild(document.createTextNode(' · Дані: ' + data.sources[it[7]]));
-      li.appendChild(src);
-      list.appendChild(li);
+    rows.forEach(function (r) { list.appendChild(item(r[1], r[0])); });
+  }
+
+  var SHOW = 20;
+  function renderQuery() {
+    var ws = words(query);
+    list.textContent = '';
+    if (!ws.length) { say('Введіть місто й вулицю, наприклад: Львів, Городоцька.'); return; }
+    var found = data.items.filter(function (it) {
+      if (!wanted(it)) return false;
+      // Міста в адресі часто немає («вул. Городоцька, 36»), тож шукаємо ще
+      // в назві розпорядника («Львівська міська рада») і виду точки.
+      var hay = norm(it[3] + ' ' + it[4] + ' ' + data.sources[it[7]] + ' ' + data.kinds[it[2]]);
+      return ws.every(function (w) { return hay.indexOf(w) >= 0; });
     });
+    if (!found.length) {
+      say('За запитом «' + query.trim() + '» нічого не знайшлося. Спробуйте лише назву вулиці або міста. ' +
+        'Громада могла не опублікувати дані: питайте в місцевій раді.');
+      return;
+    }
+    var rows = found.map(function (it) { return [here ? dist(here[0], here[1], it[0], it[1]) : null, it]; });
+    if (here) rows.sort(function (a, b) { return a[0] - b[0]; });
+    else rows.sort(function (a, b) { return (a[1][4] || '').localeCompare(b[1][4] || '', 'uk', { numeric: true }); });
+    var shown = rows.slice(0, SHOW);
+    say(found.length > SHOW
+      ? 'Знайдено ' + found.length + ', показано перші ' + SHOW + '. Додайте номер будинку чи назву міста, щоб звузити.'
+      : 'Знайдено ' + found.length + '.');
+    shown.forEach(function (r) { list.appendChild(item(r[1], r[0])); });
+  }
+
+  function render() {
+    if (!data) return;
+    if (mode === 'query') renderQuery();
+    else if (mode === 'geo' && here) renderNear();
   }
 
   function load() {
@@ -72,6 +121,7 @@
       say('Визначаємо, де ви…');
       navigator.geolocation.getCurrentPosition(function (pos) {
         here = [pos.coords.latitude, pos.coords.longitude];
+        mode = 'geo';
         btn.disabled = false;
         render();
       }, function (err) {
@@ -86,4 +136,17 @@
     });
   });
   document.querySelectorAll('input[name=cat]').forEach(function (r) { r.addEventListener('change', render); });
+
+  var q = document.getElementById('near-q'), go = document.getElementById('near-go');
+  function search() {
+    query = q.value;
+    mode = 'query';
+    go.disabled = true;
+    load().then(function () { go.disabled = false; render(); }).catch(function () {
+      go.disabled = false;
+      say('Не вдалося завантажити список. Перевірте інтернет і спробуйте ще раз.');
+    });
+  }
+  go.addEventListener('click', search);
+  q.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); search(); } });
 })();
