@@ -221,6 +221,11 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
 .near-list li { margin: 0 !important; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
 .near-list p { margin: 2px 0; overflow-wrap: anywhere; }
 .near-head { font-size: 18px; }
+.near-n, .near-pin { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #FFFFFF; font: 700 14px/1 var(--text, inherit); margin-right: 8px; vertical-align: 2px; }
+.near-n.res, .near-pin.res { background: #B45309; }
+.near-pin { width: 28px; height: 28px; margin: 0; border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.near-map { height: 360px; margin: 16px 0; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; z-index: 0; }
+@media (max-width: 520px) { .near-map { height: 300px; } }
 .near-note { color: var(--muted); font-size: 15px; }
 
 /* Пам'ятка A4 */
