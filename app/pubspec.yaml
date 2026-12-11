@@ -93,6 +93,7 @@ flutter:
 
   assets:
     - assets/legal/
+    - assets/maps/
 
   # Фірмові шрифти (OFL, ліцензії поруч у assets/fonts). Вбудовані, бо
   # застосунок працює без інтернету.
