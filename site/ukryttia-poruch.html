@@ -51,10 +51,17 @@
 </header>
 <main id="main" class="wrap doc">
 <h1>Укриття й пункти незламності поруч</h1>
-<p class="lead-doc">Натисніть кнопку, дозвольте браузеру визначити місце, і побачите найближчі укриття, пункти незламності й обігріву з відкритих даних громад. Ваші координати не покидають браузер: список завантажується повністю, а відстань рахує сама сторінка.</p>
+<p class="lead-doc">Натисніть кнопку, дозвольте браузеру визначити місце, і побачите найближчі укриття, пункти незламності й обігріву з відкритих даних громад. Або введіть місто й вулицю. Ні координати, ні адреса не покидають браузер: список завантажується повністю, а шукає й рахує відстань сама сторінка.</p>
 
 <div class="near">
   <p class="cta-links"><button type="button" class="dl primary" id="find">Знайти найближчі</button></p>
+  <div class="near-search" role="search">
+    <label for="near-q">Або знайдіть за адресою</label>
+    <div class="near-q-row">
+      <input id="near-q" type="search" placeholder="Наприклад: Львів, Городоцька" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="dl ghost" id="near-go">Шукати</button>
+    </div>
+  </div>
   <fieldset class="near-filter">
     <legend>Що шукати</legend>
     <label><input type="radio" name="cat" value="all" checked> Усе</label>
