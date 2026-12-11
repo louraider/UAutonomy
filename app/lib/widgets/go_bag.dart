@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
 
@@ -88,6 +89,15 @@ List<(String, List<(String, String)>)> get goBagGroups => [
   ),
 ];
 
+/// Значки груп у тому ж порядку, що й [goBagGroups].
+const _groupIcons = [
+  Icons.badge_outlined,
+  Icons.backpack_outlined,
+  Icons.child_care_outlined,
+  Icons.pets_outlined,
+  Icons.home_outlined,
+];
+
 int get goBagTotal => goBagGroups.fold(0, (n, g) => n + g.$2.length);
 
 /// Кнопка в картці: «Перевірити рюкзак: 5 із 25».
@@ -157,19 +167,25 @@ class GoBagScreen extends StatelessWidget {
                     style: t.bodyMedium,
                   ),
                 ),
-                for (final (title, items) in goBagGroups) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Text(title, style: t.titleMedium),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: _Progress(done: set.length, total: goBagTotal),
+                ),
+                for (final (gi, (title, items)) in goBagGroups.indexed)
+                  _Group(
+                    icon: _groupIcons[gi % _groupIcons.length],
+                    title: title,
+                    done: items.where((i) => set.contains(i.$1)).length,
+                    children: [
+                      for (final (id, label) in items)
+                        CheckboxListTile(
+                          value: set.contains(id),
+                          onChanged: (v) => toggle(id, v ?? false),
+                          title: Text(label),
+                          controlAffinity: ListTileControlAffinity.leading,
+                        ),
+                    ],
                   ),
-                  for (final (id, label) in items)
-                    CheckboxListTile(
-                      value: set.contains(id),
-                      onChanged: (v) => toggle(id, v ?? false),
-                      title: Text(label),
-                      controlAffinity: ListTileControlAffinity.leading,
-                    ),
-                ],
                 if (done.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.all(16),
@@ -187,6 +203,99 @@ class GoBagScreen extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// Скільки вже зібрано з усього списку.
+class _Progress extends StatelessWidget {
+  const _Progress({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = BrandColors.of(context);
+    final t = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          tr('Зібрано $done із $total', '$done of $total packed'),
+          style: t.labelLarge,
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: total == 0 ? 0 : done / total,
+            minHeight: 8,
+            color: b.blue,
+            backgroundColor: b.tint,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Група речей у картці: значок, назва і скільки з неї вже зібрано.
+class _Group extends StatelessWidget {
+  const _Group({
+    required this.icon,
+    required this.title,
+    required this.done,
+    required this.children,
+  });
+
+  final IconData icon;
+  final String title;
+  final int done;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = BrandColors.of(context);
+    final t = Theme.of(context).textTheme;
+    final all = done == children.length;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+            child: Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: b.tint,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Icon(
+                    all ? Icons.check : icon,
+                    color: b.blue,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(title, style: t.titleMedium)),
+                Text(
+                  tr(
+                    '$done із ${children.length}',
+                    '$done of ${children.length}',
+                  ),
+                  style: t.labelLarge,
+                ),
+              ],
+            ),
+          ),
+          ...children,
+          const SizedBox(height: 6),
+        ],
       ),
     );
   }
