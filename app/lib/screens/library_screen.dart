@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/content_lang.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/screens/settings_screen.dart';
 import 'package:uautonomy/screens/step_reader.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
+import 'package:uautonomy/src/rust/api/packs.dart' show installedPacks;
 import 'package:uautonomy/stats/stats.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/adaptive_nav.dart' show railFrom;
@@ -204,32 +206,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
     final d = _doc;
     if (d != null) return DocScreen(key: ValueKey(d), docKey: d);
-    final t = Theme.of(context).textTheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const BrandMark(size: 64),
-            const SizedBox(height: 16),
-            Text(
-              tr('Виберіть тему ліворуч', 'Choose a topic on the left'),
-              style: t.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              tr(
-                'Картка відкриється тут, а список лишиться на місці.',
-                'The card opens here and the list stays in place.',
-              ),
-              style: t.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
+    return const ReadinessPanel();
   }
 
   Widget _list(BuildContext context) {
@@ -1188,6 +1165,144 @@ class DocScreen extends StatelessWidget {
                 ),
         );
       },
+    );
+  }
+}
+
+/// Права частина «Довідки» на ПК, поки не відкрито картку. Раніше тут був
+/// лише логотип і «Виберіть тему ліворуч», і пів екрана стояло порожнім.
+/// Тепер видно, що вже готово до роботи без інтернету, а чого бракує.
+class ReadinessPanel extends StatelessWidget {
+  const ReadinessPanel({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final b = BrandColors.of(context);
+    var kinds = <String>{};
+    try {
+      kinds = installedPacks().map((p) => p.kind).toSet();
+    } catch (_) {
+      // Без ядра (тести віджетів) показуємо все як ще не завантажене.
+    }
+    final items = [
+      (
+        Icons.bolt_outlined,
+        tr('Термінові картки', 'Urgent cards'),
+        tr(
+          'Кровотеча, тривога, укриття, міни, блекаут.',
+          'Bleeding, air raids, shelters, mines, blackouts.',
+        ),
+        true,
+      ),
+      (
+        Icons.map_outlined,
+        tr('Карта вашої області', 'Map of your region'),
+        tr(
+          'Укриття, лікарні й аптеки поруч без мережі.',
+          'Shelters, hospitals and pharmacies nearby, offline.',
+        ),
+        kinds.contains('map'),
+      ),
+      (
+        Icons.menu_book_outlined,
+        tr('Енциклопедії', 'Encyclopedias'),
+        tr(
+          'Вікіпедія українською і медична довідка.',
+          'Ukrainian Wikipedia and a medical reference.',
+        ),
+        kinds.contains('content'),
+      ),
+      (
+        Icons.forum_outlined,
+        tr('ШІ-помічник', 'AI assistant'),
+        tr(
+          'Відповідає за матеріалами бібліотеки.',
+          'Answers from the library, with sources.',
+        ),
+        kinds.contains('model'),
+      ),
+    ];
+    final missing = items.where((i) => !i.$4).length;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: BrandMark(size: 48),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                missing == 0
+                    ? tr(
+                        'Усе готово до роботи без інтернету',
+                        'Everything is ready to work offline',
+                      )
+                    : tr(
+                        'Що вже працює без інтернету',
+                        'What already works offline',
+                      ),
+                style: t.titleLarge,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                tr(
+                  'Виберіть тему ліворуч, і картка відкриється тут.',
+                  'Choose a topic on the left and the card opens here.',
+                ),
+                style: t.bodyMedium?.copyWith(color: b.muted),
+              ),
+              const SizedBox(height: 20),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: b.surface,
+                  border: Border.all(color: b.line),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0) Divider(height: 1, color: b.line),
+                      ListTile(
+                        leading: Icon(item.$1, color: b.blue),
+                        title: Text(item.$2),
+                        subtitle: Text(item.$3),
+                        trailing: item.$4
+                            ? Icon(
+                                Icons.check_circle,
+                                color: b.blue,
+                                semanticLabel: tr('Готово', 'Ready'),
+                              )
+                            : TextButton(
+                                onPressed: () =>
+                                    appTabRequest.value = AppTab.packs,
+                                child: Text(tr('Додати', 'Add')),
+                              ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (missing > 0) ...[
+                const SizedBox(height: 12),
+                Text(
+                  tr(
+                    'Інтернет потрібен лише раз, щоб завантажити. Або візьміть усе з іншого пристрою у вкладці «Обмін».',
+                    'You need internet only once to download. Or get everything from another device in the Share tab.',
+                  ),
+                  style: t.bodySmall?.copyWith(color: b.muted),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
