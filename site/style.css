@@ -236,6 +236,17 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
 .memo .memo-foot { display: flex; gap: 14px; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid #D3DBE4; }
 .memo .memo-foot img { width: 96px; height: 96px; flex: none; }
 @media (max-width: 620px) { .memo .memo-cols { grid-template-columns: minmax(0, 1fr); } .memo { padding: 16px; } }
+/* Справжні знімки застосунку */
+.shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.shot { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.shot img { width: 100%; height: auto; aspect-ratio: 390 / 800; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 6px 24px rgba(13, 27, 42, 0.08); }
+.shot figcaption { color: var(--muted); font-size: 15px; }
+.shot figcaption b { color: var(--ink); font-weight: 700; }
+
+.doc .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 16px 0 8px; }
+@media (max-width: 900px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .shots { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .shot { scroll-snap-align: start; } }
+
 @media print {
   @page { size: A4; margin: 10mm; }
   body { background: #FFFFFF !important; }

@@ -40,6 +40,12 @@
 
 Кожен пакет і каталог підписано ключем проєкту. Підмінений файл застосунок не прийме, навіть якщо його передали з сусіднього телефона чи флешки.
 
+## Як це виглядає
+
+Справжні екрани застосунку в розмірі телефона. На комп’ютері екран ширший: список і картка стоять поруч.
+
+Довідка. Пошук, номери екстрених служб, найближче укриття і три найчастіші ситуації одразу на головній. Картка. Коротко зверху, далі кроки. Можна читати по одному кроку великими літерами. Розділ. Спершу те, що загрожує життю, решта за абеткою. Карти. Карту своєї області завантажуєте один раз, і вона працює без мережі.
+
 ## Як встановити
 
 Перевірити файли: [контрольні суми SHA-256](https://uautonomy.app/sha256). Усі збірки: [сторінка релізів](https://github.com/louraider/UAutonomy/releases).
@@ -589,6 +595,12 @@ The app switches to English automatically if your phone or computer is not set t
 - Sharing without the internet: pass the app, maps and packs to another phone over Wi‑Fi or a hotspot.
 
 - Encyclopedias and an AI assistant: these are in Ukrainian. Questions typed in English get the matching English cards instead of an AI answer.
+
+## What it looks like
+
+Real screens of the app at phone size.
+
+Home. Search, emergency numbers, the nearest shelter and the three most common situations. A card. A short summary first, then numbered steps. A section. Life-threatening situations first, the rest in alphabetical order. Maps. Download your region once and it works offline.
 
 ## Three rules to remember
 
