@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/maps/overview_map.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/src/rust/api/packs.dart' show PackView, ProgressView;
 
@@ -494,10 +495,15 @@ class RecommendedSetCard extends StatefulWidget {
     this.onStarted,
     this.elevated = true,
     this.intro,
+    this.onPicking,
   });
 
   final DownloadManager manager;
   final DownloadPrefs? prefs;
+
+  /// Сповіщає, коли людина вибирає область (`true`) і коли вже вибрала
+  /// (`false`): екран «Вітаємо» показує за цим, на якому вона кроці.
+  final ValueChanged<bool>? onPicking;
   final VoidCallback? onStarted;
   final bool elevated;
 
@@ -521,6 +527,9 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
 
   /// Людина натиснула «Змінити» біля області.
   bool _choosing = false;
+
+  /// Що востаннє повідомили в [RecommendedSetCard.onPicking].
+  bool? _reportedPicking;
   final _query = TextEditingController();
 
   bool _on(PackView p) =>
@@ -648,6 +657,12 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
         region != null &&
         set.every((p) => m.stateOf(p.id) == PackState.installed);
     final picking = region == null || _choosing;
+    if (widget.onPicking != null && _reportedPicking != picking) {
+      _reportedPicking = picking;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => widget.onPicking?.call(picking),
+      );
+    }
 
     Widget tile(PackView p, {String? hint}) {
       final installed = m.stateOf(p.id) == PackState.installed;
@@ -726,6 +741,34 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
         ),
         const SizedBox(height: 12),
         if (picking) ...[
+          // Свою область простіше натиснути, ніж згадати її назву. Натискати
+          // можна лише області, карти яких є в каталозі.
+          Text(
+            tr(
+              'Натисніть свою область на карті або знайдіть її за назвою.',
+              'Tap your region on the map or find it by name.',
+            ),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: 4),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: AspectRatio(
+              aspectRatio: 1.45,
+              child: UkraineOverviewMap(
+                selected: region,
+                installed: {
+                  for (final p in m.catalog)
+                    if (p.kind == 'map' && p.installed && p.region != null)
+                      p.region!,
+                },
+                onTap: (id) {
+                  if (regions.any((r) => r.$1 == id)) _setRegion(id);
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           TextField(
             controller: _query,
             decoration: InputDecoration(

@@ -47,6 +47,9 @@ class WelcomeScreen extends StatefulWidget {
 class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _prepare = false;
 
+  /// Людина саме вибирає область (крок 2), а не набір (крок 3).
+  bool _picking = true;
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -73,6 +76,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ],
                 ),
               ),
+              _Steps(step: !_prepare ? 1 : (_picking ? 2 : 3)),
+              const SizedBox(height: 16),
               Text(
                 tr(
                   'Термінові картки вже на $device: кровотеча, опіки, '
@@ -113,6 +118,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   prefs: widget.prefs,
                   elevated: false,
                   onStarted: () => widget.onDone(true),
+                  onPicking: (v) {
+                    if (mounted && v != _picking) {
+                      setState(() => _picking = v);
+                    }
+                  },
                   // Помічника згадуємо, лише коли каталог справді пропонує
                   // модель: на телефоні з 2–3 ГБ ОЗП її в наборі немає.
                   intro: (offersModel) => Padding(
@@ -142,6 +152,60 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Три кроки першого запуску: людина бачить, скільки лишилося і що
+/// перший крок, довідка, уже зроблено.
+class _Steps extends StatelessWidget {
+  const _Steps({required this.step});
+
+  final int step;
+
+  static List<String> get _names => [
+    tr('Довідка вже працює', 'The guide already works'),
+    tr('Ваша область', 'Your region'),
+    tr('Що завантажити', 'What to download'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final label = tr(
+      'Крок $step із 3: ${_names[step - 1]}',
+      'Step $step of 3: ${_names[step - 1]}',
+    );
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              for (var i = 1; i <= 3; i++) ...[
+                if (i > 1) const SizedBox(width: 6),
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: i <= step
+                          ? scheme.primary
+                          : scheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(label, style: t.labelLarge),
+        ],
       ),
     );
   }
