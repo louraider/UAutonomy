@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/map_night.dart';
 import 'package:uautonomy/maps/poi_data.dart';
 import 'package:uautonomy/maps/poi_layer.dart';
+import 'package:uautonomy/maps/overview_map.dart';
 import 'package:uautonomy/src/rust/api/maps.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -480,33 +481,65 @@ class _MapsScreenState extends State<MapsScreen> {
     widget.prefs?.mapLayers = v;
   }
 
+  // Поки карту не завантажено, показуємо обриси областей: свою можна
+  // натиснути, а не шукати в списку з 26 назв.
   Widget _missing(RegionView? r) => Center(
     child: SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
+        constraints: const BoxConstraints(maxWidth: 560),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.map_outlined, size: 48),
+            AspectRatio(
+              aspectRatio: 1.45,
+              child: UkraineOverviewMap(
+                selected: r?.id,
+                installed: {
+                  for (final x in _regions)
+                    if (x.mapPath != null) x.id,
+                },
+                onTap: (id) {
+                  final hit = _regions.where((x) => x.id == id).firstOrNull;
+                  if (hit != null) setState(() => _select(hit));
+                },
+              ),
+            ),
+            if (_regions.any((x) => x.mapPath != null))
+              Text(
+                tr(
+                  'Блідо-синім позначено вже завантажені області.',
+                  'Regions already downloaded are pale blue.',
+                ),
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
             const SizedBox(height: 12),
+            if (r != null)
+              Text(
+                regionName(r.id, r.title),
+                style: Theme.of(context).textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+            const SizedBox(height: 4),
             Text(
               r == null
                   ? tr(
-                      'Виберіть свою область у списку вгорі. Її карту '
-                          'достатньо завантажити один раз, і вона працюватиме '
-                          'без інтернету.',
-                      'Choose your region in the list at the top. Download its '
-                          'map once and it will work offline.',
+                      'Натисніть свою область на карті або виберіть її у '
+                          'списку вгорі. Її карту достатньо завантажити один '
+                          'раз, і вона працюватиме без інтернету.',
+                      'Tap your region on the map or choose it in the list at '
+                          'the top. Download its map once and it will work '
+                          'offline.',
                     )
                   : tr(
-                      'Карта «${r.title}» ще не завантажена. '
-                          'Завантажте її один раз, і вона працюватиме без '
-                          'інтернету. Іншу область виберіть у списку вгорі.',
-                      'The map “${regionName(r.id, r.title)}” is not '
-                          'downloaded yet. Download it once and it will work offline. '
-                          'Choose another region in the list at the top.',
+                      'Карту цієї області ще не завантажено. Завантажте її '
+                          'один раз, і вона працюватиме без інтернету. Іншу '
+                          'область можна натиснути на карті.',
+                      'This region’s map is not downloaded yet. Download it '
+                          'once and it will work offline. Tap the map to '
+                          'choose another region.',
                     ),
               textAlign: TextAlign.center,
             ),
