@@ -335,26 +335,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
           ),
           SliverToBoxAdapter(
-            child: Card(
-              child: Column(
-                children: [
-                  for (final (i, c) in category.cards.map(cardIn).indexed) ...[
-                    if (i > 0) const Divider(indent: 16),
-                    ListTile(
-                      selected: c.id == _card?.id,
-                      title: Text(c.title),
-                      subtitle: c.summary == null
-                          ? null
-                          : Text(
-                              c.summary!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                      onTap: () => _openCard(c),
-                    ),
-                  ],
-                ],
-              ),
+            child: CategoryCardList(
+              category: category,
+              selectedId: _card?.id,
+              chevrons: false,
+              onOpen: _openCard,
             ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 24)),
@@ -727,29 +712,155 @@ class CategoryScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [
-            Card(
-              child: Column(
-                children: [
-                  for (final (i, c) in category.cards.map(cardIn).indexed) ...[
-                    if (i > 0) const Divider(indent: 16),
-                    ListTile(
-                      title: Text(c.title),
-                      subtitle: c.summary == null
-                          ? null
-                          : Text(
-                              c.summary!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                      trailing: const RowChevron(),
-                      onTap: () => openCard(context, c),
-                    ),
-                  ],
-                ],
-              ),
+            CategoryCardList(
+              category: category,
+              onOpen: (c) => openCard(context, c),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Картки, з яких у розділі починають: те, що робити негайно. Решта йде
+/// за абеткою під другим заголовком. Нової картки, якої тут немає, ніхто
+/// не загубить: вона просто стане в абетковий список.
+const urgentCardIds = <String, List<String>>{
+  'first_aid': [
+    'fa-bleeding',
+    'fa-cpr-adult',
+    'fa-cpr-child',
+    'fa-aed',
+    'fa-choking',
+    'fa-anaphylaxis',
+    'fa-recovery-position',
+    'fa-chest-wound',
+    'fa-amputation',
+    'fa-combat',
+    'fa-stroke',
+    'fa-heart-attack',
+    'fa-opioid',
+    'fa-drowning',
+    'fa-electric',
+    'fa-shock',
+  ],
+  'civil_protection': [
+    'cp-air-raid-home',
+    'cp-shelling-outdoors',
+    'cp-under-rubble',
+    'cp-house-fire',
+    'cp-chemical',
+    'cp-radiation',
+  ],
+  'mine_safety': [
+    'ms-found-object',
+    'ms-stepped-on-mine',
+    'ms-after-explosion',
+  ],
+  'household': ['hh-gas-leak', 'hh-elevator', 'hh-mercury'],
+};
+
+/// Картки розділу двома групами: спершу термінові в заданому порядку,
+/// далі решта за абеткою.
+(List<CardView>, List<CardView>) splitUrgent(CategoryView category) {
+  final cards = category.cards.map(cardIn).toList();
+  final urgent = [
+    for (final id in urgentCardIds[category.slug] ?? const <String>[])
+      ?cards.where((c) => c.id == id).firstOrNull,
+  ];
+  final rest = [
+    for (final c in cards)
+      if (!urgent.contains(c)) c,
+  ]..sort((a, b) => compareUk(a.title, b.title));
+  return (urgent, rest);
+}
+
+/// Список карток розділу. Раніше 32 картки першої допомоги йшли одним
+/// списком у випадковому порядку, і «Сильна кровотеча» була п'ятою, а
+/// «Опік» — двадцять шостою.
+class CategoryCardList extends StatelessWidget {
+  const CategoryCardList({
+    super.key,
+    required this.category,
+    required this.onOpen,
+    this.selectedId,
+    this.chevrons = true,
+  });
+
+  final CategoryView category;
+  final ValueChanged<CardView> onOpen;
+  final String? selectedId;
+  final bool chevrons;
+
+  @override
+  Widget build(BuildContext context) {
+    final (urgent, rest) = splitUrgent(category);
+    final aid = category.slug == 'first_aid';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (urgent.isNotEmpty) ...[
+          _SectionLabel(
+            aid
+                ? tr('Загроза життю: дійте одразу', 'Life-threatening: act now')
+                : tr('Що робити зараз', 'What to do now'),
+          ),
+          _group(context, urgent, urgent: true),
+          const SizedBox(height: 16),
+          if (rest.isNotEmpty)
+            _SectionLabel(
+              aid
+                  ? tr('Інші травми й стани', 'Other injuries and conditions')
+                  : tr('Підготуватися заздалегідь', 'Prepare in advance'),
+            ),
+        ],
+        if (rest.isNotEmpty) _group(context, rest, urgent: false),
+      ],
+    );
+  }
+
+  Widget _group(
+    BuildContext context,
+    List<CardView> cards, {
+    required bool urgent,
+  }) {
+    final b = BrandColors.of(context);
+    return Card(
+      child: Column(
+        children: [
+          for (final (i, c) in cards.indexed) ...[
+            if (i > 0) Divider(indent: urgent ? 64 : 16),
+            ListTile(
+              selected: c.id == selectedId,
+              leading: urgent
+                  ? Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: b.dangerTint,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        categoryIcon(category.slug),
+                        color: b.danger,
+                        size: 22,
+                      ),
+                    )
+                  : null,
+              title: Text(c.title),
+              subtitle: c.summary == null
+                  ? null
+                  : Text(
+                      c.summary!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+              trailing: chevrons ? const RowChevron() : null,
+              onTap: () => onOpen(c),
+            ),
+          ],
+        ],
       ),
     );
   }
