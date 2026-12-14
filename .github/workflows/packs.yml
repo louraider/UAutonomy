@@ -21,6 +21,10 @@ on:
         description: "Додати енциклопедії Kiwix (tools/packs/kiwix.json)"
         type: boolean
         default: true
+      videos:
+        description: "Зібрати пакет відео з content/videos (Wikimedia Commons, перекодування в MP4)"
+        type: boolean
+        default: true
       filter_infra:
         description: "Прибрати об'єкти зі списку tools/maps/exclude-tags.txt (за замовчуванням карти повні)"
         type: boolean
@@ -35,6 +39,7 @@ on:
     paths:
       - "tools/maps/**"
       - "tools/packs/**"
+      - "content/videos/**"
       - ".github/workflows/packs.yml"
 
 permissions:
@@ -50,6 +55,8 @@ env:
   MODELS: ${{ github.event_name == 'workflow_dispatch' && inputs.models || github.event_name == 'pull_request' && 'all' || 'none' }}
   PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish || github.event_name == 'schedule' }}
   ZIMS: ${{ github.event_name != 'workflow_dispatch' || inputs.zims }}
+  # За розкладом відео не перезбираються: пакет переходить з попереднього каталогу.
+  VIDEOS: ${{ github.event_name == 'workflow_dispatch' && inputs.videos || github.event_name == 'pull_request' }}
   FILTER_INFRA: ${{ github.event_name == 'workflow_dispatch' && inputs.filter_infra && '1' || '0' }}
   TAG: packs
 
@@ -116,6 +123,13 @@ jobs:
         run: |
           python3 tools/packs/hf_model_pack.py tools/packs/models.json out/packs "$MODELS"
           cat out/packs/model-*/manifest.json
+      - name: Пакет відео (Wikimedia Commons → MP4 480p + субтитри)
+        if: env.VIDEOS == 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y ffmpeg
+          python3 tools/packs/video_pack.py content/videos out/packs core/target/release/uautonomy-hub
+          cat out/packs/video-first-aid/manifest.json
       - name: Енциклопедії Kiwix (посилання на download.kiwix.org)
         if: env.ZIMS == 'true'
         run: |

@@ -23,6 +23,7 @@ import 'package:uautonomy/widgets/markdown_view.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
 import 'package:uautonomy/widgets/speech.dart';
 import 'package:uautonomy/widgets/tourniquet_timer.dart';
+import 'package:uautonomy/widgets/video.dart';
 
 /// Головний екран: термінові картки за розділами та офлайн-пошук.
 class LibraryScreen extends StatefulWidget {
@@ -1019,6 +1020,7 @@ class _CardScreenState extends State<CardScreen> {
                 ),
                 const SizedBox(height: 8),
               ],
+              CardVideos(cardId: card.id),
               for (final (i, s) in card.steps.indexed)
                 MergeSemantics(
                   child: Semantics(

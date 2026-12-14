@@ -15,6 +15,7 @@
 //! | [`rag`] | запит до локальної моделі з джерелами |
 //! | [`regions`] | області для офлайн-карт |
 //! | [`share`] | Wi-Fi-сервер для інших телефонів і хаба |
+//! | [`video`] | відео з пакетів (`videos.json`, MP4 + WebVTT) |
 //! | [`webmap`] | карти в браузері через Wi-Fi-обмін (iPhone, ноутбук) |
 
 pub mod card;
@@ -31,6 +32,7 @@ pub mod share;
 pub mod sign;
 pub mod store;
 pub mod text;
+pub mod video;
 pub mod webmap;
 pub mod zim;
 

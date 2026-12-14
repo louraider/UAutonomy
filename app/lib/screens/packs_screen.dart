@@ -310,7 +310,7 @@ class _PacksScreenState extends State<PacksScreen> {
         p.modelId != null &&
         !rec.runnableModels.contains(p.modelId);
     return ListTile(
-      leading: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
+      leading: Icon(packIcon(p)),
       title: Text(packTitle(p)),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,7 +342,7 @@ class _PacksScreenState extends State<PacksScreen> {
   }
 
   Widget _installedTile(PackView p) => ListTile(
-    leading: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
+    leading: Icon(packIcon(p)),
     title: Text(packTitle(p)),
     // Рівень пакета («Сімейний», «Кишеньковий») — внутрішній поділ каталогу;
     // біля встановленої карти чи моделі він людині нічого не каже.

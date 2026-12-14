@@ -17,6 +17,9 @@ const officialCatalogUrl =
 /// Невелика медична енциклопедія, яку радимо всім.
 const recommendedEncyclopediaId = 'zim-wikipedia-uk-medicine';
 
+/// Пакет коротких відео до карток першої допомоги (кілька десятків МБ).
+const videoPackId = 'video-first-aid';
+
 /// Те, що менеджеру потрібно від ядра. Окремий інтерфейс, щоб чергу можна
 /// було перевірити тестом без Rust і без мережі.
 abstract class PackBackend {
@@ -525,6 +528,8 @@ class DownloadManager extends ChangeNotifier {
     }
     final enc = pack(recommendedEncyclopediaId);
     if (enc != null) out.add(enc);
+    final video = pack(videoPackId);
+    if (video != null) out.add(video);
     final model = modelPack(recommendedModelId);
     if (model != null) out.add(model);
     return out;
@@ -614,6 +619,7 @@ class DownloadPrefs {
 String packTitle(PackView p) {
   final r = p.region;
   if (isEn && p.kind == 'model') return modelTitle(p.title);
+  if (isEn && p.id == videoPackId) return 'Video: first aid';
   if (!isEn || p.kind != 'map' || r == null) return p.title;
   return 'Map: ${DownloadManager.regionTitle(p)}';
 }

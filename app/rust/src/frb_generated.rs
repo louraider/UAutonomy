@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1103573713;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1338063769;
 
 // Section: executor
 
@@ -170,6 +170,36 @@ fn wire__crate__api__library__card_impl(
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
                 let output_ok = Ok::<_, ()>(crate::api::library::card(api_id))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__library__card_videos_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "card_videos",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_card_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::library::card_videos(api_card_id))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -1064,6 +1094,35 @@ fn wire__crate__api__share__stop_sharing_impl(
         },
     )
 }
+fn wire__crate__api__library__videos_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "videos",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::library::videos())?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 
 // Section: dart2rust
 
@@ -1385,6 +1444,32 @@ impl SseDecode for Vec<crate::api::ai::SourceView> {
     }
 }
 
+impl SseDecode for Vec<crate::api::library::SubtitleView> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::library::SubtitleView>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::library::VideoView> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::library::VideoView>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for crate::api::device::LocalModel {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1664,6 +1749,18 @@ impl SseDecode for crate::api::ai::SourceView {
     }
 }
 
+impl SseDecode for crate::api::library::SubtitleView {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_lang = <String>::sse_decode(deserializer);
+        let mut var_path = <String>::sse_decode(deserializer);
+        return crate::api::library::SubtitleView {
+            lang: var_lang,
+            path: var_path,
+        };
+    }
+}
+
 impl SseDecode for u16 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1697,6 +1794,40 @@ impl SseDecode for () {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
 }
 
+impl SseDecode for crate::api::library::VideoView {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_titleEn = <Option<String>>::sse_decode(deserializer);
+        let mut var_description = <String>::sse_decode(deserializer);
+        let mut var_descriptionEn = <Option<String>>::sse_decode(deserializer);
+        let mut var_path = <String>::sse_decode(deserializer);
+        let mut var_subtitles = <Vec<crate::api::library::SubtitleView>>::sse_decode(deserializer);
+        let mut var_durationS = <u32>::sse_decode(deserializer);
+        let mut var_cardIds = <Vec<String>>::sse_decode(deserializer);
+        let mut var_author = <String>::sse_decode(deserializer);
+        let mut var_license = <String>::sse_decode(deserializer);
+        let mut var_sourceUrl = <String>::sse_decode(deserializer);
+        let mut var_changes = <Option<String>>::sse_decode(deserializer);
+        return crate::api::library::VideoView {
+            id: var_id,
+            title: var_title,
+            title_en: var_titleEn,
+            description: var_description,
+            description_en: var_descriptionEn,
+            path: var_path,
+            subtitles: var_subtitles,
+            duration_s: var_durationS,
+            card_ids: var_cardIds,
+            author: var_author,
+            license: var_license,
+            source_url: var_sourceUrl,
+            changes: var_changes,
+        };
+    }
+}
+
 impl SseDecode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1714,23 +1845,23 @@ fn pde_ffi_dispatcher_primary_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         2 => wire__crate__api__ai__build_rag_prompt_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__library__document_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__packs__download_pack_impl(port, ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__packs__export_pack_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__packs__fetch_catalog_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__device__hardware_info_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__device__import_model_file_impl(port, ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__packs__import_pack_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__library__init_app_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__maps__map_header_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__maps__map_tile_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__library__open_library_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__device__ram_status_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__device__recommendation_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__device__remove_model_file_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__packs__remove_pack_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__share__start_sharing_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__share__stop_sharing_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__library__document_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__packs__download_pack_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__packs__export_pack_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__packs__fetch_catalog_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__device__hardware_info_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__device__import_model_file_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__packs__import_pack_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__library__init_app_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__maps__map_header_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__maps__map_tile_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__library__open_library_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__device__ram_status_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__device__recommendation_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__device__remove_model_file_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__packs__remove_pack_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__share__start_sharing_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__share__stop_sharing_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1746,16 +1877,18 @@ fn pde_ffi_dispatcher_sync_impl(
         1 => wire__crate__api__ai__ask_route_impl(ptr, rust_vec_len, data_len),
         3 => wire__crate__api__packs__cancel_download_impl(ptr, rust_vec_len, data_len),
         4 => wire__crate__api__library__card_impl(ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__library__categories_impl(ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__library__core_version_impl(ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__packs__installed_packs_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__library__library_info_impl(ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__device__local_models_impl(ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__maps__map_regions_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__device__model_catalog_impl(ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__maps__region_at_impl(ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__library__search_impl(ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__share__sharing_status_impl(ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__library__card_videos_impl(ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__library__categories_impl(ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__library__core_version_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__packs__installed_packs_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__library__library_info_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__device__local_models_impl(ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__maps__map_regions_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__device__model_catalog_impl(ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__maps__region_at_impl(ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__library__search_impl(ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__share__sharing_status_impl(ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__library__videos_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2188,6 +2321,59 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::ai::SourceView> for crate::ap
         self
     }
 }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::library::SubtitleView {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.lang.into_into_dart().into_dart(),
+            self.path.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::library::SubtitleView
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::library::SubtitleView>
+    for crate::api::library::SubtitleView
+{
+    fn into_into_dart(self) -> crate::api::library::SubtitleView {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::library::VideoView {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.title_en.into_into_dart().into_dart(),
+            self.description.into_into_dart().into_dart(),
+            self.description_en.into_into_dart().into_dart(),
+            self.path.into_into_dart().into_dart(),
+            self.subtitles.into_into_dart().into_dart(),
+            self.duration_s.into_into_dart().into_dart(),
+            self.card_ids.into_into_dart().into_dart(),
+            self.author.into_into_dart().into_dart(),
+            self.license.into_into_dart().into_dart(),
+            self.source_url.into_into_dart().into_dart(),
+            self.changes.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::library::VideoView
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::library::VideoView>
+    for crate::api::library::VideoView
+{
+    fn into_into_dart(self) -> crate::api::library::VideoView {
+        self
+    }
+}
 
 impl SseEncode for flutter_rust_bridge::for_generated::anyhow::Error {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -2422,6 +2608,26 @@ impl SseEncode for Vec<crate::api::ai::SourceView> {
     }
 }
 
+impl SseEncode for Vec<crate::api::library::SubtitleView> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::library::SubtitleView>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::library::VideoView> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::library::VideoView>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for crate::api::device::LocalModel {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2607,6 +2813,14 @@ impl SseEncode for crate::api::ai::SourceView {
     }
 }
 
+impl SseEncode for crate::api::library::SubtitleView {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.lang, serializer);
+        <String>::sse_encode(self.path, serializer);
+    }
+}
+
 impl SseEncode for u16 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2638,6 +2852,25 @@ impl SseEncode for u8 {
 impl SseEncode for () {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
+}
+
+impl SseEncode for crate::api::library::VideoView {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <Option<String>>::sse_encode(self.title_en, serializer);
+        <String>::sse_encode(self.description, serializer);
+        <Option<String>>::sse_encode(self.description_en, serializer);
+        <String>::sse_encode(self.path, serializer);
+        <Vec<crate::api::library::SubtitleView>>::sse_encode(self.subtitles, serializer);
+        <u32>::sse_encode(self.duration_s, serializer);
+        <Vec<String>>::sse_encode(self.card_ids, serializer);
+        <String>::sse_encode(self.author, serializer);
+        <String>::sse_encode(self.license, serializer);
+        <String>::sse_encode(self.source_url, serializer);
+        <Option<String>>::sse_encode(self.changes, serializer);
+    }
 }
 
 impl SseEncode for i32 {

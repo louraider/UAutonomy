@@ -169,9 +169,32 @@ def main() -> int:
                 if not isinstance(grp, list) or not grp:
                     err(where, "must_include: кожен елемент має бути непорожнім списком варіантів")
 
+    # Відео: прив'язка до існуючих карток, субтитри українською, вільна ліцензія.
+    videos = CONTENT / "videos" / "videos.json"
+    n_videos = 0
+    if videos.exists():
+        seen = set()
+        for v in json.loads(videos.read_text(encoding="utf-8")):
+            n_videos += 1
+            where = f"content/videos/videos.json:{v.get('id')}"
+            if v.get("id") in seen:
+                err(where, "дубль id")
+            seen.add(v.get("id"))
+            for k in ("id", "title", "source_file", "source_sha256", "author", "license", "card_ids"):
+                if not v.get(k):
+                    err(where, f"немає поля {k}")
+            if v.get("license") not in {"CC-BY-2.0", "CC-BY-SA-4.0"}:
+                err(where, f"ліцензія {v.get('license')} не з дозволених")
+            for cid in v.get("card_ids", []):
+                if cid not in all_ids:
+                    err(where, f"card_ids посилається на невідомий id {cid}")
+            vtt = CONTENT / "videos" / f"{v.get('id')}.uk.vtt"
+            if not vtt.exists() or not vtt.read_text(encoding="utf-8").startswith("WEBVTT"):
+                err(where, f"немає субтитрів {vtt.name}")
+
     for e in errors:
         print("ПОМИЛКА", e)
-    print(f"Карток: {n_cards}, статей: {n_articles}, джерел: {len(sources)}, питань: {n_q} {counts}")
+    print(f"Карток: {n_cards}, статей: {n_articles}, джерел: {len(sources)}, відео: {n_videos}, питань: {n_q} {counts}")
     return 1 if errors else 0
 
 

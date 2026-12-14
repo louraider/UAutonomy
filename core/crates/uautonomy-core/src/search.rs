@@ -84,6 +84,7 @@ pub struct Library {
     df: HashMap<String, u32>,
     total_len: u64,
     zims: Vec<(String, Arc<Zim>)>,
+    videos: Vec<crate::video::InstalledVideo>,
 }
 
 impl std::fmt::Debug for Library {
@@ -92,6 +93,7 @@ impl std::fmt::Debug for Library {
             .field("docs", &self.docs.len())
             .field("chunks", &self.chunks.len())
             .field("zims", &self.zims.len())
+            .field("videos", &self.videos.len())
             .finish()
     }
 }
@@ -198,10 +200,34 @@ impl Library {
         self.zims.push((pack_id.to_string(), zim));
     }
 
+    /// Додає ролики з пакета. Ролик з тим самим id з новішого пакета
+    /// замінює старий.
+    pub fn add_videos(&mut self, videos: Vec<crate::video::InstalledVideo>) {
+        for v in videos {
+            self.videos.retain(|o| o.video.id != v.video.id);
+            self.videos.push(v);
+        }
+    }
+
+    pub fn videos(&self) -> &[crate::video::InstalledVideo] {
+        &self.videos
+    }
+
+    /// Ролики, прив'язані до картки.
+    pub fn videos_for_card<'a>(
+        &'a self,
+        card_id: &'a str,
+    ) -> impl Iterator<Item = &'a crate::video::InstalledVideo> {
+        self.videos
+            .iter()
+            .filter(move |v| v.video.card_ids.iter().any(|c| c == card_id))
+    }
+
     /// Прибирає все, що прийшло з пакета (після видалення пакета).
     pub fn remove_pack(&mut self, pack_id: &str) {
         self.rebuild_without(&|d| d.pack_id == pack_id);
         self.zims.retain(|(p, _)| p != pack_id);
+        self.videos.retain(|v| v.pack_id != pack_id);
     }
 
     /// Перебудовує індекс без документів, для яких `drop` повертає true
@@ -213,8 +239,10 @@ impl Library {
             .map(|c| (c.id.clone(), c))
             .collect();
         let zims = std::mem::take(&mut self.zims);
+        let videos = std::mem::take(&mut self.videos);
         *self = Library::default();
         self.zims = zims;
+        self.videos = videos;
         for d in docs {
             let card = match d.kind {
                 DocKind::Card => cards.remove(d.key.trim_start_matches("card:")),

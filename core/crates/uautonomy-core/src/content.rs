@@ -94,6 +94,10 @@ pub fn load_pack(
         } else if lower.ends_with(".zim") {
             let z = Zim::open(&p)?;
             lib.add_zim(&m.id, Arc::new(z));
+        } else if lower == "videos.json" {
+            let files: Vec<&str> = m.files.iter().map(|f| f.path.as_str()).collect();
+            let v = crate::video::parse(&fs::read_to_string(&p)?, &m.id, &dir, &files)?;
+            lib.add_videos(v);
         }
     }
     Ok(())
@@ -119,6 +123,49 @@ mod tests {
         assert!(load_installed(&mut lib, &store).is_empty());
         assert_eq!(lib.search("свічка", 3)[0].pack_id, "pocket");
         assert_eq!(lib.search("генератор", 3)[0].key, "article:gen");
+    }
+
+    /// Пакет відео: ролики прив'язуються до карток, після видалення пакета
+    /// зникають.
+    #[test]
+    fn video_pack_links_to_cards() {
+        let t = tempfile::tempdir().unwrap();
+        let src = t.path().join("v");
+        fs::create_dir_all(src.join("videos")).unwrap();
+        fs::write(src.join("videos/tq.mp4"), b"mp4").unwrap();
+        fs::write(src.join("videos/tq.uk.vtt"), "WEBVTT\n").unwrap();
+        fs::write(
+            src.join("videos.json"),
+            r#"[{"id":"tq","title":"Турнікет","file":"videos/tq.mp4","subtitles":{"uk":"videos/tq.uk.vtt"},
+                "card_ids":["fa-bleeding"],"author":"A","license":"CC-BY-2.0","source_url":"https://commons.wikimedia.org/"}]"#,
+        )
+        .unwrap();
+        let base = PackManifest {
+            id: "video-first-aid".into(),
+            tier: crate::PackTier::Pocket,
+            kind: PackKind::Content,
+            title: "Відео".into(),
+            description: String::new(),
+            version: "1".into(),
+            files: vec![],
+            content_license: "CC-BY-2.0".into(),
+            region: None,
+            model_id: None,
+            signature: None,
+        };
+        let m = crate::store::manifest_for_dir(&src, base).unwrap();
+        fs::write(src.join("manifest.json"), m.to_json()).unwrap();
+        crate::store::tests::sign_dir(&src, 1);
+        let store = crate::store::tests::test_store(&t.path().join("s"));
+        store.install_from_dir(&src, &mut |_, _| {}).unwrap();
+        let mut lib = base_library("[]", &[]).unwrap();
+        assert!(load_installed(&mut lib, &store).is_empty());
+        let v: Vec<_> = lib.videos_for_card("fa-bleeding").collect();
+        assert_eq!(v.len(), 1);
+        assert!(v[0].file.ends_with("videos/tq.mp4") && v[0].file.exists());
+        assert_eq!(lib.videos_for_card("fa-choking").count(), 0);
+        lib.remove_pack("video-first-aid");
+        assert!(lib.videos().is_empty());
     }
 
     /// Підписаний пакет виправляє вбудовану картку: у пошуку, у картці й
