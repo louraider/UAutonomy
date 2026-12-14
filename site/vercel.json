@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/v0/events", "destination": "https://eu.aptabase.com/api/v0/events" }
+  ],
   "redirects": [
     { "source": "/donate", "destination": "/pidtrymaty", "permanent": false },
     { "source": "/android", "destination": "https://github.com/louraider/UAutonomy/releases/download/app/avtonomiia.apk", "permanent": false },

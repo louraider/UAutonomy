@@ -34,15 +34,20 @@ const String _statsHost = String.fromEnvironment('UAUTONOMY_STATS_HOST');
 const int statsConsentVersion = 1;
 
 /// Адреса прийому подій або null, якщо ключ не задано чи він хибний.
+///
+/// Якщо задано [host], події йдуть туди за будь-якого ключа. Збірки шлють їх
+/// через uautonomy.app, а сайт передає далі в Aptabase: адресу aptabase.com
+/// блокують фільтри реклами (Pi-hole, AdGuard), і події не доходили.
 Uri? statsEndpoint(String key, {String host = _statsHost}) {
   final parts = key.split('-');
   if (parts.length != 3 || parts[0] != 'A' || parts[2].isEmpty) return null;
-  final base = switch (parts[1]) {
-    'EU' => 'https://eu.aptabase.com',
-    'US' => 'https://us.aptabase.com',
-    'SH' => host,
-    _ => '',
-  };
+  final base = host.isNotEmpty
+      ? host
+      : switch (parts[1]) {
+          'EU' => 'https://eu.aptabase.com',
+          'US' => 'https://us.aptabase.com',
+          _ => '',
+        };
   if (base.isEmpty || !base.startsWith('https://')) return null;
   return Uri.parse('$base/api/v0/events');
 }
@@ -65,12 +70,16 @@ class StatsEvent {
   /// щоб події з різних днів, які чекали на мережу, не отримали один сеанс.
   final String? session;
 
-  Map<String, Object?> toJson(String sessionId) => {
-    'timestamp': time.toUtc().toIso8601String(),
+  /// [sentAt] замість справжнього часу: для подій, що чекали на мережу
+  /// довше, ніж Aptabase приймає (див. [Stats.lateAfter]).
+  Map<String, Object?> toJson(String sessionId, {DateTime? sentAt}) => {
+    'timestamp': (sentAt ?? time).toUtc().toIso8601String(),
     'sessionId': sessionId,
     'eventName': name,
     'systemProps': _systemProps,
-    'props': props,
+    'props': sentAt == null
+        ? props
+        : {...props, 'late_days': sentAt.difference(time).inHours ~/ 24},
   };
 
   Map<String, Object> toStore() => {
@@ -120,6 +129,8 @@ final Map<String, Object> _systemProps = {
 };
 
 /// Надсилає пачку подій. Повертає код відповіді або null без мережі.
+/// 0 означає, що сервер відповів 200, але подій не записав (Aptabase так
+/// відповідає на невідомий ключ чи заблокований обліковий запис).
 typedef StatsSender = Future<int?> Function(Uri url, String key, String body);
 
 Future<int?> _httpSend(Uri url, String key, String body) async {
@@ -132,12 +143,27 @@ Future<int?> _httpSend(Uri url, String key, String body) async {
       ..set(HttpHeaders.userAgentHeader, 'uautonomy');
     req.add(utf8.encode(body));
     final res = await req.close().timeout(const Duration(seconds: 30));
-    await res.drain<void>();
-    return res.statusCode;
+    final text = await utf8
+        .decodeStream(res)
+        .timeout(const Duration(seconds: 30));
+    return droppedByServer(res.statusCode, text) ? 0 : res.statusCode;
   } catch (_) {
     return null;
   } finally {
     client.close(force: true);
+  }
+}
+
+/// Aptabase на невідомий ключ чи заблокований обліковий запис відповідає
+/// 200 з полем error: «Events are not being recorded».
+@visibleForTesting
+bool droppedByServer(int code, String body) {
+  if (code < 200 || code >= 300) return false;
+  try {
+    final j = jsonDecode(body);
+    return j is Map && j['error'] != null;
+  } catch (_) {
+    return false;
   }
 }
 
@@ -164,6 +190,12 @@ class Stats {
   static const int maxQueue = 1000;
   static const Duration maxAge = Duration(days: 30);
   static const int batchSize = 25;
+
+  /// Aptabase мовчки відкидає події, старші за добу, і сеанси, старші за
+  /// тиждень. Події, що пролежали без мережі довше за [lateAfter], ідуть із
+  /// часом надсилання, новим сеансом і числом днів затримки в `late_days`.
+  /// Інакше вся статистика людей, які довго без інтернету, губилась би.
+  static const Duration lateAfter = Duration(hours: 20);
 
   /// Випадковий номер сеансу, новий на кожному запуску і щогодини. Його не
   /// зберігаємо, тож різні запуски однієї людини не пов'язати між собою.
@@ -265,23 +297,30 @@ class Stats {
     _sending = true;
     // Події старого формату (без сеансу): окремий випадковий сеанс на
     // кожну годину, щоб різні дні не зшивалися.
+    // Запізнілі події теж: окремий сеанс на кожну годину, коли вони сталися,
+    // бо старі номери сеансів сервер не приймає.
     final byHour = <int, String>{};
-    String sessionOf(StatsEvent e) =>
-        e.session ??
-        byHour.putIfAbsent(
-          e.time.millisecondsSinceEpoch ~/ Duration.millisecondsPerHour,
-          _newSession,
-        );
+    String hourSession(StatsEvent e) => byHour.putIfAbsent(
+      e.time.millisecondsSinceEpoch ~/ Duration.millisecondsPerHour,
+      _newSession,
+    );
     try {
       _dropOld();
       while (_queue.isNotEmpty && enabled) {
         final batch = _queue.take(batchSize).toList();
+        final now = DateTime.now();
         final body = jsonEncode([
-          for (final e in batch) e.toJson(sessionOf(e)),
+          for (final e in batch)
+            if (now.difference(e.time) > lateAfter)
+              e.toJson(hourSession(e), sentAt: now)
+            else
+              e.toJson(e.session ?? hourSession(e)),
         ]);
         final code = await _sender(url, key, body);
-        // Немає мережі чи сервер не відповідає: спробуємо пізніше.
-        if (code == null || code >= 500 || code == 429) break;
+        // Немає мережі, сервер не відповідає або не записує події (ключ
+        // невідомий, обліковий запис заблоковано): спробуємо пізніше, події
+        // лишаються в черзі до [maxAge].
+        if (code == null || code == 0 || code >= 500 || code == 429) break;
         // Прийнято, або сервер відкинув пачку як хибну: в обох випадках
         // повторювати її немає сенсу.
         _queue.removeRange(0, batch.length);

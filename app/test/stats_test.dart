@@ -47,6 +47,11 @@ void main() {
       'https://s.example.org/api/v0/events',
     );
     expect(statsEndpoint('A-SH-1', host: 'http://s.example.org'), isNull);
+    // Свій хост і для хмарного ключа: збірки шлють через uautonomy.app.
+    expect(
+      statsEndpoint(_key, host: 'https://uautonomy.app').toString(),
+      'https://uautonomy.app/api/v0/events',
+    );
   });
 
   test('без ключа нічого не питає й не записує', () async {
@@ -108,6 +113,7 @@ void main() {
   test('події з різних днів без мережі не отримують один сеанс', () async {
     final server = _FakeServer();
     final day = Duration.millisecondsPerDay;
+    final hour = Duration.millisecondsPerHour;
     final now = DateTime.now().toUtc().millisecondsSinceEpoch;
     final consent = File('${dir.path}/stats_consent');
     consent.writeAsStringSync('yes $statsConsentVersion');
@@ -115,8 +121,8 @@ void main() {
     final queue = jsonEncode([
       {'n': 'app_open', 'p': {}, 't': now - 3 * day},
       {'n': 'app_open', 'p': {}, 't': now - 2 * day},
-      {'n': 'card_open', 'p': {}, 't': now - day, 's': 'x1'},
-      {'n': 'tab_open', 'p': {}, 't': now - day, 's': 'x1'},
+      {'n': 'card_open', 'p': {}, 't': now - 2 * hour, 's': 'x1'},
+      {'n': 'tab_open', 'p': {}, 't': now - 2 * hour, 's': 'x1'},
     ]);
     File('${dir.path}/stats_queue.json').writeAsStringSync(queue);
     final s = _stats(server);
@@ -129,6 +135,68 @@ void main() {
     expect(ids[1], isNot(ids[2]));
     expect(ids[2], 'x1');
     expect(ids[3], ids[2]);
+    s.dispose();
+  });
+
+  test('запізнілі події йдуть із часом надсилання й днями затримки', () async {
+    // Aptabase мовчки відкидає події, старші за добу, і сеанси, старші за
+    // тиждень, тож час і сеанс таких подій мають бути свіжими.
+    final server = _FakeServer();
+    final day = Duration.millisecondsPerDay;
+    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+    File('${dir.path}/stats_consent')
+        .writeAsStringSync('yes $statsConsentVersion');
+    final oldSession = '${(now - 12 * day) ~/ 1000}12345678';
+    File('${dir.path}/stats_queue.json').writeAsStringSync(
+      jsonEncode([
+        {
+          'n': 'card_open',
+          'p': {'card': 'x'},
+          't': now - 12 * day,
+          's': oldSession,
+        },
+        {'n': 'app_open', 'p': {}, 't': now - 60000, 's': 'fresh'},
+      ]),
+    );
+    final s = _stats(server);
+    await s.init(dir.path);
+    await s.flush();
+    final sent = server.bodies.expand((b) => b).cast<Map<String, dynamic>>();
+    expect(sent, hasLength(2));
+    final late = sent.first;
+    final lateTime = DateTime.parse(late['timestamp'] as String);
+    expect(
+      DateTime.now().difference(lateTime).abs(),
+      lessThan(const Duration(minutes: 1)),
+    );
+    expect(late['props'], {'card': 'x', 'late_days': 12});
+    expect(late['sessionId'], isNot(oldSession));
+    final sessionStart = int.parse(late['sessionId'] as String) ~/ 100000000;
+    expect(now ~/ 1000 - sessionStart, lessThan(60));
+    expect(sent.last['sessionId'], 'fresh');
+    expect(sent.last['props'], isEmpty);
+    s.dispose();
+  });
+
+  test('200 з error означає, що сервер подій не записав', () async {
+    expect(droppedByServer(200, '{}'), isFalse);
+    expect(
+      droppedByServer(
+        200,
+        '{"error":"Owner account is locked. Events are not being recorded."}',
+      ),
+      isTrue,
+    );
+    expect(droppedByServer(400, '{"error":"x"}'), isFalse);
+    expect(droppedByServer(200, ''), isFalse);
+
+    final server = _FakeServer()..code = 0;
+    final s = _stats(server);
+    await s.init(dir.path);
+    await s.setConsent(true);
+    s.track('app_open');
+    await s.flush();
+    expect(s.queue, hasLength(1));
     s.dispose();
   });
 
