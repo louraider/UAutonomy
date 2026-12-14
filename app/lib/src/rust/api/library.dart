@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `drop_title_heading`, `library_info_inner`, `medical_zim`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `from`, `from`
 
 String coreVersion() => RustLib.instance.api.crateApiLibraryCoreVersion();
 
@@ -24,6 +24,13 @@ List<HitView> search({required String query}) =>
 /// Термінові картки за розділами.
 List<CategoryView> categories() =>
     RustLib.instance.api.crateApiLibraryCategories();
+
+/// Усі ролики зі встановлених пакетів.
+List<VideoView> videos() => RustLib.instance.api.crateApiLibraryVideos();
+
+/// Ролики, прив'язані до картки.
+List<VideoView> cardVideos({required String cardId}) =>
+    RustLib.instance.api.crateApiLibraryCardVideos(cardId: cardId);
 
 CardView? card({required String id}) =>
     RustLib.instance.api.crateApiLibraryCard(id: id);
@@ -272,4 +279,94 @@ class LibraryInfo {
           documents == other.documents &&
           zims == other.zims &&
           warnings == other.warnings;
+}
+
+class SubtitleView {
+  final String lang;
+  final String path;
+
+  const SubtitleView({required this.lang, required this.path});
+
+  @override
+  int get hashCode => lang.hashCode ^ path.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SubtitleView &&
+          runtimeType == other.runtimeType &&
+          lang == other.lang &&
+          path == other.path;
+}
+
+/// Ролик з пакета відео.
+class VideoView {
+  final String id;
+  final String title;
+  final String? titleEn;
+  final String description;
+  final String? descriptionEn;
+
+  /// Абсолютний шлях до файла ролика.
+  final String path;
+
+  /// Субтитри WebVTT: мова та абсолютний шлях.
+  final List<SubtitleView> subtitles;
+  final int durationS;
+  final List<String> cardIds;
+  final String author;
+  final String license;
+  final String sourceUrl;
+  final String? changes;
+
+  const VideoView({
+    required this.id,
+    required this.title,
+    this.titleEn,
+    required this.description,
+    this.descriptionEn,
+    required this.path,
+    required this.subtitles,
+    required this.durationS,
+    required this.cardIds,
+    required this.author,
+    required this.license,
+    required this.sourceUrl,
+    this.changes,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      titleEn.hashCode ^
+      description.hashCode ^
+      descriptionEn.hashCode ^
+      path.hashCode ^
+      subtitles.hashCode ^
+      durationS.hashCode ^
+      cardIds.hashCode ^
+      author.hashCode ^
+      license.hashCode ^
+      sourceUrl.hashCode ^
+      changes.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VideoView &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          titleEn == other.titleEn &&
+          description == other.description &&
+          descriptionEn == other.descriptionEn &&
+          path == other.path &&
+          subtitles == other.subtitles &&
+          durationS == other.durationS &&
+          cardIds == other.cardIds &&
+          author == other.author &&
+          license == other.license &&
+          sourceUrl == other.sourceUrl &&
+          changes == other.changes;
 }

@@ -1,0 +1,54 @@
+[
+ {
+  "id": "vid-tourniquet-soft",
+  "title": "Турнікет SOFT-T на стегно: накласти собі",
+  "title_en": "SOF Tactical Tourniquet on the thigh: self-application",
+  "description": "Без звуку, 34 секунди. Людина сама накладає собі турнікет SOFT-T на стегно. Кроки й умови, коли потрібен турнікет, у картці «Сильна кровотеча».",
+  "description_en": "No sound, 34 seconds. A person applies a SOF Tactical Tourniquet to their own thigh. Steps and when a tourniquet is needed are in the «Severe bleeding» card.",
+  "card_ids": ["fa-bleeding", "fa-amputation", "fa-combat"],
+  "source_file": "SOF Tactical Tourniquet application ukr.webm",
+  "source_sha256": "30a1a631973bb0af72c8a0f3b1d4caa399042c541189ad0c83b69b45bac9424c",
+  "author": "Dctrzl",
+  "license": "CC-BY-2.0",
+  "duration_s": 34
+ },
+ {
+  "id": "vid-tourniquet-swat",
+  "title": "Еластичний турнікет SWAT-T на стегно",
+  "title_en": "SWAT-T elastic tourniquet on the thigh",
+  "description": "Без звуку, 36 секунд. Еластичну стрічку розтягують і щільно намотують на ногу, кінець заправляють під виток. Кроки в картці «Сильна кровотеча».",
+  "description_en": "No sound, 36 seconds. The elastic band is stretched and wrapped tightly around the leg, the end is tucked under a turn. Steps are in the «Severe bleeding» card.",
+  "card_ids": ["fa-bleeding"],
+  "source_file": "SWAT application ukr.webm",
+  "source_sha256": "93855159ad5227eacf540bdb2d4ba0c7e845de22e05625aed4a48d4187de30aa",
+  "author": "Dctrzl",
+  "license": "CC-BY-2.0",
+  "duration_s": 36
+ },
+ {
+  "id": "vid-emergency-bandage",
+  "title": "Ізраїльський бандаж: тиснуча пов'язка на ногу",
+  "title_en": "Israeli bandage: pressure dressing on the leg",
+  "description": "Без звуку, 79 секунд. Як відкрити ізраїльський бандаж, покласти подушечку на рану, перекрутити бинт через притискну планку і закріпити. Коли досить пов'язки, а коли потрібен турнікет, у картці «Сильна кровотеча».",
+  "description_en": "No sound, 79 seconds. Opening an Israeli (emergency) bandage, placing the pad on the wound, twisting the wrap through the pressure bar and securing it. When a dressing is enough and when a tourniquet is needed: see the «Severe bleeding» card.",
+  "card_ids": ["fa-bleeding"],
+  "source_file": "Emergency bandage application uk.webm",
+  "source_sha256": "85dcaf41b2a970107267d5461fb0cb462b96cc2f65c6bdf717e53b2d0bcef167",
+  "author": "Dctrzl",
+  "license": "CC-BY-2.0",
+  "duration_s": 79
+ },
+ {
+  "id": "vid-abdominal-thrusts",
+  "title": "Поштовхи в живіт, коли людина вдавилася: як тримати руки",
+  "title_en": "Abdominal thrusts for choking: hand position",
+  "description": "Без звуку, 8 секунд. Положення рук для поштовхів у живіт. Коли їх робити і що спершу, у картці «Людина вдавилася».",
+  "description_en": "No sound, 8 seconds. Hand position for abdominal thrusts. When to do them and what comes first: see the «Choking» card.",
+  "card_ids": ["fa-choking"],
+  "source_file": "VideoOfAbdoThrustsWM.webm",
+  "source_sha256": "f198982185b5f94dbc1b12c15ba5f558d8b1e95c5c79964d632df778f20d81fb",
+  "author": "James Heilman (Doc James)",
+  "license": "CC-BY-SA-4.0",
+  "duration_s": 8
+ }
+]

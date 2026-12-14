@@ -109,6 +109,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SourceView> dco_decode_list_source_view(dynamic raw);
 
   @protected
+  List<SubtitleView> dco_decode_list_subtitle_view(dynamic raw);
+
+  @protected
+  List<VideoView> dco_decode_list_video_view(dynamic raw);
+
+  @protected
   LocalModel dco_decode_local_model(dynamic raw);
 
   @protected
@@ -160,6 +166,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SourceView dco_decode_source_view(dynamic raw);
 
   @protected
+  SubtitleView dco_decode_subtitle_view(dynamic raw);
+
+  @protected
   int dco_decode_u_16(dynamic raw);
 
   @protected
@@ -173,6 +182,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void dco_decode_unit(dynamic raw);
+
+  @protected
+  VideoView dco_decode_video_view(dynamic raw);
 
   @protected
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
@@ -259,6 +271,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SourceView> sse_decode_list_source_view(SseDeserializer deserializer);
 
   @protected
+  List<SubtitleView> sse_decode_list_subtitle_view(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<VideoView> sse_decode_list_video_view(SseDeserializer deserializer);
+
+  @protected
   LocalModel sse_decode_local_model(SseDeserializer deserializer);
 
   @protected
@@ -314,6 +334,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SourceView sse_decode_source_view(SseDeserializer deserializer);
 
   @protected
+  SubtitleView sse_decode_subtitle_view(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_u_16(SseDeserializer deserializer);
 
   @protected
@@ -327,6 +350,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
+
+  @protected
+  VideoView sse_decode_video_view(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -443,6 +469,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_subtitle_view(
+    List<SubtitleView> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_video_view(
+    List<VideoView> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_local_model(LocalModel self, SseSerializer serializer);
 
   @protected
@@ -509,6 +547,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_source_view(SourceView self, SseSerializer serializer);
 
   @protected
+  void sse_encode_subtitle_view(SubtitleView self, SseSerializer serializer);
+
+  @protected
   void sse_encode_u_16(int self, SseSerializer serializer);
 
   @protected
@@ -522,6 +563,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_video_view(VideoView self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);

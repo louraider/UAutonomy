@@ -207,6 +207,81 @@ pub fn categories() -> Vec<CategoryView> {
         .collect()
 }
 
+/// Ролик з пакета відео.
+pub struct VideoView {
+    pub id: String,
+    pub title: String,
+    pub title_en: Option<String>,
+    pub description: String,
+    pub description_en: Option<String>,
+    /// Абсолютний шлях до файла ролика.
+    pub path: String,
+    /// Субтитри WebVTT: мова та абсолютний шлях.
+    pub subtitles: Vec<SubtitleView>,
+    pub duration_s: u32,
+    pub card_ids: Vec<String>,
+    pub author: String,
+    pub license: String,
+    pub source_url: String,
+    pub changes: Option<String>,
+}
+
+pub struct SubtitleView {
+    pub lang: String,
+    pub path: String,
+}
+
+impl From<&uautonomy_core::video::InstalledVideo> for VideoView {
+    fn from(v: &uautonomy_core::video::InstalledVideo) -> Self {
+        let m = &v.video;
+        VideoView {
+            id: m.id.clone(),
+            title: m.title.clone(),
+            title_en: m.title_en.clone(),
+            description: m.description.clone(),
+            description_en: m.description_en.clone(),
+            path: v.file.to_string_lossy().into_owned(),
+            subtitles: v
+                .subtitles
+                .iter()
+                .map(|(lang, p)| SubtitleView {
+                    lang: lang.clone(),
+                    path: p.to_string_lossy().into_owned(),
+                })
+                .collect(),
+            duration_s: m.duration_s,
+            card_ids: m.card_ids.clone(),
+            author: m.author.clone(),
+            license: m.license.clone(),
+            source_url: m.source_url.clone(),
+            changes: m.changes.clone(),
+        }
+    }
+}
+
+/// Усі ролики зі встановлених пакетів.
+#[flutter_rust_bridge::frb(sync)]
+pub fn videos() -> Vec<VideoView> {
+    let Ok(a) = state::app_ref() else {
+        return Vec::new();
+    };
+    let s = a.shared.read().unwrap();
+    s.library.videos().iter().map(VideoView::from).collect()
+}
+
+/// Ролики, прив'язані до картки.
+#[flutter_rust_bridge::frb(sync)]
+pub fn card_videos(card_id: String) -> Vec<VideoView> {
+    let Ok(a) = state::app_ref() else {
+        return Vec::new();
+    };
+    let s = a.shared.read().unwrap();
+    s.library
+        .videos_for_card(&card_id)
+        .map(VideoView::from)
+        .collect()
+}
+
 #[flutter_rust_bridge::frb(sync)]
 pub fn card(id: String) -> Option<CardView> {
     let a = state::app_ref().ok()?;

@@ -12,6 +12,11 @@ const kindIcons = {
   'model': Icons.memory,
 };
 
+/// Значок пакета: у пакета відео свій, решта за видом.
+IconData packIcon(PackView p) => p.id == videoPackId
+    ? Icons.ondemand_video
+    : kindIcons[p.kind] ?? Icons.inventory_2;
+
 String progressText(ProgressView? p) {
   if (p == null) return tr('Підготовка…', 'Preparing…');
   final done = formatBytes(p.done.toInt());
@@ -681,7 +686,7 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
                   bucket.add(p.id);
                 }
               }),
-        secondary: Icon(kindIcons[p.kind] ?? Icons.inventory_2),
+        secondary: Icon(packIcon(p)),
         title: Text(_label(p)),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
