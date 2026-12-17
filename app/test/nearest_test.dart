@@ -121,6 +121,22 @@ void main() {
     final far = nearestPois([...items.skip(1), school.copyFar()], lat, lon);
     expect([for (final n in far) n.poi.name], ['в1', 'в2', 'в3']);
   });
+
+  test('стара остання позиція не годиться для пошуку укриття', () {
+    final now = DateTime(2026, 12, 17, 12);
+    expect(isFreshFix(now.subtract(const Duration(minutes: 3)), now), isTrue);
+    expect(isFreshFix(now.subtract(const Duration(minutes: 10)), now), isTrue);
+    expect(isFreshFix(now.subtract(const Duration(minutes: 11)), now), isFalse);
+    expect(isFreshFix(now.subtract(const Duration(hours: 5)), now), isFalse);
+  });
+
+  test('попередження, коли найближче відоме укриття далеко', () {
+    const near = Poi(lon: lon, lat: lat + 0.01, category: 'shelter');
+    const far = Poi(lon: lon, lat: lat + 0.4, category: 'shelter');
+    expect(shelterDataSparse(nearestPois([near, far], lat, lon)), isFalse);
+    expect(shelterDataSparse(nearestPois([far], lat, lon)), isTrue);
+    expect(shelterDataSparse(const []), isTrue);
+  });
 }
 
 extension on Poi {

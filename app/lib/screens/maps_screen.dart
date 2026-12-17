@@ -95,6 +95,9 @@ class _MapsScreenState extends State<MapsScreen> {
   /// Що показати, коли відкриється карта іншої області.
   LatLngBounds? _fitTo;
 
+  /// Коли визначено місце, якщо GPS не відповів і взято останнє відоме.
+  DateTime? _fixedAt;
+
   Future<void> _findShelter() async {
     if (_locating) return;
     setState(() => _locating = true);
@@ -163,7 +166,14 @@ class _MapsScreenState extends State<MapsScreen> {
       }
     });
     if (_fitTo == null) _fit(fit);
+    _fixedAt = at.fixedAt;
     _shelterSheet(at.accuracy);
+  }
+
+  String _minutesAgo(DateTime t) {
+    final m = DateTime.now().difference(t).inMinutes;
+    if (m < 1) return tr('щойно', 'just now');
+    return tr('$m хв тому', '$m min ago');
   }
 
   void _fit(LatLngBounds b) {
@@ -220,6 +230,42 @@ class _MapsScreenState extends State<MapsScreen> {
                         '${distanceText(accuracy)}.',
                   ),
                   style: t.bodySmall,
+                ),
+              if (_fixedAt case final fixedAt?)
+                Text(
+                  tr(
+                    'GPS не відповів, тому взято місце, визначене '
+                        '${_minutesAgo(fixedAt)}.',
+                    'GPS did not respond, so the location found '
+                        '${_minutesAgo(fixedAt)} is used.',
+                  ),
+                  style: t.bodySmall,
+                ),
+              if (shelterDataSparse(_near))
+                Container(
+                  margin: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(ctx).colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    tr(
+                      'Поруч немає укриттів, про які ми знаємо. Для вашої '
+                          'місцевості відкритих даних мало, тож справжнє '
+                          'укриття може бути ближче. Шукайте знаки «Укриття», '
+                          'питайте сусідів. Що робити, якщо укриття немає, '
+                          'є в картці «Повітряна тривога, а ви вдома».',
+                      'We know of no shelters nearby. There is little open '
+                          'data for your area, so a real shelter may be '
+                          'closer. Look for “Укриття” signs and ask '
+                          'neighbours. What to do without a shelter is in '
+                          'the card “Air raid alert while you are at home”.',
+                    ),
+                    style: t.bodyMedium?.copyWith(
+                      color: Theme.of(ctx).colorScheme.onErrorContainer,
+                    ),
+                  ),
                 ),
               const SizedBox(height: 8),
               for (final (i, n) in _near.indexed)
