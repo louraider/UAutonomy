@@ -295,7 +295,8 @@ class _MapsScreenState extends State<MapsScreen> {
     Positioned(
       left: 12,
       right: 12,
-      top: 12,
+      // Нижче підказки «Наблизьте карту…» шару місць.
+      top: 56,
       child: Card(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
