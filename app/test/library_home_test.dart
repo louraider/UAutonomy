@@ -246,4 +246,53 @@ void main() {
     await tester.pump();
     expect(find.textContaining('«ффф» нічого не знайдено'), findsOneWidget);
   });
+
+  testWidgets(
+    'Помічник без моделі: кризове повідомлення без карток не губиться',
+    (tester) async {
+      const crisis =
+          'Мені шкода, що вам зараз так важко. Lifeline Ukraine 7333.';
+      const noCard = 'Це медичне запитання, телефонуйте 103.';
+      final searched = <String>[];
+      await _pump(
+        tester,
+        ListView(
+          children: [
+            ReferenceSearch(
+              route: (q) => q.contains('померти')
+                  ? const RouteView(
+                      mode: 'cards',
+                      topic: 'crisis',
+                      message: crisis,
+                      cards: [],
+                    )
+                  : const RouteView(
+                      mode: 'cards',
+                      topic: 'medical',
+                      message: noCard,
+                      cards: [],
+                    ),
+              searchLibrary: (q) {
+                searched.add(q);
+                return const [];
+              },
+            ),
+          ],
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'хочу померти');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump();
+      expect(find.text(crisis), findsOneWidget);
+      // На кризове повідомлення не показуємо «нічого не знайдено» і не шукаємо.
+      expect(find.textContaining('нічого не знайдено'), findsNothing);
+      expect(searched, isEmpty);
+
+      await tester.enterText(find.byType(TextField), 'рідкісна хвороба');
+      await tester.tap(find.byTooltip('Знайти'));
+      await tester.pump();
+      expect(find.text(noCard), findsOneWidget);
+      expect(searched, ['рідкісна хвороба']);
+    },
+  );
 }
