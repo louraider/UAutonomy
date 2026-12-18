@@ -50,9 +50,14 @@ class _ReferenceSearchState extends State<ReferenceSearch> {
     }
     final r = widget.route(q);
     setState(() {
-      if (r.mode == 'cards' && r.cards.isNotEmpty) {
+      if (r.mode == 'cards') {
+        // Повідомлення показуємо завжди: у кризового маршруту карток немає
+        // зовсім, а на медичне запитання без картки лишається порада
+        // телефонувати 103. Раніше без карток воно губилося.
         _routed = r;
-        _hits = null;
+        _hits = r.cards.isEmpty && r.topic != 'crisis'
+            ? widget.searchLibrary(q)
+            : null;
       } else {
         _routed = null;
         _hits = widget.searchLibrary(q);
