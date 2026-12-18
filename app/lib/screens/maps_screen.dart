@@ -98,17 +98,55 @@ class _MapsScreenState extends State<MapsScreen> {
   /// Коли визначено місце, якщо GPS не відповів і взято останнє відоме.
   DateTime? _fixedAt;
 
+  /// Укриття шукали від точки, яку людина вибрала на карті, а не від GPS.
+  bool _manual = false;
+
+  /// Людина пересуває карту, щоб вибрати точку для пошуку укриття.
+  bool _picking = false;
+
   Future<void> _findShelter() async {
     if (_locating) return;
-    setState(() => _locating = true);
+    setState(() {
+      _locating = true;
+      _picking = false;
+    });
     final at = await widget.locate();
     if (!mounted) return;
     setState(() => _locating = false);
     final lat = at.lat, lon = at.lon;
     if (lat == null || lon == null) {
+      // Стара позначка «Ви тут» після невдалої спроби вводила б в оману.
+      setState(() {
+        _me = null;
+        _near = const [];
+        _fixedAt = null;
+        _manual = false;
+      });
       _locateProblem(at);
       return;
     }
+    await _shelterAt(lat, lon, accuracy: at.accuracy, fixedAt: at.fixedAt);
+  }
+
+  /// Пошук від центру карти, куди людина пересунула хрестик.
+  Future<void> _searchHere() async {
+    LatLng c;
+    try {
+      c = _camera.camera.center;
+    } catch (_) {
+      return;
+    }
+    setState(() => _picking = false);
+    await _shelterAt(c.latitude, c.longitude, manual: true);
+  }
+
+  Future<void> _shelterAt(
+    double lat,
+    double lon, {
+    double? accuracy,
+    DateTime? fixedAt,
+    bool manual = false,
+  }) async {
     // Людина в іншій області, ніж показана карта: відкриваємо її область.
     var r = _region;
     var pois = _pois;
@@ -135,6 +173,7 @@ class _MapsScreenState extends State<MapsScreen> {
       pois = await PoiSet.loadBeside(r.mapPath!);
       if (!mounted) return;
     }
+    if (!mounted) return;
     final near = nearestPois(pois.items, lat, lon);
     if (near.isEmpty) {
       showError(
@@ -152,22 +191,24 @@ class _MapsScreenState extends State<MapsScreen> {
       LatLng(near.first.poi.lat, near.first.poi.lon),
     ]);
     setState(() {
-      _me = me;
-      _near = near;
-      if (!_layers.contains('shelter')) {
-        _layers = {..._layers, 'shelter'};
-        widget.prefs?.mapLayers = _layers;
-      }
+      // Спершу область: _select прибирає позначку попередньої області.
       if (r!.id != _region?.id) {
         _select(r);
         _pois = pois;
         _cameraKey = null;
         _fitTo = fit;
       }
+      _me = me;
+      _near = near;
+      _fixedAt = fixedAt;
+      _manual = manual;
+      if (!_layers.contains('shelter')) {
+        _layers = {..._layers, 'shelter'};
+        widget.prefs?.mapLayers = _layers;
+      }
     });
     if (_fitTo == null) _fit(fit);
-    _fixedAt = at.fixedAt;
-    _shelterSheet(at.accuracy);
+    _shelterSheet(accuracy);
   }
 
   String _minutesAgo(DateTime t) {
@@ -188,21 +229,106 @@ class _MapsScreenState extends State<MapsScreen> {
     } catch (_) {}
   }
 
-  void _locateProblem(Located at) {
-    if (!at.needsSettings) {
-      showError(context, at.error ?? LocateProblem.failed.message);
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(at.error!),
-        action: SnackBarAction(
-          label: tr('Налаштування', 'Settings'),
-          onPressed: openLocationSettings,
+  /// Чи відкрита карта, на якій можна вибрати точку.
+  bool get _mapShown => _region?.mapPath != null && _header != null;
+
+  /// Місце не визначено: пояснюємо чому й даємо інший шлях до укриття,
+  /// а не повідомлення, що перекриває кнопки карти.
+  Future<void> _locateProblem(Located at) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              at.error ?? LocateProblem.failed.message,
+              style: Theme.of(ctx).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 16),
+            if (_mapShown)
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  setState(() => _picking = true);
+                },
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: Text(tr('Вибрати точку на карті', 'Choose a point')),
+              ),
+            if (at.needsSettings)
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  openLocationSettings();
+                },
+                icon: const Icon(Icons.settings_outlined),
+                label: Text(tr('Налаштування', 'Settings')),
+              ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                _findShelter();
+              },
+              child: Text(tr('Спробувати ще раз', 'Try again')),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
+
+  /// Хрестик у центрі карти й підказка, поки людина вибирає точку.
+  List<Widget> _pickOverlay() => [
+    IgnorePointer(
+      child: Center(
+        child: Icon(
+          Icons.add,
+          size: 48,
+          color: BrandColors.of(context).blue,
+          semanticLabel: tr('Центр карти', 'Map centre'),
+        ),
+      ),
+    ),
+    Positioned(
+      left: 12,
+      right: 12,
+      top: 12,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr(
+                  'Пересуньте карту так, щоб хрестик був там, де ви.',
+                  'Move the map so the cross is where you are.',
+                ),
+              ),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: () => setState(() => _picking = false),
+                    child: Text(tr('Скасувати', 'Cancel')),
+                  ),
+                  FilledButton(
+                    onPressed: _searchHere,
+                    child: Text(tr('Шукати укриття тут', 'Find shelter here')),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ];
 
   Future<void> _shelterSheet(double? accuracy) => showModalBottomSheet<void>(
     context: context,
@@ -228,6 +354,14 @@ class _MapsScreenState extends State<MapsScreen> {
                         '${distanceText(accuracy)}.',
                     'Your location is approximate, accurate to '
                         '${distanceText(accuracy)}.',
+                  ),
+                  style: t.bodySmall,
+                ),
+              if (_manual)
+                Text(
+                  tr(
+                    'Відстані від точки, яку ви вибрали на карті.',
+                    'Distances are from the point you chose on the map.',
                   ),
                   style: t.bodySmall,
                 ),
@@ -511,6 +645,14 @@ class _MapsScreenState extends State<MapsScreen> {
   }
 
   void _select(RegionView r) {
+    if (r.id != _region?.id) {
+      // «Ви тут» і список укриттів належали іншій області.
+      _me = null;
+      _near = const [];
+      _fixedAt = null;
+      _manual = false;
+      _picking = false;
+    }
     _region = r;
     _header = r.mapPath == null ? null : mapHeader(path: r.mapPath!);
     _pois = PoiSet.empty;
@@ -713,7 +855,9 @@ class _MapsScreenState extends State<MapsScreen> {
                 width: 28,
                 height: 28,
                 child: Semantics(
-                  label: tr('Ви тут', 'You are here'),
+                  label: _manual
+                      ? tr('Вибрана точка', 'Chosen point')
+                      : tr('Ви тут', 'You are here'),
                   child: Container(
                     decoration: BoxDecoration(
                       color: brand.blue,
@@ -892,27 +1036,32 @@ class _MapsScreenState extends State<MapsScreen> {
                             ],
                           ),
                         ),
-                        Positioned(
-                          left: 12,
-                          bottom: 16,
-                          child: FloatingActionButton.extended(
-                            heroTag: 'nearest-shelter',
-                            onPressed: _locating ? null : _findShelter,
-                            icon: _locating
-                                ? const SizedBox.square(
-                                    dimension: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.near_me),
-                            label: Text(
-                              _locating
-                                  ? tr('Визначаю, де ви…', 'Finding you…')
-                                  : tr('Найближче укриття', 'Nearest shelter'),
+                        if (_picking) ..._pickOverlay(),
+                        if (!_picking)
+                          Positioned(
+                            left: 12,
+                            bottom: 16,
+                            child: FloatingActionButton.extended(
+                              heroTag: 'nearest-shelter',
+                              onPressed: _locating ? null : _findShelter,
+                              icon: _locating
+                                  ? const SizedBox.square(
+                                      dimension: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.near_me),
+                              label: Text(
+                                _locating
+                                    ? tr('Визначаю, де ви…', 'Finding you…')
+                                    : tr(
+                                        'Найближче укриття',
+                                        'Nearest shelter',
+                                      ),
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     );
                   },

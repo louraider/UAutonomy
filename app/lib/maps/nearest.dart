@@ -178,10 +178,10 @@ enum LocateProblem {
           'the nearest shelter.',
     ),
     failed => tr(
-      'Не вдалося визначити місце. Відійдіть від стін і вікон ближче до '
-          'відкритого неба й спробуйте ще раз.',
-      'Could not find your location. Move away from walls towards open '
-          'sky and try again.',
+      'Не вдалося визначити ваше місце. Спробуйте ще раз або виберіть точку '
+          'на карті.',
+      'Could not find your location. Try again or choose a point on the '
+          'map.',
     ),
   };
 }
