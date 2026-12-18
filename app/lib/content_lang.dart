@@ -112,6 +112,10 @@ String routeMessage(RouteView r) {
       'Do not approach and do not touch. If you have already stepped on '
           'something suspicious, do not move. Call 101. Below are mine safety '
           'cards; a deminer has not checked them yet.',
+    'sensitive' =>
+      'The library has a card for this. The AI does not retell it in its own '
+          'words: the card itself is below. A specialist has not checked it '
+          'yet. If a life is in danger, call 103 or 112.',
     'crisis' =>
       'I am sorry things are so hard right now. You are not alone. Call '
           'Lifeline Ukraine on 7333 (24/7, free). If there is immediate '

@@ -55,7 +55,7 @@ pub fn build_rag_prompt(question: String, context_tokens: u32) -> RagView {
 /// готові картки (медичні запитання, міни, кризові повідомлення).
 pub struct RouteView {
     pub mode: String,
-    /// `medical`, `mines` або `crisis` для режиму `cards`.
+    /// `medical`, `mines`, `crisis` або `sensitive` для режиму `cards`.
     pub topic: Option<String>,
     pub message: String,
     pub cards: Vec<CardView>,
@@ -86,6 +86,7 @@ pub fn ask_route(question: String) -> RouteView {
                     rag::Topic::Medical => "medical",
                     rag::Topic::Mines => "mines",
                     rag::Topic::Crisis => "crisis",
+                    rag::Topic::Sensitive => "sensitive",
                 }
                 .into(),
             ),
