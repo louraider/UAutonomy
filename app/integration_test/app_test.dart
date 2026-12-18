@@ -153,15 +153,26 @@ void main() {
     final info = sharingStatus();
     debugPrint('Обмін: порт ${info.port}, адреси ${info.urls}');
     expect(info.running, isTrue);
+    expect(info.urls, isNotEmpty, reason: 'адреса для QR-коду');
+    // Адреса з QR містить код сеансу; без нього сервер нічого не віддає.
+    final session = Uri.parse(info.urls.first).path;
+    expect(session, matches(RegExp(r'^/s/[a-z2-9]{8}/$')));
     final client = HttpClient();
-    final resp = await (await client.get(
+    final denied = await (await client.get(
       '127.0.0.1',
       info.port,
       '/api/info',
     )).close();
+    expect(denied.statusCode, 403);
+    await denied.drain<void>();
+    final resp = await (await client.get(
+      '127.0.0.1',
+      info.port,
+      '${session}api/info',
+    )).close();
     expect(resp.statusCode, 200);
+    await resp.drain<void>();
     client.close();
-    expect(info.urls, isNotEmpty, reason: 'адреса для QR-коду');
     final shareList = find
         .descendant(
           of: find.byType(ShareScreen),

@@ -1,4 +1,4 @@
-use uautonomy_core::share::{ShareServer, DEFAULT_PORT};
+use uautonomy_core::share::{new_session_code, ShareServer, DEFAULT_PORT};
 
 use crate::state;
 
@@ -20,6 +20,8 @@ pub fn start_sharing(device_name: String, app_files: Vec<String>) -> anyhow::Res
         s.app_files = app_files.into_iter().map(Into::into).collect();
     }
     if srv.is_none() {
+        // Новий код на кожне ввімкнення: стара адреса з QR більше не працює.
+        a.shared.write().unwrap().session = Some(new_session_code());
         let server = ShareServer::start(a.shared.clone(), DEFAULT_PORT)
             .or_else(|_| ShareServer::start(a.shared.clone(), 0))?;
         *srv = Some(server);
@@ -37,6 +39,7 @@ pub fn stop_sharing() {
         if let Some(s) = a.server.lock().unwrap().take() {
             s.stop();
         }
+        a.shared.write().unwrap().session = None;
     }
 }
 
