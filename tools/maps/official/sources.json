@@ -16,9 +16,9 @@
     "latlon": ["coordinatesShelter", "coordinates", "Координати"],
     "type": ["type", "shelterType", "shelterTyp", "typeShelter", "objectType", "object_type", "objectKind", "Тип споруди"],
     "settlement": ["addressPostName", "settlement"],
-    "street_type": ["addressType", "streetType"],
-    "street": ["addressThoroughfare", "addressThoroughface", "streetName", "street", "addressName"],
-    "house": ["addressLocatorDesignator", "addressLocatorDesignato", "housenumber", "addressBuilding", "BNumb"],
+    "street_type": ["addressType", "streetType", "StreetTypeShelter"],
+    "street": ["addressThoroughfare", "addressThoroughface", "streetName", "street", "addressName", "AddressNameShelter"],
+    "house": ["addressLocatorDesignator", "addressLocatorDesignato", "housenumber", "addressBuilding", "BNumb", "AddressHousenumberShelter"],
     "building": ["addressLocatorBuilding", "addressLocatorBuildng"],
     "address": ["address", "Адреса", "Адреса розташування", "АДРЕСА СХОВИЩА"],
     "capacity": ["capacity", "capacityOfPeople", "capacityPeople", "capacityPersons", "shelterCapacity", "objectCapacaty", "count_people", "Місткість"],
@@ -26,7 +26,7 @@
     "allday": ["allDayAccess", "24/7_access"],
     "access": ["accessibilityPeople", "accessPeopleDisabilities", "inclusiveConditions"],
     "generator": ["generator", "presenceOfGenerator"],
-    "org": ["balanceHolderName", "balanceHolder", "holder", "nameOfTheBalanceKeeper", "objectOwner", "owner"]
+    "org": ["balanceHolderName", "balanceHolder", "holder", "nameOfTheBalanceKeeper", "objectOwner", "owner", "Назва підприємства (установи) – балансоутримувача (власника)"]
   },
   "sources": [
     {

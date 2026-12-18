@@ -143,5 +143,73 @@ class Files(unittest.TestCase):
         self.assertEqual(out, [d, a, c])
 
 
+class Addresses(unittest.TestCase):
+    """Укриття без координат: прив'язка за адресою з OSM (geocode_osm.py)."""
+
+    def tearDown(self):
+        op.GEO, op.UNLOCATED = None, None
+
+    def test_address_keys(self):
+        self.assertEqual(op.address_keys("Луцьк", "вул. Т.Шевченка", "12-А"),
+                         ["луцьк|вул т шевченка|12а", "луцьк|вул шевченка|12а"])
+        self.assertEqual(op.address_keys("Луцьк", "просп. Волі", "9"), ["луцьк|просп волі|9"])
+        self.assertEqual(op.address_keys("місто Тернопіль", "майдан Перемоги", "1"),
+                         ["тернопіль|майдан перемоги|1"])
+        self.assertEqual(op.address_keys("Луцьк", "вулиця", ""), [])
+
+    def test_lutsk_street_type_column_and_free_address(self):
+        cols = src()["_columns"]
+        # Луцьк: addressThoroughfare містить лише «вулиця», назва - у streetName.
+        row = op.Row({"addressPostName": "Луцьк", "addressThoroughfare": "вулиця",
+                      "streetName": "Рівненська", "addressLocatorDesignator": "76"})
+        self.assertEqual(op.address_parts(row, cols), ("Луцьк", "вулиця Рівненська", "76"))
+        # Полтава: одна клітинка «м. Полтава, вул. Р.Кириченко, 72».
+        row = op.Row({"Адреса розташування": "м. Полтава, вул. Р.Кириченко, 72"})
+        self.assertEqual(op.address_parts(row, cols), ("м. Полтава", "вул. Р.Кириченко", "72"))
+
+    def test_geocoded_row_gets_note(self):
+        text = ("uid,type,addressPostName,addressThoroughfare,addressLocatorDesignator,lat,lon\n"
+                "1,Сховище,Луцьк,вул. Рівненська,76а,,\n"
+                "2,Сховище,Луцьк,вул. Невідома,1,,\n")
+        self.assertEqual(items_from_csv(text), [])
+        op.UNLOCATED = []
+        op.GEO = {"луцьк|вул рівненська|76а": [25.3, 50.75]}
+        its = items_from_csv(text)
+        self.assertEqual(len(its), 1)
+        self.assertEqual(its[0][:2], [25.3, 50.75])
+        self.assertIn(op.GEO_NOTE, its[0][8])
+        self.assertEqual(op.UNLOCATED, [["луцьк|вул невідома|1"]])
+
+    def test_osm_resolve_is_strict(self):
+        import geocode_osm as g
+        places = {"луцьк": ("city", (25.33, 50.75))}
+        objs = [
+            ("вулиця Рівненська", "76а", "", (25.31, 50.76)),
+            # Дві різні вулиці «...Стрільців»: коротка назва неоднозначна.
+            ("вулиця Січових Стрільців", "5", "луцьк", (25.34, 50.74)),
+            ("вулиця Українських Стрільців", "5", "луцьк", (25.35, 50.74)),
+            # Та сама адреса за 40 км - інше місто, не беремо.
+            ("вулиця Рівненська", "9", "", (25.9, 50.75)),
+            # Проспект і вулиця Волі - різні вулиці.
+            ("проспект Волі", "6", "луцьк", (25.33, 50.746)),
+            ("вулиця Волі", "6", "луцьк", (25.30, 50.70)),
+        ]
+        unloc = [["луцьк|вул рівненська|76а"], ["луцьк|вул стрільців|5"],
+                 ["луцьк|вул січових стрільців|5", "луцьк|вул стрільців|5"],
+                 ["луцьк|вул рівненська|9"], ["луцьк|просп волі|6"], ["луцьк|волі|6"]]
+        out = g.resolve(unloc, objs, places)
+        self.assertEqual(out, {"луцьк|вул рівненська|76а": [25.31, 50.76],
+                               "луцьк|вул січових стрільців|5": [25.34, 50.74],
+                               "луцьк|просп волі|6": [25.33, 50.746]})
+        # Без addr:city будинок належить найближчому населеному пункту: тут селу.
+        grid = g.Grid([("луцьк", "city", (25.33, 50.75)), ("підгайці", "village", (25.27, 50.76))])
+        self.assertIsNone(g.assign("", (25.265, 50.755), places, grid))
+        self.assertEqual(g.assign("", (25.32, 50.75), places, grid), "луцьк")
+        # Два міста з однією назвою далеко одне від одного - назву відкидаємо.
+        pl, bad = g.places_from([("миколаївка", "town", (30.0, 48.0)),
+                                 ("миколаївка", "town", (35.0, 48.0))], {"миколаївка"})
+        self.assertEqual((pl, bad), ({}, {"миколаївка"}))
+
+
 if __name__ == "__main__":
     unittest.main()
