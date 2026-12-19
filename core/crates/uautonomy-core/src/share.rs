@@ -5,6 +5,12 @@
 //!
 //! Сервер лише читає: нічого не приймає й не змінює. Без TLS, бо працює
 //! без інтернету в локальній мережі.
+//!
+//! Телефон чи ПК роздає з кодом сеансу: адреса в QR-коді має вигляд
+//! `http://<ip>:<порт>/s/<код>/`, а без коду сервер нічого не віддає. Так
+//! сусід у тій самій мережі не відкриє бібліотеку, просто перебравши адреси.
+//! Браузер після першого входу запам'ятовує код у cookie, застосунок
+//! передає його в шляху. Хаб для всіх охочих працює без коду.
 
 use std::collections::HashMap;
 use std::fs;
@@ -33,7 +39,38 @@ pub struct ShareState {
     pub app_files: Vec<PathBuf>,
     /// Назва пристрою для заголовка сторінки.
     pub device_name: String,
+    /// Код сеансу, без якого сервер нічого не віддає. `None` — відкритий
+    /// доступ (хаб).
+    pub session: Option<String>,
 }
+
+/// Новий випадковий код сеансу: 8 знаків без схожих на вигляд (0/o, 1/l/i).
+pub fn new_session_code() -> String {
+    use std::collections::hash_map::RandomState;
+    use std::hash::{BuildHasher, Hasher};
+    const ABC: &[u8] = b"abcdefghjkmnpqrstuvwxyz23456789";
+    // RandomState бере ключ із генератора випадкових чисел системи.
+    let mut code = String::with_capacity(8);
+    let mut n = 0u64;
+    for i in 0..8u64 {
+        if i % 4 == 0 {
+            let mut h = RandomState::new().build_hasher();
+            h.write_u64(i);
+            h.write_u128(
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_nanos())
+                    .unwrap_or_default(),
+            );
+            n = h.finish();
+        }
+        code.push(ABC[(n % ABC.len() as u64) as usize] as char);
+        n /= ABC.len() as u64;
+    }
+    code
+}
+
+const SESSION_COOKIE: &str = "ua_s";
 
 impl ShareState {
     pub fn new(store: PackStore, library: Library) -> Self {
@@ -42,6 +79,7 @@ impl ShareState {
             library,
             app_files: Vec::new(),
             device_name: "Автономія".into(),
+            session: None,
         }
     }
 
@@ -56,6 +94,7 @@ impl ShareState {
 
 pub struct ShareServer {
     server: Arc<Server>,
+    state: Arc<RwLock<ShareState>>,
     port: u16,
     workers: Vec<JoinHandle<()>>,
 }
@@ -71,6 +110,7 @@ impl ShareServer {
             .map(|a| a.port())
             .ok_or_else(|| crate::Error::Network("невідома адреса".into()))?;
         let server = Arc::new(server);
+        let shared = state.clone();
         let workers = (0..4)
             .map(|_| {
                 let s = server.clone();
@@ -84,6 +124,7 @@ impl ShareServer {
             .collect();
         Ok(ShareServer {
             server,
+            state: shared,
             port,
             workers,
         })
@@ -95,9 +136,10 @@ impl ShareServer {
 
     /// Адреси, які можна показати в QR-коді.
     pub fn urls(&self) -> Vec<String> {
+        let prefix = session_prefix(self.state.read().unwrap().session.as_deref());
         local_ips()
             .into_iter()
-            .map(|ip| format!("http://{ip}:{}/", self.port))
+            .map(|ip| format!("http://{ip}:{}/{prefix}", self.port))
             .collect()
     }
 
@@ -225,6 +267,21 @@ fn rank_ips(ifaces: Vec<(String, IpAddr)>, default: Option<IpAddr>) -> Vec<IpAdd
     out
 }
 
+/// Частина адреси з кодом сеансу: `s/<код>/` або нічого.
+fn session_prefix(session: Option<&str>) -> String {
+    session.map(|c| format!("s/{c}/")).unwrap_or_default()
+}
+
+/// Чи є в запиті cookie з кодом сеансу.
+fn has_session_cookie(req: &Request, code: &str) -> bool {
+    req.headers()
+        .iter()
+        .filter(|h| h.field.equiv("Cookie"))
+        .flat_map(|h| h.value.as_str().split(';'))
+        .filter_map(|kv| kv.trim().split_once('='))
+        .any(|(k, v)| k == SESSION_COOKIE && v == code)
+}
+
 fn header(k: &str, v: &str) -> Header {
     Header::from_bytes(k.as_bytes(), v.as_bytes()).expect("коректний заголовок")
 }
@@ -251,6 +308,19 @@ fn json<T: Serialize>(req: Request, v: &T) {
     );
 }
 
+fn forbidden(req: Request) {
+    text(
+        req,
+        403,
+        "text/html; charset=utf-8",
+        page(
+            "Потрібен код",
+            "<p>Ця адреса працює лише з кодом. Відскануйте QR-код на екрані «Обмін» \
+             ще раз або перепишіть адресу повністю, разом із частиною після «/s/».</p>",
+        ),
+    );
+}
+
 fn not_found(req: Request) {
     text(req, 404, "text/plain; charset=utf-8", "Не знайдено".into());
 }
@@ -261,8 +331,38 @@ fn handle(state: &Arc<RwLock<ShareState>>, req: Request) {
     }
     let raw = req.url().to_string();
     let (path, query) = raw.split_once('?').unwrap_or((&raw, ""));
-    let path = url_decode(path);
+    let mut path = url_decode(path);
     let st = state.read().unwrap();
+    if let Some(code) = st.session.as_deref() {
+        let prefix = format!("/s/{code}");
+        if let Some(rest) = path.strip_prefix(&prefix) {
+            if !(rest.is_empty() || rest.starts_with('/')) {
+                return forbidden(req);
+            }
+            let rest = if rest.is_empty() { "/" } else { rest };
+            // Сторінки для браузера: запам'ятовуємо код у cookie й ведемо на
+            // звичайну адресу, бо посилання на сторінках абсолютні.
+            if rest == "/" || rest == "/map" || rest.starts_with("/card/") {
+                let target = if query.is_empty() {
+                    rest.to_string()
+                } else {
+                    format!("{rest}?{query}")
+                };
+                return respond(
+                    req,
+                    Response::empty(StatusCode(302))
+                        .with_header(header("Location", &target))
+                        .with_header(header(
+                            "Set-Cookie",
+                            &format!("{SESSION_COOKIE}={code}; Path=/; HttpOnly; SameSite=Strict"),
+                        )),
+                );
+            }
+            path = rest.to_string();
+        } else if !has_session_cookie(&req, code) {
+            return forbidden(req);
+        }
+    }
     let segs: Vec<&str> = path.trim_start_matches('/').splitn(3, '/').collect();
     match segs.as_slice() {
         [""] => text(req, 200, "text/html; charset=utf-8", index_html(&st)),
@@ -822,6 +922,64 @@ mod tests {
         assert_eq!(c, 404);
         let (c, _) = get(&format!("{base}/packs/pocket/manifest.json"), None);
         assert_eq!(c, 200);
+        s.stop();
+    }
+
+    #[test]
+    fn session_code_guards_everything() {
+        let t = tempfile::tempdir().unwrap();
+        let store = crate::store::tests::test_store(t.path());
+        let src = t.path().join("src");
+        crate::store::tests::sample_pack(&src, "pocket");
+        store.install_from_dir(&src, &mut |_, _| {}).unwrap();
+        let mut st = ShareState::new(store, Library::new(Vec::new()));
+        let code = new_session_code();
+        assert_eq!(code.len(), 8);
+        assert_ne!(code, new_session_code());
+        st.session = Some(code.clone());
+        let s = ShareServer::start(Arc::new(RwLock::new(st)), 0).unwrap();
+        let base = format!("http://127.0.0.1:{}", s.port());
+        assert!(s.urls().iter().all(|u| u.ends_with(&format!("/s/{code}/"))));
+
+        // Без коду нічого: ні сторінки, ні каталогу, ні файлів.
+        for p in [
+            "/",
+            "/packs/catalog.json",
+            "/packs/pocket/manifest.json",
+            "/api/info",
+        ] {
+            assert_eq!(get(&format!("{base}{p}"), None).0, 403, "{p}");
+        }
+        assert_eq!(get(&format!("{base}/s/wrongcode/"), None).0, 403);
+        assert_eq!(get(&format!("{base}/s/{code}x/"), None).0, 403);
+        // Застосунок: код у шляху, каталог і файли пакета поруч із ним.
+        let cat =
+            crate::download::fetch_catalog(&format!("{base}/s/{code}/packs/catalog.json")).unwrap();
+        assert_eq!(cat.base_url, format!("{base}/s/{code}/packs"));
+        let trust = crate::sign::Trust::default();
+        let err =
+            crate::download::fetch_catalog_checked(&format!("{base}/packs/catalog.json"), &trust)
+                .unwrap_err()
+                .to_string();
+        assert!(err.contains("/s/"), "{err}");
+        let (c, _) = get(&format!("{base}/s/{code}/packs/pocket/manifest.json"), None);
+        assert_eq!(c, 200);
+        // Браузер: перший вхід ставить cookie, далі звичайні адреси.
+        let agent: ureq::Agent = ureq::Agent::config_builder()
+            .http_status_as_error(false)
+            .max_redirects(0)
+            .build()
+            .into();
+        let resp = agent.get(&format!("{base}/s/{code}/")).call().unwrap();
+        assert_eq!(resp.status().as_u16(), 302);
+        let cookie = resp.headers().get("Set-Cookie").unwrap().to_str().unwrap();
+        assert!(cookie.starts_with(&format!("ua_s={code};")), "{cookie}");
+        let resp = agent
+            .get(&format!("{base}/api/info"))
+            .header("Cookie", &format!("ua_s={code}"))
+            .call()
+            .unwrap();
+        assert_eq!(resp.status().as_u16(), 200);
         s.stop();
     }
 

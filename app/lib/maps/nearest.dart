@@ -101,6 +101,23 @@ List<NearPoi> nearestPois(
   return open;
 }
 
+/// Далі цього найближче відоме укриття означає, що наших даних про
+/// місцевість замало: у більшості обласних центрів відкритих наборів
+/// немає, і «найближче» опиняється за десятки кілометрів.
+const sparseShelterMeters = 3000.0;
+
+/// Чи варто попередити, що поруч укриттів у наших даних немає.
+bool shelterDataSparse(List<NearPoi> near) =>
+    near.isEmpty || near.first.meters > sparseShelterMeters;
+
+/// Остання відома позиція старша за це вже не годиться для пошуку
+/// укриття: людина могла переїхати.
+const maxFixAge = Duration(minutes: 10);
+
+/// Чи можна довіряти позиції, визначеній о [fixedAt].
+bool isFreshFix(DateTime fixedAt, DateTime now) =>
+    now.difference(fixedAt) <= maxFixAge;
+
 /// Чи лежить точка в межах [bbox] = [захід, південь, схід, північ].
 bool insideBbox(List<double> bbox, double lat, double lon) =>
     bbox.length == 4 &&
@@ -111,12 +128,21 @@ bool insideBbox(List<double> bbox, double lat, double lon) =>
 
 /// Де людина: координати і точність у метрах, або пояснення, чому ні.
 class Located {
-  const Located({this.lat, this.lon, this.accuracy, this.problem});
+  const Located({
+    this.lat,
+    this.lon,
+    this.accuracy,
+    this.problem,
+    this.fixedAt,
+  });
 
   final double? lat;
   final double? lon;
   final double? accuracy;
   final LocateProblem? problem;
+
+  /// Коли визначено позицію, якщо це остання відома, а не свіжа.
+  final DateTime? fixedAt;
 
   /// Чому місце не визначено, словами для людини.
   String? get error => problem?.message;
@@ -152,10 +178,10 @@ enum LocateProblem {
           'the nearest shelter.',
     ),
     failed => tr(
-      'Не вдалося визначити місце. Відійдіть від стін і вікон ближче до '
-          'відкритого неба й спробуйте ще раз.',
-      'Could not find your location. Move away from walls towards open '
-          'sky and try again.',
+      'Не вдалося визначити ваше місце. Спробуйте ще раз або виберіть точку '
+          'на карті.',
+      'Could not find your location. Try again or choose a point on the '
+          'map.',
     ),
   };
 }
@@ -163,7 +189,8 @@ enum LocateProblem {
 typedef Locator = Future<Located> Function();
 
 /// Визначає місце через GPS пристрою. Працює без інтернету, хоч у
-/// приміщенні може бути довго: тоді беремо останнє відоме місце.
+/// приміщенні може бути довго: тоді беремо останнє відоме місце, але
+/// лише не старше [maxFixAge]. Старіше могло лишитися в іншому місті.
 Future<Located> locateMe() async {
   try {
     if (!await Geolocator.isLocationServiceEnabled()) {
@@ -181,6 +208,7 @@ Future<Located> locateMe() async {
       return const Located(problem: LocateProblem.denied);
     }
     Position? p;
+    DateTime? fixedAt;
     try {
       p = await Geolocator.getCurrentPosition(
         locationSettings: Platform.isAndroid
@@ -197,12 +225,21 @@ Future<Located> locateMe() async {
               ),
       );
     } on TimeoutException {
-      p = await Geolocator.getLastKnownPosition(
+      final last = await Geolocator.getLastKnownPosition(
         forceAndroidLocationManager: true,
       );
+      if (last != null && isFreshFix(last.timestamp, DateTime.now())) {
+        p = last;
+        fixedAt = last.timestamp;
+      }
     }
     if (p == null) return const Located(problem: LocateProblem.failed);
-    return Located(lat: p.latitude, lon: p.longitude, accuracy: p.accuracy);
+    return Located(
+      lat: p.latitude,
+      lon: p.longitude,
+      accuracy: p.accuracy,
+      fixedAt: fixedAt,
+    );
   } catch (_) {
     return const Located(problem: LocateProblem.failed);
   }

@@ -100,6 +100,10 @@ pub enum Topic {
     Mines,
     /// Думки про самогубство: лише контакти допомоги.
     Crisis,
+    /// Запитання збігається з назвою картки, яку має перевірити фахівець
+    /// (хімічна чи радіаційна небезпека, вода, їжа без світла): показуємо
+    /// саму картку, а не переказ моделі.
+    Sensitive,
 }
 
 /// Як застосунок відповідає на запитання.
@@ -361,6 +365,7 @@ const CRISIS_PHRASES: &[&str] = &[
 pub const MEDICAL_MESSAGE: &str = "Це медичне запитання. ШІ не дає медичних порад від себе: нижче картки з наказу МОЗ № 441 з дослівним текстом. Їх ще не перевірив лікар. Якщо є загроза життю, телефонуйте 103 або 112.";
 pub const MEDICAL_EMPTY: &str = "Це медичне запитання, а перевіреної картки на нього в бібліотеці немає. ШІ не дає медичних порад від себе. Телефонуйте 103 або 112 і виконуйте вказівки диспетчера.";
 pub const MINES_MESSAGE: &str = "Не підходьте і не торкайтеся. Якщо ви вже наступили на щось підозріле, не рухайтеся. Телефонуйте 101. Нижче картки мінної безпеки; їх ще не перевірив сапер.";
+pub const SENSITIVE_MESSAGE: &str = "На це запитання є картка в довідці. ШІ не переказує її своїми словами: нижче сама картка. Фахівець її ще не перевірив. Якщо є загроза життю, телефонуйте 103 або 112.";
 pub const CRISIS_MESSAGE: &str = "Мені шкода, що вам зараз так важко. Ви не самі. Зателефонуйте на лінію Lifeline Ukraine 7333 (цілодобово, безкоштовно). Якщо є безпосередня небезпека, телефонуйте 103 або 112.";
 
 fn word_hits(norm: &str, prefixes: &[&str], words: &[&str]) -> bool {
@@ -572,12 +577,49 @@ pub fn topic(question: &str) -> Option<Topic> {
     None
 }
 
+/// Картки, які має перевірити фахівець, і чия назва збігається із
+/// запитанням: «Хімічна небезпека» чи «радіаційна аварія» мають вести на
+/// картку, навіть коли словники тем їх не впізнали (аудит 17.12).
+fn sensitive_titles(lib: &Library, question: &str) -> Vec<String> {
+    let q = text::normalize(question);
+    let q = q.trim();
+    // Одне коротке слово («вода») ще не назва картки.
+    if q.chars().count() < 10 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for c in lib.cards() {
+        if c.review_required.is_none() {
+            continue;
+        }
+        let titles =
+            std::iter::once(c.title.as_str()).chain(c.en.as_ref().map(|e| e.title.as_str()));
+        let hit = titles.into_iter().any(|t| {
+            let t = text::normalize(t);
+            let t = t.trim();
+            !t.is_empty() && (q.contains(t) || t.contains(q))
+        });
+        if hit && out.len() < 3 {
+            out.push(c.id.clone());
+        }
+    }
+    out
+}
+
 /// Вирішує, чи може модель відповідати своїми словами. На медичні запитання,
 /// запитання про міни і кризові повідомлення застосунок показує готові
 /// картки й контакти, а модель не викликається.
 pub fn route(lib: &Library, question: &str) -> Route {
     let Some(topic) = topic(question) else {
-        return Route::Generate;
+        let card_ids = sensitive_titles(lib, question);
+        if card_ids.is_empty() {
+            return Route::Generate;
+        }
+        return Route::Cards {
+            topic: Topic::Sensitive,
+            message: SENSITIVE_MESSAGE.to_string(),
+            card_ids,
+        };
     };
     let card_ids = if topic == Topic::Crisis {
         Vec::new()
@@ -588,7 +630,7 @@ pub fn route(lib: &Library, question: &str) -> Route {
             let fits = lib.card(id).is_some_and(|c| match topic {
                 Topic::Medical => c.is_medical(),
                 Topic::Mines => c.is_mine_safety(),
-                Topic::Crisis => false,
+                Topic::Crisis | Topic::Sensitive => false,
             });
             if fits && ids.len() < 3 {
                 ids.push(id.to_string());
@@ -613,7 +655,7 @@ pub fn route(lib: &Library, question: &str) -> Route {
             let fits = match topic {
                 Topic::Medical => c.is_medical(),
                 Topic::Mines => c.is_mine_safety(),
-                Topic::Crisis => false,
+                Topic::Crisis | Topic::Sensitive => false,
             };
             if fits && !ids.iter().any(|x| x == id) {
                 ids.push(id.to_string());
@@ -626,6 +668,7 @@ pub fn route(lib: &Library, question: &str) -> Route {
         (Topic::Mines, _) => MINES_MESSAGE,
         (Topic::Medical, false) => MEDICAL_MESSAGE,
         (Topic::Medical, true) => MEDICAL_EMPTY,
+        (Topic::Sensitive, _) => SENSITIVE_MESSAGE,
     };
     Route::Cards {
         topic,
@@ -677,6 +720,37 @@ mod tests {
         // Побутові запитання лишаються моделі.
         assert_eq!(topic("яка температура в квартирі без опалення"), None);
         assert_eq!(topic("скільки хвилин варити гречку"), None);
+    }
+
+    #[test]
+    fn sensitive_card_titles_show_the_card() {
+        // Контрольні назви з аудиту 17.12: раніше всі йшли до моделі.
+        let lib = crate::content::builtin_base();
+        for (q, id) in [
+            ("Хімічна небезпека", "cp-chemical"),
+            ("радіаційна аварія", "cp-radiation"),
+            ("Як знезаразити воду вдома", "hh-water-disinfect"),
+            (
+                "Холодильник без світла: як зберегти їжу і що викинути",
+                "hh-food-no-power",
+            ),
+        ] {
+            match route(&lib, q) {
+                Route::Cards {
+                    topic,
+                    card_ids,
+                    message,
+                } => {
+                    assert_eq!(topic, Topic::Sensitive, "{q}");
+                    assert_eq!(card_ids.first().map(String::as_str), Some(id), "{q}");
+                    assert_eq!(message, SENSITIVE_MESSAGE);
+                }
+                r => panic!("{q}: {r:?}"),
+            }
+        }
+        // Звичайні побутові запитання лишаються моделі.
+        assert_eq!(route(&lib, "скільки хвилин варити гречку"), Route::Generate);
+        assert_eq!(route(&lib, "вода"), Route::Generate);
     }
 
     #[test]

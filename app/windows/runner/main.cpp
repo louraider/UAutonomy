@@ -29,7 +29,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   Win32Window::Size size(1280, 720);
   // «Автономія» escape-послідовностями: так назва не залежить від кодування,
   // в якому компілятор читає цей файл.
-  if (!window.Create(L"Автономія",
+  if (!window.Create(L"\u0410\u0432\u0442\u043e\u043d\u043e\u043c\u0456\u044f",
                      origin, size)) {
     return EXIT_FAILURE;
   }

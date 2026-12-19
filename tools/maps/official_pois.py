@@ -12,6 +12,16 @@ XLSX читається, лише якщо встановлено openpyxl (ін
 --cache DIR зберігає кожну відповідь на диск і бере її звідти при наступному
 запуску (для налагодження без мережі).
 
+Записи без координат, але з адресою (у Луцьку, Тернополі, Полтаві, Ужгороді
+громади публікують лише адреси), можна прив'язати до карти за адресами з
+OpenStreetMap:
+
+    --unlocated FILE   записати адреси без координат (для geocode_osm.py)
+    --geocode FILE     узяти координати з результату geocode_osm.py
+
+Беремо лише точний збіг населеного пункту, вулиці й номера будинку; такий
+запис отримує примітку «місце за адресою з OpenStreetMap».
+
 Формат виходу:
     {"v": 1, "generated": "YYYY-MM-DD",
      "sources": [{"id", "title", "publisher", "url", "license"}, ...],
@@ -208,7 +218,9 @@ def read_csv(data):
 
 
 HEADER_HINTS = {"lat", "lon", "long", "latitude", "longitude", "type", "address",
-                "addressthoroughfare", "addresspostname", "shelterlat", "uid", "id"}
+                "addressthoroughfare", "addresspostname", "shelterlat", "uid", "id",
+                # Полтава: заголовок українською під назвою таблиці.
+                "№з/п", "адресарозташування", "місткість", "формавласності"}
 
 
 def rows_to_dicts(rows):
@@ -284,6 +296,147 @@ def parse_file(data, fmt="", url=""):
     if head[:1] in (b"[", b"{") or "json" in hint:
         return read_json(data)
     return read_csv(data)
+
+
+# ---------- адреси без координат ----------
+
+# Координати з OSM за ключем address_key; None - без прив'язки за адресою.
+GEO = None
+# Сюди normalize складає адреси без координат, якщо це список.
+UNLOCATED = None
+GEO_NOTE = "місце за адресою з OpenStreetMap"
+
+STREET_TYPES = (
+    "вулиця", "вул", "проспект", "просп", "пр-т", "пр", "бульвар", "бульв", "бул",
+    "провулок", "пров", "пров-к", "площа", "пл", "майдан", "узвіз", "шосе",
+    "набережна", "наб", "тупик", "проїзд", "алея", "в'їзд", "лінія", "квартал",
+    "мікрорайон", "мкр", "м-н", "тракт", "спуск",
+)
+_TYPE_RE = re.compile(
+    r"(?<![\w'])(" + "|".join(re.escape(t) for t in sorted(STREET_TYPES, key=len, reverse=True))
+    + r")(?![\w'])\.?", re.IGNORECASE)
+_SETTLEMENT_RE = re.compile(
+    r"^\s*(м\.|місто|смт\.?|селище міського типу|селище|с-ще|с\.|село)\s*", re.IGNORECASE)
+_LAT2CYR = str.maketrans("aceiopxyk", "асеіорхук")
+
+
+def norm_text(s):
+    s = clean(s).lower().replace("’", "'").replace("ʼ", "'").replace("`", "'")
+    s = s.replace("ё", "е")
+    return s
+
+
+def norm_settlement(s):
+    s = _SETTLEMENT_RE.sub("", norm_text(s))
+    return re.sub(r"[^\w']+", " ", s).strip()
+
+
+# Різні вулиці з однією назвою («проспект Волі» і «вулиця Волі») розрізняємо
+# за типом; написання типу зводимо до одного.
+_TYPE_CANON = {
+    "вулиця": "вул", "вул": "вул", "проспект": "просп", "просп": "просп", "пр-т": "просп",
+    "пр": "просп", "бульвар": "бул", "бульв": "бул", "бул": "бул", "провулок": "пров",
+    "пров": "пров", "пров-к": "пров", "площа": "пл", "пл": "пл", "майдан": "майдан",
+    "узвіз": "узвіз", "шосе": "шосе", "набережна": "наб", "наб": "наб", "тупик": "тупик",
+    "проїзд": "проїзд", "алея": "алея", "в'їзд": "в'їзд", "лінія": "лінія",
+    "квартал": "квартал", "мікрорайон": "мкр", "мкр": "мкр", "м-н": "мкр",
+    "тракт": "тракт", "спуск": "спуск",
+}
+
+
+def street_type(s, hint=""):
+    """Тип вулиці одним словом («вул», «просп»…) або ""."""
+    for text in (s, hint):
+        m = _TYPE_RE.search(norm_text(text))
+        if m:
+            return _TYPE_CANON.get(m.group(1).lower(), "")
+    return ""
+
+
+def norm_street(s):
+    """«вул. Т.Шевченка», «вулиця Тараса Шевченка» -> «шевченка» і повна форма."""
+    s = _TYPE_RE.sub(" ", norm_text(s))
+    s = re.sub(r"\bімені\b|\bім\.", " ", s)
+    s = re.sub(r"[^\w']+", " ", s)
+    return " ".join(s.split())
+
+
+def street_variants(s):
+    """Повна назва і без ініціалів: «р кириченко» -> також «кириченко»."""
+    full = norm_street(s)
+    if not full:
+        return []
+    words = full.split()
+    short = " ".join(w for w in words if len(w) > 1)
+    out = [full]
+    if short and short != full:
+        out.append(short)
+    if len(words) > 1:
+        out.append(words[-1])  # «тараса шевченка» -> «шевченка»
+    return list(dict.fromkeys(out))
+
+
+def norm_house(h):
+    h = norm_text(h).translate(_LAT2CYR)
+    h = re.sub(r"^(буд\.?|будинок|№)\s*", "", h)
+    h = re.sub(r"\s+", "", h)
+    h = re.sub(r"(?<=\d)-(?=[а-яіїєґ]$)", "", h)  # «12-а» -> «12а»
+    return h if re.match(r"^\d", h) else ""
+
+
+def is_street_type(s):
+    return bool(s) and not _TYPE_RE.sub("", norm_text(s)).strip(" .")
+
+
+_FREE_ADDR = re.compile(
+    r"^(?:(?P<set>(?:м\.|місто|смт\.?|с\.|село)\s*[^,]+),\s*)?(?P<street>[^,]+?),?\s+"
+    r"(?:буд\.?\s*)?(?P<house>\d+[^\s,]*)\s*(?:,|$)", re.IGNORECASE)
+
+
+def address_parts(row, cols, city=""):
+    """(населений пункт, вулиця з типом, будинок) як у джерелі або ("", "", "")."""
+    settlement = row.get(cols.get("settlement")) or city
+    street, stype = "", row.get(cols.get("street_type"))
+    for name in cols.get("street") or []:
+        v = row.get([name])
+        if v and is_street_type(v):  # у Луцьку addressThoroughfare - «вулиця»
+            stype = stype or v
+        elif v:
+            street = v
+            break
+    if street and stype and not street_type(street):
+        street = f"{stype} {street}"
+    house = row.get(cols.get("house"))
+    if not (street and house):
+        m = _FREE_ADDR.match(strip_phones(row.get(cols.get("address"))))
+        if m:
+            street, house = m.group("street"), m.group("house")
+            settlement = m.group("set") or settlement
+    return settlement, street, house
+
+
+def address_keys(settlement, street, house):
+    """Ключі від точного до загальнішого; тип вулиці - перед назвою, якщо відомий."""
+    s, h = norm_settlement(settlement), norm_house(house)
+    if not (s and h):
+        return []
+    t = street_type(street)
+    prefix = f"{t} " if t else ""
+    return [f"{s}|{prefix}{v}|{h}" for v in street_variants(street)]
+
+
+def geocode_row(row, cols, src):
+    """Координати за адресою (lon, lat) або None; без GEO нічого не шукаємо."""
+    keys = address_keys(*address_parts(row, cols, src.get("city", "")))
+    if not keys:
+        return None
+    if GEO:
+        for k in keys:
+            if k in GEO:
+                return tuple(GEO[k])
+    if UNLOCATED is not None:
+        UNLOCATED.append(keys)
+    return None
 
 
 # ---------- нормалізація одного запису ----------
@@ -370,8 +523,12 @@ def normalize(rec, src):
     if act and clean(row.d.get(norm_key(act["column"]))) in act["drop"]:
         return None
     p = row_coords(row, cols)
+    geo = False
     if not p:
-        return None
+        p = geocode_row(row, cols, src)
+        if not p:
+            return None
+        geo = True
     lon, lat = p
     cat = src["category"]
     raw_type = row.get(cols.get("type"))
@@ -436,6 +593,8 @@ def normalize(rec, src):
     org = org_name(row.get(cols.get("org")))
     if org and org != name:
         notes.append(org)
+    if geo:
+        notes.append(GEO_NOTE)
     return [lon, lat, cat, name, kind, street_address(row, cols, src.get("city", "")),
             hours, "", "; ".join(notes)]
 
@@ -677,13 +836,26 @@ def build(cfg, fetcher, log=print):
     return sources, sort_items(items), report, before - len(items)
 
 
+def opt(args, name):
+    if name not in args:
+        return None
+    i = args.index(name)
+    v = args[i + 1]
+    del args[i:i + 2]
+    return v
+
+
 def main(argv):
+    global GEO, UNLOCATED
     args = argv[1:]
-    cache = None
-    if "--cache" in args:
-        i = args.index("--cache")
-        cache = args[i + 1]
-        del args[i:i + 2]
+    cache = opt(args, "--cache")
+    unlocated = opt(args, "--unlocated")
+    geocode = opt(args, "--geocode")
+    if geocode:
+        with open(geocode, encoding="utf-8") as fh:
+            GEO = json.load(fh)["addresses"]
+    if unlocated:
+        UNLOCATED = []
     if len(args) != 2:
         print(__doc__, file=sys.stderr)
         return 2
@@ -704,6 +876,13 @@ def main(argv):
     print(f"\n{args[1]}: усього {len(items)} (дублів прибрано {dupes})")
     for ln in lines:
         print("  " + ln)
+    if unlocated:
+        with open(unlocated, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(sorted({tuple(k) for k in UNLOCATED}), fh, ensure_ascii=False, indent=0)
+        print(f"  адрес без координат: {len(UNLOCATED)} -> {unlocated}")
+    geo_n = sum(1 for it in items if GEO_NOTE in it[8])
+    if geo_n:
+        print(f"  з них за адресою з OSM: {geo_n}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as fh:

@@ -46,7 +46,7 @@ pub fn fetch_catalog(url: &str) -> Result<Catalog, Error> {
 /// перед встановленням.
 pub fn fetch_catalog_checked(url: &str, trust: &crate::sign::Trust) -> Result<Catalog, Error> {
     let agent = agent();
-    let mut resp = agent.get(url).call().map_err(net)?;
+    let mut resp = agent.get(url).call().map_err(catalog_net)?;
     let body = resp.body_mut().read_to_vec().map_err(net)?;
     if url.starts_with("https://") {
         let sig_url = format!("{url}.sig");
@@ -68,6 +68,18 @@ pub fn fetch_catalog_checked(url: &str, trust: &crate::sign::Trust) -> Result<Ca
             .unwrap_or_default();
     }
     Ok(c)
+}
+
+/// Телефон чи ПК роздає лише за адресою з кодом сеансу (див. `share`).
+fn catalog_net(e: ureq::Error) -> Error {
+    match e {
+        ureq::Error::StatusCode(403) => Error::Network(
+            "Потрібна повна адреса з кодом. Відскануйте QR-код на екрані «Обмін» \
+             або перепишіть адресу разом із частиною після «/s/»."
+                .into(),
+        ),
+        e => net(e),
+    }
 }
 
 fn net(e: ureq::Error) -> Error {
