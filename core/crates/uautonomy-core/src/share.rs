@@ -17,11 +17,12 @@ use std::fs;
 use std::io::{Read, Seek, SeekFrom};
 use std::net::IpAddr;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::thread::JoinHandle;
 
 use serde::Serialize;
-use tiny_http::{Header, Method, Request, Response, Server, StatusCode};
+use tiny_http::{Header, Method, Request, Response, ResponseBox, Server, StatusCode};
 
 use crate::pack::{is_safe_id, is_safe_rel_path, Catalog, PackKind};
 use crate::pmtiles::PmTiles;
@@ -111,13 +112,15 @@ impl ShareServer {
             .ok_or_else(|| crate::Error::Network("невідома адреса".into()))?;
         let server = Arc::new(server);
         let shared = state.clone();
+        let sending = Arc::new(AtomicUsize::new(0));
         let workers = (0..4)
             .map(|_| {
                 let s = server.clone();
                 let st = state.clone();
+                let sending = sending.clone();
                 std::thread::spawn(move || {
                     for req in s.incoming_requests() {
-                        handle(&st, req);
+                        handle(&st, &sending, req);
                     }
                 })
             })
@@ -143,6 +146,9 @@ impl ShareServer {
             .collect()
     }
 
+    /// Перестає приймати нові запити й одразу повертається. Файли, які хтось
+    /// уже завантажує, досилаються у фоні: обірваний пакет довелося б
+    /// завантажувати знову.
     pub fn stop(self) {
         for _ in &self.workers {
             self.server.unblock();
@@ -286,31 +292,23 @@ fn header(k: &str, v: &str) -> Header {
     Header::from_bytes(k.as_bytes(), v.as_bytes()).expect("коректний заголовок")
 }
 
-fn respond<R: Read>(req: Request, resp: Response<R>) {
-    let _ = req.respond(resp);
+fn text(code: u16, mime: &str, body: String) -> ResponseBox {
+    Response::from_string(body)
+        .with_status_code(code)
+        .with_header(header("Content-Type", mime))
+        .boxed()
 }
 
-fn text(req: Request, code: u16, mime: &str, body: String) {
-    respond(
-        req,
-        Response::from_string(body)
-            .with_status_code(code)
-            .with_header(header("Content-Type", mime)),
-    );
-}
-
-fn json<T: Serialize>(req: Request, v: &T) {
+fn json<T: Serialize>(v: &T) -> ResponseBox {
     text(
-        req,
         200,
         "application/json; charset=utf-8",
         serde_json::to_string(v).unwrap_or_else(|_| "null".into()),
-    );
+    )
 }
 
-fn forbidden(req: Request) {
+fn forbidden() -> ResponseBox {
     text(
-        req,
         403,
         "text/html; charset=utf-8",
         page(
@@ -318,26 +316,63 @@ fn forbidden(req: Request) {
             "<p>Ця адреса працює лише з кодом. Відскануйте QR-код на екрані «Обмін» \
              ще раз або перепишіть адресу повністю, разом із частиною після «/s/».</p>",
         ),
-    );
+    )
 }
 
-fn not_found(req: Request) {
-    text(req, 404, "text/plain; charset=utf-8", "Не знайдено".into());
+fn not_found() -> ResponseBox {
+    text(404, "text/plain; charset=utf-8", "Не знайдено".into())
 }
 
-fn handle(state: &Arc<RwLock<ShareState>>, req: Request) {
+/// Відповідь, більшу за це, надсилаємо у власному потоці: повільний телефон
+/// забирає її хвилинами. Менша вміщається в буфер сокета одразу.
+const INLINE_BYTES: usize = 64 * 1024;
+
+/// Скільки великих відповідей надсилаємо одночасно.
+const MAX_SENDING: usize = 64;
+
+/// Готує відповідь під замком стану, а надсилає вже без нього: інакше одне
+/// повільне завантаження тримало б бібліотеку, доки інший телефон не
+/// забере весь файл, і встановлення пакетів та «Зупинити» чекали б.
+fn handle(state: &RwLock<ShareState>, sending: &Arc<AtomicUsize>, req: Request) {
+    let resp = {
+        let st = state.read().unwrap();
+        answer(&st, &req)
+    };
+    if resp.data_length().is_some_and(|n| n <= INLINE_BYTES) {
+        let _ = req.respond(resp);
+        return;
+    }
+    if sending.fetch_add(1, Ordering::SeqCst) >= MAX_SENDING {
+        sending.fetch_sub(1, Ordering::SeqCst);
+        let _ = req.respond(
+            text(
+                503,
+                "text/plain; charset=utf-8",
+                "Забагато завантажень одночасно. Спробуйте за хвилину.".into(),
+            )
+            .with_header(header("Retry-After", "60")),
+        );
+        return;
+    }
+    let sending = sending.clone();
+    std::thread::spawn(move || {
+        let _ = req.respond(resp);
+        sending.fetch_sub(1, Ordering::SeqCst);
+    });
+}
+
+fn answer(st: &ShareState, req: &Request) -> ResponseBox {
     if *req.method() != Method::Get && *req.method() != Method::Head {
-        return text(req, 405, "text/plain; charset=utf-8", "Лише читання".into());
+        return text(405, "text/plain; charset=utf-8", "Лише читання".into());
     }
     let raw = req.url().to_string();
     let (path, query) = raw.split_once('?').unwrap_or((&raw, ""));
     let mut path = url_decode(path);
-    let st = state.read().unwrap();
     if let Some(code) = st.session.as_deref() {
         let prefix = format!("/s/{code}");
         if let Some(rest) = path.strip_prefix(&prefix) {
             if !(rest.is_empty() || rest.starts_with('/')) {
-                return forbidden(req);
+                return forbidden();
             }
             let rest = if rest.is_empty() { "/" } else { rest };
             // Сторінки для браузера: запам'ятовуємо код у cookie й ведемо на
@@ -348,44 +383,38 @@ fn handle(state: &Arc<RwLock<ShareState>>, req: Request) {
                 } else {
                     format!("{rest}?{query}")
                 };
-                return respond(
-                    req,
-                    Response::empty(StatusCode(302))
-                        .with_header(header("Location", &target))
-                        .with_header(header(
-                            "Set-Cookie",
-                            &format!("{SESSION_COOKIE}={code}; Path=/; HttpOnly; SameSite=Strict"),
-                        )),
-                );
+                return Response::empty(StatusCode(302))
+                    .with_header(header("Location", &target))
+                    .with_header(header(
+                        "Set-Cookie",
+                        &format!("{SESSION_COOKIE}={code}; Path=/; HttpOnly; SameSite=Strict"),
+                    ))
+                    .boxed();
             }
             path = rest.to_string();
-        } else if !has_session_cookie(&req, code) {
-            return forbidden(req);
+        } else if !has_session_cookie(req, code) {
+            return forbidden();
         }
     }
     let segs: Vec<&str> = path.trim_start_matches('/').splitn(3, '/').collect();
     match segs.as_slice() {
-        [""] => text(req, 200, "text/html; charset=utf-8", index_html(&st)),
+        [""] => text(200, "text/html; charset=utf-8", index_html(st)),
         ["api", "search"] => {
             let q = query_param(query, "q").unwrap_or_default();
-            json(req, &st.library.search(&q, 30))
+            json(&st.library.search(&q, 30))
         }
-        ["api", "info"] => json(
-            req,
-            &serde_json::json!({
-                "app": "uautonomy",
-                "core": crate::version(),
-                "name": st.device_name,
-                "packs": st.store.installed().len(),
-            }),
-        ),
+        ["api", "info"] => json(&serde_json::json!({
+            "app": "uautonomy",
+            "core": crate::version(),
+            "name": st.device_name,
+            "packs": st.store.installed().len(),
+        })),
         ["card", id] => match st.library.card(id) {
-            Some(c) => text(req, 200, "text/html; charset=utf-8", card_html(c)),
-            None => not_found(req),
+            Some(c) => text(200, "text/html; charset=utf-8", card_html(c)),
+            None => not_found(),
         },
         ["article", id] => match st.library.doc(&format!("article:{id}")) {
             Some(d) => text(
-                req,
                 200,
                 "text/html; charset=utf-8",
                 page(
@@ -397,35 +426,26 @@ fn handle(state: &Arc<RwLock<ShareState>>, req: Request) {
                     ),
                 ),
             ),
-            None => not_found(req),
+            None => not_found(),
         },
         ["map"] => {
-            let maps: Vec<MapInfo> = installed_maps(&st).into_iter().map(|(m, _)| m).collect();
-            text(
-                req,
-                200,
-                "text/html; charset=utf-8",
-                webmap::map_page(&maps),
-            )
+            let maps: Vec<MapInfo> = installed_maps(st).into_iter().map(|(m, _)| m).collect();
+            text(200, "text/html; charset=utf-8", webmap::map_page(&maps))
         }
         ["map", "lib", name] => match webmap::asset(name) {
-            Some((mime, data)) => respond(
-                req,
-                Response::from_data(data)
-                    .with_header(header("Content-Type", mime))
-                    .with_header(header("Cache-Control", "max-age=604800")),
-            ),
-            None => not_found(req),
+            Some((mime, data)) => Response::from_data(data)
+                .with_header(header("Content-Type", mime))
+                .with_header(header("Cache-Control", "max-age=604800"))
+                .boxed(),
+            None => not_found(),
         },
         ["map", "fonts", rest] => {
             let range = rest.rsplit('/').next().unwrap_or("");
             let range = range.strip_suffix(".pbf").unwrap_or(range);
-            respond(
-                req,
-                Response::from_data(webmap::glyphs(range))
-                    .with_header(header("Content-Type", "application/x-protobuf"))
-                    .with_header(header("Cache-Control", "max-age=604800")),
-            )
+            Response::from_data(webmap::glyphs(range))
+                .with_header(header("Content-Type", "application/x-protobuf"))
+                .with_header(header("Cache-Control", "max-age=604800"))
+                .boxed()
         }
         ["map", "style", file] => {
             let region = file.strip_suffix(".json").unwrap_or(file);
@@ -435,46 +455,42 @@ fn handle(state: &Arc<RwLock<ShareState>>, req: Request) {
                 .find(|h| h.field.equiv("Host"))
                 .map(|h| format!("http://{}", h.value.as_str()))
                 .unwrap_or_default();
-            match installed_maps(&st)
+            match installed_maps(st)
                 .into_iter()
                 .find(|(m, _)| m.region == region)
             {
                 Some((m, _)) => text(
-                    req,
                     200,
                     "application/json; charset=utf-8",
                     webmap::style_json(&origin, &m),
                 ),
-                None => not_found(req),
+                None => not_found(),
             }
         }
-        ["map", "tiles", rest] => serve_tile(&st, req, rest),
+        ["map", "tiles", rest] => serve_tile(st, rest),
         // Укриття, пункти незламності тощо: pois.json поруч із `.pmtiles`.
         ["map", "pois", file] => {
             let region = file.strip_suffix(".json").unwrap_or(file);
-            let pois = installed_maps(&st)
+            let pois = installed_maps(st)
                 .into_iter()
                 .find(|(m, _)| m.region == region)
                 .and_then(|(_, p)| p.parent().map(|d| d.join("pois.json")))
                 .filter(|p| p.is_file());
             match pois {
                 Some(p) => serve_file(req, p, "application/json; charset=utf-8"),
-                None => not_found(req),
+                None => not_found(),
             }
         }
-        ["zim", pack, rest] => serve_zim(&st, req, pack, rest),
-        ["zim", pack] => serve_zim(&st, req, pack, ""),
-        ["packs", "catalog.json"] => json(
-            req,
-            &Catalog {
-                base_url: String::new(),
-                packs: st.store.installed(),
-            },
-        ),
+        ["zim", pack, rest] => serve_zim(st, pack, rest),
+        ["zim", pack] => serve_zim(st, pack, ""),
+        ["packs", "catalog.json"] => json(&Catalog {
+            base_url: String::new(),
+            packs: st.store.installed(),
+        }),
         ["packs", id, rel] if is_safe_id(id) && is_safe_rel_path(rel) => {
             match st.store.file_path(id, rel) {
                 Some(p) => serve_file(req, p, "application/octet-stream"),
-                None => not_found(req),
+                None => not_found(),
             }
         }
         ["app", name] if is_safe_rel_path(name) && !name.contains('/') => {
@@ -491,10 +507,10 @@ fn handle(state: &Arc<RwLock<ShareState>>, req: Request) {
                     };
                     serve_file(req, p.clone(), mime)
                 }
-                None => not_found(req),
+                None => not_found(),
             }
         }
-        _ => not_found(req),
+        _ => not_found(),
     }
 }
 
@@ -558,14 +574,14 @@ fn installed_maps(st: &ShareState) -> Vec<(MapInfo, PathBuf)> {
 }
 
 /// `/map/tiles/<область>/<z>/<x>/<y>.pbf` → векторний тайл (MVT).
-fn serve_tile(st: &ShareState, req: Request, rest: &str) {
+fn serve_tile(st: &ShareState, rest: &str) -> ResponseBox {
     let parts: Vec<&str> = rest.split('/').collect();
     let [region, z, x, y] = parts.as_slice() else {
-        return not_found(req);
+        return not_found();
     };
     let y = y.strip_suffix(".pbf").unwrap_or(y);
     let (Ok(z), Ok(x), Ok(y)) = (z.parse::<u8>(), x.parse::<u32>(), y.parse::<u32>()) else {
-        return not_found(req);
+        return not_found();
     };
     // Швидкий шлях: пакет `map-<область>`; інакше — перебір усіх карт.
     let direct = st.store.get(&format!("map-{region}")).and_then(|p| {
@@ -578,27 +594,25 @@ fn serve_tile(st: &ShareState, req: Request, rest: &str) {
             .find(|(m, _)| m.region == *region)
             .map(|(_, p)| p)
     }) else {
-        return not_found(req);
+        return not_found();
     };
     let Some(pm) = open_map(&path) else {
-        return not_found(req);
+        return not_found();
     };
     match pm.tile(z, x, y) {
-        Ok(Some(data)) => respond(
-            req,
-            Response::from_data(data)
-                .with_header(header("Content-Type", "application/x-protobuf"))
-                .with_header(header("Cache-Control", "max-age=86400")),
-        ),
+        Ok(Some(data)) => Response::from_data(data)
+            .with_header(header("Content-Type", "application/x-protobuf"))
+            .with_header(header("Cache-Control", "max-age=86400"))
+            .boxed(),
         // Тайла немає (за межами області): порожня відповідь, не помилка.
-        Ok(None) => respond(req, Response::empty(204)),
-        Err(_) => not_found(req),
+        Ok(None) => Response::empty(204).boxed(),
+        Err(_) => not_found(),
     }
 }
 
-fn serve_zim(st: &ShareState, req: Request, pack: &str, rest: &str) {
+fn serve_zim(st: &ShareState, pack: &str, rest: &str) -> ResponseBox {
     let Some(zim) = st.library.zim(pack) else {
-        return not_found(req);
+        return not_found();
     };
     let entry = if rest.is_empty() {
         zim.main_page()
@@ -606,30 +620,27 @@ fn serve_zim(st: &ShareState, req: Request, pack: &str, rest: &str) {
         zim.get(rest)
     };
     let Some(e) = entry else {
-        return not_found(req);
+        return not_found();
     };
     if rest.is_empty() {
         let target = format!("/zim/{pack}/{}", url_encode_path(&e.path()));
-        return respond(
-            req,
-            Response::empty(302).with_header(header("Location", &target)),
-        );
+        return Response::empty(302)
+            .with_header(header("Location", &target))
+            .boxed();
     }
     match zim.content(&e) {
-        Ok((mime, data)) => respond(
-            req,
-            Response::from_data(data)
-                .with_header(header("Content-Type", &mime))
-                .with_header(header("Cache-Control", "max-age=86400")),
-        ),
-        Err(_) => not_found(req),
+        Ok((mime, data)) => Response::from_data(data)
+            .with_header(header("Content-Type", &mime))
+            .with_header(header("Cache-Control", "max-age=86400"))
+            .boxed(),
+        Err(_) => not_found(),
     }
 }
 
 /// Віддає файл з підтримкою `Range`, щоб інший телефон міг докачувати.
-fn serve_file(req: Request, path: PathBuf, mime: &str) {
+fn serve_file(req: &Request, path: PathBuf, mime: &str) -> ResponseBox {
     let Ok(mut f) = fs::File::open(&path) else {
-        return not_found(req);
+        return not_found();
     };
     let size = f.metadata().map(|m| m.len()).unwrap_or(0);
     let range = req
@@ -644,7 +655,7 @@ fn serve_file(req: Request, path: PathBuf, mime: &str) {
     match range {
         Some((start, end)) => {
             if f.seek(SeekFrom::Start(start)).is_err() {
-                return not_found(req);
+                return not_found();
             }
             let len = end - start + 1;
             let mut headers = base;
@@ -652,21 +663,16 @@ fn serve_file(req: Request, path: PathBuf, mime: &str) {
                 "Content-Range",
                 &format!("bytes {start}-{end}/{size}"),
             ));
-            respond(
-                req,
-                Response::new(
-                    StatusCode(206),
-                    headers,
-                    f.take(len),
-                    Some(len as usize),
-                    None,
-                ),
+            Response::new(
+                StatusCode(206),
+                headers,
+                f.take(len),
+                Some(len as usize),
+                None,
             )
+            .boxed()
         }
-        None => respond(
-            req,
-            Response::new(StatusCode(200), base, f, Some(size as usize), None),
-        ),
+        None => Response::new(StatusCode(200), base, f, Some(size as usize), None).boxed(),
     }
 }
 
@@ -923,6 +929,73 @@ mod tests {
         let (c, _) = get(&format!("{base}/packs/pocket/manifest.json"), None);
         assert_eq!(c, 200);
         s.stop();
+    }
+
+    #[test]
+    fn slow_downloads_block_nobody() {
+        use std::io::Write;
+        use std::sync::mpsc::channel;
+        use std::time::Duration;
+
+        /// Виконує `f` в окремому потоці й чекає щонайбільше 5 секунд.
+        fn quick<T: Send + 'static>(what: &str, f: impl FnOnce() -> T + Send + 'static) -> T {
+            let (tx, rx) = channel();
+            std::thread::spawn(move || tx.send(f()));
+            rx.recv_timeout(Duration::from_secs(5))
+                .unwrap_or_else(|_| panic!("заблоковано: {what}"))
+        }
+
+        let t = tempfile::tempdir().unwrap();
+        let store = crate::store::tests::test_store(t.path());
+        let big = t.path().join("big.bin");
+        let size = 64u64 << 20;
+        fs::File::create(&big).unwrap().set_len(size).unwrap();
+        let mut st = ShareState::new(store, Library::new(Vec::new()));
+        st.app_files = vec![big];
+        let state = Arc::new(RwLock::new(st));
+        let s = ShareServer::start(state.clone(), 0).unwrap();
+        let port = s.port();
+        // Шість телефонів почали завантажувати файл і не забирають його.
+        let mut slow: Vec<_> = (0..6)
+            .map(|_| {
+                quick("завантаження", move || {
+                    let mut c = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+                    c.write_all(
+                        b"GET /app/big.bin HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
+                    )
+                    .unwrap();
+                    let mut b = [0u8; 12];
+                    c.read_exact(&mut b).unwrap();
+                    assert_eq!(&b, b"HTTP/1.1 200");
+                    c
+                })
+            })
+            .collect();
+
+        let st = state.clone();
+        quick("встановлення пакета", move || {
+            drop(st.write().unwrap())
+        });
+        let (code, _) = quick("ще один телефон", move || {
+            get(&format!("http://127.0.0.1:{port}/api/info"), None)
+        });
+        assert_eq!(code, 200);
+        quick("зупинка", move || s.stop());
+
+        // Почате завантаження доходить до кінця й після зупинки.
+        let mut c = slow.pop().unwrap();
+        drop(slow);
+        let got = quick("кінець файлу", move || {
+            let mut n = 0u64;
+            let mut buf = vec![0u8; 1 << 20];
+            loop {
+                match c.read(&mut buf).unwrap() {
+                    0 => return n,
+                    k => n += k as u64,
+                }
+            }
+        });
+        assert!(got >= size, "{got}");
     }
 
     #[test]

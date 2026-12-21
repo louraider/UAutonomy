@@ -235,9 +235,11 @@ class AiService {
     // Запитання латиницею — так само, лише картки: модель, бібліотека й
     // захисні правила (медицина, міни, криза) розраховані на українську,
     // і англійське «how to stop bleeding» оминуло б їх.
-    final route = isLatinQuestion(question)
-        ? latinRoute(question, libapi.search)
-        : askRoute(question: question);
+    // Виняток: кризові слова ядро розуміє й англійською.
+    var route = askRoute(question: question);
+    if (isLatinQuestion(question) && route.topic != 'crisis') {
+      route = latinRoute(question, libapi.search);
+    }
     if (route.mode == 'cards') {
       controller
         ..add(

@@ -7,8 +7,10 @@ import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/content_lang.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/common.dart';
+import 'package:uautonomy/screens/reference_search.dart' show RoutedAnswer;
 import 'package:uautonomy/screens/settings_screen.dart';
 import 'package:uautonomy/screens/step_reader.dart';
+import 'package:uautonomy/src/rust/api/ai.dart' show RouteView, askRoute;
 import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/src/rust/api/packs.dart' show installedPacks;
 import 'package:uautonomy/stats/stats.dart';
@@ -32,6 +34,7 @@ class LibraryScreen extends StatefulWidget {
     required this.version,
     this.loadCategories = categories,
     this.searchLibrary = _searchRust,
+    this.route = _routeRust,
   });
 
   final ValueListenable<int> version;
@@ -42,15 +45,20 @@ class LibraryScreen extends StatefulWidget {
   /// Пошук; у тестах вигляду підставляють свій.
   final List<HitView> Function(String query) searchLibrary;
 
+  /// Чи не криза це: тоді замість результатів показуємо лінію підтримки.
+  final RouteView Function(String query) route;
+
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
 List<HitView> _searchRust(String q) => search(query: q);
+RouteView _routeRust(String q) => askRoute(question: q);
 
 class _LibraryScreenState extends State<LibraryScreen> {
   final _query = TextEditingController();
   List<HitView> _hits = const [];
+  RouteView? _crisis;
   List<CategoryView> _categories = const [];
 
   @override
@@ -78,24 +86,31 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void _reload() {
     setState(() {
       _categories = widget.loadCategories();
-      _hits = _query.text.trim().isEmpty
-          ? const []
-          : widget.searchLibrary(_query.text);
+      _find(_query.text);
     });
+  }
+
+  /// На слова про самогубство пошук за словами дає випадкові картки
+  /// («хочу умереть» вело на вибухонебезпечні предмети), тож показуємо
+  /// лише лінію підтримки.
+  void _find(String q) {
+    final empty = q.trim().isEmpty;
+    final r = empty ? null : widget.route(q);
+    _crisis = r?.topic == 'crisis' ? r : null;
+    _hits = empty || _crisis != null ? const [] : widget.searchLibrary(q);
   }
 
   Timer? _searchStat;
 
   void _search(String q) {
-    setState(
-      () => _hits = q.trim().isEmpty ? const [] : widget.searchLibrary(q),
-    );
+    setState(() => _find(q));
     // Одна подія на пошук, коли людина перестала друкувати. Лише чи
     // знайшлося щось, без самого тексту.
     _searchStat?.cancel();
     if (q.trim().length >= 3) {
       _searchStat = Timer(const Duration(seconds: 3), () {
-        if (mounted) track('search', {'found': _hits.isEmpty ? 'no' : 'yes'});
+        final found = _hits.isNotEmpty || _crisis != null;
+        if (mounted) track('search', {'found': found ? 'yes' : 'no'});
       });
     }
   }
@@ -269,7 +284,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
         ),
         if (searching)
-          _hits.isEmpty
+          _crisis != null
+              ? SliverToBoxAdapter(child: RoutedAnswer(route: _crisis!))
+              : _hits.isEmpty
               ? SliverToBoxAdapter(child: _noHits(context))
               : SliverList.list(
                   children: [

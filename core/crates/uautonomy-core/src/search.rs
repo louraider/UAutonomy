@@ -351,9 +351,44 @@ impl Library {
         let hits = self.search_as_typed(query, limit);
         if hits.is_empty() {
             if let Some(uk) = text::from_latin_layout(query) {
-                return self.search_as_typed(&uk, limit);
+                return self.with_urgent_first(&uk, self.search_as_typed(&uk, limit), limit);
             }
         }
+        self.with_urgent_first(query, hits, limit)
+    }
+
+    /// Термінові картки, які підказують слова запиту («без тями», «не
+    /// дышит»), ставимо першими, навіть якщо в самих картках цих слів немає.
+    fn with_urgent_first(
+        &self,
+        query: &str,
+        mut hits: Vec<SearchHit>,
+        limit: usize,
+    ) -> Vec<SearchHit> {
+        let top = hits.first().map_or(0.0, |h| h.score);
+        for id in crate::rag::cards_for_query(self, query).iter().rev() {
+            let key = format!("card:{id}");
+            let hit = match hits.iter().position(|h| h.key == key) {
+                Some(i) => hits.remove(i),
+                None => {
+                    let Some(d) = self.docs.iter().find(|d| d.key == key) else {
+                        continue;
+                    };
+                    SearchHit {
+                        key,
+                        kind: d.kind,
+                        title: d.title.clone(),
+                        snippet: snippet(&d.text, &[]),
+                        source: d.source.clone(),
+                        reviewed: d.reviewed,
+                        pack_id: d.pack_id.clone(),
+                        score: top,
+                    }
+                }
+            };
+            hits.insert(0, hit);
+        }
+        hits.truncate(limit);
         hits
     }
 

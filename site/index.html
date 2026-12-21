@@ -434,11 +434,16 @@
       return r.json();
     })
     .then(function (rel) {
+      // Реліз один, а файли в ньому оновлюються: published_at лишається датою першої збірки.
+      var built = rel.published_at || rel.created_at;
       (rel.assets || []).forEach(function (a) {
-        if (a.name === 'avtonomiia.apk') document.getElementById('size-android').textContent = 'APK-файл, ' + mb(a.size);
+        if (a.name !== 'avtonomiia.apk') return;
+        document.getElementById('size-android').textContent = 'APK-файл, ' + mb(a.size);
+        built = a.updated_at || built;
       });
-      var d = new Date(rel.published_at || rel.created_at);
-      note.textContent = 'Тестова версія від ' + d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) + '. iPhone поки що не підтримується (див. нижче).';
+      // «21 грудня 2026 р.» без «р.», бо далі йде крапка речення.
+      var date = new Date(built).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*р\.$/, '');
+      note.textContent = 'Тестова версія від ' + date + '. iPhone поки що не підтримується (див. нижче).';
     })
     .catch(function (e) {
       if (e.message !== 'none') return;

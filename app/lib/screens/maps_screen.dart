@@ -115,17 +115,20 @@ class _MapsScreenState extends State<MapsScreen> {
     setState(() => _locating = false);
     final lat = at.lat, lon = at.lon;
     if (lat == null || lon == null) {
-      // Стара позначка «Ви тут» після невдалої спроби вводила б в оману.
-      setState(() {
-        _me = null;
-        _near = const [];
-        _fixedAt = null;
-        _manual = false;
-      });
+      setState(_forgetPlace);
       _locateProblem(at);
       return;
     }
     await _shelterAt(lat, lon, accuracy: at.accuracy, fixedAt: at.fixedAt);
+  }
+
+  /// Стара позначка «Ви тут» після невдалої спроби вводила б в оману:
+  /// людина вже в іншому місці, а карта показує попереднє.
+  void _forgetPlace() {
+    _me = null;
+    _near = const [];
+    _fixedAt = null;
+    _manual = false;
   }
 
   /// Пошук від центру карти, куди людина пересунула хрестик.
@@ -155,6 +158,7 @@ class _MapsScreenState extends State<MapsScreen> {
           .where((x) => x.mapPath != null && insideBbox(x.bbox, lat, lon))
           .firstOrNull;
       if (other == null) {
+        setState(_forgetPlace);
         showError(
           context,
           tr(
@@ -176,6 +180,7 @@ class _MapsScreenState extends State<MapsScreen> {
     if (!mounted) return;
     final near = nearestPois(pois.items, lat, lon);
     if (near.isEmpty) {
+      setState(_forgetPlace);
       showError(
         context,
         tr(
