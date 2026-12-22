@@ -519,7 +519,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           'міна',
                           'блекаут',
                         ])
-                ActionChip(label: Text(q), onPressed: () => ask(q)),
+                ActionChip(label: ChipText(q), onPressed: () => ask(q)),
             ],
           ),
           const SizedBox(height: 12),

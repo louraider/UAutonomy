@@ -35,23 +35,50 @@ class AdaptiveNav extends StatelessWidget {
   final VoidCallback onSettings;
   final Widget body;
 
+  /// Наскільки можна збільшити підписи, щоб найдовший («Помічник») ще вліз
+  /// у свою п'яту частину панелі. Повний розмір видно, якщо затримати палець.
+  static double _labelScale(BuildContext context, double width) {
+    final style = Theme.of(context).navigationBarTheme.labelTextStyle
+        ?.resolve({WidgetState.selected});
+    var longest = 1.0;
+    for (final (_, _, label) in appDestinations) {
+      final p = TextPainter(
+        text: TextSpan(
+          text: label,
+          // Тема не називає шрифт, а без нього ширина вийшла б чужа.
+          style: const TextStyle(fontFamily: textFont).merge(style),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      if (p.width > longest) longest = p.width;
+      p.dispose();
+    }
+    final insets = MediaQuery.paddingOf(context).horizontal;
+    final cell = (width - insets) / appDestinations.length - 4;
+    return (cell / longest).clamp(0.8, 1.3);
+  }
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     if (width < railFrom) {
       return Scaffold(
         body: body,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: selected,
-          onDestinationSelected: onSelect,
-          destinations: [
-            for (final (icon, sel, label) in appDestinations)
-              NavigationDestination(
-                icon: Icon(icon),
-                selectedIcon: Icon(sel),
-                label: label,
-              ),
-          ],
+        bottomNavigationBar: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: _labelScale(context, width),
+          child: NavigationBar(
+            selectedIndex: selected,
+            onDestinationSelected: onSelect,
+            destinations: [
+              for (final (icon, sel, label) in appDestinations)
+                NavigationDestination(
+                  icon: Icon(icon),
+                  selectedIcon: Icon(sel),
+                  label: label,
+                ),
+            ],
+          ),
         ),
       );
     }

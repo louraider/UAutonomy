@@ -105,9 +105,8 @@ String routeMessage(RouteView r) {
           'follow the dispatcher’s instructions.',
     'medical' =>
       'This is a medical question. The AI gives no medical advice of its own: '
-          'below are cards based on Ministry of Health Order No. 441 with the '
-          'verbatim official text. A doctor has not checked them yet. If a life '
-          'is in danger, call 103 or 112.',
+          'below are cards from the library, each with its source. A doctor has '
+          'not checked them yet. If a life is in danger, call 103 or 112.',
     'mines' =>
       'Do not approach and do not touch. If you have already stepped on '
           'something suspicious, do not move. Call 101. Below are mine safety '

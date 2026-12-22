@@ -142,39 +142,44 @@ class _StepReaderState extends State<StepReader> {
                       child: LinearProgressIndicator(value: (_i + 1) / _pages),
                     ),
                     Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
-                        child: last
-                            ? Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (card.warnings.isNotEmpty) ...[
-                                    Text(
-                                      tr('Чого не робити', 'Do not'),
-                                      style: t.titleLarge?.copyWith(
-                                        color: b.danger,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    for (final w in card.warnings)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 12,
-                                        ),
-                                        child: Text(
-                                          w,
-                                          style: big?.copyWith(fontSize: 22),
+                      // Текст тут і так удвічі більший за звичайний. Ще вдвічі більший
+                      // рве довгі слова посередині на вузькому екрані.
+                      child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.5,
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: last
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (card.warnings.isNotEmpty) ...[
+                                      Text(
+                                        tr('Чого не робити', 'Do not'),
+                                        style: t.titleLarge?.copyWith(
+                                          color: b.danger,
                                         ),
                                       ),
-                                    const SizedBox(height: 8),
+                                      const SizedBox(height: 8),
+                                      for (final w in card.warnings)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 12,
+                                          ),
+                                          child: Text(
+                                            w,
+                                            style: big?.copyWith(fontSize: 22),
+                                          ),
+                                        ),
+                                      const SizedBox(height: 8),
+                                    ],
+                                    const SosBar(),
                                   ],
-                                  const SosBar(),
-                                ],
-                              )
-                            : Semantics(
-                                liveRegion: true,
-                                child: DialText(card.steps[_i], style: big),
-                              ),
+                                )
+                              : Semantics(
+                                  liveRegion: true,
+                                  child: DialText(card.steps[_i], style: big),
+                                ),
+                        ),
                       ),
                     ),
                     Padding(

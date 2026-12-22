@@ -18,6 +18,8 @@ OpenStreetMap:
 
     --unlocated FILE   записати адреси без координат (для geocode_osm.py)
     --geocode FILE     узяти координати з результату geocode_osm.py
+    --fix-snapshot     лише виправити точки-заглушки в готовому файлі, без мережі:
+                       official_pois.py --fix-snapshot pois-official.json --geocode FILE
 
 Беремо лише точний збіг населеного пункту, вулиці й номера будинку; такий
 запис отримує примітку «місце за адресою з OpenStreetMap».
@@ -622,6 +624,53 @@ def dedupe(items):
     return out
 
 
+# Стільки різних вулиць в одній точці вже не збіг: громада вписала всім адресам
+# координати центру міста (так було з 26 укриттями Білгорода-Дністровського).
+PLACEHOLDER_STREETS = 4
+CENTER_NOTE = "на карті показано центр міста, шукайте за адресою"
+_ITEM_ADDR = re.compile(r"^(?P<street>[^,]+)(?:,\s*(?P<house>\d[^,]*))?(?:,.*)?,\s*(?P<set>[^,\d]+)$")
+
+
+def fix_placeholders(items):
+    """Записи з однаковою точкою-заглушкою. Повертає (items, знайдено, прибрано).
+
+    Місце шукаємо за адресою в GEO. Не знайшли: укриття прибираємо, бо
+    «Найближче укриття» повело б людину під час тривоги не туди; пункт
+    незламності лишаємо з приміткою, що точка приблизна.
+    """
+    groups = {}
+    for it in items:
+        m = _ITEM_ADDR.match(it[5])
+        if m:
+            groups.setdefault((it[0], it[1], it[9]), []).append((it, m))
+    bad = {}
+    for g in groups.values():
+        streets = {(norm_settlement(m["set"]), norm_text(m["street"])) for _, m in g}
+        if len(streets) >= PLACEHOLDER_STREETS:
+            bad.update((id(it), m) for it, m in g)
+    out, found, dropped = [], 0, 0
+    for it in items:
+        m = bad.get(id(it))
+        if m is None:
+            out.append(it)
+            continue
+        keys = address_keys(m["set"], m["street"], m["house"] or "")
+        p = next((GEO[k] for k in keys if GEO and k in GEO), None)
+        if p:
+            note, found = GEO_NOTE, found + 1
+        elif it[2] == "shelter":
+            dropped += 1
+            if UNLOCATED is not None and keys:
+                UNLOCATED.append(keys)
+            continue
+        else:
+            note = CENTER_NOTE
+        lon, lat = p or it[:2]
+        notes = it[8] if note in it[8] else "; ".join(x for x in (it[8], note) if x)
+        out.append([lon, lat, *it[2:8], notes, it[9]])
+    return out, found, dropped
+
+
 def sort_items(items):
     items.sort(key=lambda x: (CATEGORY_ORDER.index(x[2]), x[1], x[0], x[5], x[3], x[9]))
     return items
@@ -831,9 +880,13 @@ def build(cfg, fetcher, log=print):
         report.append((src["id"], n))
     before = len(items)
     items = dedupe(items)
+    unique = len(items)
+    items, found, dropped = fix_placeholders(items)
+    if found or dropped:
+        log(f"точки-заглушки: {found} знайдено за адресою, {dropped} укриттів прибрано")
     used = {it[9] for it in items}
     sources = sorted([s for s in sources if s["id"] in used], key=lambda s: s["id"])
-    return sources, sort_items(items), report, before - len(items)
+    return sources, sort_items(items), report, before - unique
 
 
 def opt(args, name):
@@ -856,6 +909,24 @@ def main(argv):
             GEO = json.load(fh)["addresses"]
     if unlocated:
         UNLOCATED = []
+    snapshot = "--fix-snapshot" in args
+    if snapshot:
+        args.remove("--fix-snapshot")
+    if snapshot and len(args) == 1:
+        with open(args[0], encoding="utf-8") as fh:
+            doc = json.load(fh)
+        doc["items"], found, dropped = fix_placeholders(doc["items"])
+        used = {it[9] for it in doc["items"]}
+        doc["sources"] = [s for s in doc["sources"] if s["id"] in used]
+        sort_items(doc["items"])
+        with open(args[0], "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"))
+            fh.write("\n")
+        if unlocated:
+            with open(unlocated, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(sorted({tuple(k) for k in UNLOCATED}), fh, ensure_ascii=False, indent=0)
+        print(f"{args[0]}: {found} знайдено за адресою, {dropped} укриттів прибрано, усього {len(doc['items'])}")
+        return 0
     if len(args) != 2:
         print(__doc__, file=sys.stderr)
         return 2

@@ -5,6 +5,7 @@ import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/maps/overview_map.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/src/rust/api/packs.dart' show PackView, ProgressView;
+import 'package:uautonomy/widgets/brand.dart';
 
 const kindIcons = {
   'content': Icons.menu_book,
@@ -803,7 +804,7 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
                     avatar: r.$1 == region
                         ? const Icon(Icons.check, size: 18)
                         : null,
-                    label: Text(r.$2),
+                    label: ChipText(r.$2),
                     onPressed: () => _setRegion(r.$1),
                   ),
               ],
