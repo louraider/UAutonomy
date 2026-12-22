@@ -3,6 +3,26 @@
   var btn = document.getElementById('find'), status = document.getElementById('near-status');
   var list = document.getElementById('near-list'), data = null, here = null;
   var SHELTER_KINDS = null, MAX_KM = 30;
+  // Сторінка є українською і англійською (/en/shelters-nearby); дані й
+  // адреси лишаються українськими, перекладаємо лише інтерфейс і види точок.
+  var EN = document.documentElement.lang === 'en';
+  function tr(uk, en) { return EN ? en : uk; }
+  var KIND_EN = {
+    'Найпростіше укриття': 'Basic shelter', 'Пункт обігріву': 'Heating point',
+    'Протирадіаційне укриття': 'Anti-radiation shelter', 'Споруда подвійного призначення': 'Dual-use structure',
+    'Сховище': 'Blast shelter', 'Пункт незламності': 'Invincibility point', 'Укриття': 'Shelter',
+    'Станція метро': 'Metro station'
+  };
+  function kind(i) { var k = data.kinds[i]; return EN && KIND_EN[k] ? KIND_EN[k] : k; }
+  // Адреси в даних українською: англійські назви міст замінюємо українськими.
+  var CITY = {
+    kyiv: 'київ', kiev: 'київ', lviv: 'львів', dnipro: 'дніпро', chernivtsi: 'чернівці', kharkiv: 'харків',
+    odesa: 'одеса', odessa: 'одеса', zaporizhzhia: 'запоріжжя', vinnytsia: 'вінниця', poltava: 'полтава',
+    chernihiv: 'чернігів', sumy: 'суми', zhytomyr: 'житомир', rivne: 'рівне', lutsk: 'луцьк',
+    ternopil: 'тернопіль', uzhhorod: 'ужгород', khmelnytskyi: 'хмельницький', cherkasy: 'черкаси',
+    kropyvnytskyi: 'кропивницький', mykolaiv: 'миколаїв', kherson: 'херсон', 'ivano-frankivsk': 'івано-франківськ',
+    bila: 'біла', tserkva: 'церква', irpin: 'ірпінь', bucha: 'буча', brovary: 'бровари'
+  };
 
   function say(t) { status.textContent = t; }
   function dist(lat1, lon1, lat2, lon2) {
@@ -11,7 +31,11 @@
       Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return 12742000 * Math.asin(Math.sqrt(x));
   }
-  function fmt(m) { return m < 1000 ? Math.round(m / 10) * 10 + ' м' : (m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',') + ' км'; }
+  function fmt(m) {
+    if (m < 1000) return Math.round(m / 10) * 10 + tr(' м', ' m');
+    var km = (m / 1000).toFixed(m < 10000 ? 1 : 0);
+    return EN ? km + ' km' : km.replace('.', ',') + ' км';
+  }
   function cat() { var c = document.querySelector('input[name=cat]:checked'); return c ? c.value : 'all'; }
   function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; }
 
@@ -21,16 +45,18 @@
   function norm(t) { return (t || '').toLowerCase().replace(/[’ʼ`´]/g, "'").replace(/ё/g, 'е'); }
   // Слова, які нічого не звужують: «вул. Городоцька» шукаємо як «городоцька».
   var STOP = { 'вул': 1, 'вулиця': 1, 'просп': 1, 'проспект': 1, 'пров': 1, 'провулок': 1, 'пл': 1, 'площа': 1,
-    'бульв': 1, 'бульвар': 1, 'м': 1, 'місто': 1, 'смт': 1, 'с': 1, 'село': 1, 'буд': 1, 'будинок': 1 };
+    'бульв': 1, 'бульвар': 1, 'м': 1, 'місто': 1, 'смт': 1, 'с': 1, 'село': 1, 'буд': 1, 'будинок': 1,
+    'street': 1, 'st': 1, 'avenue': 1, 'ave': 1, 'city': 1 };
   function words(q) {
-    return norm(q).split(/[\s,.;:№#"«»()]+/).filter(function (w) { return w && !STOP[w]; });
+    return norm(q).split(/[\s,.;:№#"«»()]+/).filter(function (w) { return w && !STOP[w]; })
+      .map(function (w) { return CITY[w] || w; });
   }
 
   function item(it, meters, n) {
     var li = el('li');
     var head = el('p', 'near-head');
     head.appendChild(el('span', 'near-n' + (SHELTER_KINDS[it[2]] ? '' : ' res'), String(n)));
-    head.appendChild(el('strong', null, data.kinds[it[2]]));
+    head.appendChild(el('strong', null, kind(it[2])));
     if (meters != null) head.appendChild(document.createTextNode(' · ' + fmt(meters)));
     li.appendChild(head);
     if (it[3]) li.appendChild(el('p', null, it[3]));
@@ -38,11 +64,11 @@
     var extra = [it[5], it[6]].filter(Boolean).join('; ');
     if (extra) li.appendChild(el('p', 'near-note', extra));
     var src = el('p', 'near-note');
-    var a = el('a', null, 'На карті');
+    var a = el('a', null, tr('На карті', 'On the map'));
     a.href = 'https://www.openstreetmap.org/?mlat=' + it[0] + '&mlon=' + it[1] + '#map=18/' + it[0] + '/' + it[1];
     a.rel = 'noopener';
     src.appendChild(a);
-    src.appendChild(document.createTextNode(' · Дані: ' + data.sources[it[7]]));
+    src.appendChild(document.createTextNode(tr(' · Дані: ', ' · Data: ') + data.sources[it[7]]));
     li.appendChild(src);
     return li;
   }
@@ -64,10 +90,12 @@
     list.textContent = '';
     if (!rows.length) {
       hideMap();
-      say('У межах ' + MAX_KM + ' км у наших даних нічого немає. Громада могла не опублікувати координати: питайте в місцевій раді.');
+      say(tr('У межах ' + MAX_KM + ' км у наших даних нічого немає. Громада могла не опублікувати координати: питайте в місцевій раді.',
+        'Nothing in our data within ' + MAX_KM + ' km. The community may not have published coordinates: ask the local council.'));
       return;
     }
-    say('Найближчі ' + rows.length + ' за прямою відстанню. Справжній шлях довший.');
+    say(tr('Найближчі ' + rows.length + ' за прямою відстанню. Справжній шлях довший.',
+      'The nearest ' + rows.length + ' in a straight line. The real route is longer.'));
     rows.forEach(function (r, i) { list.appendChild(item(r[1], r[0], i + 1)); });
     showMap(rows);
   }
@@ -76,7 +104,7 @@
   function renderQuery() {
     var ws = words(query);
     list.textContent = '';
-    if (!ws.length) { hideMap(); say('Введіть місто й вулицю, наприклад: Львів, Городоцька.'); return; }
+    if (!ws.length) { hideMap(); say(tr('Введіть місто й вулицю, наприклад: Львів, Городоцька.', 'Enter a city and street, for example: Lviv, Horodotska.')); return; }
     var found = data.items.filter(function (it) {
       if (!wanted(it)) return false;
       // Міста в адресі часто немає («вул. Городоцька, 36»), тож шукаємо ще
@@ -86,8 +114,10 @@
     });
     if (!found.length) {
       hideMap();
-      say('За запитом «' + query.trim() + '» нічого не знайшлося. Спробуйте лише назву вулиці або міста. ' +
-        'Громада могла не опублікувати дані: питайте в місцевій раді.');
+      say(tr('За запитом «' + query.trim() + '» нічого не знайшлося. Спробуйте лише назву вулиці або міста. ' +
+        'Громада могла не опублікувати дані: питайте в місцевій раді.',
+        'Nothing found for “' + query.trim() + '”. Addresses are in Ukrainian: try the street name in Ukrainian, ' +
+        'or use “Find the nearest”. The community may not have published data: ask the local council.'));
       return;
     }
     var rows = found.map(function (it) { return [here ? dist(here[0], here[1], it[0], it[1]) : null, it]; });
@@ -95,8 +125,9 @@
     else rows.sort(function (a, b) { return (a[1][4] || '').localeCompare(b[1][4] || '', 'uk', { numeric: true }); });
     var shown = rows.slice(0, SHOW);
     say(found.length > SHOW
-      ? 'Знайдено ' + found.length + ', показано перші ' + SHOW + '. Додайте номер будинку чи назву міста, щоб звузити.'
-      : 'Знайдено ' + found.length + '.');
+      ? tr('Знайдено ' + found.length + ', показано перші ' + SHOW + '. Додайте номер будинку чи назву міста, щоб звузити.',
+        'Found ' + found.length + ', showing the first ' + SHOW + '. Add a house number or a city to narrow it down.')
+      : tr('Знайдено ' + found.length + '.', 'Found ' + found.length + '.'));
     shown.forEach(function (r, i) { list.appendChild(item(r[1], r[0], i + 1)); });
     showMap(shown);
   }
@@ -141,15 +172,15 @@
           html: String(i + 1), iconSize: [28, 28], iconAnchor: [14, 14]
         });
         var pop = el('div');
-        pop.appendChild(el('strong', null, (i + 1) + '. ' + data.kinds[it[2]]));
+        pop.appendChild(el('strong', null, (i + 1) + '. ' + kind(it[2])));
         if (it[3]) pop.appendChild(el('div', null, it[3]));
         if (it[4]) pop.appendChild(el('div', null, it[4]));
-        L.marker(p, { icon: icon, title: (i + 1) + '. ' + data.kinds[it[2]] }).bindPopup(pop).addTo(pins);
+        L.marker(p, { icon: icon, title: (i + 1) + '. ' + kind(it[2]) }).bindPopup(pop).addTo(pins);
       });
       if (here) {
         pts.push(here);
         L.circleMarker(here, { radius: 8, color: '#FFFFFF', weight: 3, fillColor: '#1F4FD1', fillOpacity: 1 })
-          .bindPopup(el('div', null, 'Ви тут')).addTo(pins);
+          .bindPopup(el('div', null, tr('Ви тут', 'You are here'))).addTo(pins);
       }
       map.invalidateSize();
       if (pts.length === 1) map.setView(pts[0], 16);
@@ -165,7 +196,7 @@
 
   function load() {
     if (data) return Promise.resolve();
-    say('Завантажуємо список точок…');
+    say(tr('Завантажуємо список точок…', 'Loading the list…'));
     return fetch('/data/ukryttia.json').then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.json();
@@ -176,10 +207,10 @@
   }
 
   btn.addEventListener('click', function () {
-    if (!navigator.geolocation) { say('Браузер не вміє визначати місце. Спробуйте інший браузер або телефон.'); return; }
+    if (!navigator.geolocation) { say(tr('Браузер не вміє визначати місце. Спробуйте інший браузер або телефон.', 'This browser cannot detect your location. Try another browser or a phone.')); return; }
     btn.disabled = true;
     load().then(function () {
-      say('Визначаємо, де ви…');
+      say(tr('Визначаємо, де ви…', 'Finding where you are…'));
       navigator.geolocation.getCurrentPosition(function (pos) {
         here = [pos.coords.latitude, pos.coords.longitude];
         mode = 'geo';
@@ -188,12 +219,14 @@
       }, function (err) {
         btn.disabled = false;
         say(err.code === 1
-          ? 'Браузер не дав доступу до місця. Дозвольте геолокацію для uautonomy.app у налаштуваннях і спробуйте ще раз.'
-          : 'Не вдалося визначити місце. Увімкніть геолокацію на телефоні й спробуйте ще раз.');
+          ? tr('Браузер не дав доступу до місця. Дозвольте геолокацію для uautonomy.app у налаштуваннях і спробуйте ще раз.',
+            'The browser did not allow access to your location. Allow location for uautonomy.app in the settings and try again.')
+          : tr('Не вдалося визначити місце. Увімкніть геолокацію на телефоні й спробуйте ще раз.',
+            'Could not detect your location. Turn on location on your phone and try again.'));
       }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
     }).catch(function () {
       btn.disabled = false;
-      say('Не вдалося завантажити список. Перевірте інтернет і спробуйте ще раз.');
+      say(tr('Не вдалося завантажити список. Перевірте інтернет і спробуйте ще раз.', 'Could not load the list. Check the internet connection and try again.'));
     });
   });
   document.querySelectorAll('input[name=cat]').forEach(function (r) { r.addEventListener('change', render); });
@@ -205,7 +238,7 @@
     go.disabled = true;
     load().then(function () { go.disabled = false; render(); }).catch(function () {
       go.disabled = false;
-      say('Не вдалося завантажити список. Перевірте інтернет і спробуйте ще раз.');
+      say(tr('Не вдалося завантажити список. Перевірте інтернет і спробуйте ще раз.', 'Could not load the list. Check the internet connection and try again.'));
     });
   }
   go.addEventListener('click', search);

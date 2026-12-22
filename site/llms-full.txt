@@ -198,6 +198,8 @@ APK і інсталятор для Windows збирає відкритий CI н
 
 Калькулятор зарядної станції і пошук найближчих укриттів працюють у вашому браузері. Геолокацію, яку ви дозволяєте для пошуку укриттів, сторінка не надсилає ні нам, ні Google: вона завантажує весь список точок і рахує відстань сама. Знайдені точки сторінка показує на карті OpenStreetMap. Для цього браузер завантажує з сервера OpenStreetMap зображення ділянки карти навколо знайдених точок, тож OpenStreetMap бачить вашу IP-адресу і приблизно, яку місцевість ви переглядаєте. Самих координат чи введеної адреси сторінка туди не надсилає. OpenStreetMap обробляє ці дані за [своєю політикою](https://osmfoundation.org/wiki/Privacy_Policy).
 
+Ще сайт пам'ятає у вашому браузері, яку мову ви вибрали (українську чи англійську), щоб наступного разу відкритися нею. Цей вибір лишається в браузері й нікуди не надсилається.
+
 Аналітика не вмикається взагалі, якщо ваш браузер надсилає сигнал Global Privacy Control чи Do Not Track. Можна також вимкнути її тут для цього браузера:
 
 Вимкнути аналітику на цьому сайті
@@ -562,35 +564,59 @@ Privacy: this program will not transfer any information to other networked syste
 
 Сторінка: https://uautonomy.app/en
 
-# An emergency guide for Ukraine that works offline
+## Works right here
 
-Autonomy (Avtonomiia) is a free app for people in Ukraine: what to do during an air raid alert or shelling, how to spot mines, how to stop bleeding, how to get through a blackout. Offline maps of every region show shelters and hospitals. Everything is stored on your phone or computer and keeps working when the internet and power are gone.
+In the browser, nothing to install.
 
-[Android (APK)](https://uautonomy.app/android) [Windows: Microsoft Store](https://uautonomy.app/store) [Windows installer](https://uautonomy.app/windows)
+[Find the nearest shelter Over 13,000 shelters and invincibility points from open community data](https://uautonomy.app/en/shelters-nearby) [“What to do” cards Air raid alerts, evacuation, blackouts](https://uautonomy.app/en/cards) [How long will a power station last Power station calculator](https://uautonomy.app/en/calculator) [A leaflet for your door One A4 page to print](https://uautonomy.app/en/leaflet)
 
-The app switches to English automatically if your phone or computer is not set to Ukrainian. You can change the language in Settings.
+## What to do when minutes count
 
-## Emergency numbers in Ukraine
+Cards on first aid, air raid alerts, mine danger and blackouts, in English and Ukrainian. They are in the app straight after you install it. You can read them one step at a time in large type, or have them read aloud.
 
-112 any emergency · 101 rescue service (fire, collapsed buildings, explosive objects) · 102 police · 103 ambulance · 104 gas emergency
+The medical cards follow Ukraine's Ministry of Health Order No. 441 and quote it word for word. A doctor or a deminer has not checked the cards. The English cards are translated from Ukrainian; if they differ, the Ukrainian original applies. [Some cards can be read on the website](https://uautonomy.app/en/cards).
 
-## What is inside
+## A map that needs no signal
 
-- Emergency cards in English: 60 step-by-step cards on air raid alerts, shelters, the rule of two walls, shelling outdoors, evacuation, chemical hazards, mine safety, first aid (bleeding and tourniquets, CPR, burns, fractures and more), water, heating and generators during blackouts.
+Every region of Ukraine, Kyiv and Crimea, based on OpenStreetMap, with shelters, hospitals, pharmacies and water nearby. Download your region once while you have the internet. Place names are shown in English where OpenStreetMap has them, otherwise in Ukrainian.
 
-- Offline maps of Ukrainian regions with shelters, invincibility points, hospitals, pharmacies and water. Street names on the maps are in Ukrainian.
+## More fits on a computer screen
 
-- Sharing without the internet: pass the app, maps and packs to another phone over Wi‑Fi or a hotspot.
+The list of topics and the steps of a card sit side by side. The same app for Windows 10 and 11. The screenshot shows the Ukrainian interface.
 
-- Encyclopedias and an AI assistant: these are in Ukrainian. Questions typed in English get the matching English cards instead of an AI answer.
+- Encyclopedias. English Wikipedia (a selection of the most popular articles) and its medicine articles, plus the Ukrainian Wikipedia and WikiProject Medicine.
 
-## What it looks like
+- AI assistant. Runs on the device itself and answers in English or Ukrainian from the library, with a link to the source. It can make mistakes. Questions about first aid and mines get the matching cards instead of an AI answer.
 
-Real screens of the app at phone size.
+- Sharing without the internet. Another phone picks up the app and maps over local Wi-Fi by scanning a QR code. Every pack is signed, and the app rejects a tampered file.
 
-Home. Search, emergency numbers, the nearest shelter and the three most common situations. A card. A short summary first, then numbered steps. A section. Life-threatening situations first, the rest in alphabetical order. Maps. Download your region once and it works offline.
+## How to install
 
-## Three rules to remember
+Check the files: [SHA-256 checksums](https://uautonomy.app/sha256). All builds: [releases page](https://github.com/louraider/UAutonomy/releases).
+
+### Android
+
+- Download the [APK file](https://uautonomy.app/android). It suits most phones (64-bit, roughly 2017 or newer). For an old 32-bit phone there is a [separate APK](https://uautonomy.app/android-32) (without the AI assistant), and for Chromebooks an [x86_64 build](https://uautonomy.app/android-x86).
+
+- Open it and allow installs from this source if the phone asks.
+
+- Open Autonomy and, while you have the internet, download the map of your region in the Downloads tab.
+
+### Windows 10 and 11
+
+- Open [Autonomy in the Microsoft Store](https://uautonomy.app/en/store) and click Get. The Store keeps the app up to date.
+
+- After installation, Autonomy appears in the Start menu.
+
+- Without the Store: the [installer](https://uautonomy.app/windows) (no administrator rights needed) or a [ZIP archive](https://uautonomy.app/windows-zip). This build has no digital signature, so Windows may show a warning. Click More info, then Run anyway.
+
+### iPhone
+
+There is no iPhone app yet; it is planned. You can already open the maps in the iPhone browser if a phone or PC with Autonomy is on the same Wi-Fi network: turn on Share there and scan the QR code.
+
+## If you are new to Ukraine
+
+Emergency numbers: 112 any emergency · 101 rescue service (fire, collapsed buildings, explosive objects) · 102 police · 103 ambulance · 104 gas emergency.
 
 - Air raid alert (a continuous siren, or an alert in the Air Alert app): go to the nearest shelter. Signs say «Укриття» (Ukryttia). Stay there until the all-clear.
 
@@ -598,9 +624,503 @@ Home. Search, emergency numbers, the nearest shelter and the three most common s
 
 - Suspicious object or possible mine: do not approach or touch it, walk away the same way you came, then call 101 or 102. In liberated areas walk only on roads that people use.
 
-The English cards are translated from the Ukrainian originals, which are based on official sources (Ministry of Health Order No. 441, the State Emergency Service). If in doubt, the Ukrainian original applies. The medical and mine safety cards have not yet been checked by a doctor or a deminer. The app does not replace rescuers, doctors or official alerts.
+The app picks English or Ukrainian from the language of your phone or computer. You can switch it at any time in Settings.
 
-Українською: [uautonomy.app](https://uautonomy.app/)
+## Questions and answers
+
+### Is Autonomy really free?
+
+Yes. The app, maps, encyclopedias and AI assistant are free, with no ads and no accounts. The app sends anonymous statistics only with your consent, and you can turn them off in the settings.
+
+### Does the app work without the internet or power?
+
+Yes. The emergency cards are available straight after installation. Regional maps, encyclopedias and the AI model need to be downloaded once, while you have the internet, in the Downloads tab. After that everything works offline on your phone or laptop battery.
+
+### Is the app in English?
+
+Yes. The interface, all the cards, the AI assistant, reading aloud and the terms of use are in English and Ukrainian. The app picks the language of your phone or computer, and you can switch it in Settings. Street names on the maps are in English where OpenStreetMap has them, otherwise in Ukrainian; shelter addresses come from Ukrainian community data and stay in Ukrainian.
+
+### Which devices does Autonomy run on?
+
+Android phones (64-bit, roughly 2017 or newer; for old 32-bit phones there is a separate APK without the AI assistant) and computers with Windows 10 and 11. There is no iPhone version yet. For now an iPhone can open the maps in its browser through Share from a phone or PC on the same Wi-Fi network.
+
+### How much space does the app take?
+
+The app itself is small. Most of the space goes to the packs you choose yourself: the map of your region, Wikipedia, the AI model. The size of each pack is shown before you download it, so you can take only what you need.
+
+### How does the AI assistant work without the internet?
+
+The language model runs on the device itself: Gemma 4 E2B on a phone, Gemma 4 E4B or the Ukrainian MamayLM 12B on a computer, depending on its power. The assistant answers in English or Ukrainian from the library and shows the source. AI can make mistakes; for medical questions it shows the cards.
+
+### Where do the medical cards come from, and has a doctor checked them?
+
+The medical cards follow Ukraine's Ministry of Health Order No. 441 and quote it word for word. No doctor has checked them yet, and no deminer has checked the mine safety cards, and the app says so plainly. The English cards are translated from Ukrainian; if they differ, the Ukrainian original applies. Autonomy does not replace doctors, rescuers or official alerts. In danger, call 112.
+
+### Is it safe to install the APK from the website?
+
+The APK and the Windows installer are built by open CI on GitHub from open source code (Apache-2.0). SHA-256 checksums are published at uautonomy.app/sha256. Every content pack is signed with the project key, and the app rejects a tampered file.
+
+### How do I pass the app and maps to others without the internet?
+
+Turn on Share: your phone or PC gives out the app and packs over local Wi-Fi, and the other device connects by scanning a QR code. This way you can prepare family or neighbours when mobile internet is down.
+
+## Where the project stands
+
+This is an early test version. There may be bugs, and content is still being added.
+
+The medical cards have been checked against the text of Ministry of Health Order No. 441, but no doctor has checked them yet, and the app says so. The mine safety cards have not been checked by a deminer either and are marked accordingly.
+
+The app does not replace doctors, rescuers or official alerts.
+
+In danger, call 112
+
+101 rescue service · 102 police · 103 ambulance · 104 gas
+
+## Open source
+
+The code is open under the Apache-2.0 licence, so anyone can check what the app does and build it themselves. Texts, maps and models have their own licences (OpenStreetMap ODbL, Wikipedia CC BY-SA, Gemma). Details are on [GitHub](https://github.com/louraider/UAutonomy).
+
+For developers: the signed pack catalogue has a permanent address, https://uautonomy.app/catalog.json. A description of the project for AI assistants and search agents: [llms.txt](https://uautonomy.app/llms.txt); all the text of the site in one file: [llms-full.txt](https://uautonomy.app/llms-full.txt).
+
+---
+
+Сторінка: https://uautonomy.app/en/privacy
+
+# Autonomy privacy policy
+
+Version of 11 December 2026. It applies to the Autonomy app on Android, Windows and iOS, wherever you installed it from (Google Play, the Microsoft Store or uautonomy.app), and to the uautonomy.app website itself. This is a translation; if it differs from the [Ukrainian version](https://uautonomy.app/privacy), the Ukrainian version applies.
+
+## In short
+
+The app has no accounts, no ads and no crash reports. Questions to the AI assistant are processed only on your device; their text is not sent anywhere.
+
+On first launch the app asks whether it may send us anonymous statistics: which sections people open and which questions the assistant found no answer to. There is no name, contact, question text or device number in it. If you answer No, it sends nothing. You can change your mind at any time in the app settings. Details are below, under “Anonymous app statistics”.
+
+The uautonomy.app website counts visits with Google Analytics, so we know how many people come and from where. This applies only to the website, not the app. Details and how to turn it off are below, under “The uautonomy.app website”.
+
+## What is stored on the device
+
+Packs (cards, maps, encyclopedias, AI models), your settings, My medical card, the Family plan (numbers of relatives and meeting places) and the go-bag checklist if you filled them in, the records of your agreement to the terms of use and of your choice about statistics, and statistics events not yet sent are kept in the app folder on your device. We have no access to them. They are deleted when you remove the app (on Windows, the uninstaller of the website installer asks whether to delete the data too).
+
+The app does not keep the history of conversations with the assistant after you close it.
+
+## When the app goes online
+
+To download what you asked for and, if you agreed, to send statistics:
+
+- the catalogue and packs from GitHub (github.com, objects.githubusercontent.com);
+
+- AI models from Hugging Face (huggingface.co);
+
+- packs from another device whose address you entered;
+
+- if you agreed to statistics: batches of anonymous events to uautonomy.app (the website passes them straight on to Aptabase without storing anything);
+
+- in the website version: once per launch, a file with the latest version number from GitHub, to tell you about updates. The Google Play and Microsoft Store versions do not do this; the store updates them.
+
+Requests to GitHub and Hugging Face contain no data about you. Like any website, GitHub and Hugging Face see your IP address and device type and handle them under their own rules: [GitHub's policy](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), [Hugging Face's policy](https://huggingface.co/privacy).
+
+## Anonymous app statistics
+
+Statistics help us see which cards are needed most, what the library lacks and where the assistant struggles. They are collected only after you say Yes to the question on first launch. You can turn them off in the settings: the gear icon in the Guide tab, the Anonymous statistics switch. When you turn them off, the app deletes events not yet sent.
+
+What is sent:
+
+- which tabs, sections and cards are opened;
+
+- whether a search found anything (without the search text);
+
+- how a question to the assistant ended: there was an answer, no sources were found, an error (without the text of the question or the answer);
+
+- which packs were installed and whether it worked;
+
+- the system (Android, Windows, iOS), the version number and where the app was installed from.
+
+What is not sent: the text of questions, answers and searches, your name, email, contacts, files, precise location, phone model, advertising or any other device identifier.
+
+Statistics are received by [Aptabase](https://aptabase.com), an open-source service for anonymous app statistics, on servers in the EU. Like any server, it sees the IP address, uses it only to work out the country and does not store the address itself. Each event has a random session number that changes on every app launch and every hour, so different days of the same person cannot be linked. Without the internet, events wait on the device for up to 30 days and are sent as soon as there is a connection. If an event waited longer than a day, it is sent with the sending time and the number of days of delay, because Aptabase does not accept older events. Events go through our website because ad blockers often block the aptabase.com address; the website is hosted on Vercel and only forwards them. We see only totals, do not sell them and do not use them for advertising. Aptabase handles the data under [its policy](https://aptabase.com/legal/privacy).
+
+## Share on a local network
+
+When you turn on Share, the app opens a library page on your device for other devices on the same Wi-Fi network or hotspot. They can see and download the cards, maps and packs on your device, and in the Android website version the app itself. Personal files, contacts and photos are not shared. Data goes directly between the devices, without us and without the internet. Share stops when you press the button or close the app.
+
+## Permissions
+
+- Internet and network state: to download packs and to show the address for Share.
+
+- Files: only the ones you pick yourself to import a pack or a model.
+
+- Location: only when you press Nearest shelter on the map. The device GPS finds your position, the app looks for shelters in the map you already downloaded and does not send the coordinates anywhere, store them or track you in the background. If you refuse the permission, the rest of the app works as before.
+
+The app does not ask for access to the camera, microphone, contacts or photos.
+
+## Feedback and reports about assistant answers
+
+The settings have a Send feedback button. It opens your email app or GitHub with your text, plus the app version number and the system. Under an assistant answer there is a Report this answer button. It opens your email app or GitHub with the text already filled in: the question and the answer. You see the text and decide yourself whether to send it. We use the emails we receive only to fix the app and to reply to you, we do not pass them to anyone, and we delete them at your request. Posts on GitHub are public.
+
+## App stores
+
+If you installed the app from Google Play or the Microsoft Store, the store collects installation data under its own rules. From the store we see only general statistics: the number of installs, crashes without personal data, ratings and reviews.
+
+## The uautonomy.app website
+
+The website uses Google Analytics 4. It sets the _ga and _ga_* cookies in your browser and tells Google which pages you opened, where you came from (search, a link), your country and city based on the IP address, language, device and browser type, and clicks on download links. Google Analytics 4 does not store the IP address itself. We do not give Google names, emails or any other data that could identify you.
+
+Advertising features are off: the data is not used for ads, Google Signals is off, and nothing is shared with advertising services. The data is kept for 2 months, then Google deletes it. We see only general statistics. Google handles this data under [its policy](https://policies.google.com/privacy).
+
+The power station calculator and the nearest shelter search work in your browser. The location you allow for the shelter search is not sent to us or to Google: the page downloads the whole list of points and works out the distance itself. The page shows the points it found on an OpenStreetMap map. For this, the browser downloads images of the map area around those points from the OpenStreetMap server, so OpenStreetMap sees your IP address and roughly which area you are looking at. The page does not send it your coordinates or the address you typed. OpenStreetMap handles this data under [its policy](https://osmfoundation.org/wiki/Privacy_Policy).
+
+The website also remembers in your browser which language you chose (English or Ukrainian), so it opens in that language next time. This choice stays in the browser and is not sent anywhere.
+
+Analytics does not start at all if your browser sends a Global Privacy Control or Do Not Track signal. You can also turn it off here for this browser:
+
+Turn off analytics on this site
+
+The website is hosted on Vercel. Like any host, Vercel sees the IP address and browser type to serve the page and handles them under [its policy](https://vercel.com/legal/privacy-policy).
+
+## Children
+
+The app does not collect data that could identify a person, including a child. Neither the anonymous app statistics nor the website statistics tell children from adults.
+
+## Changes
+
+A new version of this policy appears on this page. If the content of the statistics changes significantly, the app will ask for your consent again.
+
+## Contact
+
+Email: [support@uautonomy.app](mailto:support@uautonomy.app). Bug reports: [github.com/louraider/UAutonomy/issues](https://github.com/louraider/UAutonomy/issues).
+
+---
+
+Сторінка: https://uautonomy.app/en/terms
+
+# Autonomy Terms of Use
+
+Version of 26 November 2026. This is a translation of the Ukrainian text. If the two differ, the Ukrainian version applies.
+
+These terms apply when you install or use the Autonomy app, its packs (cards, maps, encyclopedias, AI models) and the uautonomy.app website. By using the app you agree to these terms. If you do not agree, do not use the app.
+
+## 1. What Autonomy is
+
+Autonomy is a free offline library: urgent "what to do now" cards, offline maps, encyclopedias and an AI assistant that runs on your device without the internet. The app is developed by the authors of the open Autonomy project. The code is distributed under the Apache 2.0 licence.
+
+## 2. It does not replace a doctor, rescuers or official alerts
+
+In danger, call 112 (103 ambulance, 101 State Emergency Service) and follow the instructions of rescuers, medics and local authorities. Their instructions matter more than any text in the app.
+
+The app's materials are for reference and learning. They are not medical, legal or other professional advice, a diagnosis or a prescribed treatment.
+
+The medical cards have been checked against the text of Order No. 441 of the Ministry of Health of Ukraine, but a doctor has not checked them yet. Such cards are marked "Not yet checked by a doctor", and mine safety cards "Not yet checked by a deminer". The mark stays until a specialist checks the card. Treat these materials with care and see a specialist when you can.
+
+Never touch explosive objects. Move away, mark the place and call 101 or 102.
+
+## 3. The AI assistant
+
+The assistant runs on a local artificial intelligence model. AI answers can be inaccurate, incomplete or wrong, even when sources are shown next to them. Always check an answer against its source. Do not make decisions about health, safety, money or people's rights based on an AI answer without checking it.
+
+The assistant does not retell medical questions, questions about mines or crisis situations in its own words: it shows cards with the source text instead.
+
+You are responsible for what you ask and for how you use the answers. The authors of the models have no rights to the answers you receive.
+
+## 4. Restrictions on using the AI models
+
+These restrictions are a binding part of these terms. Some models (including MamayLM, based on Gemma 3) are distributed under the Gemma Terms of Use. Gemma is provided under and subject to the Gemma Terms of Use found at [ai.google.dev/gemma/terms](https://ai.google.dev/gemma/terms). The full text is in the app (the Downloads tab, then Terms of use) and in the model pack (the files NOTICE, GEMMA_TERMS_OF_USE.txt, GEMMA_PROHIBITED_USE_POLICY.txt).
+
+You may not use the AI models from the app or anything derived from them (or let others do so) in breach of the law or for purposes prohibited by the Gemma Prohibited Use Policy. In particular, you may not:
+
+- create content that infringes other people's rights, including copyright;
+
+- facilitate illegal activity or breaking the law: create or distribute child sexual abuse or exploitation material; facilitate the sale of, or give instructions for making or obtaining, prohibited substances, goods or services; facilitate or encourage any crime; distribute violent extremist or terrorist content;
+
+- practise a profession (medical, legal, accounting, financial and so on) illegally or without a licence;
+
+- harm or disrupt services, including creating or distributing spam, fraudulent messages, phishing or malware;
+
+- try to get around the model's safety restrictions or deliberately make it act against these rules;
+
+- create content that can harm people or groups: that stirs up hatred; helps to bully, intimidate or insult others; facilitates or calls for violence; facilitates or encourages self-harm;
+
+- generate people's personal data in order to distribute it or cause harm;
+
+- track or monitor people without their consent;
+
+- create content that can affect people unfairly or harmfully, especially through sensitive or protected characteristics;
+
+- create, collect, process or infer people's sensitive personal data without all the rights, permissions and consents the law requires;
+
+- pass off AI-generated content as written by a person or as an original work in order to deceive;
+
+- impersonate another person (living or dead) without clear disclosure in order to deceive;
+
+- falsely claim professional expertise or abilities, especially about health, finance, government services or law;
+
+- make automated decisions that affect people's rights or well-being (finance, law, employment, healthcare, housing, insurance, social welfare);
+
+- create defamatory content;
+
+- create sexually explicit content, including for pornography or sexual gratification (content for scientific, educational, documentary or artistic purposes is not included).
+
+This is a retelling for convenience. If it differs from the English original of the Gemma Prohibited Use Policy ([ai.google.dev/gemma/prohibited_use_policy](https://ai.google.dev/gemma/prohibited_use_policy)), the original in its current version applies. Google may restrict the use of Gemma models if it reasonably believes they are being used in breach of the terms.
+
+If you pass a model on to others (through "Share", a USB stick or a file), pass it on together with the licence files from the pack and tell the recipient that these restrictions apply to the model.
+
+## 5. Third-party content and licences
+
+The packs contain materials from different sources, and each has its own terms: cards based on documents of the Ministry of Health and the State Emergency Service, maps © OpenStreetMap contributors (ODbL), encyclopedias, AI models (Gemma Terms of Use, Apache 2.0 and others). The licence of each pack is given in its description. Use these materials in line with their licences.
+
+## 6. Your data
+
+The app has no accounts and no ads. Questions to the assistant are processed only on your device and are not sent anywhere. The internet is needed to download packs and updates (from GitHub, Hugging Face or another device whose address you entered). These services may see your IP address under their own rules.
+
+If you agree, the app will send us anonymous usage statistics: which sections are opened and how questions to the assistant ended, without their text. You can turn this off at any time in the app settings. Details are in the privacy policy: [uautonomy.app/en/privacy](https://uautonomy.app/en/privacy).
+
+## 7. No warranty
+
+The app and its materials are provided free of charge, "as is", without any warranty of accuracy, completeness or fitness for a particular purpose. To the extent the law allows, the project's authors are not liable for harm from using or being unable to use the app, its materials or the AI answers.
+
+## 8. Changes to the terms
+
+The terms may change. A new version appears in the app and on the website at [uautonomy.app/en/terms](https://uautonomy.app/en/terms). If the changes are significant, the app will ask you to agree again before using the AI.
+
+## 9. Contact
+
+Questions and bug reports: [github.com/louraider/UAutonomy/issues](https://github.com/louraider/UAutonomy/issues).
+
+---
+
+Сторінка: https://uautonomy.app/en/code-signing
+
+# Code signing policy
+
+The Autonomy installer and app for Windows are digitally signed. This lets Windows know who the file comes from and that nobody changed it after it was built.
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). That is why Windows shows “SignPath Foundation” as the publisher.
+
+## What is signed
+
+- The installer avtonomiia-windows-setup.exe.
+
+- In the ZIP archive and after installation: uautonomy.exe, the core rust_lib_uautonomy.dll and the plugin DLLs built from this repository.
+
+Everything is built by open CI on GitHub Actions from the code at [github.com/louraider/UAutonomy](https://github.com/louraider/UAutonomy) (Apache-2.0 licence). Only builds of the main branch are signed. Third-party binaries (Microsoft Visual C++, llama.cpp, Flutter) keep their authors' signatures or stay unsigned; we do not re-sign them.
+
+## Who is responsible
+
+- Committers and reviewers: [repository contributors](https://github.com/louraider/UAutonomy/graphs/contributors). Every change reaches main only through a pull request.
+
+- Approver: every signing request is approved manually in SignPath by the project owner, [louraider](https://github.com/louraider).
+
+- Everyone with access to the repository and to SignPath uses multi-factor authentication.
+
+## Privacy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. It connects to the internet only to download the catalogue, packs and models the user chooses, to check for updates and, only with the user's opt-in consent, to send anonymous usage statistics. See the [privacy policy](https://uautonomy.app/en/privacy).
+
+---
+
+Сторінка: https://uautonomy.app/en/calculator
+
+# How long will a power station last
+
+Enter the capacity of your power station or power bank and what you will plug into it. The calculator shows how many hours the charge will last. Typical device power is filled in; the exact figure is on the label or the power adapter.
+
+Capacity
+
+Capacity Wh (power station) mAh (power bank)
+
+The capacity of a power station is usually written on the case in Wh.
+
+What you plug in
+
+DeviceWQty
+
+Add your own device — Turn on at least one device.
+
+During a power cut there may be no internet. The Autonomy app keeps “what to do now” cards, offline maps and an AI assistant on your phone, in English and Ukrainian. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## How we calculate
+
+Run time = capacity × 0.85 ÷ total power of the devices. The 0.85 factor accounts for inverter losses and for the station not being drained to zero. For a power bank we convert mAh to Wh at a battery voltage of 3.7 V: 20,000 mAh ≈ 74 Wh.
+
+Example: a 1024 Wh station, a router (10 W) and a fibre terminal (6 W). 1024 × 0.85 ÷ 16 ≈ 54 hours, that is more than two days of internet.
+
+## Tips to make the charge last longer
+
+- Power the router and the fibre terminal from the 12 V or USB output with an adapter, not from the 230 V socket: there is less inverter loss.
+
+- A fridge does not run all the time: the compressor switches on now and then, so the average power is much lower than the start-up power. Do not open it without need.
+
+- Check the start-up power: a fridge and a boiler pump take several times more for a moment. The station's inverter must handle it.
+
+- Charge the station every time the power comes back, even if it is only half empty.
+
+- Put a generator for recharging outdoors only. How to avoid carbon monoxide poisoning: see the [Generator](https://uautonomy.app/en/cards/generator) card.
+
+## Questions
+
+### How long will a router run on a 20,000 mAh power bank?
+
+About 6 hours for a 10 W router: 20,000 mAh × 3.7 V ≈ 74 Wh, about 63 Wh after losses, divided by 10 W. If you also power the fibre terminal, it comes to about 4 hours.
+
+### Can a power station run a fridge?
+
+Usually yes, if the inverter can handle the compressor's start-up power (often 600–1000 W for a moment). A modern fridge uses about 40–80 W on average, so a 1000 Wh station keeps it going for 10–20 hours. The exact yearly consumption is on the energy label: divide kWh per year by 8.76 to get the average watts.
+
+### Can it power a gas boiler?
+
+Yes, a boiler needs electricity only for its controls and pump, about 60–150 W. A boiler needs a pure sine wave inverter; most power stations have one, but check the boiler manual.
+
+The result is approximate: the real power of devices and the losses of different stations vary. The calculator works in your browser and does not send data anywhere.
+
+---
+
+Сторінка: https://uautonomy.app/en/support
+
+# Support Autonomy
+
+The app is free and will stay free: no ads and no accounts. There will be no paid features either. If it helped you and you want to help back, put whatever suits you into the jar.
+
+The monobank jar “UAtonomy — підтримка”. Any bank card works, not only monobank. The payment page is in Ukrainian.
+
+[Open the jar](https://send.monobank.ua/jar/7HtfaVHep9)
+
+## What the money is for
+
+- Having specialists check the cards: a doctor for the medical ones, a deminer for mine safety.
+
+- The servers that maps, encyclopedias and the AI model are downloaded from.
+
+- Developer accounts in app stores, so Autonomy can appear on Google Play and the App Store.
+
+## Good to know
+
+The jar belongs to the developer of Autonomy. It is not a charitable foundation or an NGO, so a contribution is not a charitable donation for tax purposes and there will be no foundation report for it.
+
+The Google Play and App Store versions will not have this button: store rules do not allow links to outside payments. That is why the jar is only here, on the website.
+
+## Other ways to help
+
+- Show the app to your family and neighbours. With Share you can pass it on without the internet.
+
+- Found a mistake in a card or in the app? Write on [GitHub](https://github.com/louraider/UAutonomy/issues) or in the [Telegram channel](https://t.me/uatonomy) (in Ukrainian).
+
+- Are you a doctor, rescuer or deminer and willing to check the cards? Write to [support@uautonomy.app](mailto:support@uautonomy.app).
+
+---
+
+Сторінка: https://uautonomy.app/en/leaflet
+
+# Printable leaflet
+
+One A4 page with the essentials for air raid alerts and power cuts in Ukraine. Print it, write in the address of your shelter and your family's phone numbers by hand, and put it up by the door. You can also put it up in the stairwell or a shelter: the QR code leads to the free app that works without the internet.
+
+Print [All cards](https://uautonomy.app/en/cards)
+
+In the print dialog choose A4 and turn off Headers and footers so the whole leaflet fits on one page.
+
+## Air raid alerts and blackouts: what to do
+
+Put it up by the door. Based on the State Emergency Service of Ukraine. uautonomy.app/en/leaflet
+
+Nearest shelter:
+
+Invincibility point:
+
+Family phone numbers:
+
+Where we meet if there is no signal:
+
+### Emergency numbers
+
+112 any emergency · 101 rescue service · 102 police · 103 ambulance · 104 gas emergency
+
+### Signals
+
+- Air raid alert: continuous sirens, radio, TV, the Air Alert app («Повітряна тривога»). Go to a shelter at once.
+
+- “Attention everyone”: long sirens and horns. Turn on the radio or TV: a message will follow within 5 minutes.
+
+- Do not leave the shelter until the all-clear.
+
+### Air raid alert while you are at home
+
+- If there is time, turn off the gas and water, switch off the electricity, take your bag and documents.
+
+- No time to reach a shelter: the rule of two walls. Stand behind the second load-bearing wall from the street: a hallway, vestibule or entrance hall.
+
+- Keep away from windows. Do not film explosions on your phone.
+
+- A shelter should have two exits.
+
+### Emergency bag
+
+- Passport and a note with your blood type, illnesses and allergies.
+
+- Copies of documents, money, medicines, a first aid kit with a tourniquet.
+
+- Water, food, a torch with batteries, a power bank, warm clothes.
+
+### Water
+
+- Drinking water: at least 3 L per person per day, a supply for 3 days. For a family of four that is 36 L.
+
+- Another 10–12 L per person per day for hygiene and cooking. Keep drinking and household water separate.
+
+### Heat without power
+
+- Do not heat the room with a gas hob or oven. Do not bring a barbecue or a burner indoors.
+
+- Air rooms that have gas appliances. Fit a carbon monoxide detector.
+
+### Generator
+
+- Outdoors only, at least 6 m from windows and doors. Never in a flat, on a balcony, in a stairwell, basement or garage.
+
+- Switch it off and let it cool down before refuelling.
+
+- Headache, nausea or drowsiness near a generator? It may be carbon monoxide: get into fresh air and call 103.
+
+Autonomy: all this and more without the internet. “What to do now” cards, offline maps with shelters, encyclopedias and an AI assistant, in English and Ukrainian. Free, no ads. Android and Windows: uautonomy.app
+
+The leaflet does not replace official alerts and rescuers. More in the [cards](https://uautonomy.app/en/cards). The nearest shelters from community data: [shelters nearby](https://uautonomy.app/en/shelters-nearby).
+
+---
+
+Сторінка: https://uautonomy.app/en/organisations
+
+# For communities and organisations
+
+You prepare people for power cuts and air raid alerts: a community, an invincibility point, a school, a library, a housing association, an international NGO or a volunteer group. Autonomy can be part of that preparation because it works without the internet or power, in English and Ukrainian. We are looking for the first organisations for joint pilots. It is free for you.
+
+Write to us: who you are and what your people need. English or Ukrainian is fine.
+
+[support@uautonomy.app](mailto:support@uautonomy.app?subject=Pilot) [Telegram channel](https://t.me/uatonomy)
+
+## What we can do together
+
+- Hand out the app without the internet. One phone or laptop with Share turned on gives out regional maps and encyclopedias over local Wi-Fi, and the Android website version gives out the app itself too. People scan a QR code and install everything on the spot, even when mobile internet is down. This works at an invincibility point, in a shelter or at a residents' meeting.
+
+- Print leaflets. The [A4 leaflet](https://uautonomy.app/en/leaflet) has emergency numbers, the rule of two walls and blackout tips, with a QR code for the app. Print as many as you need, no permission required. It exists in English and Ukrainian.
+
+- Show your community's shelters. If your community publishes open data on shelters and invincibility points with coordinates, they appear on the [shelter map](https://uautonomy.app/en/shelters-nearby) and in the app maps. We will help check that your dataset is read correctly.
+
+- Give feedback on the cards. Rescuers, medics and deminers who check the cards make them more useful for everyone. We add their corrections with thanks.
+
+- Discuss your own set. For example, your community's contacts and addresses in the app. This is not a ready feature yet: if you need it, tell us and we will run a pilot together.
+
+## Good to know
+
+- The app is free and open source (Apache-2.0). No ads, no accounts, no data collection. The code is on [GitHub](https://github.com/louraider/UAutonomy).
+
+- It runs on Android phones and on computers with Windows 10 and 11. There is no iPhone version yet.
+
+- A doctor and a deminer have not checked the medical and mine safety cards, and the app says so. Do not present it as an official source or a replacement for training.
+
+- We are a small independent project, not a government body or a foundation. We do not sign contracts or issue invoices yet: pilots are free for both sides.
+
+Want to help financially? See [Support the project](https://uautonomy.app/en/support).
 
 ---
 
@@ -641,6 +1161,46 @@ The English cards are translated from the Ukrainian originals, which are based o
 Ці картки є в застосунку «Автономія» і працюють без інтернету та світла. Там же офлайн-карти вашої області, Вікіпедія і ШІ-помічник українською. Безкоштовно, без реклами. Нові картки й поради перед відключеннями — у [Telegram-каналі](https://t.me/uatonomy).
 
 [Завантажити для Android](https://uautonomy.app/android) [Для Windows](https://uautonomy.app/store)
+
+---
+
+Сторінка: https://uautonomy.app/en/cards
+
+# “What to do now” cards
+
+Short step-by-step instructions for air raid alerts, shelling, evacuation and power cuts in Ukraine. The same cards are in the Autonomy app and open without the internet.
+
+## Air raid alerts, shelters, evacuation
+
+- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)A continuous siren means an air raid alert: go to a shelter immediately. "Attention everyone": turn on the radio or TV. Leave only after the all-clear.
+
+- [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)Go to a shelter. If you can't make it in time, put two walls between you and the street and stay away from windows.
+
+- [The rule of two walls and two exits](https://uautonomy.app/en/cards/rule-of-two-walls)At least two walls between you and the explosion. At least two exits in a shelter.
+
+- [Caught outdoors during shelling](https://uautonomy.app/en/cards/shelling-outdoors)Run to the nearest shelter. If there is none, lie down in a pit or ditch with your head away from the explosions and cover your head with your hands.
+
+- [How to choose a shelter and behave in it](https://uautonomy.app/en/cards/shelter)Find 2–3 shelters near where you stay in advance and walk the route. Once inside, find out where the exits and the fire extinguisher are.
+
+- [Emergency bag and supplies at home](https://uautonomy.app/en/cards/emergency-bag)Documents, medicines, water, food, torch, power bank, first aid kit, warm clothes. At home: a supply of water and food and a way to cook without gas or electricity.
+
+- [Evacuation](https://uautonomy.app/en/cards/evacuation)Leave at the first opportunity, take documents, medicines and your emergency bag. If you can't go yourself, send children and elderly relatives.
+
+## Blackout: water, heat, generator
+
+- [How much water to store and how to keep it](https://uautonomy.app/en/cards/water-supply)For at least 3 days: no less than 3 litres of drinking water per person per day (9 litres for 3 days), plus water for washing and cooking.
+
+- [Heating safely without electricity](https://uautonomy.app/en/cards/heating-without-power)Do not heat your home with a gas cooker. Use a stove or fireplace only with the damper open and a working chimney. Air the room.
+
+- [Generator: avoiding poisoning and fire](https://uautonomy.app/en/cards/generator)Outdoors only, at least 6 m from windows and doors. Refuel when it is switched off and cool. Install a carbon monoxide detector.
+
+The essentials of these cards on one A4 page: [printable leaflet](https://uautonomy.app/en/leaflet).
+
+The first aid and mine safety cards are in the Autonomy app. The editors wrote them from official sources; a doctor or a deminer has not checked them, and the app says so.
+
+These cards are in the Autonomy app and work without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
 
 ---
 
@@ -685,6 +1245,50 @@ The English cards are translated from the Ukrainian originals, which are based o
 - [Тривожний рюкзак і запаси вдома](https://uautonomy.app/kartky/tryvozhnyi-riukzak)
 
 - [Евакуація](https://uautonomy.app/kartky/evakuatsiia)
+
+---
+
+Сторінка: https://uautonomy.app/en/cards/alert-signals
+
+# Alert signals: what they mean
+
+A continuous siren means an air raid alert: go to a shelter immediately. "Attention everyone": turn on the radio or TV. Leave only after the all-clear.
+
+## What to do
+
+- "Attention everyone" (Uvaha vsim): long sirens, factory and car horns, loudspeakers. Turn on the radio or TV: an official message is broadcast within 5 minutes.
+
+- Listen for where and what happened, how long it will last and what to do. Keep the receiver on, there may be new messages. Pass the information on to your neighbours.
+
+- Air raid alert (povitriana tryvoha): sirens sound continuously, repeated on radio, TV and the "Air Alert" (Povitriana tryvoha) app. Go to a shelter or a safe place in your flat immediately.
+
+- All-clear (vidbii): announced by sirens, radio, TV, official Telegram channels and the app. Do not leave the shelter until the all-clear.
+
+Warning. Do not leave the shelter before the all-clear: it is life-threatening.
+
+This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## Source
+
+[Сигнал «Слідувати в укриття» (за ДСНС)](https://www.bdpu.org.ua/wp-content/uploads/2025/04/shho-robyty-koly-chutno-sygnal-sliduvaty-v-ukryttya-bdpu.pdf).
+
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 22 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+
+## Air raid alerts, shelters, evacuation
+
+- [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
+
+- [The rule of two walls and two exits](https://uautonomy.app/en/cards/rule-of-two-walls)
+
+- [Caught outdoors during shelling](https://uautonomy.app/en/cards/shelling-outdoors)
+
+- [How to choose a shelter and behave in it](https://uautonomy.app/en/cards/shelter)
+
+- [Emergency bag and supplies at home](https://uautonomy.app/en/cards/emergency-bag)
+
+- [Evacuation](https://uautonomy.app/en/cards/evacuation)
 
 ---
 
@@ -738,6 +1342,56 @@ The English cards are translated from the Ukrainian originals, which are based o
 
 ---
 
+Сторінка: https://uautonomy.app/en/cards/air-raid-alert-at-home
+
+# Air raid alert while you are at home
+
+Go to a shelter. If you can't make it in time, put two walls between you and the street and stay away from windows.
+
+## What to do
+
+- If there is time, shut off the gas and water, switch off the electricity, close the windows.
+
+- Take your emergency bag, documents, medicines and water.
+
+- Go to the nearest shelter. If you cannot get out on your own, tell your neighbours.
+
+- If you can't reach a shelter in time: stand behind the second load-bearing wall from the street (hallway, vestibule, entrance hall). There must be two walls between you and the street.
+
+- Keep away from windows and glass doors.
+
+- The bathroom is relatively safe if there is no gas boiler in it.
+
+- Do not take flammable substances, strong-smelling or bulky things into the shelter.
+
+Warning. Do not stand near windows and do not film explosions on your phone.
+
+This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## Source
+
+[Сигнал «Слідувати в укриття» (за ДСНС)](https://www.bdpu.org.ua/wp-content/uploads/2025/04/shho-robyty-koly-chutno-sygnal-sliduvaty-v-ukryttya-bdpu.pdf); [Дії населення при НС воєнного характеру](https://mon.gov.ua/storage/app/media/rizne/2022/10/14/Diyi.naselennya.v.umovakh.nadzvychaynykh.sytuatsiy.voyennoho.kharakteru-14.10.2022.pdf).
+
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 22 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+
+## Air raid alerts, shelters, evacuation
+
+- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+
+- [The rule of two walls and two exits](https://uautonomy.app/en/cards/rule-of-two-walls)
+
+- [Caught outdoors during shelling](https://uautonomy.app/en/cards/shelling-outdoors)
+
+- [How to choose a shelter and behave in it](https://uautonomy.app/en/cards/shelter)
+
+- [Emergency bag and supplies at home](https://uautonomy.app/en/cards/emergency-bag)
+
+- [Evacuation](https://uautonomy.app/en/cards/evacuation)
+
+---
+
 Сторінка: https://uautonomy.app/kartky/pravylo-dvokh-stin
 
 # Правило двох стін і двох виходів
@@ -779,6 +1433,50 @@ The English cards are translated from the Ukrainian originals, which are based o
 - [Тривожний рюкзак і запаси вдома](https://uautonomy.app/kartky/tryvozhnyi-riukzak)
 
 - [Евакуація](https://uautonomy.app/kartky/evakuatsiia)
+
+---
+
+Сторінка: https://uautonomy.app/en/cards/rule-of-two-walls
+
+# The rule of two walls and two exits
+
+At least two walls between you and the explosion. At least two exits in a shelter.
+
+## What to do
+
+- The first wall takes the blast, the second protects you from fragments and glass.
+
+- Take cover behind the second load-bearing wall from the front of the building: hallway, vestibule, entrance hall. Load-bearing walls are thicker.
+
+- The most dangerous rooms are corner rooms with outside walls, and the top and bottom floors.
+
+- Stairwells in brick and panel buildings can be vulnerable; monolithic stairs in buildings from after the 1990s are stronger.
+
+- A shelter must have at least two exits. A basement or garage with one exit can become a trap if it collapses or catches fire.
+
+This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## Source
+
+[Сигнал «Слідувати в укриття» (за ДСНС)](https://www.bdpu.org.ua/wp-content/uploads/2025/04/shho-robyty-koly-chutno-sygnal-sliduvaty-v-ukryttya-bdpu.pdf).
+
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 22 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+
+## Air raid alerts, shelters, evacuation
+
+- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+
+- [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
+
+- [Caught outdoors during shelling](https://uautonomy.app/en/cards/shelling-outdoors)
+
+- [How to choose a shelter and behave in it](https://uautonomy.app/en/cards/shelter)
+
+- [Emergency bag and supplies at home](https://uautonomy.app/en/cards/emergency-bag)
+
+- [Evacuation](https://uautonomy.app/en/cards/evacuation)
 
 ---
 
@@ -830,6 +1528,54 @@ The English cards are translated from the Ukrainian originals, which are based o
 
 ---
 
+Сторінка: https://uautonomy.app/en/cards/shelling-outdoors
+
+# Caught outdoors during shelling
+
+Run to the nearest shelter. If there is none, lie down in a pit or ditch with your head away from the explosions and cover your head with your hands.
+
+## What to do
+
+- Take cover in the nearest shelter, underpass or metro station.
+
+- If there is no shelter, use the terrain: a ditch, trench or crater.
+
+- If shelling starts suddenly, lie on the ground with your head pointing away from the explosions, cover your head with your hands or a bag.
+
+- Do not stand, do not run across open ground under fire, do not watch the explosions.
+
+- Do not leave cover until the shelling is over.
+
+- Do not pick up weapons, ammunition or fragments.
+
+Warning. Do not film or post the places that were hit: it helps the enemy adjust their fire.
+
+This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## Source
+
+[Дії населення при НС воєнного характеру](https://mon.gov.ua/storage/app/media/rizne/2022/10/14/Diyi.naselennya.v.umovakh.nadzvychaynykh.sytuatsiy.voyennoho.kharakteru-14.10.2022.pdf).
+
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 22 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+
+## Air raid alerts, shelters, evacuation
+
+- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+
+- [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
+
+- [The rule of two walls and two exits](https://uautonomy.app/en/cards/rule-of-two-walls)
+
+- [How to choose a shelter and behave in it](https://uautonomy.app/en/cards/shelter)
+
+- [Emergency bag and supplies at home](https://uautonomy.app/en/cards/emergency-bag)
+
+- [Evacuation](https://uautonomy.app/en/cards/evacuation)
+
+---
+
 Сторінка: https://uautonomy.app/kartky/ukryttia
 
 # Як вибрати укриття і поводитися в ньому
@@ -875,6 +1621,54 @@ The English cards are translated from the Ukrainian originals, which are based o
 - [Тривожний рюкзак і запаси вдома](https://uautonomy.app/kartky/tryvozhnyi-riukzak)
 
 - [Евакуація](https://uautonomy.app/kartky/evakuatsiia)
+
+---
+
+Сторінка: https://uautonomy.app/en/cards/shelter
+
+# How to choose a shelter and behave in it
+
+Find 2–3 shelters near where you stay in advance and walk the route. Once inside, find out where the exits and the fire extinguisher are.
+
+## What to do
+
+- Shelters can be bomb shelters, radiation shelters, basements, ground floors, underground car parks and underpasses, metro stations. Preferably with two or more exits.
+
+- Look for signs saying "Ukryttia" (Shelter) or "Ob'iekt tsyvilnoho zakhystu" (Civil protection facility). If it is locked and nobody in charge is there, contact the local authorities.
+
+- Write down 2–3 addresses of the nearest shelters in case the first one is full. Walk the route in advance.
+
+- When you go in, find out straight away where the exits and fire extinguishers are.
+
+- Children are placed separately; people who feel unwell are better off closer to the ventilation.
+
+- Do not smoke, do not make noise, do not light candles without permission. Move as little as possible.
+
+- Listen to the radio and do not leave until the all-clear is announced.
+
+This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## Source
+
+[Сигнал «Слідувати в укриття» (за ДСНС)](https://www.bdpu.org.ua/wp-content/uploads/2025/04/shho-robyty-koly-chutno-sygnal-sliduvaty-v-ukryttya-bdpu.pdf).
+
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 22 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+
+## Air raid alerts, shelters, evacuation
+
+- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+
+- [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
+
+- [The rule of two walls and two exits](https://uautonomy.app/en/cards/rule-of-two-walls)
+
+- [Caught outdoors during shelling](https://uautonomy.app/en/cards/shelling-outdoors)
+
+- [Emergency bag and supplies at home](https://uautonomy.app/en/cards/emergency-bag)
+
+- [Evacuation](https://uautonomy.app/en/cards/evacuation)
 
 ---
 
@@ -926,6 +1720,54 @@ The English cards are translated from the Ukrainian originals, which are based o
 
 ---
 
+Сторінка: https://uautonomy.app/en/cards/emergency-bag
+
+# Emergency bag and supplies at home
+
+Documents, medicines, water, food, torch, power bank, first aid kit, warm clothes. At home: a supply of water and food and a way to cook without gas or electricity.
+
+## What to do
+
+- Always carry your passport and a note with your blood type, chronic illnesses and allergies.
+
+- In the bag: copies of documents, money, medicines, a first aid kit with a tourniquet, water, long-life food, a torch with spare batteries, a power bank, a change of clothes and warm clothes, hygiene items.
+
+- For children: a change of clothes and warm clothes, medicines, hygiene items, a favourite toy.
+
+- For pets: documents, a bowl, water and food for at least a few days.
+
+- At home: a supply of drinking and household water, long-life food, a first aid kit, a fire extinguisher, torches, candles, a way to cook without gas or electricity.
+
+- Before winter, think about how you will keep warm without central heating.
+
+- Keep your car in working order with spare fuel.
+
+This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## Source
+
+[Дії населення при НС воєнного характеру](https://mon.gov.ua/storage/app/media/rizne/2022/10/14/Diyi.naselennya.v.umovakh.nadzvychaynykh.sytuatsiy.voyennoho.kharakteru-14.10.2022.pdf); [Сигнал «Слідувати в укриття» (за ДСНС)](https://www.bdpu.org.ua/wp-content/uploads/2025/04/shho-robyty-koly-chutno-sygnal-sliduvaty-v-ukryttya-bdpu.pdf).
+
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 22 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+
+## Air raid alerts, shelters, evacuation
+
+- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+
+- [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
+
+- [The rule of two walls and two exits](https://uautonomy.app/en/cards/rule-of-two-walls)
+
+- [Caught outdoors during shelling](https://uautonomy.app/en/cards/shelling-outdoors)
+
+- [How to choose a shelter and behave in it](https://uautonomy.app/en/cards/shelter)
+
+- [Evacuation](https://uautonomy.app/en/cards/evacuation)
+
+---
+
 Сторінка: https://uautonomy.app/kartky/evakuatsiia
 
 # Евакуація
@@ -974,6 +1816,54 @@ The English cards are translated from the Ukrainian originals, which are based o
 
 ---
 
+Сторінка: https://uautonomy.app/en/cards/evacuation
+
+# Evacuation
+
+Leave at the first opportunity, take documents, medicines and your emergency bag. If you can't go yourself, send children and elderly relatives.
+
+## What to do
+
+- Listen to official announcements about evacuation.
+
+- Leave the danger zone with your family at the first opportunity.
+
+- If you cannot leave, send children and elderly relatives to family or friends in a safer region.
+
+- Take documents, money, securities, medicines and your emergency bag.
+
+- Keep your car in working order and fuelled.
+
+- On stairs and at exits keep to the right, let children, elderly people and people with disabilities go first.
+
+Warning. Do not tell strangers about your plans and route.
+
+This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## Source
+
+[Дії населення при НС воєнного характеру](https://mon.gov.ua/storage/app/media/rizne/2022/10/14/Diyi.naselennya.v.umovakh.nadzvychaynykh.sytuatsiy.voyennoho.kharakteru-14.10.2022.pdf).
+
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 22 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+
+## Air raid alerts, shelters, evacuation
+
+- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+
+- [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
+
+- [The rule of two walls and two exits](https://uautonomy.app/en/cards/rule-of-two-walls)
+
+- [Caught outdoors during shelling](https://uautonomy.app/en/cards/shelling-outdoors)
+
+- [How to choose a shelter and behave in it](https://uautonomy.app/en/cards/shelter)
+
+- [Emergency bag and supplies at home](https://uautonomy.app/en/cards/emergency-bag)
+
+---
+
 Сторінка: https://uautonomy.app/kartky/zapas-vody
 
 # Скільки води запасти і як зберігати
@@ -1013,6 +1903,48 @@ The English cards are translated from the Ukrainian originals, which are based o
 - [Обігрів без світла: безпечно](https://uautonomy.app/kartky/obihriv-bez-svitla)
 
 - [Генератор: як не отруїтися і не спричинити пожежу](https://uautonomy.app/kartky/henerator)
+
+---
+
+Сторінка: https://uautonomy.app/en/cards/water-supply
+
+# How much water to store and how to keep it
+
+For at least 3 days: no less than 3 litres of drinking water per person per day (9 litres for 3 days), plus water for washing and cooking.
+
+## What to do
+
+- Drinking water: no less than 3 litres per person per day.
+
+- For washing and cooking: another 10–12 litres per person per day.
+
+- Drinking water for at least 3 days (72 hours): 1 person 9 litres, 2 people 18 litres, 3 people 27 litres, 4 people 36 litres. Store more if you can.
+
+- Children, elderly people, sick people and animals need more.
+
+- Store in a cool place out of the sun, away from chemicals, in closed food-grade containers.
+
+- Keep drinking water and household water separate and label the containers.
+
+- Do not use canisters that held fuel, pesticides or household chemicals.
+
+Warning. Do not drink water from rivers, lakes or ponds without disinfecting it.
+
+This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## Source
+
+[ЦГЗ МОЗ: запас питної води](https://phc.org.ua/sites/default/files/users/user156/Inf/water/a4_scen_water%201.pdf); [МОЗ: знезараження води](https://moz.gov.ua/uk/sposobi-znezarazhennja-vodi).
+
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 24 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+
+## Blackout: water, heat, generator
+
+- [Heating safely without electricity](https://uautonomy.app/en/cards/heating-without-power)
+
+- [Generator: avoiding poisoning and fire](https://uautonomy.app/en/cards/generator)
 
 ---
 
@@ -1058,6 +1990,48 @@ The English cards are translated from the Ukrainian originals, which are based o
 
 ---
 
+Сторінка: https://uautonomy.app/en/cards/heating-without-power
+
+# Heating safely without electricity
+
+Do not heat your home with a gas cooker. Use a stove or fireplace only with the damper open and a working chimney. Air the room.
+
+## What to do
+
+- Use only appliances made for heating.
+
+- Do not heat your home with a gas cooker or oven.
+
+- In a house with stove heating, always open the stove or chimney damper.
+
+- Check gas appliances, ventilation and chimneys regularly.
+
+- An extractor hood and a gas water heater must not be in the same room.
+
+- Air rooms with gas appliances often. Do not leave gas appliances on unattended.
+
+- Install a carbon monoxide detector.
+
+Warning. Do not burn anything in a stove or fireplace without ventilation, do not bring a barbecue or burner indoors.
+
+This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## Source
+
+[МОЗ і ДСНС: отруєння чадним газом](https://moz.gov.ua/article/health/chadnij-gaz).
+
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 22 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+
+## Blackout: water, heat, generator
+
+- [How much water to store and how to keep it](https://uautonomy.app/en/cards/water-supply)
+
+- [Generator: avoiding poisoning and fire](https://uautonomy.app/en/cards/generator)
+
+---
+
 Сторінка: https://uautonomy.app/kartky/henerator
 
 # Генератор: як не отруїтися і не спричинити пожежу
@@ -1097,6 +2071,48 @@ The English cards are translated from the Ukrainian originals, which are based o
 - [Скільки води запасти і як зберігати](https://uautonomy.app/kartky/zapas-vody)
 
 - [Обігрів без світла: безпечно](https://uautonomy.app/kartky/obihriv-bez-svitla)
+
+---
+
+Сторінка: https://uautonomy.app/en/cards/generator
+
+# Generator: avoiding poisoning and fire
+
+Outdoors only, at least 6 m from windows and doors. Refuel when it is switched off and cool. Install a carbon monoxide detector.
+
+## What to do
+
+- Keep the generator and the fuel outdoors only, at least 6 metres from windows, doors, vents and garages.
+
+- Protect the generator from rain and water: touching a wet generator is dangerous (electric shock).
+
+- Before refuelling, switch the generator off and let it cool: fuel on a hot engine catches fire.
+
+- Install a carbon monoxide detector in your home.
+
+- Buy certified generators and follow the manufacturer's instructions.
+
+- Leave connecting it to the home wiring to an electrician.
+
+Warning. Never run a generator in a flat, on a balcony, in a stairwell, basement or garage, even with the windows open.
+
+Warning. Headache, drowsiness or nausea near a generator are signs of carbon monoxide poisoning: see the card "Carbon monoxide poisoning".
+
+This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## Source
+
+[ДСНС: безпека генератора](https://www.ukrinform.ua/rubric-society/3610858-ukraincam-nagadali-pravila-bezpeki-pri-vikoristanni-generatora.html); [МОЗ і ДСНС: отруєння чадним газом](https://moz.gov.ua/article/health/chadnij-gaz).
+
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 24 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+
+## Blackout: water, heat, generator
+
+- [How much water to store and how to keep it](https://uautonomy.app/en/cards/water-supply)
+
+- [Heating safely without electricity](https://uautonomy.app/en/cards/heating-without-power)
 
 ---
 
@@ -1173,5 +2189,83 @@ The English cards are translated from the Ukrainian originals, which are based o
 Ліцензія [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.uk). Ми скоротили набори до потрібних полів і виправили очевидні помилки координат.
 
 Усі 145 розпорядників даних
+
+[Київська міська державна адміністрація](https://data.gov.ua/dataset/b1e080c9-f5e8-413e-b6fc-7a755ed367c0); [Київська міська державна адміністрація](https://data.gov.ua/dataset/16026e7a-65dc-48cb-98ec-51fd702b8ef8); [Львівська міська рада](https://opendata.city-adm.lviv.ua/dataset/sporudy-podviynoho-pryznachennia-lvivska-mtg); [Львівська міська рада](https://opendata.city-adm.lviv.ua/dataset/ukryttia_lviv_ns); [Львівська міська рада](https://opendata.city-adm.lviv.ua/dataset/zahysni-sporudy-lvivska-mth); [Дніпровська міська рада](https://data.dniprorada.gov.ua/dataset/00323bba-f9da-4ee0-9e49-a94614c9ee8e); [Чернівецька обласна державна адміністрація](https://data.gov.ua/dataset/ff20d3d8-d384-4230-bbd2-a6623711cb7b); [Чернівецька міська рада](https://data.gov.ua/dataset/edf1afd7-ebde-48b5-a802-a8e008642ebe); [Тернопільська міська рада](https://data.gov.ua/dataset/eb50c09c-49f7-4c7c-8544-01ac0e6a252e); [Рівненська міська рада](https://data.gov.ua/dataset/88413077-35db-4496-b535-2d832d4c42f0); [Департамент з питань цивільного захисту та оборонної роботи Полтавської міської ради](https://data.gov.ua/dataset/e80b9412-28d1-4540-a7b7-080085badee8); [Володимирська міська рада](https://data.gov.ua/dataset/shelters); [Новоселицька міська рада](https://data.gov.ua/dataset/4cf4c83b-bfbc-4efc-88c7-2a7dac9c1442); [Гайсинська міська рада](https://data.gov.ua/dataset/hmr-data-of-protective-structures); [Чорноморська міська рада Одеського району Одеської області](https://data.gov.ua/dataset/shelters-39); [Лановецька міська рада](https://data.gov.ua/dataset/ada98a94-81ef-413e-a4f6-ce75d6c61a67); [Кельменецька селищна рада](https://data.gov.ua/dataset/008b34ff-588d-4d3e-85e0-dfa85f53f9b3); [Шептицька міська рада](https://data.gov.ua/dataset/ee9b8f35-044d-4b62-84b5-19ff35a5b868); [Кременецька міська рада Тернопільської області](https://data.gov.ua/dataset/d79c204f-8c16-4793-be9f-58bc5bae737a); [Борщівська міська рада](https://data.gov.ua/dataset/1552cf7b-ec4e-4c1d-9c24-3ccd8bd9c334); [Верхньодніпровська міська рада](https://data.gov.ua/dataset/2b35bc46-0937-46f3-b288-ba39e27444f7); [Івано-Франківська міська рада](https://data.gov.ua/dataset/100aa73c-53f5-47da-a0ec-217afa27ebc6); [Коростенська міська рада](https://data.gov.ua/dataset/32f48cf7-c66d-4cb6-a5b1-0e9bb87e5f3b); [Бучанська міська рада](https://data.gov.ua/dataset/bmrshelters); [Миргородська міська рада](https://data.gov.ua/dataset/f2ac470e-e4cb-46ae-a822-31f0fbfd481b); [Переяславська міська рада](https://data.gov.ua/dataset/910ff4b6-24dd-4bef-97b8-0c141ee54b4a); [Рава-Руська міська рада](https://data.loda.gov.ua/dataset/98bdd56b-5b7b-494a-abe2-78419dde4282); [Кагарлицька міська рада](https://data.gov.ua/dataset/d596e751-4188-4946-880b-6f2c8021ffcd); [Бурштинська міська рада](https://data.gov.ua/dataset/1d9fa25d-16f0-4674-bc1f-5a7729a30b17); [Сновська міська рада](https://data.gov.ua/dataset/bdb0ed0e-5e11-464f-98e1-01521fe5109f); [Самбірська міська рада](https://data.loda.gov.ua/dataset/1a63611f-5b7e-4152-810d-b7499c8d62a5); [Зимноводівська сільська рада](https://data.loda.gov.ua/dataset/8e7f2086-aa3d-4fcd-bfc7-88888d2eb699); [Рокитнянська селищна рада Білоцерківського району Київської області](https://data.gov.ua/dataset/425dc46a-0c19-489c-bba6-202d5f7843c4); [Слобожанська селищна рада Дніпровського району Дніпропетровської області](https://data.gov.ua/dataset/5c3f983f-3941-4060-b00a-12cb990cb988); [Зборівська міська рада Тернопільського району Тернопільської області](https://data.gov.ua/dataset/baeba7b4-25ca-438e-9bb1-9f01b18759b1); [Кам'янка-Бузька міська рада](https://data.loda.gov.ua/dataset/82e988b4-7a95-49fa-9bd8-cc0467745336); [Радехівська міська рада](https://data.loda.gov.ua/dataset/44a79a74-be83-4a0b-a591-83faefda411c); [Рудківська міська рада](https://data.loda.gov.ua/dataset/059a7bf7-d1b4-49eb-9308-6f2bb1c6c665); [Сквирська міська рада](https://data.gov.ua/dataset/b783caa2-58b1-4bb5-811d-bee310663a2f); [Таращанська міська рада та її виконавчі органи](https://data.gov.ua/dataset/4072d02d-3fc1-438e-9d18-92e4aafe3b8d); [Комарнівська міська рада](https://data.loda.gov.ua/dataset/dc3920fd-90a7-4603-ac40-93bb95e50c21); [Яготинська міська рада](https://data.gov.ua/dataset/6132bd4f-7d20-49d5-8c43-cd8a5e5c74e0); [Пустомитівська міська рада](https://data.loda.gov.ua/dataset/e45e7ed2-94c7-4c67-bb1b-34ee3db89cf2); [Белзька міська рада](https://data.loda.gov.ua/dataset/a801e51c-b7c0-4434-82bc-95bae5064075); [Жовківська міська рада](https://data.loda.gov.ua/dataset/80290f43-dc6f-4b12-934c-e556ff401685); [Лопатинська селищна рада](https://data.loda.gov.ua/dataset/d85005db-3044-4712-bb1d-29d065d86c8e); [Надвірнянська міська рада](https://data.gov.ua/dataset/acb8ef4f-6db2-4300-9928-adf2d0feb620); [Окнянська селищна рада Подільського району Одеської області](https://data.gov.ua/dataset/0bdbded8-2820-4515-9845-11b49ac0b002); [Бродівська міська рада](https://data.loda.gov.ua/dataset/9e99f5e8-e39d-4217-b372-e7a190f2dd1d); [Богуславська міська рада](https://data.gov.ua/dataset/b149e19c-2205-45c7-af8f-d43023174bb3); [Городківська сільська рада](https://data.gov.ua/dataset/26df645f-f669-47ee-a79f-45d248549c95); [Володарська селищна рада](https://data.gov.ua/dataset/c682b340-a437-4ca1-8c1c-b17beffe9c1a); [Славська селищна рада](https://data.loda.gov.ua/dataset/217debcb-3c35-4e62-a2bf-1cc98fe3cc3c); [Східницька селищна рада](https://data.loda.gov.ua/dataset/f5c2c0bc-f153-4541-8175-d603ef477645); [Кременчуцька міська рада](https://data.gov.ua/dataset/2019a71d-cde8-44ea-aa33-7c5b686006e6); [Перемишлянська міська рада](https://data.loda.gov.ua/dataset/60eef3f0-af4d-48b7-8171-dbd0482ca5a8); [Стрийська міська рада](https://data.loda.gov.ua/dataset/26686522-8dd7-41d2-9eea-555fbe2646bd); [Турківська міська рада](https://data.loda.gov.ua/dataset/59927138-b25a-454a-b086-8d10686fb53d); [Білгород-Дністровська міська рада](https://data.gov.ua/dataset/85556876-950f-428b-8fc5-45a35d43fc33); [Вараська міська рада](https://data.gov.ua/dataset/0561ed00-0ff0-46bd-80c1-d6b4521477be); [Житомирська міська рада](https://data.gov.ua/dataset/2c4d730a-f7e9-44f5-84b4-c7c07a0bf193); [Меденицька селищна рада](https://data.loda.gov.ua/dataset/a179479e-cafc-4e85-b041-0c2f6e5a3601); [Старосамбірська міська рада](https://data.loda.gov.ua/dataset/098fa935-3154-414c-96ec-0c601ceeca3d); [Хорольська міська рада](https://data.gov.ua/dataset/shelters-horol); [Жмеринська міська рада](https://data.gov.ua/dataset/6e5f047f-e624-4a7b-8099-2b1cce771923); [Підкамінська селищна рада](https://data.loda.gov.ua/dataset/cbe1bb00-3d7d-42ef-ba8f-350749f01c22); [Кіцманська міська рада](https://data.gov.ua/dataset/593bb633-f297-427f-9755-7bff36346089); [Гадяцька міська рада](https://data.gov.ua/dataset/6b63fdec-1492-41eb-a1f2-6a693f2c58c0); [Срібнянська селищна рада](https://data.gov.ua/dataset/8fbd0274-44f8-4f16-a309-615138a8f4ab); [Калинівська селищна рада Фастівського району Київської області](https://data.gov.ua/dataset/ff7e1512-ea8d-4da9-898b-493f40a238a5); [Солотвинська селищна рада](https://data.gov.ua/dataset/d1d87499-4b9e-4b75-9e4e-02be764734ca); [Іванківська селищна рада](https://data.gov.ua/dataset/f05fab1d-29e2-4188-ba88-fdc2e6a3566c); [Добромильська міська рада](https://data.loda.gov.ua/dataset/7e144638-2d09-4189-b354-ebac456018e3); [Дунаєвецька міська рада](https://data.gov.ua/dataset/b0011186-5c82-45fc-9df4-ffacf2dbf5df); [Зазимська сільська рада Броварського району Київської області](https://data.gov.ua/dataset/005d9b79-87e6-44b8-a6c7-cb0791600639); [Березанська міська рада](https://data.gov.ua/dataset/049765ec-eca4-43eb-ba42-92d7d9892b7d); [Заболотцівська сільська рада](https://data.loda.gov.ua/dataset/c46068b9-2991-4e40-a10c-2ede32eebbfa); [Лубенська міська рада](https://data.gov.ua/dataset/faaaec0d-9b6f-43cd-89f8-e03de7cd36d0); [Оброшинська сільська рада](https://data.loda.gov.ua/dataset/a1c1b28e-d8d8-464c-bdb6-97e9f7f698b6); [Раївська сільська рада](https://data.gov.ua/dataset/35d40d3c-131d-4664-91c4-2ce663f5ecb5); [Бориславська міська рада](https://data.loda.gov.ua/dataset/011652ee-4c01-4fb2-9b15-fc3cb993ee7c); [Білогородська сільська рада](https://data.gov.ua/dataset/2a74e1b6-5419-4534-9b38-079c9a40bb54); [Великомостівська міська рада](https://data.loda.gov.ua/dataset/80bbcc02-e6e7-4bda-885a-db839cf247e0); [Луцька міська рада](https://data.gov.ua/dataset/84e71021-e5d8-4685-a182-f3d0be642055); [Новороздільська міська рада](https://data.loda.gov.ua/dataset/41580e6c-defb-4cf9-8d43-ce4133d007af); [Стрілківська сільська рада](https://data.loda.gov.ua/dataset/33aff08a-819a-4cee-b15b-829d3d2008b2); [Трускавецька міська рада](https://data.loda.gov.ua/dataset/08873dc4-81fd-4640-9f63-8efb98fc5c4f); [Ходорівська міська рада](https://data.loda.gov.ua/dataset/ac5e7143-4517-4df9-b7de-1e4b5fe021e7); [Більшівцівська селищна рада](https://data.gov.ua/dataset/13d7e99d-60bc-4833-b593-16353adc4521); [Дубівська сільська рада Ковельського району Волинської області](https://data.gov.ua/dataset/e991ea1f-725a-4166-b75d-4806623e2ab9); [Красноїльська Селищна рада Чернівецького району Чернівецької області](https://data.gov.ua/dataset/5b7e5981-df9b-47d2-9524-b5f267645172); [Сенчанська сільська рада](https://data.gov.ua/dataset/2f548deb-bd6b-4c82-a962-0120b642417b); [Бедевлянська сільська рада Тячівського району Закарпатської області](https://data.gov.ua/dataset/0e00b796-0cb9-421f-b82e-150a7a26e0e5); [Гребінківська селищна територіальна громада Білоцерківського району Київської області](https://data.gov.ua/dataset/1e225bda-42f7-4e4a-b939-d8cda1bb6dfa); [Калинівська селищна рада Броварського району Київської області](https://data.gov.ua/dataset/d498acbb-4b51-4c00-8473-78925195dc18); [Кам'янська міська рада](https://data.gov.ua/dataset/49bae384-7991-44a0-81ee-a71dc64f636b); [Петровецька сільська рада Чернівецького району Чернівецької області](https://data.gov.ua/dataset/3adaf2e9-c58c-4029-a791-e2e0cb973caa); [Радивилівська міська рада](https://data.gov.ua/dataset/74126207-03e0-4fb3-819e-de442f5683dc); [Рогатинська міська рада](https://data.gov.ua/dataset/e8944d38-7a70-4657-9d22-641994613dd8); [Шегинівська сільська рада](https://data.loda.gov.ua/dataset/d113a825-955c-4483-a082-5f2501f530f8); [Буська міська рада](https://data.loda.gov.ua/dataset/9296c9e7-07d4-4992-b489-0f1d8f72085a); [Васильківська міська рада](https://data.gov.ua/dataset/105a316c-e668-4090-a716-d76b05eec22d); [Глинянська міська рада](https://data.loda.gov.ua/dataset/9634ce7b-b3a2-479e-b44a-6ef2edb650e1); [Дубовиківська сільська рада Синельниківського району Дніпропетровської області](https://data.gov.ua/dataset/04338740); [Золочівська сільська рада](https://data.gov.ua/dataset/c934c797-af60-4cb9-9351-e2f23a9c6da4); [Підберізцівська сільська рада](https://data.loda.gov.ua/dataset/850a887e-6818-4338-876b-888999160bdc); [Червоногригорівська селищна рада](https://data.gov.ua/dataset/0c3e00e6-9b74-4ae1-9833-39cc089a8d4c); [Щирецька селищна рада](https://data.loda.gov.ua/dataset/115820c0-35f8-485c-90ba-0206c802fe41); [Волочиська міська рада](https://data.gov.ua/dataset/8ae4aa5c-a891-415e-9c54-da9f839611e7); [Гірська сільська рада](https://data.gov.ua/dataset/cfc9e72d-e418-4ef2-8d06-6c613737145b); [Кожанська селищна рада Фастівського району](https://data.gov.ua/dataset/66045dac-a7b9-46b1-9b7b-740fe0e82e04); [Мостиська міська рада](https://data.loda.gov.ua/dataset/79b17e37-b03e-4422-891a-8e64615d3adf); [Тереблеченська сільська рада Чернівецького району Чернівецької області](https://data.gov.ua/dataset/53b04368-2e07-4534-b636-9d66eb837b15); [Дівичківська сільська рада](https://data.gov.ua/dataset/87940078-dd14-4607-b5be-69f28906e9d5); [Летичівська селищна рада](https://data.gov.ua/dataset/f802eaa7-744b-42e9-933f-78a23425df34); [Поморянська селищна рада](https://data.loda.gov.ua/dataset/f2396d29-2121-4c62-9fd6-472a8e8b0175); [Томашівська сільська рада Фастівського району Київської області](https://data.gov.ua/dataset/777163af-114c-4d18-9b14-5c71327c30b4); [Великолюбінська селищна рада](https://data.loda.gov.ua/dataset/04882146-77e3-4032-b01e-769399926b36); [Жидачівська міська рада](https://data.loda.gov.ua/dataset/1e1c183d-7c36-4e36-9a41-0aac00089e08); [Клішковецька сільська рада Дністровського району Чернівецької області](https://data.gov.ua/dataset/f1a38c90-994d-4cc5-bb84-64a2a37bbcb1); [Лосинівська селищна рада](https://data.gov.ua/dataset/a9ea5a99-a22f-4d17-b62d-9973b4f69091); [Медвинська сільська рада](https://data.gov.ua/dataset/d1793fea-c382-4511-9f90-ebf26abccfee); [Межиріцька сільська рада Павлоградського району Дніпропетровської області](https://data.gov.ua/dataset/a8be7737-d1fe-48d7-9b96-8117ad162bf1); [Управління з питань надзвичайних ситуацій та цивільного захисту населення Житомирської міської ради](https://data.gov.ua/dataset/uns-16); [Управління охорони здоров"я та цивільного захисту населення Ужгородської міської ради](https://data.gov.ua/dataset/10b536c7-8356-4a87-83ff-39e253f2257c); [Журавненська селищна рада](https://data.loda.gov.ua/dataset/b6634476-f1ca-44dd-92ea-7251dc97cc40); [Моршинська міська рада](https://data.loda.gov.ua/dataset/f4dcb333-e0db-405f-982b-1184c2fc6a3f); [Петриківська селищна рада](https://data.gov.ua/dataset/shelters04339698); [Ромоданівська селищна рада](https://data.gov.ua/dataset/eef8b1d6-b846-4f2b-bd6f-2ce02c29af62); [Судововишнянська міська рада](https://data.loda.gov.ua/dataset/dcc13baa-5f3f-4828-afb1-18142e5eab08); [Яворівська міська рада](https://data.loda.gov.ua/dataset/35744821-f5f0-4def-800c-1d6f1b27ef90); [Броварська міська рада Броварського району Київської області](https://data.gov.ua/dataset/a60fcd10-7eb7-4fb0-8772-0249b3f1e817); [Любашівська селищна рада](https://data.gov.ua/dataset/39eb5a1e-451b-4bb1-9414-01b31429fd5e); [Мереф'янська міська рада](https://data.gov.ua/dataset/d7dc3221-382e-4dc2-8274-9e92c40885ce); [Новояричівська селищна рада](https://data.loda.gov.ua/dataset/cdf78dbe-7e8d-4d85-ace7-c6fc0137e72f); [Чогодарівська сільська рада Ширяївського району Одеської області](https://data.gov.ua/dataset/668528f0-15b8-4b4e-8344-9a50918af1eb); [Єзупільська селищна рада](https://data.gov.ua/dataset/5bf86377-68cf-4faf-a6da-76efb4bc79d4); [Боринська селищна рада](https://data.loda.gov.ua/dataset/a21c8c15-8561-4729-b226-ab6ae78d31b1); [Ворохтянська селищна рада](https://data.gov.ua/dataset/404864a1-5ebf-4174-9e0a-5261a0cd52dc); [Заставнівська міська рада](https://data.gov.ua/dataset/d90c214c-15ca-4f1c-8913-40b12d478438); [Красненська селищна рада](https://data.loda.gov.ua/dataset/d614118e-ff63-4651-b9a2-782456ff9b3a); [Мурованська сільська рада](https://data.loda.gov.ua/dataset/63a1916d-4998-4901-8b5b-a4fc48e8c58d); [Неліпинська сільська рада Мукачівського району Закарпатської області](https://data.gov.ua/dataset/ec2f1afd-dde2-4e52-b002-4076debb0a92); [Новодністровська міська рада](https://data.gov.ua/dataset/f3b9faa0-7e9e-4cdd-ba82-9946dec61358); [Новояворівська міська рада](https://data.loda.gov.ua/dataset/6c53ca6e-f185-484f-a1f5-285ed5cab0d3); [Роменська міська рада Сумської області](https://data.gov.ua/dataset/bc0dcb86-2999-4bfc-b766-43bf6c29ac2e); [Сокільницька сільська рада](https://data.loda.gov.ua/dataset/e08a8478-88c8-451d-a9a8-1d9941cb24ba); [Хирівська міська рада](https://data.loda.gov.ua/dataset/406e3de4-089e-45c5-a76d-5333192c3e8d).
+
+---
+
+Сторінка: https://uautonomy.app/en/shelters-nearby
+
+# Shelters and invincibility points nearby
+
+Over 13,000 addresses from open data published by Ukrainian communities. The search runs in your browser; we never receive your location.
+
+Find the nearest
+
+Or search by address (addresses are in Ukrainian)
+
+Search
+
+What to look for Everything Shelters Invincibility and heating points
+
+Neither your coordinates nor the address you type leave the browser: the page downloads the whole list and does the search and distance maths itself. Results are also shown on an OpenStreetMap map; the page loads its tiles only after a search.
+
+Warning. This is community data as of 18 December 2026. A shelter may be locked, renamed or out of use, and an invincibility point (a heated place with power and connectivity) only opens during power cuts. Find your nearest shelter in advance, before an alert. During shelling, do not run far: the [rule of two walls](https://uautonomy.app/en/cards/rule-of-two-walls) is safer than a dash down the street. In danger, call 112.
+
+We add the same data to the offline maps in the Autonomy app. Download the map of your region in advance and it will work without the internet or power. Free, no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/en/store)
+
+## What the data contains
+
+13691 points in total: 12224 shelters and 1467 invincibility and heating points from 145 data publishers.
+
+- Basic shelter: 9709
+
+- Heating point: 1151
+
+- Anti-radiation shelter: 1096
+
+- Dual-use structure: 601
+
+- Blast shelter: 358
+
+- Invincibility point: 316
+
+- Shelter: 289
+
+- Metro station: 171
+
+The data is most complete in Kyiv, Lviv and Dnipro. The rest of the country is patchy: communities publish datasets under Cabinet of Ministers Resolution No. 835, but about half leave out coordinates. Kharkiv and Odesa do not publish machine-readable datasets. If nothing turns up near you, it does not mean there are no shelters: ask the local council or check your community's website and social media.
+
+Publishers with the most points (names in Ukrainian):
+
+- Київська міська державна адміністрація: 5049
+
+- Львівська міська рада: 4833
+
+- Дніпровська міська рада: 585
+
+- Чернівецька обласна державна адміністрація: 293
+
+- Чернівецька міська рада: 158
+
+- Тернопільська міська рада: 138
+
+- Рівненська міська рада: 123
+
+- Департамент з питань цивільного захисту та оборонної роботи Полтавської міської ради: 115
+
+## How we collect the data
+
+We only use open datasets whose licence allows redistribution; at the moment all of them are CC BY 4.0. We fix records with swapped latitude and longitude, and drop points outside Ukraine and empty ones. We do not take the names or phone numbers of the people in charge. The script and a full description of the sources are open: [tools/maps/official](https://github.com/louraider/UAutonomy/tree/main/tools/maps/official).
+
+Spotted a closed shelter or a wrong address? The data publisher, that is your city, town or village council, can fix it fastest. You can also [report it to us](https://github.com/louraider/UAutonomy/issues).
+
+## Sources
+
+Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We cut the datasets down to the fields we need and fixed obvious coordinate errors.
+
+All 145 data publishers
 
 [Київська міська державна адміністрація](https://data.gov.ua/dataset/b1e080c9-f5e8-413e-b6fc-7a755ed367c0); [Київська міська державна адміністрація](https://data.gov.ua/dataset/16026e7a-65dc-48cb-98ec-51fd702b8ef8); [Львівська міська рада](https://opendata.city-adm.lviv.ua/dataset/sporudy-podviynoho-pryznachennia-lvivska-mtg); [Львівська міська рада](https://opendata.city-adm.lviv.ua/dataset/ukryttia_lviv_ns); [Львівська міська рада](https://opendata.city-adm.lviv.ua/dataset/zahysni-sporudy-lvivska-mth); [Дніпровська міська рада](https://data.dniprorada.gov.ua/dataset/00323bba-f9da-4ee0-9e49-a94614c9ee8e); [Чернівецька обласна державна адміністрація](https://data.gov.ua/dataset/ff20d3d8-d384-4230-bbd2-a6623711cb7b); [Чернівецька міська рада](https://data.gov.ua/dataset/edf1afd7-ebde-48b5-a802-a8e008642ebe); [Тернопільська міська рада](https://data.gov.ua/dataset/eb50c09c-49f7-4c7c-8544-01ac0e6a252e); [Рівненська міська рада](https://data.gov.ua/dataset/88413077-35db-4496-b535-2d832d4c42f0); [Департамент з питань цивільного захисту та оборонної роботи Полтавської міської ради](https://data.gov.ua/dataset/e80b9412-28d1-4540-a7b7-080085badee8); [Володимирська міська рада](https://data.gov.ua/dataset/shelters); [Новоселицька міська рада](https://data.gov.ua/dataset/4cf4c83b-bfbc-4efc-88c7-2a7dac9c1442); [Гайсинська міська рада](https://data.gov.ua/dataset/hmr-data-of-protective-structures); [Чорноморська міська рада Одеського району Одеської області](https://data.gov.ua/dataset/shelters-39); [Лановецька міська рада](https://data.gov.ua/dataset/ada98a94-81ef-413e-a4f6-ce75d6c61a67); [Кельменецька селищна рада](https://data.gov.ua/dataset/008b34ff-588d-4d3e-85e0-dfa85f53f9b3); [Шептицька міська рада](https://data.gov.ua/dataset/ee9b8f35-044d-4b62-84b5-19ff35a5b868); [Кременецька міська рада Тернопільської області](https://data.gov.ua/dataset/d79c204f-8c16-4793-be9f-58bc5bae737a); [Борщівська міська рада](https://data.gov.ua/dataset/1552cf7b-ec4e-4c1d-9c24-3ccd8bd9c334); [Верхньодніпровська міська рада](https://data.gov.ua/dataset/2b35bc46-0937-46f3-b288-ba39e27444f7); [Івано-Франківська міська рада](https://data.gov.ua/dataset/100aa73c-53f5-47da-a0ec-217afa27ebc6); [Коростенська міська рада](https://data.gov.ua/dataset/32f48cf7-c66d-4cb6-a5b1-0e9bb87e5f3b); [Бучанська міська рада](https://data.gov.ua/dataset/bmrshelters); [Миргородська міська рада](https://data.gov.ua/dataset/f2ac470e-e4cb-46ae-a822-31f0fbfd481b); [Переяславська міська рада](https://data.gov.ua/dataset/910ff4b6-24dd-4bef-97b8-0c141ee54b4a); [Рава-Руська міська рада](https://data.loda.gov.ua/dataset/98bdd56b-5b7b-494a-abe2-78419dde4282); [Кагарлицька міська рада](https://data.gov.ua/dataset/d596e751-4188-4946-880b-6f2c8021ffcd); [Бурштинська міська рада](https://data.gov.ua/dataset/1d9fa25d-16f0-4674-bc1f-5a7729a30b17); [Сновська міська рада](https://data.gov.ua/dataset/bdb0ed0e-5e11-464f-98e1-01521fe5109f); [Самбірська міська рада](https://data.loda.gov.ua/dataset/1a63611f-5b7e-4152-810d-b7499c8d62a5); [Зимноводівська сільська рада](https://data.loda.gov.ua/dataset/8e7f2086-aa3d-4fcd-bfc7-88888d2eb699); [Рокитнянська селищна рада Білоцерківського району Київської області](https://data.gov.ua/dataset/425dc46a-0c19-489c-bba6-202d5f7843c4); [Слобожанська селищна рада Дніпровського району Дніпропетровської області](https://data.gov.ua/dataset/5c3f983f-3941-4060-b00a-12cb990cb988); [Зборівська міська рада Тернопільського району Тернопільської області](https://data.gov.ua/dataset/baeba7b4-25ca-438e-9bb1-9f01b18759b1); [Кам'янка-Бузька міська рада](https://data.loda.gov.ua/dataset/82e988b4-7a95-49fa-9bd8-cc0467745336); [Радехівська міська рада](https://data.loda.gov.ua/dataset/44a79a74-be83-4a0b-a591-83faefda411c); [Рудківська міська рада](https://data.loda.gov.ua/dataset/059a7bf7-d1b4-49eb-9308-6f2bb1c6c665); [Сквирська міська рада](https://data.gov.ua/dataset/b783caa2-58b1-4bb5-811d-bee310663a2f); [Таращанська міська рада та її виконавчі органи](https://data.gov.ua/dataset/4072d02d-3fc1-438e-9d18-92e4aafe3b8d); [Комарнівська міська рада](https://data.loda.gov.ua/dataset/dc3920fd-90a7-4603-ac40-93bb95e50c21); [Яготинська міська рада](https://data.gov.ua/dataset/6132bd4f-7d20-49d5-8c43-cd8a5e5c74e0); [Пустомитівська міська рада](https://data.loda.gov.ua/dataset/e45e7ed2-94c7-4c67-bb1b-34ee3db89cf2); [Белзька міська рада](https://data.loda.gov.ua/dataset/a801e51c-b7c0-4434-82bc-95bae5064075); [Жовківська міська рада](https://data.loda.gov.ua/dataset/80290f43-dc6f-4b12-934c-e556ff401685); [Лопатинська селищна рада](https://data.loda.gov.ua/dataset/d85005db-3044-4712-bb1d-29d065d86c8e); [Надвірнянська міська рада](https://data.gov.ua/dataset/acb8ef4f-6db2-4300-9928-adf2d0feb620); [Окнянська селищна рада Подільського району Одеської області](https://data.gov.ua/dataset/0bdbded8-2820-4515-9845-11b49ac0b002); [Бродівська міська рада](https://data.loda.gov.ua/dataset/9e99f5e8-e39d-4217-b372-e7a190f2dd1d); [Богуславська міська рада](https://data.gov.ua/dataset/b149e19c-2205-45c7-af8f-d43023174bb3); [Городківська сільська рада](https://data.gov.ua/dataset/26df645f-f669-47ee-a79f-45d248549c95); [Володарська селищна рада](https://data.gov.ua/dataset/c682b340-a437-4ca1-8c1c-b17beffe9c1a); [Славська селищна рада](https://data.loda.gov.ua/dataset/217debcb-3c35-4e62-a2bf-1cc98fe3cc3c); [Східницька селищна рада](https://data.loda.gov.ua/dataset/f5c2c0bc-f153-4541-8175-d603ef477645); [Кременчуцька міська рада](https://data.gov.ua/dataset/2019a71d-cde8-44ea-aa33-7c5b686006e6); [Перемишлянська міська рада](https://data.loda.gov.ua/dataset/60eef3f0-af4d-48b7-8171-dbd0482ca5a8); [Стрийська міська рада](https://data.loda.gov.ua/dataset/26686522-8dd7-41d2-9eea-555fbe2646bd); [Турківська міська рада](https://data.loda.gov.ua/dataset/59927138-b25a-454a-b086-8d10686fb53d); [Білгород-Дністровська міська рада](https://data.gov.ua/dataset/85556876-950f-428b-8fc5-45a35d43fc33); [Вараська міська рада](https://data.gov.ua/dataset/0561ed00-0ff0-46bd-80c1-d6b4521477be); [Житомирська міська рада](https://data.gov.ua/dataset/2c4d730a-f7e9-44f5-84b4-c7c07a0bf193); [Меденицька селищна рада](https://data.loda.gov.ua/dataset/a179479e-cafc-4e85-b041-0c2f6e5a3601); [Старосамбірська міська рада](https://data.loda.gov.ua/dataset/098fa935-3154-414c-96ec-0c601ceeca3d); [Хорольська міська рада](https://data.gov.ua/dataset/shelters-horol); [Жмеринська міська рада](https://data.gov.ua/dataset/6e5f047f-e624-4a7b-8099-2b1cce771923); [Підкамінська селищна рада](https://data.loda.gov.ua/dataset/cbe1bb00-3d7d-42ef-ba8f-350749f01c22); [Кіцманська міська рада](https://data.gov.ua/dataset/593bb633-f297-427f-9755-7bff36346089); [Гадяцька міська рада](https://data.gov.ua/dataset/6b63fdec-1492-41eb-a1f2-6a693f2c58c0); [Срібнянська селищна рада](https://data.gov.ua/dataset/8fbd0274-44f8-4f16-a309-615138a8f4ab); [Калинівська селищна рада Фастівського району Київської області](https://data.gov.ua/dataset/ff7e1512-ea8d-4da9-898b-493f40a238a5); [Солотвинська селищна рада](https://data.gov.ua/dataset/d1d87499-4b9e-4b75-9e4e-02be764734ca); [Іванківська селищна рада](https://data.gov.ua/dataset/f05fab1d-29e2-4188-ba88-fdc2e6a3566c); [Добромильська міська рада](https://data.loda.gov.ua/dataset/7e144638-2d09-4189-b354-ebac456018e3); [Дунаєвецька міська рада](https://data.gov.ua/dataset/b0011186-5c82-45fc-9df4-ffacf2dbf5df); [Зазимська сільська рада Броварського району Київської області](https://data.gov.ua/dataset/005d9b79-87e6-44b8-a6c7-cb0791600639); [Березанська міська рада](https://data.gov.ua/dataset/049765ec-eca4-43eb-ba42-92d7d9892b7d); [Заболотцівська сільська рада](https://data.loda.gov.ua/dataset/c46068b9-2991-4e40-a10c-2ede32eebbfa); [Лубенська міська рада](https://data.gov.ua/dataset/faaaec0d-9b6f-43cd-89f8-e03de7cd36d0); [Оброшинська сільська рада](https://data.loda.gov.ua/dataset/a1c1b28e-d8d8-464c-bdb6-97e9f7f698b6); [Раївська сільська рада](https://data.gov.ua/dataset/35d40d3c-131d-4664-91c4-2ce663f5ecb5); [Бориславська міська рада](https://data.loda.gov.ua/dataset/011652ee-4c01-4fb2-9b15-fc3cb993ee7c); [Білогородська сільська рада](https://data.gov.ua/dataset/2a74e1b6-5419-4534-9b38-079c9a40bb54); [Великомостівська міська рада](https://data.loda.gov.ua/dataset/80bbcc02-e6e7-4bda-885a-db839cf247e0); [Луцька міська рада](https://data.gov.ua/dataset/84e71021-e5d8-4685-a182-f3d0be642055); [Новороздільська міська рада](https://data.loda.gov.ua/dataset/41580e6c-defb-4cf9-8d43-ce4133d007af); [Стрілківська сільська рада](https://data.loda.gov.ua/dataset/33aff08a-819a-4cee-b15b-829d3d2008b2); [Трускавецька міська рада](https://data.loda.gov.ua/dataset/08873dc4-81fd-4640-9f63-8efb98fc5c4f); [Ходорівська міська рада](https://data.loda.gov.ua/dataset/ac5e7143-4517-4df9-b7de-1e4b5fe021e7); [Більшівцівська селищна рада](https://data.gov.ua/dataset/13d7e99d-60bc-4833-b593-16353adc4521); [Дубівська сільська рада Ковельського району Волинської області](https://data.gov.ua/dataset/e991ea1f-725a-4166-b75d-4806623e2ab9); [Красноїльська Селищна рада Чернівецького району Чернівецької області](https://data.gov.ua/dataset/5b7e5981-df9b-47d2-9524-b5f267645172); [Сенчанська сільська рада](https://data.gov.ua/dataset/2f548deb-bd6b-4c82-a962-0120b642417b); [Бедевлянська сільська рада Тячівського району Закарпатської області](https://data.gov.ua/dataset/0e00b796-0cb9-421f-b82e-150a7a26e0e5); [Гребінківська селищна територіальна громада Білоцерківського району Київської області](https://data.gov.ua/dataset/1e225bda-42f7-4e4a-b939-d8cda1bb6dfa); [Калинівська селищна рада Броварського району Київської області](https://data.gov.ua/dataset/d498acbb-4b51-4c00-8473-78925195dc18); [Кам'янська міська рада](https://data.gov.ua/dataset/49bae384-7991-44a0-81ee-a71dc64f636b); [Петровецька сільська рада Чернівецького району Чернівецької області](https://data.gov.ua/dataset/3adaf2e9-c58c-4029-a791-e2e0cb973caa); [Радивилівська міська рада](https://data.gov.ua/dataset/74126207-03e0-4fb3-819e-de442f5683dc); [Рогатинська міська рада](https://data.gov.ua/dataset/e8944d38-7a70-4657-9d22-641994613dd8); [Шегинівська сільська рада](https://data.loda.gov.ua/dataset/d113a825-955c-4483-a082-5f2501f530f8); [Буська міська рада](https://data.loda.gov.ua/dataset/9296c9e7-07d4-4992-b489-0f1d8f72085a); [Васильківська міська рада](https://data.gov.ua/dataset/105a316c-e668-4090-a716-d76b05eec22d); [Глинянська міська рада](https://data.loda.gov.ua/dataset/9634ce7b-b3a2-479e-b44a-6ef2edb650e1); [Дубовиківська сільська рада Синельниківського району Дніпропетровської області](https://data.gov.ua/dataset/04338740); [Золочівська сільська рада](https://data.gov.ua/dataset/c934c797-af60-4cb9-9351-e2f23a9c6da4); [Підберізцівська сільська рада](https://data.loda.gov.ua/dataset/850a887e-6818-4338-876b-888999160bdc); [Червоногригорівська селищна рада](https://data.gov.ua/dataset/0c3e00e6-9b74-4ae1-9833-39cc089a8d4c); [Щирецька селищна рада](https://data.loda.gov.ua/dataset/115820c0-35f8-485c-90ba-0206c802fe41); [Волочиська міська рада](https://data.gov.ua/dataset/8ae4aa5c-a891-415e-9c54-da9f839611e7); [Гірська сільська рада](https://data.gov.ua/dataset/cfc9e72d-e418-4ef2-8d06-6c613737145b); [Кожанська селищна рада Фастівського району](https://data.gov.ua/dataset/66045dac-a7b9-46b1-9b7b-740fe0e82e04); [Мостиська міська рада](https://data.loda.gov.ua/dataset/79b17e37-b03e-4422-891a-8e64615d3adf); [Тереблеченська сільська рада Чернівецького району Чернівецької області](https://data.gov.ua/dataset/53b04368-2e07-4534-b636-9d66eb837b15); [Дівичківська сільська рада](https://data.gov.ua/dataset/87940078-dd14-4607-b5be-69f28906e9d5); [Летичівська селищна рада](https://data.gov.ua/dataset/f802eaa7-744b-42e9-933f-78a23425df34); [Поморянська селищна рада](https://data.loda.gov.ua/dataset/f2396d29-2121-4c62-9fd6-472a8e8b0175); [Томашівська сільська рада Фастівського району Київської області](https://data.gov.ua/dataset/777163af-114c-4d18-9b14-5c71327c30b4); [Великолюбінська селищна рада](https://data.loda.gov.ua/dataset/04882146-77e3-4032-b01e-769399926b36); [Жидачівська міська рада](https://data.loda.gov.ua/dataset/1e1c183d-7c36-4e36-9a41-0aac00089e08); [Клішковецька сільська рада Дністровського району Чернівецької області](https://data.gov.ua/dataset/f1a38c90-994d-4cc5-bb84-64a2a37bbcb1); [Лосинівська селищна рада](https://data.gov.ua/dataset/a9ea5a99-a22f-4d17-b62d-9973b4f69091); [Медвинська сільська рада](https://data.gov.ua/dataset/d1793fea-c382-4511-9f90-ebf26abccfee); [Межиріцька сільська рада Павлоградського району Дніпропетровської області](https://data.gov.ua/dataset/a8be7737-d1fe-48d7-9b96-8117ad162bf1); [Управління з питань надзвичайних ситуацій та цивільного захисту населення Житомирської міської ради](https://data.gov.ua/dataset/uns-16); [Управління охорони здоров"я та цивільного захисту населення Ужгородської міської ради](https://data.gov.ua/dataset/10b536c7-8356-4a87-83ff-39e253f2257c); [Журавненська селищна рада](https://data.loda.gov.ua/dataset/b6634476-f1ca-44dd-92ea-7251dc97cc40); [Моршинська міська рада](https://data.loda.gov.ua/dataset/f4dcb333-e0db-405f-982b-1184c2fc6a3f); [Петриківська селищна рада](https://data.gov.ua/dataset/shelters04339698); [Ромоданівська селищна рада](https://data.gov.ua/dataset/eef8b1d6-b846-4f2b-bd6f-2ce02c29af62); [Судововишнянська міська рада](https://data.loda.gov.ua/dataset/dcc13baa-5f3f-4828-afb1-18142e5eab08); [Яворівська міська рада](https://data.loda.gov.ua/dataset/35744821-f5f0-4def-800c-1d6f1b27ef90); [Броварська міська рада Броварського району Київської області](https://data.gov.ua/dataset/a60fcd10-7eb7-4fb0-8772-0249b3f1e817); [Любашівська селищна рада](https://data.gov.ua/dataset/39eb5a1e-451b-4bb1-9414-01b31429fd5e); [Мереф'янська міська рада](https://data.gov.ua/dataset/d7dc3221-382e-4dc2-8274-9e92c40885ce); [Новояричівська селищна рада](https://data.loda.gov.ua/dataset/cdf78dbe-7e8d-4d85-ace7-c6fc0137e72f); [Чогодарівська сільська рада Ширяївського району Одеської області](https://data.gov.ua/dataset/668528f0-15b8-4b4e-8344-9a50918af1eb); [Єзупільська селищна рада](https://data.gov.ua/dataset/5bf86377-68cf-4faf-a6da-76efb4bc79d4); [Боринська селищна рада](https://data.loda.gov.ua/dataset/a21c8c15-8561-4729-b226-ab6ae78d31b1); [Ворохтянська селищна рада](https://data.gov.ua/dataset/404864a1-5ebf-4174-9e0a-5261a0cd52dc); [Заставнівська міська рада](https://data.gov.ua/dataset/d90c214c-15ca-4f1c-8913-40b12d478438); [Красненська селищна рада](https://data.loda.gov.ua/dataset/d614118e-ff63-4651-b9a2-782456ff9b3a); [Мурованська сільська рада](https://data.loda.gov.ua/dataset/63a1916d-4998-4901-8b5b-a4fc48e8c58d); [Неліпинська сільська рада Мукачівського району Закарпатської області](https://data.gov.ua/dataset/ec2f1afd-dde2-4e52-b002-4076debb0a92); [Новодністровська міська рада](https://data.gov.ua/dataset/f3b9faa0-7e9e-4cdd-ba82-9946dec61358); [Новояворівська міська рада](https://data.loda.gov.ua/dataset/6c53ca6e-f185-484f-a1f5-285ed5cab0d3); [Роменська міська рада Сумської області](https://data.gov.ua/dataset/bc0dcb86-2999-4bfc-b766-43bf6c29ac2e); [Сокільницька сільська рада](https://data.loda.gov.ua/dataset/e08a8478-88c8-451d-a9a8-1d9941cb24ba); [Хирівська міська рада](https://data.loda.gov.ua/dataset/406e3de4-089e-45c5-a76d-5333192c3e8d).

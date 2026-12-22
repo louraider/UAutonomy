@@ -22,10 +22,9 @@ void main() {
     int headings(String md) =>
         parseMarkdown(md).where((b) => b.kind == MdKind.heading).length;
     int items(String md) =>
-        parseMarkdown(md).where((b) => b.kind == MdKind.list).fold(
-          0,
-          (n, b) => n + b.lines.length,
-        );
+        parseMarkdown(md)
+            .where((b) => b.kind == MdKind.list)
+            .fold(0, (n, b) => n + b.lines.length);
     expect(headings(en), headings(terms));
     expect(items(en), items(terms));
   });

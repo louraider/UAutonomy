@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code signing policy · Autonomy</title>
+<meta name="description" content="How the Autonomy Windows files are signed: who builds them, who reviews and approves each signature, and what the app sends over the network.">
+<link rel="canonical" href="https://uautonomy.app/en/code-signing">
+<meta name="theme-color" content="#1F4FD1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<!-- lang:start -->
+<link rel="alternate" hreflang="uk" href="https://uautonomy.app/code-signing">
+<link rel="alternate" hreflang="en" href="https://uautonomy.app/en/code-signing">
+<link rel="alternate" hreflang="x-default" href="https://uautonomy.app/code-signing">
+<script src="/lang.js"></script>
+<!-- lang:end -->
+<script src="/ga.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="doc-top">
+  <div class="wrap top">
+    <a class="brand" href="/en"><img src="/mark-on-blue.svg" alt=""><span>autonomy</span></a>
+    <nav aria-label="Sections"><a href="/en/shelters-nearby">Shelters</a><a href="/en/cards">Cards</a><a href="/en/calculator">Calculator</a><a href="/en/leaflet">Leaflet</a></nav>
+    <div class="top-side"><a class="lang" href="/code-signing" hreflang="uk" lang="uk" data-lang="uk" aria-label="Українська версія">УКР</a><a class="get" href="/en#install">Download</a></div>
+  </div>
+</header>
+<main id="main" class="wrap doc">
+<h1>Code signing policy</h1>
+<p>The Autonomy installer and app for Windows are digitally signed. This lets Windows know who the file comes from and that nobody changed it after it was built.</p>
+<p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>. That is why Windows shows “SignPath Foundation” as the publisher.</p>
+
+<h2>What is signed</h2>
+<ul>
+  <li>The installer <code>avtonomiia-windows-setup.exe</code>.</li>
+  <li>In the ZIP archive and after installation: <code>uautonomy.exe</code>, the core <code>rust_lib_uautonomy.dll</code> and the plugin DLLs built from this repository.</li>
+</ul>
+<p>Everything is built by open CI on GitHub Actions from the code at <a href="https://github.com/louraider/UAutonomy">github.com/louraider/UAutonomy</a> (Apache-2.0 licence). Only builds of the <code>main</code> branch are signed. Third-party binaries (Microsoft Visual C++, llama.cpp, Flutter) keep their authors' signatures or stay unsigned; we do not re-sign them.</p>
+
+<h2>Who is responsible</h2>
+<ul>
+  <li>Committers and reviewers: <a href="https://github.com/louraider/UAutonomy/graphs/contributors">repository contributors</a>. Every change reaches <code>main</code> only through a pull request.</li>
+  <li>Approver: every signing request is approved manually in SignPath by the project owner, <a href="https://github.com/louraider">louraider</a>.</li>
+  <li>Everyone with access to the repository and to SignPath uses multi-factor authentication.</li>
+</ul>
+
+<h2>Privacy</h2>
+<p>This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. It connects to the internet only to download the catalogue, packs and models the user chooses, to check for updates and, only with the user's opt-in consent, to send anonymous usage statistics. See the <a href="/en/privacy">privacy policy</a>.</p>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/en"><img src="/favicon.svg" alt="">autonomy</a>
+    <span>Free, no ads, no accounts</span>
+    <a href="/en/cards">Cards</a>
+    <a href="/en/shelters-nearby">Shelters and invincibility points nearby</a>
+    <a href="/en/calculator">Power station calculator</a>
+    <a href="/en/leaflet">Printable leaflet</a>
+    <a href="/en/organisations">For communities and organisations</a>
+    <a href="/en/support">Support the project</a>
+    <a href="https://t.me/uatonomy">Telegram channel (in Ukrainian)</a>
+    <a href="https://github.com/louraider/UAutonomy/issues">Report a problem</a>
+    <a href="/en/terms">Terms of use</a>
+    <a href="/en/privacy">Privacy</a>
+    <a href="/en/code-signing">Code signing policy</a>
+    <a href="/code-signing" hreflang="uk" lang="uk" data-lang="uk">Українською</a>
+  </div>
+</footer>
+</body>
+</html>

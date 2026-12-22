@@ -28,7 +28,7 @@ You are responsible for what you ask and for how you use the answers. The author
 
 ## 4. Restrictions on using the AI models
 
-These restrictions are a binding part of these terms. Some models (including MamayLM, based on Gemma 3) are distributed under the Gemma Terms of Use. Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms. The full text is in the app ("Packs" → "Terms of use") and in the model pack (the files NOTICE, GEMMA_TERMS_OF_USE.txt, GEMMA_PROHIBITED_USE_POLICY.txt).
+These restrictions are a binding part of these terms. Some models (including MamayLM, based on Gemma 3) are distributed under the Gemma Terms of Use. Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms. The full text is in the app (the Downloads tab, then Terms of use) and in the model pack (the files NOTICE, GEMMA_TERMS_OF_USE.txt, GEMMA_PROHIBITED_USE_POLICY.txt).
 
 You may not use the AI models from the app or anything derived from them (or let others do so) **in breach of the law** or for purposes prohibited by the Gemma Prohibited Use Policy. In particular, you may not:
 
