@@ -609,11 +609,10 @@ class _AnswerTile extends StatelessWidget {
                 for (final s in answer.shownSources)
                   ActionChip(
                     avatar: Text('${s.number}'),
-                    label: Text(
+                    label: ChipText(
                       s.reviewed
                           ? s.title
                           : '${s.title} · ${tr('не перевірено', 'not checked')}',
-                      overflow: TextOverflow.ellipsis,
                     ),
                     onPressed: () => _openSource(context, s.key),
                   ),

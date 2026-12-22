@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -107,8 +109,10 @@ class PoiFilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final counts = pois.counts;
     final cats = poiCategories.where((c) => (counts[c.id] ?? 0) > 0);
+    // Смуга росте разом із текстом, інакше за 200 % чипи обрізаються знизу.
+    final line = MediaQuery.textScalerOf(context).scale(14) * 1.43;
     return SizedBox(
-      height: 48,
+      height: math.max(48, line + 28),
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

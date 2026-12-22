@@ -365,5 +365,250 @@
     "legal_status": "facts_restated",
     "license": "Поради викладено власними словами. Текст новини не копіюємо.",
     "notes": ""
+  },
+  {
+    "id": "poltava-drone",
+    "title": "Побачили дрон, який впав, але не вибухнув? Не наближайтеся!",
+    "short": "Полтавська РВА: дрон, що не вибухнув",
+    "publisher": "Полтавська районна військова адміністрація, з посиланням на ДСНС",
+    "kind": "public_guidance",
+    "document_date": "2026-09-01",
+    "urls": [
+      "https://poltava-rda.gov.ua/news/1788251921/"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "licensed",
+    "license": "CC BY 4.0 (сайт: увесь вміст доступний за CC BY 4.0, якщо не зазначено інше). Текст переказано.",
+    "notes": "100 метрів названо з посиланням на ДСНС."
+  },
+  {
+    "id": "dsns-drone-2026",
+    "title": "Що робити, якщо знайшли збитий дрон: правила безпеки ДСНС",
+    "short": "ДСНС: збитий дрон (через uapress.info)",
+    "publisher": "ДСНС України (переказ uapress.info)",
+    "kind": "news",
+    "document_date": "2026-12-18",
+    "urls": [
+      "https://uapress.info/2026/12/18/chomu-ne-mozhna-pidhodyty-do-zbytyh-droniv-mag-3/"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": "Вторинне джерело. Про датчики, що спрацьовують через тижні після падіння, стаття пише зі слів Сергія Бескрестнова, а не ДСНС."
+  },
+  {
+    "id": "radomyshl-drone",
+    "title": "Уламки ворожих дронів небезпечні для життя: як діяти, якщо ви виявили безпілотник або його частини",
+    "short": "Радомишльська громада: уламки дронів",
+    "publisher": "Радомишльська міська рада",
+    "kind": "public_guidance",
+    "document_date": "2025-11-13",
+    "urls": [
+      "https://radmr.gov.ua/news/1763052072/"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": "Звідси правило не телефонувати біля самого предмета."
+  },
+  {
+    "id": "kmu-debris",
+    "title": "Роз'яснення, що робити, якщо натрапили на уламки ракет або безпілотників",
+    "short": "Урядовий портал: уламки ракет і дронів",
+    "publisher": "Міністерство з питань реінтеграції тимчасово окупованих територій України",
+    "kind": "public_guidance",
+    "document_date": "2022-12-22",
+    "urls": [
+      "https://www.kmu.gov.ua/news/roziasnennia-shcho-robyty-iakshcho-natrapyly-na-ulamky-raket-abo-bezpilotnykiv"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": ""
+  },
+  {
+    "id": "redcross-birth",
+    "title": "Товариство Червоного Хреста України: перша допомога під час передчасних пологів",
+    "short": "Червоний Хрест України: пологи",
+    "publisher": "Товариство Червоного Хреста України (довідник 2021; пам'ятка через Vogue Україна)",
+    "kind": "public_guidance",
+    "document_date": "2021",
+    "urls": [
+      "https://redcross.org.ua/wp-content/uploads/2022/02/%D0%A1%D0%BF%D1%80%D0%B0%D0%B2%D0%BE%D1%87%D0%BD%D0%B8%D0%BA-%D0%9F%D0%9F-%E2%80%94-2021-%D1%81%D1%82%D0%B8%D1%81%D0%BD%D1%83%D1%82%D0%BE.pdf",
+      "https://vogue.ua/article/culture/lifestyle/persha-dopomoga-zhinkam-za-peredchasnih-pologiv-pam-yatka-chervonogo-hresta-47854.html"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": ""
+  },
+  {
+    "id": "wsu-birth",
+    "title": "What to do when the baby is born before you get to hospital",
+    "short": "Університет Західного Сіднея: пологи до лікарні",
+    "publisher": "Western Sydney University (проф. акушерства Г. Дален, Ш. Торнтон), The Conversation",
+    "kind": "public_guidance",
+    "document_date": "2018",
+    "urls": [
+      "https://theconversation.com/what-to-do-when-the-baby-is-born-before-you-get-to-hospital-84281"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": "Звідси: не тягнути за пуповину і не поспішати її перерізати."
+  },
+  {
+    "id": "moz-dehydration",
+    "title": "Зневоднення: симптоми та способи запобігання; Зневоднення внаслідок кишкової інфекції",
+    "short": "МОЗ: зневоднення",
+    "publisher": "Міністерство охорони здоров'я України",
+    "kind": "public_guidance",
+    "document_date": null,
+    "urls": [
+      "https://moz.gov.ua/uk/znevodnennja-vnaslidok-kishkovoi-infekcii-jak-nadati-pershu-dopomogu-ta-koli-zvertatisja-do-likarja",
+      "https://moz.gov.ua/uk/znevodnennja-simptomi-ta-sposobi-zapobigannja"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": "Сторінки без дати. Рецепт домашнього розчину звідси (3,5 ч. л. цукру і 0,5 СТОЛОВОЇ ложки солі на літр) не беремо: солі в кілька разів більше, ніж у розчині за рецептом rehydrate.org, це небезпечно для дітей."
+  },
+  {
+    "id": "msf-ors",
+    "title": "Appendix 14. WHO rehydration plan in patients with diarrhoea",
+    "short": "Лікарі без кордонів: план регідратації ВООЗ",
+    "publisher": "Médecins Sans Frontières",
+    "kind": "public_guidance",
+    "document_date": null,
+    "urls": [
+      "https://medicalguidelines.msf.org/en/viewport/mme/english/appendix-14-plan-rehydration-who-32408338.html"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": "Обсяги розчину за вагою (план А) і ознаки тяжкого зневоднення."
+  },
+  {
+    "id": "rehydrate-ors",
+    "title": "Oral Rehydration Solutions: Made at Home",
+    "short": "Rehydration Project: домашній розчин",
+    "publisher": "Rehydration Project",
+    "kind": "public_guidance",
+    "document_date": null,
+    "urls": [
+      "https://rehydrate.org/solutions/homemade.htm"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": "6 рівних чайних ложок цукру і пів рівної чайної ложки солі на 1 л."
+  },
+  {
+    "id": "moz-animal-bite",
+    "title": "Сказ: що робити людині для профілактики; Що робити, якщо вкусила тварина",
+    "short": "МОЗ: укуси тварин і сказ",
+    "publisher": "Міністерство охорони здоров'я України",
+    "kind": "public_guidance",
+    "document_date": "2024-02-27",
+    "urls": [
+      "https://moz.gov.ua/uk/skaz-scho-robiti-ljudini-dlja-profilaktiki-zahvorjuvannja-ta-jak-dijati-v-razi-infikuvannja-virusom",
+      "https://moz.gov.ua/uk/scho-robiti-jakscho-vkusila-tvarina"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": ""
+  },
+  {
+    "id": "who-rabies",
+    "title": "Rabies (fact sheet)",
+    "short": "ВООЗ: сказ",
+    "publisher": "Всесвітня організація охорони здоров'я",
+    "kind": "public_guidance",
+    "document_date": "2026-09-17",
+    "urls": [
+      "https://www.who.int/news-room/fact-sheets/detail/rabies"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": "Промивати водою з милом щонайменше 15 хвилин."
+  },
+  {
+    "id": "moz-snake-insect",
+    "title": "Що робити після укусу змії чи комахи; Міфи про домедичну допомогу",
+    "short": "МОЗ: укуси змій і комах",
+    "publisher": "Міністерство охорони здоров'я України",
+    "kind": "public_guidance",
+    "document_date": "2023-07-24",
+    "urls": [
+      "https://moz.gov.ua/uk/scho-robiti-pislja-ukusu-zmii-chi-komahi",
+      "https://moz.gov.ua/uk/mifi-pro-nadannja-domedichnoi-dopomogi-u-razi-opikiv-j-ukusiv-zmij-ta-pavukiv"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": ""
+  },
+  {
+    "id": "nhs-snake",
+    "title": "Snake bites",
+    "short": "NHS: укуси змій",
+    "publisher": "National Health Service (Велика Британія)",
+    "kind": "public_guidance",
+    "document_date": "2026-07-17",
+    "urls": [
+      "https://www.nhs.uk/conditions/snake-bites/"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": ""
+  },
+  {
+    "id": "moz-tick",
+    "title": "Що робити, якщо вас укусив кліщ",
+    "short": "МОЗ: укус кліща",
+    "publisher": "Міністерство охорони здоров'я України",
+    "kind": "public_guidance",
+    "document_date": null,
+    "urls": [
+      "https://moz.gov.ua/uk/scho-robiti-jakscho-vas-ukusiv-klisch"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": ""
+  },
+  {
+    "id": "moz-fever",
+    "title": "Гарячка: коли варто пити жарознижувальні при ГРВІ; Як надати собі допомогу у випадку ознак ГРВІ",
+    "short": "МОЗ: гарячка",
+    "publisher": "Міністерство охорони здоров'я України",
+    "kind": "public_guidance",
+    "document_date": null,
+    "urls": [
+      "https://moz.gov.ua/uk/garjachka-koli-varto-piti-zharoznizhuvalni-pri-grvi-",
+      "https://moz.gov.ua/uk/jak-nadati-sobi-dopomogu-u-vipadku-oznak-grvi"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": ""
+  },
+  {
+    "id": "nhs-child-fever",
+    "title": "Fever in children",
+    "short": "NHS: температура в дитини",
+    "publisher": "National Health Service (Велика Британія)",
+    "kind": "public_guidance",
+    "document_date": "2024-01-03",
+    "urls": [
+      "https://www.nhs.uk/symptoms/fever-in-children/"
+    ],
+    "accessed": "2026-12-22",
+    "legal_status": "facts_restated",
+    "license": "Викладено власними словами; дослівне використання потребує згоди.",
+    "notes": "Вікові межі, обмеження ліків і ознаки, з якими викликають швидку."
   }
 ]

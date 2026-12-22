@@ -121,24 +121,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: ValueListenableBuilder(
                 valueListenable: appLangChoice,
-                builder: (context, choice, _) => SegmentedButton<AppLang?>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: null,
-                      label: Text(tr('Як у системі', 'System')),
-                    ),
-                    const ButtonSegment(
-                      value: AppLang.uk,
-                      label: Text('Українська'),
-                    ),
-                    const ButtonSegment(
-                      value: AppLang.en,
-                      label: Text('English'),
-                    ),
+                builder: (context, choice, _) => ChoiceBar<AppLang?>(
+                  options: [
+                    (null, tr('Як у системі', 'System')),
+                    (AppLang.uk, 'Українська'),
+                    (AppLang.en, 'English'),
                   ],
-                  selected: {choice},
-                  onSelectionChanged: (s) => appLangChoice.value = s.first,
+                  selected: choice,
+                  onSelect: (v) => appLangChoice.value = v,
                 ),
               ),
             ),
@@ -150,24 +140,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: ValueListenableBuilder(
                 valueListenable: appThemeMode,
-                builder: (context, mode, _) => SegmentedButton<ThemeMode>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: ThemeMode.system,
-                      label: Text(tr('Як у системі', 'System')),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.light,
-                      label: Text(tr('Світла', 'Light')),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.dark,
-                      label: Text(tr('Темна', 'Dark')),
-                    ),
+                builder: (context, mode, _) => ChoiceBar<ThemeMode>(
+                  options: [
+                    (ThemeMode.system, tr('Як у системі', 'System')),
+                    (ThemeMode.light, tr('Світла', 'Light')),
+                    (ThemeMode.dark, tr('Темна', 'Dark')),
                   ],
-                  selected: {mode},
-                  onSelectionChanged: (s) => appThemeMode.value = s.first,
+                  selected: mode,
+                  onSelect: (v) => appThemeMode.value = v,
                 ),
               ),
             ),

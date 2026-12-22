@@ -300,7 +300,7 @@ class _ShareScreenState extends State<ShareScreen> {
             children: [
               ChoiceChip(
                 avatar: const Icon(Icons.wifi_tethering),
-                label: Text(
+                label: ChipText(
                   tr('Поділитися з цього пристрою', 'Share from this device'),
                 ),
                 selected: !_receive,
@@ -309,7 +309,7 @@ class _ShareScreenState extends State<ShareScreen> {
               ),
               ChoiceChip(
                 avatar: const Icon(Icons.download_for_offline_outlined),
-                label: Text(tr('Отримати з іншого', 'Get from another')),
+                label: ChipText(tr('Отримати з іншого', 'Get from another')),
                 selected: _receive,
                 showCheckmark: false,
                 onSelected: (_) => setState(() => _receive = true),

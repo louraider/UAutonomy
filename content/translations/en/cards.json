@@ -1556,5 +1556,215 @@
    "child",
    "101"
   ]
+ },
+ "ms-drone-debris": {
+  "uk_hash": "44e3997547fce9be",
+  "title": "Downed drone or debris",
+  "summary": "Do not approach or touch it: the warhead may not have exploded. Go back the way you came to at least 100 metres away and call 101 or 102.",
+  "steps": [
+   "Stop. Do not go closer, even if the drone or missile looks completely destroyed.",
+   "Move at least 100 metres away, back along the way you came.",
+   "Warn people nearby and lead children and pets away. Do not go back to the debris to do this.",
+   "Once you are away, call 101 (rescue service) or 102 (police). Do not use a phone or radio right next to the object.",
+   "Give the exact address or landmarks and describe what you saw.",
+   "If the debris is in your yard or house, get out and also move 100 metres away.",
+   "If debris blocks your exit, do not move it. Stay in a safe place and call the rescuers.",
+   "Wait for the specialists at a distance and follow their instructions."
+  ],
+  "warnings": [
+   "Do not touch, move, take apart, pour water on or cover it with soil.",
+   "Do not take close-up photos or post pictures online.",
+   "Do not smoke or light a fire nearby.",
+   "Frost, rain and time do not make debris safe.",
+   "Do not take debris as a souvenir."
+  ],
+  "tags": [
+   "drone",
+   "shahed",
+   "uav",
+   "debris",
+   "wreckage",
+   "missile",
+   "downed",
+   "crashed"
+  ]
+ },
+ "fa-childbirth": {
+  "uk_hash": "a52fd9647615439e",
+  "title": "Birth has started and there is no doctor",
+  "summary": "Call 103 (ambulance) and stay on the line. Do not pull the baby, the cord or the placenta. Dry the baby, lay them skin to skin on the mother's chest and cover them.",
+  "steps": [
+   "Call 103 and follow the dispatcher's instructions. Do not try to delay the birth.",
+   "Prepare a warm place, clean towels and a blanket. Wash your hands.",
+   "Help the woman lie on her side or on her back with knees raised. Put something clean underneath.",
+   "When the head appears, support it with your hand. Do not pull.",
+   "If the cord is around the neck, gently loosen it and slip it over the head.",
+   "Dry the baby at once, lay them on the mother's bare chest and cover them both. Cover the baby's head too.",
+   "If the baby is not breathing or crying, rub their back with a towel. If there is no breathing within 30 seconds, start resuscitation using the card for a child who is unresponsive and not breathing, and tell the dispatcher.",
+   "Do not cut the cord, wait for the medics.",
+   "The placenta will come out by itself. Do not pull the cord. Wrap the placenta in a clean towel and keep it next to the baby: a doctor must examine it.",
+   "While you wait, the baby can be put to the breast. Keep both of them warm."
+  ],
+  "warnings": [
+   "Heavy bleeding, dizziness or fainting in the mother, or a baby who turns blue or breathes poorly: call 103 again at once.",
+   "Do not wash the baby: they get cold very quickly.",
+   "Only if medics will definitely not come: tie the cord tightly with clean cloth 15 cm and 20 cm from the baby's belly and cut between the knots with boiled scissors."
+  ],
+  "tags": [
+   "birth",
+   "childbirth",
+   "labour",
+   "labor",
+   "pregnant",
+   "contractions",
+   "newborn",
+   "umbilical cord",
+   "placenta"
+  ]
+ },
+ "fa-dehydration": {
+  "uk_hash": "2a663740f0b59183",
+  "title": "Dehydration: diarrhoea, vomiting, heat",
+  "summary": "Give rehydration solution in small sips. Drowsiness, confusion, no urine, unable to drink: call 103 (ambulance).",
+  "steps": [
+   "Signs: thirst, dry mouth, dark or scanty urine, dizziness. In a baby: crying without tears, a dry nappy for 3 hours, sunken eyes or soft spot.",
+   "Mix pharmacy rehydration powder in safe water as written on the packet.",
+   "No powder: for 1 litre of safe water, 6 level teaspoons of sugar and half a level teaspoon of salt. Stir. It must taste no saltier than tears.",
+   "Give small sips. For a child under 2, a teaspoon every 1–2 minutes.",
+   "After each loose stool: under 5 kg body weight 50 ml, 5–10 kg 100 ml, 10–20 kg 200 ml, over 20 kg 300 ml.",
+   "If the person vomits, wait 10 minutes and then give it more slowly.",
+   "Keep breastfeeding or formula-feeding a baby as usual.",
+   "After 24 hours make a fresh solution and pour away the old one.",
+   "If there is no improvement, or there is blood in the stool or fever, see a doctor. Show a baby to a doctor straight away."
+  ],
+  "warnings": [
+   "Drowsiness, confusion, unconsciousness, unable to drink, or no urine for several hours: call 103 immediately.",
+   "Measure the salt exactly: too much is dangerous, especially for a child.",
+   "Do not give sweet fizzy drinks, sweet juice or sweet tea.",
+   "Do not give anti-diarrhoea medicines or antibiotics without a doctor."
+  ],
+  "tags": [
+   "dehydration",
+   "diarrhoea",
+   "diarrhea",
+   "vomiting",
+   "rehydration",
+   "ors",
+   "thirst",
+   "heat"
+  ]
+ },
+ "fa-animal-bite": {
+  "uk_hash": "f18d90a07306826a",
+  "title": "Animal bite",
+  "summary": "Wash the wound with soap and water for at least 15 minutes and seek rabies vaccination the same day. Once symptoms appear, rabies cannot be cured.",
+  "steps": [
+   "If blood is spurting or flowing heavily, stop it first (see the severe bleeding card) and call 103 (ambulance).",
+   "Wash the bite or scratch under running water with soap for at least 15 minutes.",
+   "Treat the edges of the wound with antiseptic and cover it with a clean dressing.",
+   "As soon as possible, the same day, go to a trauma unit or hospital. A doctor will decide on rabies and tetanus vaccination.",
+   "Do the same if the animal's saliva got on a scratch, in the eyes or mouth, and after contact with a bat.",
+   "Remember what animal it was, where, and whose."
+  ],
+  "warnings": [
+   "Do not wait to see whether the animal falls ill: vaccination must start right away.",
+   "Do not catch or touch an animal that behaves strangely."
+  ],
+  "tags": [
+   "bite",
+   "dog bite",
+   "cat",
+   "fox",
+   "bat",
+   "rabies",
+   "tetanus",
+   "scratch"
+  ]
+ },
+ "fa-snake-bite": {
+  "uk_hash": "5b2b5066dbe2cef0",
+  "title": "Snake bite",
+  "summary": "Call 103 (ambulance). Move as little as possible, keep the arm or leg still, remove jewellery. Do not apply a tourniquet or suck out the venom.",
+  "steps": [
+   "Move away from the snake. Do not catch or kill it.",
+   "Call 103 or get the person to hospital as fast as possible. The person bitten must not drive.",
+   "Calm the person; they should lie down and move as little as possible.",
+   "Remove rings, watch, shoes and tight clothing near the bite: it will swell.",
+   "Keep the bitten arm or leg still and put on a clean dressing.",
+   "If the person is conscious, give them water to drink.",
+   "Remember the snake's colour and pattern to describe it to the doctor."
+  ],
+  "warnings": [
+   "Do not apply a tourniquet or tie anything around the limb.",
+   "Do not cut, burn or suck the bite.",
+   "Do not give alcohol, aspirin or ibuprofen.",
+   "Breathing trouble or swelling of the face or tongue are signs of a severe allergy: tell the 103 dispatcher at once."
+  ],
+  "tags": [
+   "snake",
+   "snakebite",
+   "adder",
+   "viper",
+   "venom",
+   "bite"
+  ]
+ },
+ "fa-insect-bite": {
+  "uk_hash": "0eb1d0d3029f3961",
+  "title": "Bee, wasp or tick bite",
+  "summary": "Scrape a sting off with a fingernail or card edge; pull a tick out with tweezers as soon as possible. Trouble breathing or a swollen face or throat: call 103 (ambulance).",
+  "steps": [
+   "Bee or wasp: scrape the sting off with a sliding movement of a fingernail or card edge, not tweezers.",
+   "Rinse the spot with water and apply a cold compress.",
+   "Tick: remove it as soon as possible. Grip it with tweezers, or fingers through gauze, close to the skin and pull straight up. Do not twist or jerk.",
+   "If the mouthpart stays in, take it out with a sterile needle, like a splinter.",
+   "Treat the spot with antiseptic.",
+   "After a tick, watch your health for several weeks. A round red patch that grows or does not go away, fever, rash, muscle or joint pain: see a doctor."
+  ],
+  "warnings": [
+   "Trouble breathing, a swollen face, tongue or throat, or fainting: call 103 and open the severe allergic reaction card.",
+   "Do not pour oil or alcohol on a tick."
+  ],
+  "tags": [
+   "tick",
+   "bee",
+   "wasp",
+   "hornet",
+   "sting",
+   "insect bite",
+   "lyme"
+  ]
+ },
+ "fa-child-fever": {
+  "uk_hash": "f157c2f49400fb3e",
+  "title": "High temperature in a child",
+  "summary": "Give drinks, do not wrap up; from 38 °C you can give paracetamol or ibuprofen by the child's weight. A baby under 3 months with 38 °C needs a doctor straight away.",
+  "steps": [
+   "Take the temperature. Also watch how the child behaves: whether they drink and respond to you.",
+   "A baby under 3 months with 38 °C or higher, or aged 3 to 6 months with 39 °C or higher, needs a doctor immediately.",
+   "Give drinks often. Breastfeed a baby as usual.",
+   "Take off extra clothing, do not wrap the child up.",
+   "From 38 °C you can give paracetamol or ibuprofen. Take the dose from the leaflet by the child's weight.",
+   "Check the child regularly, at night too.",
+   "See a doctor if the temperature lasts 5 days, a rash appears, the child does not eat, or there are signs of dehydration: dry nappies, crying without tears."
+  ],
+  "warnings": [
+   "Call 103 (ambulance) immediately: a rash that does not fade when pressed with a glass; hard to wake; difficulty breathing; seizures; stiff neck; blue, grey or very pale skin or lips.",
+   "Do not give aspirin to children under 16.",
+   "No paracetamol under 2 months. No ibuprofen under 3 months, under 5 kg, with chickenpox or dehydration; with asthma only on a doctor's advice.",
+   "Do not alternate paracetamol and ibuprofen without a doctor's advice.",
+   "Do not rub the child with alcohol or vinegar."
+  ],
+  "tags": [
+   "fever",
+   "temperature",
+   "child",
+   "baby",
+   "paracetamol",
+   "ibuprofen",
+   "38",
+   "39",
+   "40"
+  ]
  }
 }

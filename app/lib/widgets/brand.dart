@@ -381,6 +381,9 @@ class NumberedSteps extends StatelessWidget {
                   ),
                   child: Text(
                     '${i + 1}',
+                    // Кружок сталого розміру: більша цифра вилізла б за край.
+                    textScaler: MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.3),
                     style: TextStyle(
                       fontFamily: displayFont,
                       fontWeight: FontWeight.w800,
@@ -412,4 +415,65 @@ class RowChevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Icon(Icons.chevron_right, color: BrandColors.of(context).muted);
+}
+
+/// Підпис чипа, який за великого тексту переходить на новий рядок. Сам чип
+/// тримає підпис в один рядок і обрізає його край.
+class ChipText extends StatelessWidget {
+  const ChipText(this.text, {super.key, this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: style,
+    softWrap: true,
+    maxLines: 4,
+    overflow: TextOverflow.ellipsis,
+  );
+}
+
+/// Вибір одного з кількох коротких варіантів. Зі звичайним текстом це
+/// суцільна смуга; зі збільшеним підписи в ній обрізались би, тож варіанти
+/// стають окремими чипами й переходять на новий рядок.
+class ChoiceBar<T> extends StatelessWidget {
+  const ChoiceBar({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<(T, String)> options;
+  final T selected;
+  final ValueChanged<T> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(16) <= 16 * 1.15) {
+      return SegmentedButton<T>(
+        showSelectedIcon: false,
+        segments: [
+          for (final (value, label) in options)
+            ButtonSegment(value: value, label: Text(label)),
+        ],
+        selected: {selected},
+        onSelectionChanged: (s) => onSelect(s.first),
+      );
+    }
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final (value, label) in options)
+          ChoiceChip(
+            label: ChipText(label),
+            selected: value == selected,
+            onSelected: (_) => onSelect(value),
+          ),
+      ],
+    );
+  }
 }

@@ -180,6 +180,30 @@ class Addresses(unittest.TestCase):
         self.assertIn(op.GEO_NOTE, its[0][8])
         self.assertEqual(op.UNLOCATED, [["луцьк|вул невідома|1"]])
 
+    def test_placeholder_points(self):
+        def it(cat, addr, lon=30.0):
+            return [lon, 46.0, cat, "", "", addr, "", "", "", "a"]
+
+        streets = ["вул. Миру, 1, Луцьк", "вул. Нова, 2, Луцьк", "вул. Стара, 3, Луцьк"]
+        three = [it("shelter", s) for s in streets]
+        # Три вулиці в одній точці ще можуть бути сусідніми будинками.
+        self.assertEqual(op.fix_placeholders(three), (three, 0, 0))
+        # Чотири під'їзди одного будинку не заглушка.
+        one = [it("shelter", f"вул. Миру, 1, корп. біля {i}-го під'їзду, Луцьк") for i in range(5)]
+        self.assertEqual(op.fix_placeholders(one), (one, 0, 0))
+        old = op.GEO
+        try:
+            op.GEO = {"луцьк|вул миру|1": [30.5, 46.5]}
+            out, found, dropped = op.fix_placeholders(
+                three + [it("resilience", "вул. Садова, Луцьк"), it("shelter", "вул. Інша, 9, Луцьк", 31.0)])
+        finally:
+            op.GEO = old
+        self.assertEqual((found, dropped), (1, 2))
+        self.assertEqual([x[:2] for x in out], [[30.5, 46.5], [30.0, 46.0], [31.0, 46.0]])
+        self.assertIn(op.GEO_NOTE, out[0][8])
+        self.assertIn(op.CENTER_NOTE, out[1][8])
+        self.assertEqual(out[2][8], "")
+
     def test_osm_resolve_is_strict(self):
         import geocode_osm as g
         places = {"луцьк": ("city", (25.33, 50.75))}
