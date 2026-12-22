@@ -51,6 +51,42 @@ void main() {
     expect(m.catalogStatus, CatalogStatus.ready);
   });
 
+  test('нова версія карти видно без перезапуску', () async {
+    final b = FakeBackend(catalog)
+      ..installedList.add(pack('map-kyiv', 'map', region: 'kyiv'));
+    final m = DownloadManager(b);
+    await m.refreshCatalog(maxAge: Duration.zero);
+    expect(m.catalogStatus, CatalogStatus.none, reason: 'сам не відкриває');
+    await m.ensureCatalog();
+    expect(m.stateOf('map-kyiv'), PackState.installed);
+
+    b.catalog = [pack('map-kyiv', 'map', region: 'kyiv', version: '2')];
+    await m.refreshCatalog();
+    expect(m.stateOf('map-kyiv'), PackState.installed, reason: 'ще свіжий');
+    await m.refreshCatalog(maxAge: Duration.zero);
+    expect(m.stateOf('map-kyiv'), PackState.update);
+
+    // Без зв'язку лишається те, що було, і без помилки на екрані.
+    b.catalogError = 'немає мережі';
+    await m.refreshCatalog(maxAge: Duration.zero);
+    expect(m.catalogStatus, CatalogStatus.ready);
+    expect(m.stateOf('map-kyiv'), PackState.update);
+  });
+
+  test('тихе оновлення не підміняє щойно відкритий інший каталог', () async {
+    final b = FakeBackend(catalog);
+    final m = DownloadManager(b);
+    await m.ensureCatalog();
+    b.catalogGate = Completer<void>();
+    final quiet = m.refreshCatalog(maxAge: Duration.zero);
+    final other = m.loadCatalog('http://192.168.1.5:8642');
+    b.catalogGate!.complete();
+    await Future.wait([quiet, other]);
+    expect(m.catalogUrl, 'http://192.168.1.5:8642');
+    expect(m.catalogStatus, CatalogStatus.ready);
+    expect(b.fetched.last, 'http://192.168.1.5:8642');
+  });
+
   test('черга качає по одному і пропускає встановлене', () async {
     final b = FakeBackend(catalog);
     final m = DownloadManager(b);

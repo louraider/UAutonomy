@@ -164,13 +164,23 @@ class _HomeScreenState extends State<HomeScreen> {
     _inner.currentState?.popUntil((r) => r.isFirst);
     if (tab != _tab) track('tab_open', {'tab': _tabNames[tab]});
     setState(() => _tab = tab);
+    if (_tabNames[tab] == 'packs') _downloads.refreshCatalog();
   }
+
+  /// Застосунок на телефоні живе у фоні днями: повернулися до нього на
+  /// «Пакетах», то перевіряємо, чи немає нових версій.
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _downloads.onInstalled = () => libraryVersion.value++;
     appTabRequest.addListener(_onTabRequest);
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (_tabNames[_tab] == 'packs') _downloads.refreshCatalog();
+      },
+    );
     final p = _prefs;
     if (p != null) _downloads.attachPrefs(p);
     // Перший запуск: одразу пропонуємо вибрати область і завантажити карту,
@@ -223,6 +233,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     appTabRequest.removeListener(_onTabRequest);
+    _lifecycle.dispose();
     super.dispose();
   }
 

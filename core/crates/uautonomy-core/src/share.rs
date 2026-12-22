@@ -13,7 +13,7 @@
 //! передає його в шляху. Хаб для всіх охочих працює без коду.
 
 use std::fs;
-use std::io::{Read, Seek, SeekFrom};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::net::IpAddr;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -329,6 +329,49 @@ const INLINE_BYTES: usize = 64 * 1024;
 /// Скільки великих відповідей надсилаємо одночасно.
 const MAX_SENDING: usize = 64;
 
+/// Дописує до відповіді `Connection: close` одразу після рядка статусу:
+/// `tiny_http` сам цього заголовка додати не дає.
+struct ClosingWriter<W> {
+    inner: W,
+    status_line_sent: bool,
+}
+
+impl<W: Write> Write for ClosingWriter<W> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        if self.status_line_sent {
+            return self.inner.write(buf);
+        }
+        let Some(end) = buf.iter().position(|b| *b == b'\n') else {
+            return self.inner.write(buf);
+        };
+        self.inner.write_all(&buf[..=end])?;
+        self.inner.write_all(b"Connection: close\r\n")?;
+        self.status_line_sent = true;
+        Ok(end + 1)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.inner.flush()
+    }
+}
+
+/// Надсилає відповідь і просить закрити з'єднання. `tiny_http` не закриває
+/// відкритих з'єднань, коли сервер вимикають. Браузер, який тримав таке
+/// з'єднання, після нового ввімкнення слав у нього запит, а відповідати вже
+/// не було кому.
+fn respond(req: Request, resp: ResponseBox) {
+    let version = req.http_version().clone();
+    let headers = req.headers().to_vec();
+    let head_only = *req.method() == Method::Head;
+    let mut w = ClosingWriter {
+        inner: req.into_writer(),
+        status_line_sent: false,
+    };
+    // Інший бік міг уже піти: тоді надсилати нікому.
+    let _ = resp.raw_print(&mut w, version, &headers, head_only, None);
+    let _ = w.flush();
+}
+
 /// Готує відповідь під замком стану, а надсилає вже без нього: інакше одне
 /// повільне завантаження тримало б бібліотеку, доки інший телефон не
 /// забере весь файл, і встановлення пакетів та «Зупинити» чекали б.
@@ -338,24 +381,26 @@ fn handle(state: &RwLock<ShareState>, sending: &Arc<AtomicUsize>, req: Request) 
         answer(&st, &req)
     };
     if resp.data_length().is_some_and(|n| n <= INLINE_BYTES) {
-        let _ = req.respond(resp);
+        respond(req, resp);
         return;
     }
     if sending.fetch_add(1, Ordering::SeqCst) >= MAX_SENDING {
         sending.fetch_sub(1, Ordering::SeqCst);
-        let _ = req.respond(
+        respond(
+            req,
             text(
                 503,
                 "text/plain; charset=utf-8",
                 "Забагато завантажень одночасно. Спробуйте за хвилину.".into(),
             )
-            .with_header(header("Retry-After", "60")),
+            .with_header(header("Retry-After", "60"))
+            .boxed(),
         );
         return;
     }
     let sending = sending.clone();
     std::thread::spawn(move || {
-        let _ = req.respond(resp);
+        respond(req, resp);
         sending.fetch_sub(1, Ordering::SeqCst);
     });
 }
@@ -402,16 +447,23 @@ fn answer(st: &ShareState, req: &Request) -> ResponseBox {
             let q = query_param(query, "q").unwrap_or_default();
             json(&st.library.search(&q, 30))
         }
-        // Пошук сторінки. Кризове повідомлення показує лише контакти допомоги,
-        // як і застосунок: пошук за словами дав би тут випадкові матеріали.
+        // Пошук сторінки. Кризове повідомлення показує контакти допомоги, а
+        // якщо людина вже порізала вени, то й картку про кровотечу, як і
+        // застосунок. Пошук за словами дав би тут випадкові матеріали.
         ["api", "find"] => {
             let q = query_param(query, "q").unwrap_or_default();
             json(&match crate::rag::route(&st.library, &q) {
                 crate::rag::Route::Cards {
                     topic: crate::rag::Topic::Crisis,
                     message,
-                    ..
-                } => serde_json::json!({ "message": message, "hits": [] }),
+                    card_ids,
+                } => serde_json::json!({
+                    "message": message,
+                    "hits": card_ids
+                        .iter()
+                        .filter_map(|id| st.library.card_hit(id))
+                        .collect::<Vec<_>>(),
+                }),
                 _ => serde_json::json!({
                     "message": null,
                     "hits": st.library.search(&q, 30),
@@ -835,11 +887,12 @@ fn index_html(st: &ShareState) -> String {
     let script = "<script>const q=document.getElementById('q'),r=document.getElementById('r');let t;\
 q.oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{if(!q.value.trim()){r.innerHTML='';return}\
 const v=q.value,d=await (await fetch('/api/find?q='+encodeURIComponent(v))).json();if(v!==q.value)return;\
-if(d.message){const p=document.createElement('p');p.className='help';p.textContent=d.message;\
-p.innerHTML=p.innerHTML.replace(/\\b(7333|103|112)\\b/g,\"<a href='tel:$1'>$1</a>\");r.replaceChildren(p);return}\
-r.innerHTML=d.hits.map(h=>{const href=h.kind==='card'?'/card/'+encodeURIComponent(h.key.slice(5)):h.kind==='article'?'/article/'+encodeURIComponent(h.key.slice(8)):'/zim/'+h.key.slice(4).split('/').map(encodeURIComponent).join('/');\
+let p=null;if(d.message){p=document.createElement('p');p.className='help';p.textContent=d.message;\
+p.innerHTML=p.innerHTML.replace(/\\b(7333|103|112)\\b/g,\"<a href='tel:$1'>$1</a>\")}\
+const hits=d.hits.map(h=>{const href=h.kind==='card'?'/card/'+encodeURIComponent(h.key.slice(5)):h.kind==='article'?'/article/'+encodeURIComponent(h.key.slice(8)):'/zim/'+h.key.slice(4).split('/').map(encodeURIComponent).join('/');\
 const e=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));\
-return `<div class=hit><a href='${href}'>${e(h.title)}</a><br><small>${e(h.snippet||'')}</small> <span class=src>${e(h.source)}${h.reviewed?'':' · не перевірено'}</span></div>`}).join('')||'<p>Нічого не знайдено</p>'},200)}</script>";
+return `<div class=hit><a href='${href}'>${e(h.title)}</a><br><small>${e(h.snippet||'')}</small> <span class=src>${e(h.source)}${h.reviewed?'':' · не перевірено'}</span></div>`}).join('');\
+r.innerHTML=hits||(p?'':'<p>Нічого не знайдено</p>');if(p)r.prepend(p)},200)}</script>";
     format!(
         "<!doctype html><html lang=uk><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>\
 <title>Автономія</title><style>{CSS}</style></head><body><h1>Автономія</h1><p>{origin}. Працює без інтернету.</p>\
@@ -902,13 +955,16 @@ mod tests {
         let src = t.path().join("src");
         crate::store::tests::sample_pack(&src, "pocket");
         store.install_from_dir(&src, &mut |_, _| {}).unwrap();
-        let lib = Library::new(vec![Card::simple(
-            "c1",
-            Category::FirstAid,
-            "Опік <b>",
-            &["Охолодіть"],
-            "т",
-        )]);
+        let lib = Library::new(vec![
+            Card::simple("c1", Category::FirstAid, "Опік <b>", &["Охолодіть"], "т"),
+            Card::simple(
+                "fa-bleeding",
+                Category::FirstAid,
+                "Сильна кровотеча",
+                &["Притисніть"],
+                "т",
+            ),
+        ]);
         let state = Arc::new(RwLock::new(ShareState::new(store, lib)));
         let s = ShareServer::start(state, 0).unwrap();
         let base = format!("http://127.0.0.1:{}", s.port());
@@ -938,6 +994,11 @@ mod tests {
             assert!(v["message"].as_str().unwrap().contains("7333"), "{q}");
             assert_eq!(v["hits"].as_array().unwrap().len(), 0, "{q}");
         }
+        // Людина вже порізала вени: і лінія підтримки, і що робити з кров'ю.
+        let v = find("перерізала вени");
+        assert!(v["message"].as_str().unwrap().contains("7333"));
+        assert_eq!(v["hits"][0]["key"], "card:fa-bleeding");
+        assert_eq!(v["hits"].as_array().unwrap().len(), 1);
         let (c, _) = get(&format!("{base}/card/c1"), None);
         assert_eq!(c, 200);
         let (c, body) = get(
@@ -951,6 +1012,57 @@ mod tests {
         let (c, _) = get(&format!("{base}/packs/pocket/manifest.json"), None);
         assert_eq!(c, 200);
         s.stop();
+    }
+
+    /// Браузер тримає з'єднання відкритим. Після «Зупинити» й нового
+    /// ввімкнення його перший запит ішов у вже вимкнений сервер, і відповіді
+    /// не було, доки браузер не здавався.
+    #[test]
+    fn kept_connection_does_not_hang_after_restart() {
+        use std::io::{BufRead, BufReader, Write};
+        use std::net::TcpStream;
+        use std::time::Duration;
+
+        fn ask(c: &mut TcpStream) -> std::io::Result<Vec<String>> {
+            c.write_all(b"GET /api/search?q=x HTTP/1.1\r\nHost: x\r\n\r\n")?;
+            let mut r = BufReader::new(c);
+            let mut head = Vec::new();
+            loop {
+                let mut line = String::new();
+                if r.read_line(&mut line)? == 0 {
+                    return Err(std::io::ErrorKind::UnexpectedEof.into());
+                }
+                if line.trim().is_empty() {
+                    break;
+                }
+                head.push(line.trim().to_string());
+            }
+            let len = head
+                .iter()
+                .find_map(|h| h.strip_prefix("Content-Length: ")?.parse().ok())
+                .unwrap_or(0);
+            r.read_exact(&mut vec![0; len])?;
+            Ok(head)
+        }
+
+        let t = tempfile::tempdir().unwrap();
+        let store = crate::store::tests::test_store(t.path());
+        let state = Arc::new(RwLock::new(ShareState::new(
+            store,
+            Library::new(Vec::new()),
+        )));
+        let s = ShareServer::start(state.clone(), 0).unwrap();
+        let mut c = TcpStream::connect(("127.0.0.1", s.port())).unwrap();
+        c.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+        let head = ask(&mut c).unwrap();
+        assert_eq!(head[0], "HTTP/1.1 200 OK");
+        // Без цього заголовка запит після нового ввімкнення висів без відповіді.
+        let closes = head.iter().any(|h| h == "Connection: close");
+        s.stop();
+        assert!(
+            closes,
+            "браузер може надіслати наступний запит у старе з'єднання"
+        );
     }
 
     #[test]

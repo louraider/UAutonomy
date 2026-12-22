@@ -357,6 +357,21 @@ impl Library {
         self.with_urgent_first(query, hits, limit)
     }
 
+    /// Картка у вигляді знахідки, якщо вона є в бібліотеці.
+    pub(crate) fn card_hit(&self, id: &str) -> Option<SearchHit> {
+        let d = self.doc(&format!("card:{id}"))?;
+        Some(SearchHit {
+            key: d.key.clone(),
+            kind: d.kind,
+            title: d.title.clone(),
+            snippet: snippet(&d.text, &[]),
+            source: d.source.clone(),
+            reviewed: d.reviewed,
+            pack_id: d.pack_id.clone(),
+            score: 0.0,
+        })
+    }
+
     /// Термінові картки, які підказують слова запиту («без тями», «не
     /// дышит»), ставимо першими, навіть якщо в самих картках цих слів немає.
     fn with_urgent_first(
@@ -370,21 +385,10 @@ impl Library {
             let key = format!("card:{id}");
             let hit = match hits.iter().position(|h| h.key == key) {
                 Some(i) => hits.remove(i),
-                None => {
-                    let Some(d) = self.docs.iter().find(|d| d.key == key) else {
-                        continue;
-                    };
-                    SearchHit {
-                        key,
-                        kind: d.kind,
-                        title: d.title.clone(),
-                        snippet: snippet(&d.text, &[]),
-                        source: d.source.clone(),
-                        reviewed: d.reviewed,
-                        pack_id: d.pack_id.clone(),
-                        score: top,
-                    }
-                }
+                None => match self.card_hit(id) {
+                    Some(h) => SearchHit { score: top, ..h },
+                    None => continue,
+                },
             };
             hits.insert(0, hit);
         }

@@ -267,6 +267,43 @@ class DownloadManager extends ChangeNotifier {
     await loadCatalog();
   }
 
+  /// Коли востаннє успішно відкрили каталог.
+  DateTime? _catalogAt;
+  bool _refreshing = false;
+
+  /// Тихо перечитує вже відкритий каталог, якщо йому більше ніж [maxAge]:
+  /// нову версію карти видно без перезапуску застосунку. Без зв'язку
+  /// лишається той, що є. Поки щось качається, не чіпаємо.
+  Future<void> refreshCatalog({
+    Duration maxAge = const Duration(minutes: 10),
+  }) async {
+    final at = _catalogAt;
+    if (catalogStatus != CatalogStatus.ready ||
+        _refreshing ||
+        _running ||
+        (at != null && DateTime.now().difference(at) < maxAge)) {
+      return;
+    }
+    _refreshing = true;
+    final url = catalogUrl;
+    try {
+      final fresh = await _backend.fetchCatalog(url);
+      if (url != catalogUrl) {
+        // Тим часом відкрили інший каталог, а ядро качає з останнього
+        // отриманого: повертаємо йому потрібний.
+        await loadCatalog();
+        return;
+      }
+      catalog = fresh;
+      _catalogAt = DateTime.now();
+      refreshInstalled();
+    } catch (_) {
+      // Немає зв'язку: спробуємо наступного разу.
+    } finally {
+      _refreshing = false;
+    }
+  }
+
   Future<void>? _catalogLoad;
 
   Future<void> loadCatalog([String? url]) {
@@ -289,6 +326,7 @@ class DownloadManager extends ChangeNotifier {
     try {
       catalog = await _backend.fetchCatalog(u);
       catalogStatus = CatalogStatus.ready;
+      _catalogAt = DateTime.now();
     } catch (e) {
       catalogStatus = CatalogStatus.failed;
       catalogError = errorText(e);
