@@ -171,17 +171,8 @@
   <svg class="topo" viewBox="0 0 900 900" aria-hidden="true"><g fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="2"><path d="M80 470c0-230 170-400 380-400s330 150 330 320-150 390-370 390S80 690 80 470z"/><path d="M160 466c0-180 135-315 300-315s255 118 255 252-118 305-290 305S160 640 160 466z"/><path d="M240 462c0-132 98-230 220-230s184 86 184 184-86 222-212 222-192-50-192-176z"/><path d="M320 458c-0-84 62-148 140-148s114 56 114 118-54 142-134 142-120-32-120-112z"/><path d="M392 455c0-40 30-70 68-70s54 26 54 56-26 68-64 68-58-16-58-54z"/></g><circle cx="458" cy="452" r="12" fill="#FFD028"/></svg>
   <div class="wrap top">
     <a class="brand" href="/"><img src="/mark-on-blue.svg" alt=""><span>автономія</span></a>
-    <nav aria-label="Розділи">
-      <a href="#inside">Що всередині</a>
-      <a href="/kartky">Картки</a>
-      <a href="/kalkuliator">Калькулятор</a>
-      <a href="/ukryttia-poruch">Укриття поруч</a>
-      <a href="#install">Встановлення</a>
-      <a href="#faq">Питання</a>
-      <a href="/en" hreflang="en" lang="en">English</a>
-      <a href="#honest">Чесно про стан</a>
-      <a href="https://github.com/louraider/UAutonomy">GitHub</a>
-    </nav>
+    <nav aria-label="Розділи"><a href="/ukryttia-poruch">Укриття</a><a href="/kartky">Картки</a><a href="/kalkuliator">Калькулятор</a><a href="/pamiatka">Пам'ятка</a></nav>
+    <div class="top-side"><a class="lang" href="/en" hreflang="en" lang="en" aria-label="English version">EN</a><a class="get" href="#install">Завантажити</a></div>
   </div>
   <div class="wrap inner">
     <div>
@@ -198,19 +189,20 @@
         </a>
       </div>
       <p class="release-note" id="release-note">Тестова версія. iPhone поки що не підтримується (<a href="#install">див. нижче</a>).</p>
-      <p class="fact mono">26 карт областей · працює без мережі</p>
     </div>
     <div class="device" role="img" aria-label="Головний екран застосунку: пошук, номери екстрених служб, найближче укриття і що робити зараз">
       <div class="screen">
         <div class="row"><span class="title">Довідка</span><img src="/favicon.svg" alt="" width="26" height="26"></div>
         <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Пошук: кровотеча, вода…</div>
-        <div class="sos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>У небезпеці: 112 · 103 · 101</div>
-        <div class="shelter"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3L14 21z"/></svg>Найближче укриття</div>
+        <div class="acts">
+          <div class="sos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><b>112 і 103</b><small>усі екстрені номери</small></div>
+          <div class="shelter"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3L14 21z"/></svg><b>Укриття</b><small>найближче до вас</small></div>
+        </div>
         <div class="label">Що робити зараз</div>
         <div class="quick">
-          <div class="qa"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M12 10v7M8.5 13.5h7"/></svg></i><b>Сильна кровотеча</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
-          <div class="qa"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/></svg></i><b>Повітряна тривога, а ви вдома</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
-          <div class="qa"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></i><b>Знайшли підозрілий предмет</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="qa"><b>Сильна кровотеча</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="qa"><b>Повітряна тривога, а ви вдома</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="qa"><b>Знайшли підозрілий або вибухонебезпечний предмет</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
         </div>
       </div>
       <div class="nav">
@@ -225,73 +217,59 @@
 </header>
 
 <main id="main">
-  <section id="inside">
+  <section id="now">
     <div class="wrap">
       <div class="section-head">
-        <h2>Що всередині</h2>
-        <p>Усе працює без мережі. Інтернет потрібен лише раз, щоб завантажити карти й енциклопедії заздалегідь.</p>
+        <h2>Працює просто тут</h2>
+        <p>Без встановлення, у браузері.</p>
       </div>
-      <div class="features">
-        <div class="card">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
-          <h3>Картки «що робити зараз»</h3>
-          <p>Кровотеча, опіки, повітряна тривога, мінна небезпека, блекаут, вода, тепло. Доступні одразу після встановлення, нічого не треба докачувати. Медичні картки складено за Наказом МОЗ №441 з дослівними цитатами. <a href="/kartky">Частину карток можна прочитати на сайті</a>.</p>
-          <span class="tag">Ще не перевірено лікарем і сапером</span>
-        </div>
-        <div class="card">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></div>
-          <h3>Офлайн-карти України</h3>
-          <p>Усі області, Київ і Крим на основі OpenStreetMap. Завантажте свій регіон заздалегідь, і карта працюватиме без мережі.</p>
-        </div>
-        <div class="card">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h14"/></svg></div>
-          <h3>Енциклопедії</h3>
-          <p>Українська Вікіпедія (стисла, повна без зображень і добірка найпопулярніших статей), її розділ «Медицина» та медична енциклопедія WikiProject Medicine (англ.).</p>
-        </div>
-        <div class="card">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div>
-          <h3>ШІ-помічник на пристрої</h3>
-          <p>Модель Gemma 4 працює просто на телефоні чи ПК і відповідає українською за матеріалами бібліотеки, з посиланням на джерело. На медичні питання показує картки.</p>
-          <span class="tag">ШІ може помилятися</span>
-        </div>
-        <div class="card">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></div>
-          <h3>Обмін без інтернету</h3>
-          <p>Застосунок і пакети можна передати з пристрою на пристрій через локальний Wi-Fi: другий телефон заходить за QR-кодом.</p>
-        </div>
-        <div class="card">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
-          <h3>Пакети з підписом</h3>
-          <p>Кожен пакет і каталог підписано ключем проєкту. Підмінений файл застосунок не прийме, навіть якщо його передали з сусіднього телефона чи флешки.</p>
-        </div>
+      <div class="now">
+        <a class="big" href="/ukryttia-poruch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3L14 21z"/></svg><b>Знайти найближче укриття</b><span>Понад 13 000 укриттів і пунктів незламності з відкритих даних громад</span></a>
+        <a href="/kartky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg><b>Картки «що робити»</b><span>Тривога, евакуація, блекаут</span></a>
+        <a href="/kalkuliator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="15" height="10" rx="2"/><path d="M21 11v2M7 10v4"/></svg><b>Скільки пропрацює станція</b><span>Калькулятор зарядної станції</span></a>
+        <a href="/pamiatka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></svg><b>Пам'ятка на двері</b><span>Одна сторінка A4 для друку</span></a>
       </div>
     </div>
   </section>
 
-  <section id="screens">
+  <section id="inside">
     <div class="wrap">
-      <div class="section-head">
-        <h2>Як це виглядає</h2>
-        <p>Справжні екрани застосунку в розмірі телефона. На комп’ютері екран ширший: список і картка стоять поруч.</p>
+      <div class="feat">
+        <div>
+          <h2>Що робити, коли рахують хвилини</h2>
+          <p>Картки з домедичної допомоги, тривоги, мінної небезпеки й блекауту. Вони є в застосунку одразу після встановлення. Читати можна по одному кроку, великими літерами.</p>
+          <p class="small">Медичні картки складено за Наказом МОЗ №441 з дослівними цитатами. Лікар і сапер карток ще не перевіряли. <a href="/kartky">Частину карток можна прочитати на сайті</a>.</p>
+        </div>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/screens/uk-card-dark.webp">
+          <img src="/screens/uk-card.webp" width="390" height="800" loading="lazy" decoding="async" alt="Картка «Сильна кровотеча»: стислий підсумок, кнопки «По кроках» і «Час джгута», нумеровані кроки">
+        </picture>
       </div>
-      <div class="shots">
-        <figure class="shot">
-          <img src="/screens/uk-library.webp" width="390" height="800" loading="lazy" decoding="async" alt="Головний екран: пошук, кнопка з номерами 112, 103 і 101, найближче укриття і картки «Що робити зараз»">
-          <figcaption><b>Довідка.</b> Пошук, номери екстрених служб, найближче укриття і три найчастіші ситуації одразу на головній.</figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="/screens/uk-card.webp" width="390" height="800" loading="lazy" decoding="async" alt="Картка «Сильна кровотеча»: стислий підсумок, таймер джгута і нумеровані кроки">
-          <figcaption><b>Картка.</b> Коротко зверху, далі кроки. Можна читати по одному кроку великими літерами.</figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="/screens/uk-first-aid.webp" width="390" height="800" loading="lazy" decoding="async" alt="Розділ «Домедична допомога»: група «Загроза життю: дійте одразу» з кровотечею й реанімацією">
-          <figcaption><b>Розділ.</b> Спершу те, що загрожує життю, решта за абеткою.</figcaption>
-        </figure>
-        <figure class="shot">
+      <div class="feat rev">
+        <div>
+          <h2>Карта, якій не потрібен зв'язок</h2>
+          <p>Усі області, Київ і Крим на основі OpenStreetMap. Укриття, лікарні, аптеки й вода поруч. Завантажте свою область один раз, поки є інтернет.</p>
+        </div>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/screens/uk-maps-dark.webp">
           <img src="/screens/uk-maps.webp" width="390" height="800" loading="lazy" decoding="async" alt="Вкладка «Карти»: обриси областей України, свою можна натиснути й завантажити">
-          <figcaption><b>Карти.</b> Карту своєї області завантажуєте один раз, і вона працює без мережі.</figcaption>
-        </figure>
+        </picture>
       </div>
+      <div class="feat pc">
+        <div>
+          <h2>На комп'ютері видно більше</h2>
+          <p>Список тем і кроки картки стоять поруч. Той самий застосунок для Windows 10 і 11.</p>
+        </div>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/screens/uk-windows-dark.webp">
+          <img src="/screens/uk-windows.webp" width="1280" height="800" loading="lazy" decoding="async" alt="Застосунок на Windows: ліворуч розділ «Домедична допомога», праворуч кроки картки «Сильна кровотеча»">
+        </picture>
+      </div>
+      <ul class="also">
+        <li><b>Енциклопедії.</b> Українська Вікіпедія (стисла, повна без зображень або добірка популярних статей), її розділ «Медицина» та WikiProject Medicine англійською.</li>
+        <li><b>ШІ-помічник.</b> Працює на самому пристрої й відповідає українською за матеріалами бібліотеки, з посиланням на джерело. Може помилятися.</li>
+        <li><b>Обмін без інтернету.</b> Другий телефон забирає застосунок і карти через локальний Wi-Fi за QR-кодом. Кожен пакет підписано, підмінений файл застосунок не прийме.</li>
+      </ul>
     </div>
   </section>
 
