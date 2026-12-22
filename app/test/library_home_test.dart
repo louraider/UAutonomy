@@ -73,6 +73,59 @@ Finder _dial(String text) =>
     find.byWidgetPredicate((w) => w is DialText && w.text == text);
 
 void main() {
+  testWidgets('«Прочитати оригінал» прокручує довгу картку до цитати', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      CardScreen(
+        card: CardView(
+          id: 'fa-x',
+          category: 'first_aid',
+          title: 'Довга картка',
+          steps: [
+            for (var i = 0; i < 40; i++)
+              'Крок номер $i, досить довгий, щоб зайняти два рядки на телефоні.',
+          ],
+          warnings: const ['Не робіть цього.'],
+          source: 'Наказ МОЗ № 441',
+          sourceQuote: 'ДОСЛІВНО ' * 200,
+          reviewed: false,
+          reviewRequired: 'medic',
+        ),
+      ),
+    );
+    await tester.tap(find.text('Прочитати оригінал'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final top = tester.getTopLeft(find.text('Дослівно з наказу МОЗ № 441')).dy;
+    expect(top, inInclusiveRange(0, 200));
+  });
+
+  testWidgets('«Назад» під час пошуку очищає його', (tester) async {
+    final back = ValueNotifier<VoidCallback?>(null);
+    await _pump(
+      tester,
+      LibraryScreen(
+        version: ValueNotifier(0),
+        loadCategories: _cats,
+        searchLibrary: (_) => const [],
+        route: _noCrisis,
+        backAction: back,
+      ),
+    );
+    expect(back.value, isNull);
+    await tester.enterText(find.byType(TextField), 'опік');
+    await tester.pump();
+    expect(back.value, isNotNull);
+    back.value!();
+    await tester.pumpAndSettle();
+    expect(back.value, isNull);
+    expect(find.text('Сильна кровотеча'), findsWidgets);
+    expect(find.text('опік'), findsNothing);
+  });
+
   testWidgets('Головна: прямі кнопки на ситуації, теми плитками', (
     tester,
   ) async {

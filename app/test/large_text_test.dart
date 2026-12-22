@@ -7,11 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/screens/chat_screen.dart';
 import 'package:uautonomy/screens/settings_screen.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/adaptive_nav.dart';
 import 'package:uautonomy/widgets/brand.dart';
+import 'package:uautonomy/widgets/soft_wrap.dart';
 
 Future<void> _pump(WidgetTester tester, Widget home, double width) async {
   tester.view.physicalSize = Size(width, 700);
@@ -46,6 +48,16 @@ void _expectWhole(WidgetTester tester, String text) {
 }
 
 void main() {
+  test('довгі слова мають місця для переносу, короткі ні', () {
+    String h(String s) => hyphenate(s).replaceAll('\u00AD', '-');
+    expect(h('вибухонебезпечний предмет'), 'вибу-хо-не-без-печ-ний предмет');
+    expect(h('водонепроникний'), 'водо-не-про-ник-ний');
+    expect(
+      h('Наложіть турнікет на 5–7 см вище'),
+      'Наложіть турнікет на 5–7 см вище',
+    );
+  });
+
   setUpAll(() async {
     // Справжні шрифти: у тестовому всі літери квадратні й удвічі ширші.
     final loader = FontLoader(textFont);
@@ -97,6 +109,25 @@ void main() {
         }
       });
     }
+
+    testWidgets('джерело під відповіддю не обрізане: $width', (tester) async {
+      const title = 'Скільки води запасти і як зберігати';
+      await _pump(
+        tester,
+        Scaffold(
+          body: SourceTile(
+            number: 1,
+            title: title,
+            reviewed: false,
+            onTap: () {},
+          ),
+        ),
+        width,
+      );
+      expect(tester.takeException(), isNull);
+      _expectWhole(tester, title);
+      _expectWhole(tester, 'не перевірено');
+    });
 
     testWidgets('довгий чип переходить на новий рядок: $width', (tester) async {
       const label = 'Поділитися з цього пристрою';

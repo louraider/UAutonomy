@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/widgets/soft_wrap.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uautonomy/theme.dart';
@@ -249,7 +250,7 @@ Future<void> showEmergencyNumbers(BuildContext context) {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    title: Text(name),
+                    title: Text(softWrap(ctx, name)),
                     trailing: phone ? const Icon(Icons.call) : null,
                     onTap: phone
                         ? () => launchUrl(Uri(scheme: 'tel', path: number))

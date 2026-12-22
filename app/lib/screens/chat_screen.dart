@@ -477,17 +477,25 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _body() {
     if (_models.isEmpty) return _noModel();
+    final big = MediaQuery.textScalerOf(context).scale(16) > 20;
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Text(
-            tr(
-              'Відповіді ШІ можуть містити помилки. Завжди перевіряйте за джерелом. $emergencyNote',
-              'The assistant answers only in Ukrainian; questions in English get '
-                  'matching cards. AI answers can contain mistakes, always check '
-                  'the source. $emergencyNote',
-            ),
+            // Із великим шрифтом повне застереження забирало б місце у
+            // відповіді, тож у розмові воно коротше.
+            big && _answers.isNotEmpty
+                ? tr(
+                    'ШІ може помилятися, звіряйте з джерелом. У небезпеці: 112.',
+                    'AI can be wrong, check the source. In danger: 112.',
+                  )
+                : tr(
+                    'Відповіді ШІ можуть містити помилки. Завжди перевіряйте за джерелом. $emergencyNote',
+                    'The assistant answers only in Ukrainian; questions in English get '
+                        'matching cards. AI answers can contain mistakes, always check '
+                        'the source. $emergencyNote',
+                  ),
             style: const TextStyle(fontSize: 12.5, height: 1.35),
           ),
         ),
@@ -537,7 +545,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _send(),
                   decoration: InputDecoration(
-                    hintText: _ai.isLoaded || _selected != null
+                    hintText: big
+                        ? tr('Запитання', 'Question')
+                        : _ai.isLoaded || _selected != null
                         ? tr(
                             'Запитайте, наприклад: як очистити воду?',
                             'Ask, for example: how to purify water?',
@@ -662,6 +672,76 @@ class _WaitingTile extends StatelessWidget {
   );
 }
 
+/// Джерело під відповіддю. Не чип: чип обрізав довгий підпис саме на
+/// позначці «не перевірено», тож вона стоїть окремим рядком.
+class SourceTile extends StatelessWidget {
+  const SourceTile({
+    super.key,
+    required this.number,
+    required this.title,
+    required this.reviewed,
+    required this.onTap,
+  });
+
+  final int number;
+  final String title;
+  final bool reviewed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final b = BrandColors.of(context);
+    return Material(
+      color: b.surface,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: b.line),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                Text(
+                  '$number',
+                  style: t.bodyMedium?.copyWith(
+                    color: b.blue,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: t.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (!reviewed)
+                        Text(
+                          tr('не перевірено', 'not checked'),
+                          style: t.bodySmall,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _AnswerTile extends StatelessWidget {
   const _AnswerTile({required this.answer});
 
@@ -699,22 +779,16 @@ class _AnswerTile extends StatelessWidget {
             MarkdownView(data: cleanAiText(answer.text.toString())),
           if (answer.shownSources.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final s in answer.shownSources)
-                  ActionChip(
-                    avatar: Text('${s.number}'),
-                    label: ChipText(
-                      s.reviewed
-                          ? s.title
-                          : '${s.title} · ${tr('не перевірено', 'not checked')}',
-                    ),
-                    onPressed: () => _openSource(context, s.key),
-                  ),
-              ],
-            ),
+            for (final s in answer.shownSources)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: SourceTile(
+                  number: s.number,
+                  title: s.title,
+                  reviewed: s.reviewed,
+                  onTap: () => _openSource(context, s.key),
+                ),
+              ),
           ] else if (answer.done && answer.route == null)
             Text(
               answer.sources.isEmpty
