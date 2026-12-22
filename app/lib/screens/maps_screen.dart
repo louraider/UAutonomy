@@ -1098,7 +1098,12 @@ class _MapsScreenState extends State<MapsScreen> {
                         if (!_picking)
                           Positioned(
                             left: 12,
-                            bottom: 16,
+                            // Великий шрифт розтягує кнопку на всю ширину:
+                            // тоді вона стоїть вище за підпис карти.
+                            bottom:
+                                MediaQuery.textScalerOf(context).scale(16) > 20
+                                ? 72
+                                : 16,
                             child: FloatingActionButton.extended(
                               heroTag: 'nearest-shelter',
                               onPressed: _locating ? null : _findShelter,

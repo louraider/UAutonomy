@@ -160,6 +160,11 @@ class _HomeScreenState extends State<HomeScreen> {
   final _pagesKey = GlobalKey();
   bool _innerOpen = false;
 
+  /// Є текст у пошуку «Довідки»: «Назад» спершу очищає його.
+  final _libraryBack = ValueNotifier<VoidCallback?>(null);
+
+  void _onLibraryBack() => setState(() {});
+
   void _goTo(int tab) {
     _inner.currentState?.popUntil((r) => r.isFirst);
     if (tab != _tab) track('tab_open', {'tab': _tabNames[tab]});
@@ -176,6 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _downloads.onInstalled = () => libraryVersion.value++;
     appTabRequest.addListener(_onTabRequest);
+    _libraryBack.addListener(_onLibraryBack);
     _lifecycle = AppLifecycleListener(
       onResume: () {
         if (_tabNames[_tab] == 'packs') _downloads.refreshCatalog();
@@ -233,6 +239,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     appTabRequest.removeListener(_onTabRequest);
+    _libraryBack.dispose();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -262,7 +269,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      LibraryScreen(version: libraryVersion),
+      LibraryScreen(version: libraryVersion, backAction: _libraryBack),
       ChatScreen(version: libraryVersion, onOpenPacks: () => _goTo(3)),
       MapsScreen(
         version: libraryVersion,
@@ -279,12 +286,14 @@ class _HomeScreenState extends State<HomeScreen> {
     // «Назад» з іншої вкладки веде на «Довідку», а не закриває застосунок:
     // на Android закриття стирало розмову з помічником.
     return PopScope(
-      canPop: _tab == 0 && !_innerOpen,
+      canPop: _tab == 0 && !_innerOpen && _libraryBack.value == null,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         final inner = _inner.currentState;
         if (inner != null && inner.canPop()) {
           inner.maybePop();
+        } else if (_tab == 0) {
+          _libraryBack.value?.call();
         } else {
           _goTo(0);
         }

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/screens/chat_screen.dart';
 import 'package:uautonomy/screens/settings_screen.dart';
 import 'package:uautonomy/stats/stats.dart';
 import 'package:uautonomy/theme.dart';
@@ -97,6 +98,25 @@ void main() {
         }
       });
     }
+
+    testWidgets('джерело під відповіддю не обрізане: $width', (tester) async {
+      const title = 'Скільки води запасти і як зберігати';
+      await _pump(
+        tester,
+        Scaffold(
+          body: SourceTile(
+            number: 1,
+            title: title,
+            reviewed: false,
+            onTap: () {},
+          ),
+        ),
+        width,
+      );
+      expect(tester.takeException(), isNull);
+      _expectWhole(tester, title);
+      _expectWhole(tester, 'не перевірено');
+    });
 
     testWidgets('довгий чип переходить на новий рядок: $width', (tester) async {
       const label = 'Поділитися з цього пристрою';

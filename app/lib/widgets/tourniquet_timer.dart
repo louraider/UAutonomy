@@ -207,6 +207,9 @@ class _TourniquetTimerState extends State<TourniquetTimer> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: scheme.onErrorContainer,
+                  ),
                   onPressed: _confirmClear,
                   child: Text(tr('Скинути', 'Reset')),
                 ),

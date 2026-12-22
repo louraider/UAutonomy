@@ -662,6 +662,76 @@ class _WaitingTile extends StatelessWidget {
   );
 }
 
+/// Джерело під відповіддю. Не чип: чип обрізав довгий підпис саме на
+/// позначці «не перевірено», тож вона стоїть окремим рядком.
+class SourceTile extends StatelessWidget {
+  const SourceTile({
+    super.key,
+    required this.number,
+    required this.title,
+    required this.reviewed,
+    required this.onTap,
+  });
+
+  final int number;
+  final String title;
+  final bool reviewed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final b = BrandColors.of(context);
+    return Material(
+      color: b.surface,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: b.line),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                Text(
+                  '$number',
+                  style: t.bodyMedium?.copyWith(
+                    color: b.blue,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: t.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (!reviewed)
+                        Text(
+                          tr('не перевірено', 'not checked'),
+                          style: t.bodySmall,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _AnswerTile extends StatelessWidget {
   const _AnswerTile({required this.answer});
 
@@ -699,22 +769,16 @@ class _AnswerTile extends StatelessWidget {
             MarkdownView(data: cleanAiText(answer.text.toString())),
           if (answer.shownSources.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final s in answer.shownSources)
-                  ActionChip(
-                    avatar: Text('${s.number}'),
-                    label: ChipText(
-                      s.reviewed
-                          ? s.title
-                          : '${s.title} · ${tr('не перевірено', 'not checked')}',
-                    ),
-                    onPressed: () => _openSource(context, s.key),
-                  ),
-              ],
-            ),
+            for (final s in answer.shownSources)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: SourceTile(
+                  number: s.number,
+                  title: s.title,
+                  reviewed: s.reviewed,
+                  onTap: () => _openSource(context, s.key),
+                ),
+              ),
           ] else if (answer.done && answer.route == null)
             Text(
               answer.sources.isEmpty

@@ -36,7 +36,12 @@ class LibraryScreen extends StatefulWidget {
     this.loadCategories = categories,
     this.searchLibrary = _searchRust,
     this.route = _routeRust,
+    this.backAction,
   });
+
+  /// Що робить системна «Назад» на головній: поки є пошук, очищає його.
+  /// Обробляє її [HomeScreen], бо PopScope на маршруті спрацьовують усі разом.
+  final ValueNotifier<VoidCallback?>? backAction;
 
   final ValueListenable<int> version;
 
@@ -103,8 +108,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Timer? _searchStat;
 
+  void _clearSearch() {
+    _query.clear();
+    _search('');
+  }
+
   void _search(String q) {
     setState(() => _find(q));
+    widget.backAction?.value = q.trim().isEmpty ? null : _clearSearch;
     // Одна подія на пошук, коли людина перестала друкувати. Лише чи
     // знайшлося щось, без самого тексту.
     _searchStat?.cancel();
@@ -259,10 +270,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
               SearchBar(
                 controller: _query,
                 focusNode: _searchFocus,
-                hintText: tr(
-                  'Пошук: кровотеча, вода, укриття…',
-                  'Search: bleeding, water, shelter…',
-                ),
+                // Збільшений підпис із прикладами не вміщався б у рядок.
+                hintText: MediaQuery.textScalerOf(context).scale(16) > 20
+                    ? tr('Пошук', 'Search')
+                    : tr(
+                        'Пошук: кровотеча, вода, укриття…',
+                        'Search: bleeding, water, shelter…',
+                      ),
                 leading: Icon(Icons.search, color: b.muted),
                 onChanged: _search,
                 trailing: [
@@ -270,10 +284,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     IconButton(
                       icon: const Icon(Icons.clear),
                       tooltip: tr('Очистити', 'Clear'),
-                      onPressed: () {
-                        _query.clear();
-                        _search('');
-                      },
+                      onPressed: _clearSearch,
                     ),
                 ],
               ),
@@ -866,7 +877,9 @@ class _CardScreenState extends State<CardScreen> {
   /// «Прочитати оригінал»: розгортає дослівний текст і прокручує до нього.
   Future<void> _showQuote() async {
     _quote.expand();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    // Чекаємо, поки текст розгорнеться (200 мс): доти сторінка коротша, і
+    // прокрутка зупинялася б, не дійшовши до нього.
+    await Future<void>.delayed(const Duration(milliseconds: 250));
     final ctx = _quoteKey.currentContext;
     if (ctx != null && ctx.mounted) {
       await Scrollable.ensureVisible(
@@ -942,173 +955,181 @@ class _CardScreenState extends State<CardScreen> {
       valueListenable: TourniquetClock.instance.appliedAt,
       builder: (context, marked, _) => ContentWidth(
         alignment: widget.standalone ? Alignment.topCenter : Alignment.topLeft,
-        child: ListView(
+        // Не ListView: він не будує того, що далеко внизу, і «Прочитати
+        // оригінал» у довгій картці не мав куди прокрутити.
+        child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             aside ? 24 : 16,
             widget.standalone ? 0 : 24,
             aside ? 24 : 16,
             32,
           ),
-          children: [
-            Text(card.title, style: t.headlineSmall),
-            const SizedBox(height: 4),
-            if (!card.reviewed || card.sourceQuote != null) ...[
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (!card.reviewed)
-                    UnreviewedBadge(who: card.reviewRequired, plain: true),
-                  if (card.sourceQuote != null)
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                      ),
-                      onPressed: _showQuote,
-                      child: Text(
-                        tr('Прочитати оригінал', 'Read the original'),
-                      ),
-                    ),
-                ],
-              ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(card.title, style: t.headlineSmall),
               const SizedBox(height: 4),
-            ],
-            if (isEn) ...[
-              _TranslationNote(translated: shownTranslated(widget.card)),
-              const SizedBox(height: 12),
-            ],
-            if (card.summary != null) ...[
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: b.tint,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: DialText(
-                  card.summary!,
-                  style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-            // Крок картки велить записати час джгута: застосунок
-            // запам'ятовує його і показує, скільки минуло. Поки часу
-            // немає, кнопка стоїть поруч з «По кроках».
-            if (tourniquet) const TourniquetTimer(),
-            if (cpr != null) ...[
-              CprMetronomeButton(perCycle: cpr),
-              const SizedBox(height: 16),
-            ],
-            if (card.id == goBagCardId) ...[
-              const GoBagButton(),
-              const SizedBox(height: 8),
-            ],
-            if (familyPlanCards.contains(card.id)) ...[
-              const FamilyPlanButton(),
-              const SizedBox(height: 16),
-            ],
-            if (card.steps.length > 1 || tourniquet) ...[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: ValueListenableBuilder(
-                  valueListenable: Speech.available,
-                  builder: (context, canSpeak, _) => ButtonFlow(
-                    children: [
-                      if (card.steps.length > 1)
-                        FilledButton.icon(
-                          style: flowButtonStyle,
-                          onPressed: () => _steps(card),
-                          icon: const Icon(Icons.format_size, size: 20),
-                          label: Text(tr('По кроках', 'Step by step')),
+              if (!card.reviewed || card.sourceQuote != null) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (!card.reviewed)
+                      UnreviewedBadge(who: card.reviewRequired, plain: true),
+                    if (card.sourceQuote != null)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                         ),
-                      if (tourniquet && marked == null)
-                        const TourniquetButton(),
-                      if (canSpeak && !isEn)
-                        OutlinedButton.icon(
-                          style: flowButtonStyle,
-                          onPressed: () => _steps(card, speak: true),
-                          icon: const Icon(Icons.volume_up_outlined, size: 20),
-                          label: const Text('Слухати кроки'),
+                        onPressed: _showQuote,
+                        child: Text(
+                          tr('Прочитати оригінал', 'Read the original'),
                         ),
-                    ],
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+              ],
+              if (isEn) ...[
+                _TranslationNote(translated: shownTranslated(widget.card)),
+                const SizedBox(height: 12),
+              ],
+              if (card.summary != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: b.tint,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: DialText(
+                    card.summary!,
+                    style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-            ],
-            CardVideos(cardId: card.id),
-            for (final (i, s) in card.steps.indexed)
-              MergeSemantics(
-                child: Semantics(
-                  label: tr(
-                    'Крок ${i + 1} із ${card.steps.length}',
-                    'Step ${i + 1} of ${card.steps.length}',
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 16),
+              ],
+              // Крок картки велить записати час джгута: застосунок
+              // запам'ятовує його і показує, скільки минуло. Поки часу
+              // немає, кнопка стоїть поруч з «По кроках».
+              if (tourniquet) const TourniquetTimer(),
+              if (cpr != null) ...[
+                CprMetronomeButton(perCycle: cpr),
+                const SizedBox(height: 16),
+              ],
+              if (card.id == goBagCardId) ...[
+                const GoBagButton(),
+                const SizedBox(height: 8),
+              ],
+              if (familyPlanCards.contains(card.id)) ...[
+                const FamilyPlanButton(),
+                const SizedBox(height: 16),
+              ],
+              if (card.steps.length > 1 || tourniquet) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ValueListenableBuilder(
+                    valueListenable: Speech.available,
+                    builder: (context, canSpeak, _) => ButtonFlow(
                       children: [
-                        Container(
-                          width: 32,
-                          height: 32,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: b.tint,
-                            shape: BoxShape.circle,
+                        if (card.steps.length > 1)
+                          FilledButton.icon(
+                            style: flowButtonStyle,
+                            onPressed: () => _steps(card),
+                            icon: const Icon(Icons.format_size, size: 20),
+                            label: Text(tr('По кроках', 'Step by step')),
                           ),
-                          child: ExcludeSemantics(
-                            child: Text(
-                              '${i + 1}',
-                              style: TextStyle(
-                                fontFamily: displayFont,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
-                                color: b.blue,
-                              ),
+                        if (tourniquet && marked == null)
+                          const TourniquetButton(),
+                        if (canSpeak && !isEn)
+                          OutlinedButton.icon(
+                            style: flowButtonStyle,
+                            onPressed: () => _steps(card, speak: true),
+                            icon: const Icon(
+                              Icons.volume_up_outlined,
+                              size: 20,
                             ),
+                            label: const Text('Слухати кроки'),
                           ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 3),
-                            child: DialText(s, style: t.bodyLarge),
-                          ),
-                        ),
                       ],
                     ),
                   ),
                 ),
-              ),
-            if (!aside && card.warnings.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              _Warnings(card.warnings),
-            ],
-            if (card.sourceQuote != null) ...[
-              const SizedBox(height: 16),
-              _SourceQuote(key: _quoteKey, card: card, controller: _quote),
-            ],
-            const SizedBox(height: 20),
-            Text(
-              tr(
-                'Джерело: ${card.source}',
-                'Source (in Ukrainian): ${card.source}',
-              ),
-              style: t.bodySmall,
-            ),
-            if (card.sourceUrl != null)
-              SelectableText(
+                const SizedBox(height: 8),
+              ],
+              CardVideos(cardId: card.id),
+              for (final (i, s) in card.steps.indexed)
+                MergeSemantics(
+                  child: Semantics(
+                    label: tr(
+                      'Крок ${i + 1} із ${card.steps.length}',
+                      'Step ${i + 1} of ${card.steps.length}',
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 32,
+                            height: 32,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: b.tint,
+                              shape: BoxShape.circle,
+                            ),
+                            child: ExcludeSemantics(
+                              child: Text(
+                                '${i + 1}',
+                                style: TextStyle(
+                                  fontFamily: displayFont,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15,
+                                  color: b.blue,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 3),
+                              child: DialText(s, style: t.bodyLarge),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              if (!aside && card.warnings.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                _Warnings(card.warnings),
+              ],
+              if (card.sourceQuote != null) ...[
+                const SizedBox(height: 16),
+                _SourceQuote(key: _quoteKey, card: card, controller: _quote),
+              ],
+              const SizedBox(height: 20),
+              Text(
                 tr(
-                  'Оригінал: ${card.sourceUrl}',
-                  'Original: ${card.sourceUrl}',
+                  'Джерело: ${card.source}',
+                  'Source (in Ukrainian): ${card.source}',
                 ),
                 style: t.bodySmall,
               ),
-            const SizedBox(height: 16),
-            const SosBar(),
-          ],
+              if (card.sourceUrl != null)
+                SelectableText(
+                  tr(
+                    'Оригінал: ${card.sourceUrl}',
+                    'Original: ${card.sourceUrl}',
+                  ),
+                  style: t.bodySmall,
+                ),
+              const SizedBox(height: 16),
+              const SosBar(),
+            ],
+          ),
         ),
       ),
     );
