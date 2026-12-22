@@ -366,6 +366,31 @@ void main() {
     expect(m.queue, ['map-kyiv', 'model-e2b']);
   });
 
+  testWidgets('Набір: оновлення карти підписано як нову версію', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('uaut-update');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final b = FakeBackend(sampleCatalog)
+      ..installedList.add(
+        pack('map-kyiv', 'map', region: 'kyiv', version: 'стара'),
+      );
+    final m = DownloadManager(b);
+    await m.ensureCatalog();
+    final prefs = DownloadPrefs(dir.path)..region = 'kyiv';
+    await _pump(
+      tester,
+      Scaffold(
+        body: ListView(
+          children: [RecommendedSetCard(manager: m, prefs: prefs)],
+        ),
+      ),
+    );
+    expect(find.text('21 МБ · є нова версія'), findsOneWidget);
+    expect(find.text('Оновити вибране · 21 МБ'), findsOneWidget);
+    expect(find.textContaining('Завантажити вибране'), findsNothing);
+  });
+
   testWidgets('Черга на паузі: набір лише додається до черги', (tester) async {
     final dir = Directory.systemTemp.createTempSync('uaut-paused');
     addTearDown(() => dir.deleteSync(recursive: true));

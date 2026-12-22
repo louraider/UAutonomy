@@ -228,7 +228,17 @@ class _PackDownloadPanelState extends State<PackDownloadPanel> {
               ),
             ),
           ),
-          PackState.available || PackState.update => FilledButton.icon(
+          PackState.update => FilledButton.icon(
+            onPressed: () => m.enqueue([p.id]),
+            icon: const Icon(Icons.update),
+            label: Text(
+              tr(
+                'Оновити ${widget.label} · $size',
+                'Update ${widget.label} · $size',
+              ),
+            ),
+          ),
+          PackState.available => FilledButton.icon(
             onPressed: () => m.enqueue([p.id]),
             icon: const Icon(Icons.download),
             label: Text(
@@ -653,6 +663,9 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
       total += p.sizeBytes.toInt();
       saved += m.savedBytes(p.id);
     }
+    final onlyUpdates =
+        todo.isNotEmpty &&
+        todo.every((p) => m.stateOf(p.id) == PackState.update);
     // Докачка: місце потрібне лише під те, чого ще немає на диску.
     final need = total - saved;
     final free = m.freeDisk;
@@ -697,6 +710,8 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
                 installed
                     ? tr('Встановлено', 'Installed')
                     : formatBytes(p.sizeBytes.toInt()),
+                if (m.stateOf(p.id) == PackState.update)
+                  tr('є нова версія', 'new version available'),
                 if (have > 0)
                   tr(
                     'вже збережено ${formatBytes(have)}',
@@ -925,11 +940,19 @@ class _RecommendedSetCardState extends State<RecommendedSetCard> {
                     }
                     widget.onStarted?.call();
                   },
-            icon: Icon(m.queuePaused ? Icons.playlist_add : Icons.download),
+            icon: Icon(
+              m.queuePaused
+                  ? Icons.playlist_add
+                  : onlyUpdates
+                  ? Icons.update
+                  : Icons.download,
+            ),
             label: Text(
               [
                 m.queuePaused
                     ? tr('Додати до черги', 'Add to queue')
+                    : onlyUpdates
+                    ? tr('Оновити вибране', 'Update selected')
                     : tr('Завантажити вибране', 'Download selected'),
                 if (todo.isNotEmpty) formatBytes(need),
               ].join(' · '),
