@@ -289,6 +289,11 @@ class _HomeScreenState extends State<HomeScreen> {
       canPop: _tab == 0 && !_innerOpen && _libraryBack.value == null,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
+        // Відкрита клавіатура: «Назад» лише ховає її, текст лишається.
+        if (View.of(context).viewInsets.bottom > 0) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          return;
+        }
         final inner = _inner.currentState;
         if (inner != null && inner.canPop()) {
           inner.maybePop();

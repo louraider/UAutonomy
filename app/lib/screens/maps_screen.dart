@@ -976,6 +976,8 @@ class _MapsScreenState extends State<MapsScreen> {
         ),
         // TextSourceAttribution сам додає «©».
         RichAttributionWidget(
+          // Типове тло біле, а текст у темній темі світлий.
+          popupBackgroundColor: brand.surface,
           // Типові кнопки мають англійську підказку «Attributions» і чорну
           // іконку, невидиму на нічній карті.
           openButton: (context, open) => IconButton(
