@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/widgets/soft_wrap.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -94,9 +95,10 @@ class _DialTextState extends State<DialText> {
   @override
   Widget build(BuildContext context) {
     _clear();
-    final parts = splitPhones(widget.text);
+    final text = softWrap(context, widget.text);
+    final parts = splitPhones(text);
     if (!_phoneDevice || parts.every((p) => !p.$2)) {
-      return Text(widget.text, style: widget.style);
+      return Text(text, style: widget.style);
     }
     final link = TextStyle(
       color: Theme.of(context).colorScheme.primary,

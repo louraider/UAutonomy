@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -24,6 +25,7 @@ import 'package:uautonomy/widgets/go_bag.dart';
 import 'package:uautonomy/widgets/home_actions.dart';
 import 'package:uautonomy/widgets/markdown_view.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
+import 'package:uautonomy/widgets/soft_wrap.dart';
 import 'package:uautonomy/widgets/speech.dart';
 import 'package:uautonomy/widgets/tourniquet_timer.dart';
 import 'package:uautonomy/widgets/video.dart';
@@ -313,7 +315,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                 'article' => Icons.article_outlined,
                                 _ => Icons.local_library_outlined,
                               }),
-                              title: Text(h.title),
+                              title: Text(softWrap(context, h.title)),
                               // Джерело окремим рядком: у кінці уривка
                               // воно обрізалось разом з ним.
                               subtitle: Column(
@@ -394,7 +396,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           minTileHeight: 58,
                           minVerticalPadding: 10,
                           title: Text(
-                            cardIn(c).title,
+                            softWrap(context, cardIn(c).title),
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontSize: 17, height: 1.25),
                           ),
@@ -479,7 +481,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   if (i > 0) const Divider(indent: 56),
                   ListTile(
                     leading: const Icon(Icons.history),
-                    title: Text(cardIn(c).title),
+                    title: Text(softWrap(context, cardIn(c).title)),
                     onTap: () => _openCard(c),
                   ),
                 ],
@@ -951,6 +953,7 @@ class _CardScreenState extends State<CardScreen> {
     final b = BrandColors.of(context);
     final cpr = cprCards[card.id];
     final tourniquet = tourniquetCardIds.contains(card.id);
+    final badge = max(32.0, MediaQuery.textScalerOf(context).scale(15) * 1.8);
     return ValueListenableBuilder(
       valueListenable: TourniquetClock.instance.appliedAt,
       builder: (context, marked, _) => ContentWidth(
@@ -967,7 +970,7 @@ class _CardScreenState extends State<CardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(card.title, style: t.headlineSmall),
+              Text(softWrap(context, card.title), style: t.headlineSmall),
               const SizedBox(height: 4),
               if (!card.reviewed || card.sourceQuote != null) ...[
                 Wrap(
@@ -1071,8 +1074,9 @@ class _CardScreenState extends State<CardScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            width: 32,
-                            height: 32,
+                            // Кружок росте разом із цифрою.
+                            width: badge,
+                            height: badge,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: b.tint,
@@ -1085,7 +1089,12 @@ class _CardScreenState extends State<CardScreen> {
                                   fontFamily: displayFont,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 15,
+                                  height: 1,
                                   color: b.blue,
+                                ),
+                                textHeightBehavior: const TextHeightBehavior(
+                                  leadingDistribution:
+                                      TextLeadingDistribution.even,
                                 ),
                               ),
                             ),

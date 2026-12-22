@@ -477,17 +477,25 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _body() {
     if (_models.isEmpty) return _noModel();
+    final big = MediaQuery.textScalerOf(context).scale(16) > 20;
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Text(
-            tr(
-              'Відповіді ШІ можуть містити помилки. Завжди перевіряйте за джерелом. $emergencyNote',
-              'The assistant answers only in Ukrainian; questions in English get '
-                  'matching cards. AI answers can contain mistakes, always check '
-                  'the source. $emergencyNote',
-            ),
+            // Із великим шрифтом повне застереження забирало б місце у
+            // відповіді, тож у розмові воно коротше.
+            big && _answers.isNotEmpty
+                ? tr(
+                    'ШІ може помилятися, звіряйте з джерелом. У небезпеці: 112.',
+                    'AI can be wrong, check the source. In danger: 112.',
+                  )
+                : tr(
+                    'Відповіді ШІ можуть містити помилки. Завжди перевіряйте за джерелом. $emergencyNote',
+                    'The assistant answers only in Ukrainian; questions in English get '
+                        'matching cards. AI answers can contain mistakes, always check '
+                        'the source. $emergencyNote',
+                  ),
             style: const TextStyle(fontSize: 12.5, height: 1.35),
           ),
         ),
@@ -537,7 +545,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _send(),
                   decoration: InputDecoration(
-                    hintText: _ai.isLoaded || _selected != null
+                    hintText: big
+                        ? tr('Запитання', 'Question')
+                        : _ai.isLoaded || _selected != null
                         ? tr(
                             'Запитайте, наприклад: як очистити воду?',
                             'Ask, for example: how to purify water?',
