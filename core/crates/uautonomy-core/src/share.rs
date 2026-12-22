@@ -12,20 +12,19 @@
 //! Браузер після першого входу запам'ятовує код у cookie, застосунок
 //! передає його в шляху. Хаб для всіх охочих працює без коду.
 
-use std::collections::HashMap;
 use std::fs;
 use std::io::{Read, Seek, SeekFrom};
 use std::net::IpAddr;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, OnceLock, RwLock};
+use std::sync::{Arc, RwLock};
 use std::thread::JoinHandle;
 
 use serde::Serialize;
 use tiny_http::{Header, Method, Request, Response, ResponseBox, Server, StatusCode};
 
 use crate::pack::{is_safe_id, is_safe_rel_path, Catalog, PackKind};
-use crate::pmtiles::PmTiles;
+use crate::pmtiles::open_shared;
 use crate::search::Library;
 use crate::store::PackStore;
 use crate::webmap::{self, MapInfo};
@@ -403,6 +402,22 @@ fn answer(st: &ShareState, req: &Request) -> ResponseBox {
             let q = query_param(query, "q").unwrap_or_default();
             json(&st.library.search(&q, 30))
         }
+        // Пошук сторінки. Кризове повідомлення показує лише контакти допомоги,
+        // як і застосунок: пошук за словами дав би тут випадкові матеріали.
+        ["api", "find"] => {
+            let q = query_param(query, "q").unwrap_or_default();
+            json(&match crate::rag::route(&st.library, &q) {
+                crate::rag::Route::Cards {
+                    topic: crate::rag::Topic::Crisis,
+                    message,
+                    ..
+                } => serde_json::json!({ "message": message, "hits": [] }),
+                _ => serde_json::json!({
+                    "message": null,
+                    "hits": st.library.search(&q, 30),
+                }),
+            })
+        }
         ["api", "info"] => json(&serde_json::json!({
             "app": "uautonomy",
             "core": crate::version(),
@@ -514,18 +529,6 @@ fn answer(st: &ShareState, req: &Request) -> ResponseBox {
     }
 }
 
-/// Відкриті карти: відкривати PMTiles на кожен тайл задорого.
-fn open_map(path: &std::path::Path) -> Option<Arc<PmTiles>> {
-    static CACHE: OnceLock<Mutex<HashMap<PathBuf, Arc<PmTiles>>>> = OnceLock::new();
-    let mut c = CACHE.get_or_init(Default::default).lock().unwrap();
-    if let Some(m) = c.get(path) {
-        return Some(m.clone());
-    }
-    let m = Arc::new(PmTiles::open(path).ok()?);
-    c.insert(path.to_path_buf(), m.clone());
-    Some(m)
-}
-
 /// Встановлені карти областей: опис і шлях до `.pmtiles`.
 fn installed_maps(st: &ShareState) -> Vec<(MapInfo, PathBuf)> {
     let mut out = Vec::new();
@@ -544,7 +547,7 @@ fn installed_maps(st: &ShareState) -> Vec<(MapInfo, PathBuf)> {
         else {
             continue;
         };
-        let Some(pm) = open_map(&path) else {
+        let Ok(pm) = open_shared(&path) else {
             continue;
         };
         let h = &pm.header;
@@ -596,7 +599,7 @@ fn serve_tile(st: &ShareState, rest: &str) -> ResponseBox {
     }) else {
         return not_found();
     };
-    let Some(pm) = open_map(&path) else {
+    let Ok(pm) = open_shared(&path) else {
         return not_found();
     };
     match pm.tile(z, x, y) {
@@ -742,6 +745,7 @@ const CSS: &str = "body{font-family:system-ui,sans-serif;max-width:720px;margin:
 @media(prefers-color-scheme:dark){body{background:#111;color:#eee}a{color:#8cf}}\
 input{width:100%;font-size:18px;padding:10px;box-sizing:border-box}\
 .warn{background:#fff3cd;color:#5c4400;padding:8px;border-radius:6px}.src{color:#888;font-size:14px}\
+.help{border:2px solid currentColor;border-radius:6px;padding:12px;font-size:18px}\
 li{margin:6px 0}.hit{padding:8px 0;border-bottom:1px solid #8884}pre.md{white-space:pre-wrap;font-family:inherit}";
 
 fn page(title: &str, body: &str) -> String {
@@ -830,8 +834,10 @@ fn index_html(st: &ShareState) -> String {
     }
     let script = "<script>const q=document.getElementById('q'),r=document.getElementById('r');let t;\
 q.oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{if(!q.value.trim()){r.innerHTML='';return}\
-const hs=await (await fetch('/api/search?q='+encodeURIComponent(q.value))).json();\
-r.innerHTML=hs.map(h=>{const href=h.kind==='card'?'/card/'+encodeURIComponent(h.key.slice(5)):h.kind==='article'?'/article/'+encodeURIComponent(h.key.slice(8)):'/zim/'+h.key.slice(4).split('/').map(encodeURIComponent).join('/');\
+const v=q.value,d=await (await fetch('/api/find?q='+encodeURIComponent(v))).json();if(v!==q.value)return;\
+if(d.message){const p=document.createElement('p');p.className='help';p.textContent=d.message;\
+p.innerHTML=p.innerHTML.replace(/\\b(7333|103|112)\\b/g,\"<a href='tel:$1'>$1</a>\");r.replaceChildren(p);return}\
+r.innerHTML=d.hits.map(h=>{const href=h.kind==='card'?'/card/'+encodeURIComponent(h.key.slice(5)):h.kind==='article'?'/article/'+encodeURIComponent(h.key.slice(8)):'/zim/'+h.key.slice(4).split('/').map(encodeURIComponent).join('/');\
 const e=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));\
 return `<div class=hit><a href='${href}'>${e(h.title)}</a><br><small>${e(h.snippet||'')}</small> <span class=src>${e(h.source)}${h.reviewed?'':' · не перевірено'}</span></div>`}).join('')||'<p>Нічого не знайдено</p>'},200)}</script>";
     format!(
@@ -916,6 +922,22 @@ mod tests {
             None,
         );
         assert!(String::from_utf8(body).unwrap().contains("card:c1"));
+        // Сторінка шукає через /api/find: звичайний запит дає картки, а
+        // кризовий лише контакти допомоги.
+        assert!(html.contains("/api/find?q="));
+        let find = |q: &str| -> serde_json::Value {
+            let (c, body) = get(&format!("{base}/api/find?q={}", url_encode(q)), None);
+            assert_eq!(c, 200);
+            serde_json::from_slice(&body).unwrap()
+        };
+        let v = find("опік");
+        assert!(v["message"].is_null());
+        assert_eq!(v["hits"][0]["key"], "card:c1");
+        for q in ["хочу умереть", "не хочу жити", "хочу померти"] {
+            let v = find(q);
+            assert!(v["message"].as_str().unwrap().contains("7333"), "{q}");
+            assert_eq!(v["hits"].as_array().unwrap().len(), 0, "{q}");
+        }
         let (c, _) = get(&format!("{base}/card/c1"), None);
         assert_eq!(c, 200);
         let (c, body) = get(

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -52,8 +54,19 @@ class _MapsScreenState extends State<MapsScreen> {
   List<RegionView> _regions = const [];
   RegionView? _region;
   Future<MapHeader>? _header;
-  final _day = mapTheme();
-  late final _night = mapTheme(night: true);
+
+  /// Версія файлу карти вибраної області (див. [mapFileStamp]).
+  String _stamp = '';
+  final _themes = <String, vtr.Theme>{};
+
+  /// Тема з власною назвою для кожної області, версії карти й світлого чи
+  /// темного вигляду. vector_map_tiles зберігає намальовані тайли на диску
+  /// до 30 днів під назвою теми. З однією назвою на все темна карта
+  /// показувала світлі ділянки, а оновлена старі.
+  vtr.Theme _theme(RegionView r, {required bool night}) {
+    final id = '${r.id}-$_stamp-${night ? 'night' : 'day'}';
+    return _themes[id] ??= mapTheme(night: night, id: id);
+  }
 
   /// Колір тла світлої теми OpenMapTiles (шар `background`) і його нічний
   /// варіант з [nightColor].
@@ -661,6 +674,7 @@ class _MapsScreenState extends State<MapsScreen> {
     }
     _region = r;
     _header = r.mapPath == null ? null : mapHeader(path: r.mapPath!);
+    _stamp = r.mapPath == null ? '' : mapFileStamp(r.mapPath!);
     _pois = PoiSet.empty;
     final path = r.mapPath;
     if (path != null) {
@@ -845,7 +859,7 @@ class _MapsScreenState extends State<MapsScreen> {
       ),
       children: [
         VectorTileLayer(
-          theme: dark ? _night : _day,
+          theme: _theme(r, night: dark),
           tileProviders: TileProviders({
             'openmaptiles': _PmTilesProvider(r.mapPath!, h.minZoom, h.maxZoom),
           }),
@@ -1140,10 +1154,17 @@ class _PmTilesProvider extends VectorTileProvider {
   }
 }
 
+/// Розмір і час зміни файлу карти. Оновлений пакет лежить за тим самим
+/// шляхом, тож нову версію видно лише так.
+String mapFileStamp(String path) {
+  final s = File(path).statSync();
+  return '${s.size}-${s.modified.millisecondsSinceEpoch}';
+}
+
 /// Світла тема OpenMapTiles, але з підписами з `name:latin`: tilemaker
 /// кладе туди назву у вихідному письмі (кирилицею), а `name`/`name_en`
 /// не заповнює. Без цього карта була б зовсім без назв.
-vtr.Theme mapTheme({bool night = false}) {
+vtr.Theme mapTheme({bool night = false, required String id}) {
   Object? fix(Object? v) => switch (v) {
     '{name}' || '{name_en}' => '{name:latin}',
     Map<String, dynamic> m => {for (final e in m.entries) e.key: fix(e.value)},
@@ -1152,6 +1173,7 @@ vtr.Theme mapTheme({bool night = false}) {
   };
   var data = fix(vtr_light.lightThemeData()) as Map<String, dynamic>;
   if (night) data = nightMapStyle(data) as Map<String, dynamic>;
+  data['id'] = id;
   return vtr.ThemeReader().read(data);
 }
 

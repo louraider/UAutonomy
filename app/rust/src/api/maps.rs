@@ -63,18 +63,9 @@ pub struct MapHeader {
     pub vector: bool,
 }
 
+/// Відкрита карта за шляхом (нова, якщо пакет оновили).
 fn open_map(path: &str) -> anyhow::Result<std::sync::Arc<uautonomy_core::pmtiles::PmTiles>> {
-    use std::collections::HashMap;
-    use std::sync::{Arc, Mutex, OnceLock};
-    static OPEN: OnceLock<Mutex<HashMap<String, Arc<uautonomy_core::pmtiles::PmTiles>>>> =
-        OnceLock::new();
-    let mut m = OPEN.get_or_init(Default::default).lock().unwrap();
-    if let Some(p) = m.get(path) {
-        return Ok(p.clone());
-    }
-    let p = Arc::new(uautonomy_core::pmtiles::PmTiles::open(path)?);
-    m.insert(path.to_string(), p.clone());
-    Ok(p)
+    Ok(uautonomy_core::pmtiles::open_shared(path.as_ref())?)
 }
 
 pub fn map_header(path: String) -> anyhow::Result<MapHeader> {

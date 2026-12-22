@@ -182,6 +182,7 @@ impl PackStore {
         if !crate::pack::is_safe_id(id) {
             return Err(Error::Invalid("id".into()));
         }
+        crate::pmtiles::close_under(&self.pack_dir(id));
         for d in [self.pack_dir(id), self.download_dir(id), self.old_dir(id)] {
             if d.exists() {
                 fs::remove_dir_all(d)?;
@@ -344,6 +345,7 @@ impl PackStore {
         let old = self.old_dir(&man.id);
         let had_old = dest.exists();
         if had_old {
+            crate::pmtiles::close_under(&dest);
             // На Windows не вдасться, якщо файл пакета відкритий; тоді
             // нічого не змінено і встановлена версія працює далі.
             fs::rename(&dest, &old)?;
