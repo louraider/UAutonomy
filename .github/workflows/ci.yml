@@ -127,6 +127,10 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
           echo "UAUTONOMY_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
           echo "UAUTONOMY_REQUIRE_RELEASE_KEY=1" >> "$GITHUB_ENV"
+      - name: Дзеркало Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp "$GITHUB_WORKSPACE/.github/gradle/maven-mirror.init.gradle.kts" ~/.gradle/init.d/
       # Окремий APK під кожну архітектуру замість одного універсального:
       # універсальний ніс бібліотеки трьох процесорів одразу (269 МБ).
       # Основний — arm64-v8a, він же лежить у релізі під сталою назвою
@@ -222,6 +226,10 @@ jobs:
           cache: true
       - run: flutter pub get
         working-directory: app
+      - name: Дзеркало Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp "$GITHUB_WORKSPACE/.github/gradle/maven-mirror.init.gradle.kts" ~/.gradle/init.d/
       # Збірка до запуску емулятора: залежності Gradle з повторами, бо
       # збій мережі під час тесту інакше валить усе.
       - name: Попередня збірка (Gradle з повторами)
