@@ -9,9 +9,12 @@ import 'package:uautonomy/l10n.dart';
 /// сіро-блакитна: жовтий колір тут читався як попередження про збій, а
 /// жовтим у застосунку позначено лише екстрені номери.
 class UnreviewedBadge extends StatelessWidget {
-  const UnreviewedBadge({super.key, this.who});
+  const UnreviewedBadge({super.key, this.who, this.plain = false});
 
   final String? who;
+
+  /// Рядком без тла: на картці, де плашка сперечалася з кроками.
+  final bool plain;
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +25,11 @@ class UnreviewedBadge extends StatelessWidget {
       _ => tr('Не перевірено фахівцем', 'Not yet checked by a specialist'),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: plain
+          ? const EdgeInsets.symmetric(vertical: 6)
+          : const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+        color: plain ? null : scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(

@@ -355,7 +355,11 @@ class _PacksScreenState extends State<PacksScreen> {
     // Рівень пакета («Сімейний», «Кишеньковий») — внутрішній поділ каталогу;
     // біля встановленої карти чи моделі він людині нічого не каже.
     subtitle: Text(
-      [formatBytes(p.sizeBytes.toInt()), 'v${p.version}'].join(' · '),
+      [
+        formatBytes(p.sizeBytes.toInt()),
+        // У моделей версія — це хеш файлу: людині він нічого не каже.
+        if (!RegExp(r'^[0-9a-f]{8,}$').hasMatch(p.version)) 'v${p.version}',
+      ].join(' · '),
     ),
     trailing: PopupMenuButton<String>(
       onSelected: (v) => v == 'export' ? _export(p) : _remove(p),
@@ -432,206 +436,226 @@ class _PacksScreenState extends State<PacksScreen> {
     final t = Theme.of(context).textTheme;
     final importing = _busyId == 'import';
     final fraction = progressFraction(_progress);
-    return ContentWidth(
-      child: ListView(
-        children: [
-          TabHeader(title: tr('Пакети', 'Downloads')),
-          // Порядок: що качається зараз, що вже є, що можна додати, і
-          // наприкінці згорнуті технічні дані.
-          DownloadQueueCard(manager: _m),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              tr('На пристрої', 'On this device'),
-              style: t.titleMedium,
+    // Порядок: що качається зараз, що вже є, що можна додати, і наприкінці
+    // згорнуті технічні дані. На широкому вікні наявне ліворуч, а нове
+    // праворуч: інакше каталог ховався під згином вузької колонки.
+    final onDevice = <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: Text(tr('На пристрої', 'On this device'), style: t.titleMedium),
+      ),
+      if (_installed.isEmpty)
+        ListTile(
+          leading: const Icon(Icons.offline_pin_outlined),
+          title: Text(tr('Термінові картки', 'Emergency cards')),
+          subtitle: Text(
+            tr(
+              'Вбудовані в застосунок і працюють без інтернету',
+              'Built into the app and work offline',
             ),
           ),
-          if (_installed.isEmpty)
-            ListTile(
-              leading: const Icon(Icons.offline_pin_outlined),
-              title: Text(tr('Термінові картки', 'Emergency cards')),
-              subtitle: Text(
-                tr(
-                  'Вбудовані в застосунок і працюють без інтернету',
-                  'Built into the app and work offline',
+        ),
+      for (final p in _installed) _installedTile(p),
+      if (importing) ...[
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: LinearProgressIndicator(value: fraction),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: Text(progressText(_progress)),
+        ),
+      ],
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: _busyId != null || _m.busy ? null : _importFile,
+              icon: const Icon(Icons.usb),
+              label: Text(tr('З флешки чи файлу', 'From a USB stick or file')),
+            ),
+            // Теку на телефоні не вибрати: Android і iOS дають доступ
+            // лише до окремих файлів.
+            if (!Platform.isAndroid && !Platform.isIOS)
+              OutlinedButton.icon(
+                onPressed: _busyId != null || _m.busy ? null : _importFolder,
+                icon: const Icon(Icons.folder_open),
+                label: Text(tr('З теки', 'From a folder')),
+              ),
+          ],
+        ),
+      ),
+    ];
+    final toAdd = <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: Text(
+          tr('Додати матеріали', 'Add materials'),
+          style: t.titleMedium,
+        ),
+      ),
+      if (_m.isOfficial) RecommendedSetCard(manager: _m, prefs: widget.prefs),
+      // Без зв'язку картка набору вище вже пояснює, що робити; другий
+      // такий самий блок під «Усі пакети» лише дублював би його.
+      if (!(_m.isOfficial && _m.catalogStatus == CatalogStatus.failed))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(
+            _m.isOfficial
+                ? tr('Усі пакети', 'All packs')
+                : tr('Пакети з іншого пристрою', 'Packs from another device'),
+            style: t.titleSmall,
+          ),
+        ),
+      if (_m.catalogStatus == CatalogStatus.loading)
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: LinearProgressIndicator(),
+        ),
+      if (_m.catalogStatus == CatalogStatus.failed && !_m.isOfficial)
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: CatalogProblem(manager: _m),
+        ),
+      if (_m.catalogStatus == CatalogStatus.ready)
+        ListTile(
+          leading: const Icon(Icons.verified_user),
+          title: Text(
+            _m.catalogUrl.toLowerCase().startsWith('https://')
+                ? tr(
+                    'Каталог справжній: перевірено, що він від «Автономії».',
+                    'The catalogue is genuine: verified to come from Autonomy.',
+                  )
+                : tr(
+                    'Каталог з іншого пристрою. Перед встановленням застосунок перевірить підпис кожного пакета.',
+                    'Catalogue from another device. The app will check the signature of each pack before installing it.',
+                  ),
+          ),
+        ),
+      ..._catalogSections(t),
+    ];
+    final other = <Widget>[
+      ExpansionTile(
+        leading: const Icon(Icons.devices),
+        title: Text(
+          tr('З іншого телефона, ПК чи хаба', 'From another phone, PC or hub'),
+        ),
+        subtitle: Text(
+          tr(
+            'Коли інтернету немає, а поруч є «Автономія»',
+            'When there is no internet but Autonomy is nearby',
+          ),
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
+          Text(
+            tr(
+              'Адресу іншого телефона чи ПК з «Автономією» видно на його вкладці «Обмін» (там є QR-код).',
+              'The address of another phone or PC with Autonomy is shown on its “Share” tab (next to the QR code).',
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _url,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: tr('Адреса пристрою', 'Device address'),
+                    hintText: 'http://192.168.43.1:8642',
+                    border: OutlineInputBorder(),
+                  ),
+                  onSubmitted: (_) => _openOther(),
                 ),
               ),
-            ),
-          for (final p in _installed) _installedTile(p),
-          if (importing) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: LinearProgressIndicator(value: fraction),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: Text(progressText(_progress)),
+              const SizedBox(width: 8),
+              _m.catalogStatus == CatalogStatus.loading
+                  ? const CircularProgressIndicator()
+                  : IconButton.filled(
+                      tooltip: tr('Відкрити каталог', 'Open catalogue'),
+                      icon: const Icon(Icons.arrow_forward),
+                      onPressed: _m.busy ? null : _openOther,
+                    ),
+            ],
+          ),
+          if (!_m.isOfficial) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: _m.busy
+                    ? null
+                    : () => _m.loadCatalog(officialCatalogUrl),
+                child: Text(
+                  tr(
+                    'Повернутися до офіційного каталогу',
+                    'Back to the official catalogue',
+                  ),
+                ),
+              ),
             ),
           ],
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _busyId != null || _m.busy ? null : _importFile,
-                  icon: const Icon(Icons.usb),
-                  label: Text(
-                    tr('З флешки чи файлу', 'From a USB stick or file'),
-                  ),
-                ),
-                // Теку на телефоні не вибрати: Android і iOS дають доступ
-                // лише до окремих файлів.
-                if (!Platform.isAndroid && !Platform.isIOS)
-                  OutlinedButton.icon(
-                    onPressed: _busyId != null || _m.busy
-                        ? null
-                        : _importFolder,
-                    icon: const Icon(Icons.folder_open),
-                    label: Text(tr('З теки', 'From a folder')),
-                  ),
-              ],
-            ),
+        ],
+      ),
+      _deviceCard(),
+      ListTile(
+        leading: const Icon(Icons.gavel),
+        title: Text(tr('Умови використання', 'Terms of use')),
+        subtitle: Text(
+          tr(
+            'Обмеження для моделей ШІ, медичне застереження, ліцензії',
+            'AI model restrictions, medical disclaimer, licences',
           ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(
-              tr('Додати матеріали', 'Add materials'),
-              style: t.titleMedium,
-            ),
-          ),
-          if (_m.isOfficial)
-            RecommendedSetCard(manager: _m, prefs: widget.prefs),
-          // Без зв'язку картка набору вище вже пояснює, що робити; другий
-          // такий самий блок під «Усі пакети» лише дублював би його.
-          if (!(_m.isOfficial && _m.catalogStatus == CatalogStatus.failed))
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Text(
-                _m.isOfficial
-                    ? tr('Усі пакети', 'All packs')
-                    : tr(
-                        'Пакети з іншого пристрою',
-                        'Packs from another device',
-                      ),
-                style: t.titleSmall,
-              ),
-            ),
-          if (_m.catalogStatus == CatalogStatus.loading)
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: LinearProgressIndicator(),
-            ),
-          if (_m.catalogStatus == CatalogStatus.failed && !_m.isOfficial)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: CatalogProblem(manager: _m),
-            ),
-          if (_m.catalogStatus == CatalogStatus.ready)
-            ListTile(
-              leading: const Icon(Icons.verified_user),
-              title: Text(
-                _m.catalogUrl.toLowerCase().startsWith('https://')
-                    ? tr(
-                        'Каталог справжній: перевірено, що він від «Автономії».',
-                        'The catalogue is genuine: verified to come from Autonomy.',
-                      )
-                    : tr(
-                        'Каталог з іншого пристрою. Перед встановленням застосунок перевірить підпис кожного пакета.',
-                        'Catalogue from another device. The app will check the signature of each pack before installing it.',
-                      ),
-              ),
-            ),
-          ..._catalogSections(t),
-          const Divider(),
-          ExpansionTile(
-            leading: const Icon(Icons.devices),
-            title: Text(
-              tr(
-                'З іншого телефона, ПК чи хаба',
-                'From another phone, PC or hub',
-              ),
-            ),
-            subtitle: Text(
-              tr(
-                'Коли інтернету немає, а поруч є «Автономія»',
-                'When there is no internet but Autonomy is nearby',
-              ),
-            ),
-            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        ),
+        trailing: const RowChevron(),
+        onTap: () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const TermsScreen())),
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth >= 960;
+        return ContentWidth(
+          maxWidth: wide ? 1160 : 760,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 24),
             children: [
-              Text(
-                tr(
-                  'Адресу іншого телефона чи ПК з «Автономією» видно на його вкладці «Обмін» (там є QR-код).',
-                  'The address of another phone or PC with Autonomy is shown on its “Share” tab (next to the QR code).',
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _url,
-                      keyboardType: TextInputType.url,
-                      decoration: InputDecoration(
-                        labelText: tr('Адреса пристрою', 'Device address'),
-                        hintText: 'http://192.168.43.1:8642',
-                        border: OutlineInputBorder(),
-                      ),
-                      onSubmitted: (_) => _openOther(),
+              TabHeader(title: tr('Пакети', 'Downloads')),
+              DownloadQueueCard(manager: _m),
+              if (wide)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: _column([...onDevice, const Divider(), ...other]),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  _m.catalogStatus == CatalogStatus.loading
-                      ? const CircularProgressIndicator()
-                      : IconButton.filled(
-                          tooltip: tr('Відкрити каталог', 'Open catalogue'),
-                          icon: const Icon(Icons.arrow_forward),
-                          onPressed: _m.busy ? null : _openOther,
-                        ),
-                ],
-              ),
-              if (!_m.isOfficial) ...[
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: _m.busy
-                        ? null
-                        : () => _m.loadCatalog(officialCatalogUrl),
-                    child: Text(
-                      tr(
-                        'Повернутися до офіційного каталогу',
-                        'Back to the official catalogue',
-                      ),
-                    ),
-                  ),
-                ),
+                    const SizedBox(width: 16),
+                    Expanded(flex: 6, child: _column(toAdd)),
+                  ],
+                )
+              else ...[
+                ...onDevice,
+                const Divider(),
+                ...toAdd,
+                const Divider(),
+                ...other,
               ],
             ],
           ),
-          _deviceCard(),
-          ListTile(
-            leading: const Icon(Icons.gavel),
-            title: Text(tr('Умови використання', 'Terms of use')),
-            subtitle: Text(
-              tr(
-                'Обмеження для моделей ШІ, медичне застереження, ліцензії',
-                'AI model restrictions, medical disclaimer, licences',
-              ),
-            ),
-            trailing: const RowChevron(),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const TermsScreen()),
-            ),
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
+        );
+      },
     );
   }
+
+  static Widget _column(List<Widget> children) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: children,
+  );
 }
 
 /// Опис пакета без технічних хвостів каталогу: «(unsloth/…-GGUF)»,

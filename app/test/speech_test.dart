@@ -72,7 +72,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: CardScreen(card: _card)));
     await tester.pumpAndSettle();
     expect(find.text('Слухати кроки'), findsNothing);
-    await tester.tap(find.text('Читати по кроках'));
+    await tester.tap(find.text('По кроках'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Читати вголос'), findsNothing);
     expect(said, isEmpty);

@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -43,28 +42,6 @@ class _KeepScreenOnState extends State<KeepScreenOn> {
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-/// Кнопка на головній під номерами служб: одним дотиком на карту з
-/// найближчими укриттями.
-class NearestShelterBar extends StatelessWidget {
-  const NearestShelterBar({super.key});
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: double.infinity,
-    child: OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(48),
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      onPressed: () => openNearestShelter(context),
-      icon: const Icon(Icons.near_me),
-      label: Text(tr('Найближче укриття', 'Nearest shelter')),
-    ),
-  );
 }
 
 /// Номери екстрених служб і лінії Lifeline Ukraine (7333) у тексті.

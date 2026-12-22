@@ -21,6 +21,7 @@ import 'package:uautonomy/widgets/cpr_metronome.dart';
 import 'package:uautonomy/widgets/emergency_tools.dart';
 import 'package:uautonomy/widgets/family_plan.dart';
 import 'package:uautonomy/widgets/go_bag.dart';
+import 'package:uautonomy/widgets/home_actions.dart';
 import 'package:uautonomy/widgets/markdown_view.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
 import 'package:uautonomy/widgets/speech.dart';
@@ -128,7 +129,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
   static const _splitFrom = 960.0;
 
   bool _split = false;
-  double _width = 0;
   final _searchFocus = FocusNode();
 
   /// Три найчастіші ситуації одразу на головній: на один вибір менше,
@@ -200,13 +200,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return LayoutBuilder(
       builder: (context, box) {
         _split = box.maxWidth >= _splitFrom;
-        _width = box.maxWidth;
         if (!_split) return ContentWidth(child: _list(context));
         final b = BrandColors.of(context);
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(width: 380, child: _list(context)),
+            SizedBox(
+              width: box.maxWidth >= 1500 ? 480 : 380,
+              child: _list(context),
+            ),
             VerticalDivider(width: 1, thickness: 1, color: b.line),
             Expanded(child: _detail(context)),
           ],
@@ -276,9 +278,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              const SosBar(),
-              const SizedBox(height: 8),
-              const NearestShelterBar(),
+              const HomeActions(),
               const SizedBox(height: 20),
             ],
           ),
@@ -318,7 +318,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                     shortSource(h.source),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: monoLabel(context),
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: b.muted.withValues(alpha: .9),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -368,15 +371,29 @@ class _LibraryScreenState extends State<LibraryScreen> {
               child: _SectionLabel(tr('Що робити зараз', 'What to do now')),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              sliver: SliverList.list(
-                children: [
-                  for (final c in _quick)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _QuickCard(card: c, onTap: () => _openCard(c)),
-                    ),
-                ],
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+              sliver: SliverToBoxAdapter(
+                child: Card(
+                  margin: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      for (final (i, c) in _quick.indexed) ...[
+                        if (i > 0) const Divider(indent: 16),
+                        ListTile(
+                          minTileHeight: 58,
+                          minVerticalPadding: 10,
+                          title: Text(
+                            cardIn(c).title,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontSize: 17, height: 1.25),
+                          ),
+                          trailing: const RowChevron(),
+                          onTap: () => _openCard(c),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ],
@@ -391,11 +408,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 220,
-                  mainAxisExtent: 136,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 230,
+                  // Значок і відступи сталі, текст росте з шрифтом.
+                  mainAxisExtent:
+                      72 + MediaQuery.textScalerOf(context).scale(1) * 66,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
                 ),
                 itemCount: _categories.length,
                 itemBuilder: (context, i) => _CategoryTile(
@@ -461,12 +480,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     ];
   }
 
-  /// Плитки — лише на широкому екрані й зі звичайним шрифтом. На
-  /// телефоні, у лівій колонці ПК і з великим системним шрифтом — рядки
-  /// змінної висоти: у плитці фіксованої висоти назва обрізалась.
+  /// Плитки зі звичайним шрифтом. З великим системним шрифтом рядки
+  /// змінної висоти: у плитці назва обрізалась.
   bool _useGrid(BuildContext context) =>
-      !_split &&
-      _width >= 600 &&
       MediaQuery.textScalerOf(context).scale(1) <= 1.3;
 
   Widget _noHits(BuildContext context) {
@@ -581,6 +597,7 @@ class _CategoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = BrandColors.of(context);
     final t = Theme.of(context).textTheme;
+    final (ink, tint) = topicColors(context, category.slug);
     return Material(
       color: b.surface,
       shape: RoundedRectangleBorder(
@@ -591,22 +608,18 @@ class _CategoryTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
-                  color: b.blue,
+                  color: tint,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  categoryIcon(category.slug),
-                  color: b.onBlue,
-                  size: 22,
-                ),
+                child: Icon(categoryIcon(category.slug), color: ink, size: 20),
               ),
               const Spacer(),
               Text(
@@ -628,62 +641,6 @@ class _CategoryTile extends StatelessWidget {
   }
 }
 
-/// Пряма кнопка на одну з найчастіших ситуацій.
-class _QuickCard extends StatelessWidget {
-  const _QuickCard({required this.card, required this.onTap});
-
-  final CardView card;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final b = BrandColors.of(context);
-    final t = Theme.of(context).textTheme;
-    return Material(
-      color: b.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: b.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: b.blue,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    categoryIcon(card.category),
-                    color: b.onBlue,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    cardIn(card).title,
-                    style: t.titleMedium?.copyWith(fontSize: 17, height: 1.25),
-                  ),
-                ),
-                Icon(Icons.chevron_right, color: b.muted),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Розділ рядком: на телефоні й з великим шрифтом.
 class _CategoryRow extends StatelessWidget {
   const _CategoryRow({required this.category, required this.onTap});
@@ -693,17 +650,17 @@ class _CategoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final b = BrandColors.of(context);
+    final (ink, tint) = topicColors(context, category.slug);
     return ListTile(
       minTileHeight: 60,
       leading: Container(
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: b.tint,
+          color: tint,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(categoryIcon(category.slug), color: b.blue, size: 22),
+        child: Icon(categoryIcon(category.slug), color: ink, size: 22),
       ),
       title: Text(categoryTitle(category.slug, category.title)),
       subtitle: Text(cardsCount(category.cards.length)),
@@ -844,34 +801,33 @@ class CategoryCardList extends StatelessWidget {
     required bool urgent,
   }) {
     final b = BrandColors.of(context);
+    // На телефоні один рядок опису: видно вдвічі більше карток.
+    final lines = MediaQuery.sizeOf(context).width < railFrom ? 1 : 2;
     return Card(
+      // Термінову групу виділяє рамка; однакові червоні значки біля
+      // кожного рядка нічого не додавали.
+      shape: urgent
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: b.danger.withValues(alpha: .45),
+                width: 1.5,
+              ),
+            )
+          : null,
       child: Column(
         children: [
           for (final (i, c) in cards.indexed) ...[
-            if (i > 0) Divider(indent: urgent ? 64 : 16),
+            if (i > 0) const Divider(indent: 16),
             ListTile(
               selected: c.id == selectedId,
-              leading: urgent
-                  ? Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: b.dangerTint,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        categoryIcon(category.slug),
-                        color: b.danger,
-                        size: 22,
-                      ),
-                    )
-                  : null,
+              selectedTileColor: b.tint,
               title: Text(c.title),
               subtitle: c.summary == null
                   ? null
                   : Text(
                       c.summary!,
-                      maxLines: 2,
+                      maxLines: lines,
                       overflow: TextOverflow.ellipsis,
                     ),
               trailing: chevrons ? const RowChevron() : null,
@@ -936,209 +892,266 @@ class _CardScreenState extends State<CardScreen> {
   @override
   Widget build(BuildContext context) {
     final card = cardIn(widget.card);
-    final t = Theme.of(context).textTheme;
-    final b = BrandColors.of(context);
-    final cpr = cprCards[card.id];
     return KeepScreenOn(
       child: Scaffold(
         appBar: widget.standalone
             ? pageBar(context, title: const SizedBox())
             : null,
-        body: ContentWidth(
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              widget.standalone ? 0 : 24,
-              16,
-              32,
-            ),
-            children: [
-              Text(card.title, style: t.headlineSmall),
+        body: LayoutBuilder(
+          builder: (context, box) {
+            // На широкому екрані заборони стоять поруч з кроками, а не
+            // після них: їх видно одразу, без гортання.
+            final aside =
+                box.maxWidth >= _asideFrom && card.warnings.isNotEmpty;
+            final body = _body(context, card, aside: aside);
+            if (!aside) return body;
+            // Рядок не ширший за 1200: на надширокому моніторі заборони
+            // інакше відлітали б за пів екрана від кроків.
+            return ContentWidth(
+              maxWidth: 1200,
+              alignment: Alignment.topLeft,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: body),
+                  SizedBox(
+                    width: 360,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(0, 24, 24, 24),
+                      child: _Warnings(card.warnings),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Від цієї ширини картки заборони йдуть окремою колонкою.
+  static const _asideFrom = 960.0;
+
+  Widget _body(BuildContext context, CardView card, {required bool aside}) {
+    final t = Theme.of(context).textTheme;
+    final b = BrandColors.of(context);
+    final cpr = cprCards[card.id];
+    final tourniquet = tourniquetCardIds.contains(card.id);
+    return ValueListenableBuilder(
+      valueListenable: TourniquetClock.instance.appliedAt,
+      builder: (context, marked, _) => ContentWidth(
+        alignment: widget.standalone ? Alignment.topCenter : Alignment.topLeft,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            aside ? 24 : 16,
+            widget.standalone ? 0 : 24,
+            aside ? 24 : 16,
+            32,
+          ),
+          children: [
+            Text(card.title, style: t.headlineSmall),
+            const SizedBox(height: 4),
+            if (!card.reviewed || card.sourceQuote != null) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (!card.reviewed)
+                    UnreviewedBadge(who: card.reviewRequired, plain: true),
+                  if (card.sourceQuote != null)
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      onPressed: _showQuote,
+                      child: Text(
+                        tr('Прочитати оригінал', 'Read the original'),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+            ],
+            if (isEn) ...[
+              _TranslationNote(translated: shownTranslated(widget.card)),
               const SizedBox(height: 12),
-              if (!card.reviewed || card.sourceQuote != null) ...[
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (!card.reviewed)
-                      UnreviewedBadge(who: card.reviewRequired),
-                    if (card.sourceQuote != null)
-                      TextButton.icon(
-                        onPressed: _showQuote,
-                        icon: const Icon(Icons.description_outlined, size: 18),
-                        label: Text(
-                          tr('Прочитати оригінал', 'Read the original'),
-                        ),
-                      ),
-                  ],
+            ],
+            if (card.summary != null) ...[
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: b.tint,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                const SizedBox(height: 12),
-              ],
-              if (isEn) ...[
-                _TranslationNote(translated: shownTranslated(widget.card)),
-                const SizedBox(height: 12),
-              ],
-              if (card.summary != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: b.tint,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: DialText(
-                    card.summary!,
-                    style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                  ),
+                child: DialText(
+                  card.summary!,
+                  style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 16),
-              ],
-              // Крок картки велить записати час джгута: застосунок
-              // запам'ятовує його і показує, скільки минуло.
-              if (tourniquetCardIds.contains(card.id)) ...[
-                const TourniquetTimer(),
-                const SizedBox(height: 16),
-              ],
-              if (cpr != null) ...[
-                CprMetronomeButton(perCycle: cpr),
-                const SizedBox(height: 16),
-              ],
-              if (card.id == goBagCardId) ...[
-                const GoBagButton(),
-                const SizedBox(height: 8),
-              ],
-              if (familyPlanCards.contains(card.id)) ...[
-                const FamilyPlanButton(),
-                const SizedBox(height: 16),
-              ],
-              if (card.steps.length > 1) ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: ValueListenableBuilder(
-                    valueListenable: Speech.available,
-                    builder: (context, canSpeak, _) => Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () => _steps(card),
-                          icon: const Icon(Icons.format_size),
-                          label: Text(tr('Читати по кроках', 'Step by step')),
-                        ),
-                        if (canSpeak && !isEn)
-                          OutlinedButton.icon(
-                            onPressed: () => _steps(card, speak: true),
-                            icon: const Icon(Icons.volume_up_outlined),
-                            label: const Text('Слухати кроки'),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-              CardVideos(cardId: card.id),
-              for (final (i, s) in card.steps.indexed)
-                MergeSemantics(
-                  child: Semantics(
-                    label: tr(
-                      'Крок ${i + 1} із ${card.steps.length}',
-                      'Step ${i + 1} of ${card.steps.length}',
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: b.blue,
-                              shape: BoxShape.circle,
-                            ),
-                            child: ExcludeSemantics(
-                              child: Text(
-                                '${i + 1}',
-                                style: TextStyle(
-                                  fontFamily: displayFont,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 15,
-                                  color: b.onBlue,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 3),
-                              child: DialText(s, style: t.bodyLarge),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              if (card.warnings.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
-                  decoration: BoxDecoration(
-                    color: b.dangerTint,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              const SizedBox(height: 16),
+            ],
+            // Крок картки велить записати час джгута: застосунок
+            // запам'ятовує його і показує, скільки минуло. Поки часу
+            // немає, кнопка стоїть поруч з «По кроках».
+            if (tourniquet) const TourniquetTimer(),
+            if (cpr != null) ...[
+              CprMetronomeButton(perCycle: cpr),
+              const SizedBox(height: 16),
+            ],
+            if (card.id == goBagCardId) ...[
+              const GoBagButton(),
+              const SizedBox(height: 8),
+            ],
+            if (familyPlanCards.contains(card.id)) ...[
+              const FamilyPlanButton(),
+              const SizedBox(height: 16),
+            ],
+            if (card.steps.length > 1 || tourniquet) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ValueListenableBuilder(
+                  valueListenable: Speech.available,
+                  builder: (context, canSpeak, _) => ButtonFlow(
                     children: [
-                      Text(
-                        tr('Чого не робити', 'Do not'),
-                        style: t.titleMedium?.copyWith(color: b.danger),
-                      ),
-                      const SizedBox(height: 6),
-                      for (final w in card.warnings)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.block, size: 20, color: b.danger),
-                              const SizedBox(width: 10),
-                              Expanded(child: DialText(w, style: t.bodyMedium)),
-                            ],
-                          ),
+                      if (card.steps.length > 1)
+                        FilledButton.icon(
+                          style: flowButtonStyle,
+                          onPressed: () => _steps(card),
+                          icon: const Icon(Icons.format_size, size: 20),
+                          label: Text(tr('По кроках', 'Step by step')),
+                        ),
+                      if (tourniquet && marked == null)
+                        const TourniquetButton(),
+                      if (canSpeak && !isEn)
+                        OutlinedButton.icon(
+                          style: flowButtonStyle,
+                          onPressed: () => _steps(card, speak: true),
+                          icon: const Icon(Icons.volume_up_outlined, size: 20),
+                          label: const Text('Слухати кроки'),
                         ),
                     ],
                   ),
                 ),
-              ],
-              if (card.sourceQuote != null) ...[
-                const SizedBox(height: 16),
-                _SourceQuote(key: _quoteKey, card: card, controller: _quote),
-              ],
-              const SizedBox(height: 20),
-              Text(
+              ),
+              const SizedBox(height: 8),
+            ],
+            CardVideos(cardId: card.id),
+            for (final (i, s) in card.steps.indexed)
+              MergeSemantics(
+                child: Semantics(
+                  label: tr(
+                    'Крок ${i + 1} із ${card.steps.length}',
+                    'Step ${i + 1} of ${card.steps.length}',
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: b.tint,
+                            shape: BoxShape.circle,
+                          ),
+                          child: ExcludeSemantics(
+                            child: Text(
+                              '${i + 1}',
+                              style: TextStyle(
+                                fontFamily: displayFont,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                color: b.blue,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: DialText(s, style: t.bodyLarge),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            if (!aside && card.warnings.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _Warnings(card.warnings),
+            ],
+            if (card.sourceQuote != null) ...[
+              const SizedBox(height: 16),
+              _SourceQuote(key: _quoteKey, card: card, controller: _quote),
+            ],
+            const SizedBox(height: 20),
+            Text(
+              tr(
+                'Джерело: ${card.source}',
+                'Source (in Ukrainian): ${card.source}',
+              ),
+              style: t.bodySmall,
+            ),
+            if (card.sourceUrl != null)
+              SelectableText(
                 tr(
-                  'Джерело: ${card.source}',
-                  'Source (in Ukrainian): ${card.source}',
+                  'Оригінал: ${card.sourceUrl}',
+                  'Original: ${card.sourceUrl}',
                 ),
                 style: t.bodySmall,
               ),
-              if (card.sourceUrl != null)
-                SelectableText(
-                  tr(
-                    'Оригінал: ${card.sourceUrl}',
-                    'Original: ${card.sourceUrl}',
-                  ),
-                  style: t.bodySmall,
-                ),
-              const SizedBox(height: 16),
-              const SosBar(),
-            ],
-          ),
+            const SizedBox(height: 16),
+            const SosBar(),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+/// «Чого не робити»: під кроками на телефоні, збоку на широкому екрані.
+class _Warnings extends StatelessWidget {
+  const _Warnings(this.warnings);
+
+  final List<String> warnings;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = BrandColors.of(context);
+    final t = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+      decoration: BoxDecoration(
+        color: b.dangerTint,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('Чого не робити', 'Do not'),
+            style: t.titleMedium?.copyWith(color: b.danger),
+          ),
+          const SizedBox(height: 6),
+          for (final w in warnings)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.block, size: 20, color: b.danger),
+                  const SizedBox(width: 10),
+                  Expanded(child: DialText(w, style: t.bodyMedium)),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

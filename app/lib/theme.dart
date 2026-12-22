@@ -88,6 +88,25 @@ class BrandColors extends ThemeExtension<BrandColors> {
       other == null || t < .5 ? this : other;
 }
 
+/// Колір теми карток: (значок, тло). Допомога червона, міни жовті, побут
+/// зелений: так тему видно ще до читання назви.
+(Color, Color) topicColors(BuildContext context, String slug) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  final b = BrandColors.of(context);
+  return switch (slug) {
+    'first_aid' => (b.danger, b.dangerTint),
+    'mine_safety' =>
+      dark
+          ? (b.marker, b.warnTint)
+          : (const Color(0xFF805300), const Color(0xFFFFEFC2)),
+    'household' =>
+      dark
+          ? (const Color(0xFF7ED3B2), const Color(0xFF12332A))
+          : (const Color(0xFF0F6B4F), const Color(0xFFDDF1E9)),
+    _ => (b.blue, b.tint),
+  };
+}
+
 const displayFont = 'WixMadeforDisplay';
 const textFont = 'WixMadeforText';
 const monoFont = 'IBMPlexMono';
@@ -200,7 +219,11 @@ ThemeData buildTheme(Brightness brightness) {
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: textTheme.titleLarge?.copyWith(fontSize: 20, height: 1.2),
+      titleTextStyle: textTheme.titleLarge?.copyWith(
+        fontSize: 21,
+        height: 1.2,
+        fontWeight: FontWeight.w800,
+      ),
     ),
     cardTheme: CardThemeData(
       color: b.surface,

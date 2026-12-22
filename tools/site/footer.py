@@ -45,32 +45,45 @@ def footer(extra: str = "") -> str:
 
 # Меню в шапці внутрішніх сторінок. Раніше там був лише логотип, і з
 # картки чи калькулятора не можна було перейти далі, не гортаючи до підвалу.
+# Чотири пункти: стільки влазить на телефон без гортання вбік. «Завантажити»
+# і англійська версія стоять окремо, поруч з логотипом.
 NAV = [
+    ("/ukryttia-poruch", "Укриття"),
     ("/kartky", "Картки"),
-    ("/ukryttia-poruch", "Укриття поруч"),
     ("/kalkuliator", "Калькулятор"),
     ("/pamiatka", "Пам'ятка"),
-    ("/#install", "Завантажити"),
 ]
 
 
-def doc_header(current: str = "") -> str:
-    """Синя шапка внутрішньої сторінки; `current` — адреса цієї сторінки."""
+def menu(current: str = "") -> str:
+    """Меню й кнопки шапки; однакові на головній і внутрішніх сторінках."""
     links = []
     for href, text in NAV:
         here = ' aria-current="page"' if current and (href == current or current.startswith(href + "/")) else ""
         links.append(f'<a href="{href}"{here}>{text}</a>')
+    install = "#install" if current == "/" else "/#install"
+    return "\n".join([
+        '    <nav aria-label="Розділи">' + "".join(links) + "</nav>",
+        f'    <div class="top-side"><a class="lang" href="/en" hreflang="en" lang="en" aria-label="English version">EN</a><a class="get" href="{install}">Завантажити</a></div>',
+    ])
+
+
+def doc_header(current: str = "") -> str:
+    """Синя шапка внутрішньої сторінки; `current` — адреса цієї сторінки."""
     return "\n".join([
         '<header class="doc-top">',
         '  <div class="wrap top">',
         '    <a class="brand" href="/"><img src="/mark-on-blue.svg" alt=""><span>автономія</span></a>',
-        '    <nav aria-label="Розділи">' + "".join(links) + "</nav>",
+        menu(current),
         "  </div>",
         "</header>",
     ])
 
 
 _DOC_HEADER = re.compile(r'<header class="doc-top">.*?</header>', re.S)
+
+
+_HOME_MENU = re.compile(r'    <nav aria-label="Розділи">.*?</nav>(?:\s*<div class="top-side">.*?</div>)?', re.S)
 
 
 # Підвал сторінки, а не підпис усередині пам'ятки (<footer class="memo-foot">).
@@ -93,6 +106,8 @@ def apply(path: Path) -> bool:
     current = "/" + path.stem if path.stem not in ("index", "404") else ""
     if _DOC_HEADER.search(html):
         html_h = _DOC_HEADER.sub(lambda _: doc_header(current), html, count=1)
+    elif path.stem == "index":
+        html_h = _HOME_MENU.sub(lambda _: menu("/"), html, count=1)
     else:
         html_h = html
     original, html = html, html_h

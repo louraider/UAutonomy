@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/widgets/brand.dart' show flowButtonStyle;
 
 /// Картки, де крок велить записати час накладання джгута.
 const tourniquetCardIds = {'fa-bleeding', 'fa-amputation', 'fa-combat'};
@@ -74,7 +75,29 @@ String elapsedText(Duration d) {
   );
 }
 
-/// Кнопка «Запам'ятати час джгута» і, коли час записано, скільки минуло.
+/// Записує час накладання джгута. Ховається, коли час уже записано: далі
+/// його показує [TourniquetTimer].
+class TourniquetButton extends StatelessWidget {
+  const TourniquetButton({super.key, this.clock});
+
+  final TourniquetClock? clock;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    style: flowButtonStyle,
+    onPressed: (clock ?? TourniquetClock.instance).mark,
+    icon: const Icon(Icons.timer_outlined, size: 20),
+    label: Text(
+      tr('Час джгута', 'Tourniquet time'),
+      semanticsLabel: tr(
+        'Наклали джгут? Запам’ятати час',
+        'Tourniquet on? Save the time',
+      ),
+    ),
+  );
+}
+
+/// Коли час записано: скільки минуло і кнопка «Скинути».
 class TourniquetTimer extends StatefulWidget {
   const TourniquetTimer({super.key, this.clock});
 
@@ -138,24 +161,13 @@ class _TourniquetTimerState extends State<TourniquetTimer> {
       valueListenable: _c.appliedAt,
       builder: (context, at, _) {
         if (at == null) {
-          return Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              onPressed: _c.mark,
-              icon: const Icon(Icons.timer_outlined),
-              label: Text(
-                tr(
-                  'Наклали джгут? Запам’ятати час',
-                  'Tourniquet on? Save the time',
-                ),
-              ),
-            ),
-          );
+          return const SizedBox.shrink();
         }
         final now = _c.now();
         final time = tourniquetTimeText(at, now);
         final passed = now.difference(at);
         return Container(
+          margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: scheme.errorContainer,

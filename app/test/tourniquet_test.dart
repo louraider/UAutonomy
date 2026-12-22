@@ -25,10 +25,18 @@ void main() {
     await tester.runAsync(() => c.init(dir.path));
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: TourniquetTimer(clock: c)),
+        home: Scaffold(
+          body: Column(
+            children: [
+              TourniquetTimer(clock: c),
+              TourniquetButton(clock: c),
+            ],
+          ),
+        ),
       ),
     );
-    await tester.tap(find.text('Наклали джгут? Запам’ятати час'));
+    expect(find.textContaining('Джгут накладено'), findsNothing);
+    await tester.tap(find.text('Час джгута'));
     await tester.pump();
     expect(find.text('Джгут накладено о 19:42'), findsOneWidget);
     expect(File('${dir.path}/tourniquet.txt').existsSync(), isTrue);
@@ -46,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Скинути').last);
     await tester.pumpAndSettle();
-    expect(find.text('Наклали джгут? Запам’ятати час'), findsOneWidget);
+    expect(find.textContaining('Джгут накладено'), findsNothing);
     expect(File('${dir.path}/tourniquet.txt').existsSync(), isFalse);
   });
 }

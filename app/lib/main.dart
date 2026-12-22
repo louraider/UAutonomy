@@ -155,7 +155,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const _tabNames = ['library', 'assistant', 'maps', 'packs', 'share'];
 
+  /// Екрани, відкриті поверх вкладок.
+  final _inner = GlobalKey<NavigatorState>();
+  final _pagesKey = GlobalKey();
+  bool _innerOpen = false;
+
   void _goTo(int tab) {
+    _inner.currentState?.popUntil((r) => r.isFirst);
     if (tab != _tab) track('tab_open', {'tab': _tabNames[tab]});
     setState(() => _tab = tab);
     if (_tabNames[tab] == 'packs') _downloads.refreshCatalog();
@@ -273,9 +279,15 @@ class _HomeScreenState extends State<HomeScreen> {
     // «Назад» з іншої вкладки веде на «Довідку», а не закриває застосунок:
     // на Android закриття стирало розмову з помічником.
     return PopScope(
-      canPop: _tab == 0,
+      canPop: _tab == 0 && !_innerOpen,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _goTo(0);
+        if (didPop) return;
+        final inner = _inner.currentState;
+        if (inner != null && inner.canPop()) {
+          inner.maybePop();
+        } else {
+          _goTo(0);
+        }
       },
       // На ПК: Ctrl+1…5 перемикають вкладки.
       child: CallbackShortcuts(
@@ -287,7 +299,18 @@ class _HomeScreenState extends State<HomeScreen> {
             ): () =>
                 _goTo(i),
         },
-        child: Focus(autofocus: true, child: _scaffold(pages)),
+        child: Focus(
+          autofocus: true,
+          child: NotificationListener<NavigationNotification>(
+            onNotification: (n) {
+              if (n.canHandlePop != _innerOpen) {
+                setState(() => _innerOpen = n.canHandlePop);
+              }
+              return false;
+            },
+            child: _scaffold(pages),
+          ),
+        ),
       ),
     );
   }
@@ -296,9 +319,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return AdaptiveNav(
       selected: _tab,
       onSelect: _goTo,
-      onSettings: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+      navigatorKey: _inner,
+      onSettings: () => _inner.currentState?.pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+        (r) => r.isFirst,
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -352,7 +377,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             Expanded(
-              child: IndexedStack(index: _tab, children: pages),
+              child: IndexedStack(
+                // Ключ зберігає вкладки (розмову, карту), коли вікно
+                // звужують і бічна панель стає нижньою.
+                key: _pagesKey,
+                index: _tab,
+                children: pages,
+              ),
             ),
           ],
         ),

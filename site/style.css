@@ -56,6 +56,13 @@ code { font: 14px var(--mono); background: var(--surface); border: 1px solid var
 .top nav a:hover { opacity: 1; background: rgba(255,255,255,.12); }
 .top nav a[aria-current="page"] { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 
+/* Мова й «Завантажити» поруч з логотипом: на телефоні в першому рядку. */
+.top-side { display: flex; align-items: center; gap: 4px; }
+.top-side a { text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center; }
+.top-side .lang { color: inherit; opacity: .85; padding: 0 10px; }
+.top-side .lang:hover { opacity: 1; background: rgba(255,255,255,.12); }
+.top-side .get { background: var(--marker); color: var(--on-marker); padding: 0 16px; }
+
 /* Перший екран: синій з горизонталями */
 .hero { background: var(--hero); color: #FFFFFF; position: relative; overflow: hidden; }
 .hero .topo { position: absolute; right: -180px; top: -40px; width: 900px; height: 900px; pointer-events: none; }
@@ -65,7 +72,7 @@ code { font: 14px var(--mono); background: var(--surface); border: 1px solid var
 .hero .fact { margin: 20px 0 0; color: var(--on-blue-muted); }
 
 .downloads { display: flex; flex-wrap: wrap; gap: 12px; }
-.dl { display: flex; flex-direction: column; gap: 2px; padding: 14px 20px; border-radius: 14px; text-decoration: none; min-height: 64px; justify-content: center;
+.dl { display: flex; flex-direction: column; gap: 2px; padding: 14px 20px; border-radius: 14px; text-decoration: none; min-height: 64px; justify-content: center; align-items: center; text-align: center;
   transition: transform .15s ease, background-color .15s ease; }
 .dl strong { font-size: 17px; font-weight: 700; }
 .dl span { font-size: 13.5px; opacity: .85; }
@@ -87,13 +94,17 @@ code { font: 14px var(--mono); background: var(--surface); border: 1px solid var
 .device .row { display: flex; align-items: center; justify-content: space-between; }
 .device .title { font: 800 24px/1 var(--display); letter-spacing: -.02em; }
 .device .search { background: #FFFFFF; border: 1px solid #D3DBE4; border-radius: 11px; padding: 10px 12px; color: #4B5A6B; display: flex; gap: 8px; align-items: center; }
-.device .sos { background: #FFD028; border-radius: 11px; padding: 10px 12px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.device .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.device .acts > div { border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.device .acts svg { width: 18px; height: 18px; margin-bottom: 5px; }
+.device .acts b { font: 800 15px/1.15 var(--display); }
+.device .acts small { font-size: 10.5px; }
+.device .sos { background: #FFD028; }
 .device .label { font: 700 14px var(--display); margin-top: 4px; }
-.device .shelter { background: #FFFFFF; border: 1px solid #D3DBE4; border-radius: 11px; padding: 9px 12px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
-.device .quick { display: flex; flex-direction: column; gap: 7px; }
-.device .qa { background: #FFFFFF; border: 1px solid #D3DBE4; border-radius: 12px; padding: 9px 10px; display: flex; gap: 10px; align-items: center; }
-.device .qa i { flex: none; width: 30px; height: 30px; border-radius: 8px; background: #1F4FD1; color: #FFFFFF; display: grid; place-items: center; }
-.device .qa i svg { width: 17px; height: 17px; }
+.device .shelter { background: #1F4FD1; color: #FFFFFF; }
+.device .quick { background: #FFFFFF; border: 1px solid #D3DBE4; border-radius: 12px; }
+.device .qa { padding: 11px 12px; display: flex; gap: 10px; align-items: center; }
+.device .qa + .qa { border-top: 1px solid #D3DBE4; }
 .device .qa b { flex: 1; font: 700 13.5px/1.25 var(--display); }
 .device .qa .chev { flex: none; width: 16px; height: 16px; color: #4B5A6B; }
 .device .nav { display: flex; justify-content: space-around; background: #FFFFFF; border-top: 1px solid #D3DBE4; padding: 8px 2px 10px; }
@@ -109,7 +120,31 @@ section + section { border-top: 1px solid var(--line); }
 section h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -.02em; margin: 0; }
 .section-head p { margin: 0; color: var(--muted); max-width: 520px; }
 
-.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+/* Інструменти, що працюють у браузері */
+.now { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 14px; }
+.now a { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; color: var(--ink); text-decoration: none; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.now a:hover { border-color: var(--blue); }
+.now svg { width: 26px; height: 26px; color: var(--blue); margin-bottom: 14px; }
+.now b { font: 700 18px/1.2 var(--display); }
+.now span { color: var(--muted); font-size: 15px; line-height: 1.4; }
+.now a.big { background: var(--hero); border-color: var(--hero); color: #FFFFFF; }
+.now a.big b { font-size: 24px; }
+.now a.big svg { color: var(--marker); }
+.now a.big span { color: var(--on-blue-muted); }
+
+/* Що всередині: текст і справжній знімок поруч */
+.feat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-bottom: 72px; }
+.feat.rev > div { order: 2; }
+.feat p { font-size: 19px; color: var(--muted); margin: 14px 0 0; max-width: 480px; }
+.feat p.small { font-size: 15px; }
+.feat picture { justify-self: center; display: block; max-width: 100%; }
+.feat img { display: block; width: 300px; max-width: 100%; height: auto; border-radius: 30px; border: 8px solid var(--phone-frame); aspect-ratio: 390 / 620; object-fit: cover; object-position: top; }
+.feat.pc { grid-template-columns: minmax(0, .55fr) minmax(0, 1fr); gap: 40px; }
+.feat.pc img { width: 100%; aspect-ratio: 1280 / 800; border-radius: 14px; border-width: 1px; border-color: var(--line); }
+.also { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.also li { border-top: 2px solid var(--blue); padding-top: 14px; color: var(--muted); }
+.also b { color: var(--ink); }
+
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .card .ic { width: 44px; height: 44px; border-radius: 11px; background: var(--blue); color: var(--on-blue); display: grid; place-items: center; }
 .card .ic svg { width: 24px; height: 24px; }
@@ -171,7 +206,7 @@ footer a { color: var(--muted); }
 .dl.ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 /* Кнопка «Надрукувати» — <button>, а не посилання: без цього в неї був
    системний шрифт і чорна рамка. */
-button.dl { font: inherit; font-weight: 700; border: 0; cursor: pointer; text-align: left; }
+button.dl { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .calc-row.two { grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); }
 /* Сторінка 404 */
@@ -271,23 +306,37 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
   .memo section, .memo .memo-foot { break-inside: avoid; }
 }
 
-@media (max-width: 1119px) {
-  .top nav { margin-left: -8px; flex-basis: calc(100% + 8px); max-width: none; }
-}
 @media (max-width: 900px) {
   .hero .inner { grid-template-columns: minmax(0, 1fr); padding-block: 20px 48px; }
   .device { width: 280px; }
-  .features, .install { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .install, .now { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feat { gap: 32px; }
+  .feat.pc { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
 @media (max-width: 620px) {
-  /* На телефоні меню лишається: окремим рядком, що гортається вбік. Край
-     розмитий, щоб було видно, що далі є ще пункти. */
-  .top nav { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); padding-right: 24px; }
-  .top nav a { font-size: 14px; padding: 8px; }
+  /* Логотип і «Завантажити» в першому рядку, чотири пункти меню в другому. */
+  .top { padding-block: 12px 8px; }
+  .top-side { margin-left: auto; }
+  .top-side .get { padding: 0 12px; font-size: 14px; }
+  .top nav { order: 3; flex-basis: 100%; margin: 0; justify-content: space-between; }
+  .top nav a { font-size: 14.5px; padding: 11px 0; }
   /* Жовта цятка візерунка лягала на кнопку «Завантажити для Android». */
   .hero .topo circle { display: none; }
-  .features, .install, .honest { grid-template-columns: minmax(0, 1fr); }
+  .install, .honest, .now, .feat, .also { grid-template-columns: minmax(0, 1fr); }
+  .device { display: none; }
+  .hero .inner { padding-bottom: 32px; }
+  .now a { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; padding: 14px 16px; align-items: center; }
+  .now svg { margin: 0; grid-row: span 2; }
+  .now a.big b { font-size: 19px; }
+  .feat { gap: 24px; margin-bottom: 48px; }
+  .feat.rev > div { order: 0; }
+  .feat img { width: 240px; aspect-ratio: 390 / 520; }
+  .also { gap: 18px; }
+  /* Результат видно, поки вводять прилади: раніше він був аж унизу. */
+  .calc-out { position: sticky; bottom: 10px; z-index: 2; padding: 12px 18px; box-shadow: 0 6px 24px rgba(5, 15, 50, .3); }
+  .calc-hours { font-size: 30px; }
   section { padding-block: 52px; }
   .dl { flex: 1 1 100%; }
   .hero .topo { right: -420px; }
 }
+@media (max-width: 379px) { .top-side .lang { display: none; } .top { gap: 8px; } .top-side .get { padding: 0 10px; } }

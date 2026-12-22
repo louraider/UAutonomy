@@ -293,17 +293,64 @@ Future<void> showEmergencyNumbers(BuildContext context) {
   );
 }
 
+/// Кнопка всередині [ButtonFlow]: вужчі відступи, щоб дві стали поруч.
+final flowButtonStyle = ButtonStyle(
+  padding: const WidgetStatePropertyAll(
+    EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+  ),
+  minimumSize: const WidgetStatePropertyAll(Size.fromHeight(48)),
+);
+
+/// Кнопки однакової ширини: дві в ряд на телефоні, до трьох на ПК, а з
+/// великим шрифтом одна під одною.
+class ButtonFlow extends StatelessWidget {
+  const ButtonFlow({super.key, required this.children});
+
+  final List<Widget> children;
+
+  static const _gap = 10.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+      final wide = box.maxWidth >= 600;
+      final perRow = (large ? 1 : (wide ? 3 : 2)).clamp(
+        1,
+        children.isEmpty ? 1 : children.length,
+      );
+      final share = (box.maxWidth - _gap * (perRow - 1)) / perRow;
+      final width = wide && !large ? share.clamp(0.0, 260.0) : share;
+      return Wrap(
+        spacing: _gap,
+        runSpacing: _gap,
+        children: [
+          for (final c in children)
+            // floor: через похибку округлення друга кнопка падала б нижче.
+            SizedBox(width: width.floorToDouble(), child: c),
+        ],
+      );
+    },
+  );
+}
+
 /// Обмежує ширину вмісту на великих екранах (Windows), щоб рядки не
 /// розтягувались на весь монітор.
 class ContentWidth extends StatelessWidget {
-  const ContentWidth({super.key, required this.child, this.maxWidth = 760});
+  const ContentWidth({
+    super.key,
+    required this.child,
+    this.maxWidth = 760,
+    this.alignment = Alignment.topCenter,
+  });
 
   final Widget child;
   final double maxWidth;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) => Align(
-    alignment: Alignment.topCenter,
+    alignment: alignment,
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: child,
