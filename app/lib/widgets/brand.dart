@@ -337,14 +337,20 @@ class ButtonFlow extends StatelessWidget {
 /// Обмежує ширину вмісту на великих екранах (Windows), щоб рядки не
 /// розтягувались на весь монітор.
 class ContentWidth extends StatelessWidget {
-  const ContentWidth({super.key, required this.child, this.maxWidth = 760});
+  const ContentWidth({
+    super.key,
+    required this.child,
+    this.maxWidth = 760,
+    this.alignment = Alignment.topCenter,
+  });
 
   final Widget child;
   final double maxWidth;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) => Align(
-    alignment: Alignment.topCenter,
+    alignment: alignment,
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: child,

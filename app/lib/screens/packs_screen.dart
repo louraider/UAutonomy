@@ -355,7 +355,11 @@ class _PacksScreenState extends State<PacksScreen> {
     // Рівень пакета («Сімейний», «Кишеньковий») — внутрішній поділ каталогу;
     // біля встановленої карти чи моделі він людині нічого не каже.
     subtitle: Text(
-      [formatBytes(p.sizeBytes.toInt()), 'v${p.version}'].join(' · '),
+      [
+        formatBytes(p.sizeBytes.toInt()),
+        // У моделей версія — це хеш файлу: людині він нічого не каже.
+        if (!RegExp(r'^[0-9a-f]{8,}$').hasMatch(p.version)) 'v${p.version}',
+      ].join(' · '),
     ),
     trailing: PopupMenuButton<String>(
       onSelected: (v) => v == 'export' ? _export(p) : _remove(p),

@@ -905,18 +905,24 @@ class _CardScreenState extends State<CardScreen> {
                 box.maxWidth >= _asideFrom && card.warnings.isNotEmpty;
             final body = _body(context, card, aside: aside);
             if (!aside) return body;
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: body),
-                SizedBox(
-                  width: 360,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(0, 24, 24, 24),
-                    child: _Warnings(card.warnings),
+            // Рядок не ширший за 1200: на надширокому моніторі заборони
+            // інакше відлітали б за пів екрана від кроків.
+            return ContentWidth(
+              maxWidth: 1200,
+              alignment: Alignment.topLeft,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: body),
+                  SizedBox(
+                    width: 360,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(0, 24, 24, 24),
+                      child: _Warnings(card.warnings),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),
@@ -935,6 +941,7 @@ class _CardScreenState extends State<CardScreen> {
     return ValueListenableBuilder(
       valueListenable: TourniquetClock.instance.appliedAt,
       builder: (context, marked, _) => ContentWidth(
+        alignment: widget.standalone ? Alignment.topCenter : Alignment.topLeft,
         child: ListView(
           padding: EdgeInsets.fromLTRB(
             aside ? 24 : 16,

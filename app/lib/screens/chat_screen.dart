@@ -502,18 +502,27 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         ],
         Expanded(
-          child: ListView.builder(
-            reverse: true,
-            padding: const EdgeInsets.all(12),
-            itemCount: _answers.length + (_waiting == null ? 0 : 1),
-            itemBuilder: (context, i) {
-              final waiting = _waiting;
-              if (waiting == null) return _AnswerTile(answer: _answers[i]);
-              return i == 0
-                  ? _WaitingTile(question: waiting)
-                  : _AnswerTile(answer: _answers[i - 1]);
-            },
-          ),
+          child: _answers.isEmpty && _waiting == null && !_loading
+              ? _Examples(
+                  onAsk: (q) {
+                    _input.text = q;
+                    _send();
+                  },
+                )
+              : ListView.builder(
+                  reverse: true,
+                  padding: const EdgeInsets.all(12),
+                  itemCount: _answers.length + (_waiting == null ? 0 : 1),
+                  itemBuilder: (context, i) {
+                    final waiting = _waiting;
+                    if (waiting == null) {
+                      return _AnswerTile(answer: _answers[i]);
+                    }
+                    return i == 0
+                        ? _WaitingTile(question: waiting)
+                        : _AnswerTile(answer: _answers[i - 1]);
+                  },
+                ),
         ),
         Padding(
           padding: const EdgeInsets.all(12),
@@ -585,6 +594,48 @@ class _QuestionBubble extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(question),
+    ),
+  );
+}
+
+/// Порожня розмова: приклади запитань замість голого екрана.
+class _Examples extends StatelessWidget {
+  const _Examples({required this.onAsk});
+
+  final ValueChanged<String> onAsk;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Text(
+            tr('Про що запитати', 'What you can ask'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final q in [
+                tr('Як знезаразити воду?', 'How to disinfect water?'),
+                tr(
+                  'Що покласти в тривожний рюкзак?',
+                  'What to pack in a go-bag?',
+                ),
+                tr(
+                  'Як зберегти тепло без опалення?',
+                  'How to keep warm without heating?',
+                ),
+              ])
+                ActionChip(label: ChipText(q), onPressed: () => onAsk(q)),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 }
