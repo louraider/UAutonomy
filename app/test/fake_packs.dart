@@ -12,13 +12,14 @@ PackView pack(
   int size = 1000,
   bool installed = false,
   String title = '',
+  String version = '1',
 }) => PackView(
   id: id,
   title: title.isEmpty ? id : title,
   description: '',
   tier: 'pocket',
   kind: kind,
-  version: '1',
+  version: version,
   sizeBytes: BigInt.from(size),
   installed: installed,
   region: region,
@@ -35,11 +36,13 @@ class FakeBackend implements PackBackend {
   /// Якщо задано, каталог «відкривається», доки тест не завершить це.
   Completer<void>? catalogGate;
   final installedList = <PackView>[];
+  final fetched = <String>[];
   final started = <String>[];
   final _active = <String, StreamController<ProgressView>>{};
 
   @override
   Future<List<PackView>> fetchCatalog(String url) async {
+    fetched.add(url);
     final gate = catalogGate;
     if (gate != null) await gate.future;
     if (catalogError != null) throw catalogError!;
