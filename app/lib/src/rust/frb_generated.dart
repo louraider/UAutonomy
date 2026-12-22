@@ -91,6 +91,7 @@ abstract class RustLibApi extends BaseApi {
   Future<RagView> crateApiAiBuildRagPrompt({
     required String question,
     required int contextTokens,
+    required bool english,
   });
 
   void crateApiPacksCancelDownload();
@@ -202,6 +203,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Future<RagView> crateApiAiBuildRagPrompt({
     required String question,
     required int contextTokens,
+    required bool english,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -209,6 +211,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(question, serializer);
           sse_encode_u_32(contextTokens, serializer);
+          sse_encode_bool(english, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -221,7 +224,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: null,
         ),
         constMeta: kCrateApiAiBuildRagPromptConstMeta,
-        argValues: [question, contextTokens],
+        argValues: [question, contextTokens, english],
         apiImpl: this,
       ),
     );
@@ -229,7 +232,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiAiBuildRagPromptConstMeta => const TaskConstMeta(
     debugName: "build_rag_prompt",
-    argNames: ["question", "contextTokens"],
+    argNames: ["question", "contextTokens", "english"],
   );
 
   @override

@@ -31,6 +31,11 @@ fi
 TM_RAW=${TM_RAW:-https://raw.githubusercontent.com/systemed/tilemaker/master/resources}
 curl -fsSL "$TM_RAW/config-openmaptiles.json" -o "$WORK/config-src.json"
 curl -fsSL "$TM_RAW/process-openmaptiles.lua" -o "$WORK/process.lua"
+# Англійська назва (name:en з OSM) поруч з українською: англійською
+# застосунок підписує карту нею, а де її немає, то кирилицею.
+sed -i 's/^additional_languages = { }/additional_languages = { "en" }/' "$WORK/process.lua"
+grep -q '^additional_languages = { "en" }' "$WORK/process.lua" || {
+  echo "process.lua: не вдалося ввімкнути name:en" >&2; exit 1; }
 python3 - "$WORK/config-src.json" "$WORK/config.json" "$NOTE" <<'PY'
 import json, sys
 c = json.load(open(sys.argv[1]))

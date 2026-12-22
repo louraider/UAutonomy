@@ -17,6 +17,9 @@ const officialCatalogUrl =
 /// Невелика медична енциклопедія, яку радимо всім.
 const recommendedEncyclopediaId = 'zim-wikipedia-uk-medicine';
 
+/// Те саме для англійського інтерфейсу (якщо пакет є в каталозі).
+const recommendedEncyclopediaIdEn = 'zim-wikipedia-en-medicine';
+
 /// Пакет коротких відео до карток першої допомоги (кілька десятків МБ).
 const videoPackId = 'video-first-aid';
 
@@ -564,7 +567,9 @@ class DownloadManager extends ChangeNotifier {
         if (k != null) out.add(k);
       }
     }
-    final enc = pack(recommendedEncyclopediaId);
+    final enc =
+        (isEn ? pack(recommendedEncyclopediaIdEn) : null) ??
+        pack(recommendedEncyclopediaId);
     if (enc != null) out.add(enc);
     final video = pack(videoPackId);
     if (video != null) out.add(video);
@@ -658,6 +663,71 @@ String packTitle(PackView p) {
   final r = p.region;
   if (isEn && p.kind == 'model') return modelTitle(p.title);
   if (isEn && p.id == videoPackId) return 'Video: first aid';
+  final en = isEn && p.kind != 'model' ? _zimEn[p.id] : null;
+  if (en != null) return en.$1;
   if (!isEn || p.kind != 'map' || r == null) return p.title;
   return 'Map: ${DownloadManager.regionTitle(p)}';
+}
+
+/// Англійські назви й описи енциклопедій: каталог пише їх українською.
+const _zimEn = <String, (String, String)>{
+  'zim-wikipedia-uk-medicine': (
+    'Wikipedia in Ukrainian: medicine',
+    'Medical articles of the Ukrainian Wikipedia, offline.',
+  ),
+  'zim-wikipedia-uk-top': (
+    'Wikipedia in Ukrainian: most popular articles',
+    'The most read articles of the Ukrainian Wikipedia, offline.',
+  ),
+  'zim-wikipedia-uk-mini': (
+    'Wikipedia in Ukrainian (short articles)',
+    'The whole Ukrainian Wikipedia, the opening of each article, offline.',
+  ),
+  'zim-wikipedia-uk-nopic': (
+    'Wikipedia in Ukrainian (full articles, no images)',
+    'The whole Ukrainian Wikipedia without images, offline.',
+  ),
+  'zim-mdwiki-en': (
+    'WikiProject Medicine: medical encyclopedia',
+    'Medical articles in English from WikiProject Medicine (mdwiki.org), offline.',
+  ),
+  'zim-wikibooks-uk': (
+    'Wikibooks in Ukrainian',
+    'Textbooks and guides from the Ukrainian Wikibooks (uk.wikibooks.org), offline.',
+  ),
+  'zim-appropedia-en': (
+    'Appropedia: water, energy, do-it-yourself solutions',
+    'A wiki on simple technology for living off the grid: water purification, '
+        'solar power, stoves, toilets, gardening. In English.',
+  ),
+  'zim-wikipedia-en-medicine': (
+    'Wikipedia in English: medicine',
+    'Medical articles of the English Wikipedia without images, offline.',
+  ),
+  'model-mamaylm-gemma-3-12b-it-q4': (
+    'MamayLM 12B (PC)',
+    'The Ukrainian model MamayLM v1.0 (INSAIT), based on Gemma 3 12B, the same '
+        'one that passed our tests. Distributed under the Gemma Terms of Use: '
+        'see NOTICE and GEMMA_TERMS_OF_USE.txt in the pack. By using the model '
+        'you agree not to use it in ways prohibited by the Gemma Prohibited Use '
+        'Policy (GEMMA_PROHIBITED_USE_POLICY.txt).',
+  ),
+  videoPackId: (
+    'Video: first aid',
+    'Short silent clips with subtitles: tourniquet, pressure bandage, abdominal '
+        'thrusts. They open from the cards. From Wikimedia Commons, free '
+        'licences, authors in CREDITS.md.',
+  ),
+  'zim-wikipedia-en-top': (
+    'Wikipedia in English: most popular articles',
+    'The most read articles of the English Wikipedia, short, offline.',
+  ),
+};
+
+/// Опис пакета мовою інтерфейсу: для енциклопедій англійською з [_zimEn],
+/// для решти як у каталозі.
+String packDescription(PackView p) {
+  final en = isEn ? _zimEn[p.id] : null;
+  if (en != null) return en.$2;
+  return p.description;
 }

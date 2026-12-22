@@ -19,8 +19,9 @@ pub struct RagView {
 
 /// Готує запит до локальної моделі: інструкції, фрагменти бібліотеки
 /// з номерами й список джерел для показу під відповіддю.
-/// `context_tokens` — розмір контексту моделі.
-pub fn build_rag_prompt(question: String, context_tokens: u32) -> RagView {
+/// `context_tokens` — розмір контексту моделі. `english`: запитання
+/// англійською, тож інструкції й текст карток англійською.
+pub fn build_rag_prompt(question: String, context_tokens: u32, english: bool) -> RagView {
     let Ok(a) = state::app_ref() else {
         return RagView {
             system: rag::SYSTEM_PROMPT.into(),
@@ -31,7 +32,7 @@ pub fn build_rag_prompt(question: String, context_tokens: u32) -> RagView {
     // Половина контексту під фрагменти, ~3 символи на токен.
     let max_chars = (context_tokens as usize / 2) * 3;
     let s = a.shared.read().unwrap();
-    let p = rag::build_prompt(&s.library, &question, 5, max_chars);
+    let p = rag::build_prompt_in(&s.library, &question, 5, max_chars, english);
     RagView {
         system: p.system,
         user: p.user,

@@ -14,6 +14,22 @@ void main() {
     expect(terms, contains('112'));
   });
 
+  test('англійський переклад умов має ті самі розділи', () {
+    final en = File(termsAssetEn).readAsStringSync();
+    expect(en, contains('Gemma Prohibited Use Policy'));
+    expect(en, contains('Not yet checked by a doctor'));
+    expect(en, contains('the Ukrainian version applies'));
+    int headings(String md) =>
+        parseMarkdown(md).where((b) => b.kind == MdKind.heading).length;
+    int items(String md) =>
+        parseMarkdown(md).where((b) => b.kind == MdKind.list).fold(
+          0,
+          (n, b) => n + b.lines.length,
+        );
+    expect(headings(en), headings(terms));
+    expect(items(en), items(terms));
+  });
+
   test('сайт показує ту саму редакцію умов', () {
     final site = File('../site/terms.html').readAsStringSync();
     expect(site, contains('data-terms-version="$termsVersion"'));

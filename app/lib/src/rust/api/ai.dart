@@ -10,13 +10,16 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 /// Готує запит до локальної моделі: інструкції, фрагменти бібліотеки
 /// з номерами й список джерел для показу під відповіддю.
-/// `context_tokens` — розмір контексту моделі.
+/// `context_tokens` — розмір контексту моделі. `english`: запитання
+/// англійською, тож інструкції й текст карток англійською.
 Future<RagView> buildRagPrompt({
   required String question,
   required int contextTokens,
+  required bool english,
 }) => RustLib.instance.api.crateApiAiBuildRagPrompt(
   question: question,
   contextTokens: contextTokens,
+  english: english,
 );
 
 RouteView askRoute({required String question}) =>
@@ -52,7 +55,7 @@ class RagView {
 class RouteView {
   final String mode;
 
-  /// `medical`, `mines` або `crisis` для режиму `cards`.
+  /// `medical`, `mines`, `crisis` або `sensitive` для режиму `cards`.
   final String? topic;
   final String message;
   final List<CardView> cards;

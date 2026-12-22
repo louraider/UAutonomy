@@ -492,9 +492,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   )
                 : tr(
                     'Відповіді ШІ можуть містити помилки. Завжди перевіряйте за джерелом. $emergencyNote',
-                    'The assistant answers only in Ukrainian; questions in English get '
-                        'matching cards. AI answers can contain mistakes, always check '
-                        'the source. $emergencyNote',
+                    'AI answers can contain mistakes. Always check the source. '
+                        '$emergencyNote',
                   ),
             style: const TextStyle(fontSize: 12.5, height: 1.35),
           ),

@@ -340,7 +340,8 @@ class _PacksScreenState extends State<PacksScreen> {
                 tr('є нова версія', 'new version available'),
             ].join(' · '),
           ),
-          if (plainDescription(p.description) case final d when d.isNotEmpty)
+          if (plainDescription(packDescription(p)) case final d
+              when d.isNotEmpty)
             Text(d),
           PackStatusLine(manager: _m, id: p.id),
         ],

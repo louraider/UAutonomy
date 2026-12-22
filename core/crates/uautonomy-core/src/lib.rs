@@ -26,6 +26,7 @@ pub mod models;
 pub mod pack;
 pub mod pmtiles;
 pub mod rag;
+mod rag_en;
 pub mod regions;
 pub mod search;
 pub mod share;

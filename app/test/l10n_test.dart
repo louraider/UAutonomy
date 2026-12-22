@@ -5,6 +5,7 @@ import 'package:uautonomy/ai/ai_service.dart';
 import 'package:uautonomy/content_lang.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/screens/library_screen.dart';
+import 'package:uautonomy/screens/maps_screen.dart';
 import 'package:uautonomy/screens/settings_screen.dart';
 import 'package:uautonomy/src/rust/api/ai.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
@@ -118,7 +119,7 @@ void main() {
     final none = latinRoute('zzz', ({required String query}) => const []);
     expect(none.mode, 'cards');
     expect(none.cards, isEmpty);
-    expect(none.message, contains('only in Ukrainian'));
+    expect(none.message, contains('not loaded'));
   });
 
   test('Повідомлення ядра англійською за темою', () {
@@ -132,5 +133,10 @@ void main() {
     expect(routeMessage(r), contains('medical question'));
     appLang.value = AppLang.uk;
     expect(routeMessage(r), 'Це медичне запитання.');
+  });
+
+  test('Підписи карти англійською: name:en, а де немає, кирилиця', () {
+    expect(() => mapTheme(id: 'test-en', english: true), returnsNormally);
+    expect(() => mapTheme(id: 'test-uk-night', night: true), returnsNormally);
   });
 }
