@@ -2,10 +2,12 @@
 //! векторні тайли (MVT) і малює їх сам, тож карта не потребує інтернету.
 //! Формат: <https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md>.
 
+use std::collections::HashMap;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
-use std::path::Path;
-use std::sync::Mutex;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+use std::time::SystemTime;
 
 use serde::Serialize;
 
@@ -82,6 +84,45 @@ pub struct PmTiles {
     root: Vec<DirEntry>,
     /// Кеш останньої листової теки.
     leaf: Mutex<Option<(u64, Vec<DirEntry>)>>,
+}
+
+/// Відкриті карти за шляхом. Розмір і час зміни відрізняють нову версію:
+/// оновлений пакет лежить за тим самим шляхом.
+type OpenMaps = HashMap<PathBuf, (u64, Option<SystemTime>, Arc<PmTiles>)>;
+
+fn open_maps() -> MutexGuard<'static, OpenMaps> {
+    static OPEN: OnceLock<Mutex<OpenMaps>> = OnceLock::new();
+    OPEN.get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+}
+
+/// Карта за шляхом. Файл лишається відкритим, бо відкривати його на кожен
+/// тайл задорого. Якщо карту оновили, відкриває нову.
+pub fn open_shared(path: &Path) -> Result<Arc<PmTiles>> {
+    let mut maps = open_maps();
+    let meta = match std::fs::metadata(path) {
+        Ok(m) => m,
+        Err(e) => {
+            maps.remove(path);
+            return Err(e.into());
+        }
+    };
+    let (len, changed) = (meta.len(), meta.modified().ok());
+    if let Some((l, c, m)) = maps.get(path) {
+        if (*l, *c) == (len, changed) {
+            return Ok(m.clone());
+        }
+    }
+    let m = Arc::new(PmTiles::open(path)?);
+    maps.insert(path.to_path_buf(), (len, changed, m.clone()));
+    Ok(m)
+}
+
+/// Закриває карти з теки `dir`, щоб її можна було замінити чи видалити:
+/// Windows не перейменовує теку з відкритим файлом.
+pub(crate) fn close_under(dir: &Path) {
+    open_maps().retain(|p, _| !p.starts_with(dir));
 }
 
 impl std::fmt::Debug for PmTiles {
@@ -413,6 +454,38 @@ mod tests {
                 assert_eq!(d, 1, "z{z} {:?}", w);
             }
         }
+    }
+
+    #[test]
+    fn shared_map_follows_update() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("m.pmtiles");
+        let put = |body: &[u8], at: u64| {
+            let new = dir.path().join("new");
+            std::fs::write(
+                &new,
+                write_test_pmtiles(&[((0, 0, 0), body.to_vec())], false),
+            )
+            .unwrap();
+            let f = File::options().write(true).open(&new).unwrap();
+            f.set_modified(SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(at))
+                .unwrap();
+            drop(f);
+            close_under(dir.path());
+            std::fs::rename(&new, &p).unwrap();
+        };
+        let tile = || open_shared(&p).unwrap().tile(0, 0, 0).unwrap().unwrap();
+        put(b"old", 1000);
+        assert_eq!(tile(), b"old");
+        assert!(Arc::ptr_eq(
+            &open_shared(&p).unwrap(),
+            &open_shared(&p).unwrap()
+        ));
+        // Той самий шлях і той самий розмір, інший час.
+        put(b"new", 2000);
+        assert_eq!(tile(), b"new");
+        std::fs::remove_file(&p).unwrap();
+        assert!(open_shared(&p).is_err());
     }
 
     #[test]

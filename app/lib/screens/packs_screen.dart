@@ -4,6 +4,7 @@ export 'package:uautonomy/downloads/download_manager.dart'
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
@@ -67,15 +68,22 @@ class _PacksScreenState extends State<PacksScreen> {
     super.dispose();
   }
 
-  int _installedCount = -1;
+  /// Встановлені пакети разом з версіями: після оновлення їх стільки ж,
+  /// а версія інша.
+  Set<String> _installedKeys = const {};
+
+  static Set<String> _keysOf(List<PackView> l) => {
+    for (final p in l) '${p.id}@${p.version}',
+  };
 
   /// Після кожного встановленого пакета оновлюємо список «На пристрої».
   void _onManager() {
     if (!mounted) return;
-    final n = installedPacks().length;
-    if (n != _installedCount) {
-      _installedCount = n;
-      _installed = installedPacks();
+    final now = installedPacks();
+    final keys = _keysOf(now);
+    if (!setEquals(keys, _installedKeys)) {
+      _installedKeys = keys;
+      _installed = now;
       _refreshRecommendation();
     }
     setState(() {});
@@ -83,7 +91,7 @@ class _PacksScreenState extends State<PacksScreen> {
 
   void _refresh() => setState(() {
     _installed = installedPacks();
-    _installedCount = _installed.length;
+    _installedKeys = _keysOf(_installed);
   });
 
   /// Рекомендація залежить від вільного місця і від того, які моделі є в
