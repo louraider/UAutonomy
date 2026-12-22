@@ -72,6 +72,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         style: t.headlineMedium,
                       ),
                     ),
+                    const SizedBox(width: 12),
                     const BrandMark(size: 40),
                   ],
                 ),

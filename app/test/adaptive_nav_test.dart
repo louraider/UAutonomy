@@ -50,5 +50,41 @@ void main() {
     await tester.tap(find.byTooltip('Налаштування і відгук'));
     expect(taps, [2, -1]);
     expect(find.text('BODY'), findsOneWidget);
+    expect(find.text('Налаштування'), findsOneWidget);
   });
+
+  for (final (width, wide) in [(390.0, false), (1280.0, true)]) {
+    testWidgets('екран поверх вкладки, ширина $width', (tester) async {
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final inner = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: AdaptiveNav(
+            selected: 0,
+            onSelect: (_) {},
+            onSettings: () {},
+            navigatorKey: inner,
+            body: const Text('BODY'),
+          ),
+        ),
+      );
+      inner.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('BODY'), findsNothing);
+      // На ПК меню видно й тут; на телефоні екран на весь дисплей.
+      expect(
+        find.text('Карти').hitTestable(),
+        wide ? findsOneWidget : findsNothing,
+      );
+      // Звузили вікно: відкритий екран лишається.
+      tester.view.physicalSize = Size(wide ? 390 : 1280, 800);
+      await tester.pumpAndSettle();
+      expect(inner.currentState!.canPop(), isTrue);
+    });
+  }
 }

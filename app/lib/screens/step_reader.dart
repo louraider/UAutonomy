@@ -73,11 +73,16 @@ class _StepReaderState extends State<StepReader> {
     final t = Theme.of(context).textTheme;
     final b = BrandColors.of(context);
     final last = _i == card.steps.length;
+    // Телефон лежить поруч, а руки зайняті: текст має читатися з метра.
+    // Довгий крок і вузький екран дрібніші, щоб не гортати.
+    final narrow = MediaQuery.sizeOf(context).width < 380;
+    final long = !last && card.steps[_i].length > 160;
+    final size = narrow || long ? 28.0 : 34.0;
     final big = t.headlineSmall?.copyWith(
       fontFamily: textFont,
       fontWeight: FontWeight.w500,
-      fontSize: 28,
-      height: 1.35,
+      fontSize: size,
+      height: 1.3,
     );
     return CallbackShortcuts(
       bindings: {
@@ -145,7 +150,7 @@ class _StepReaderState extends State<StepReader> {
                       // Текст тут і так удвічі більший за звичайний. Ще вдвічі більший
                       // рве довгі слова посередині на вузькому екрані.
                       child: MediaQuery.withClampedTextScaling(
-                        maxScaleFactor: 1.5,
+                        maxScaleFactor: 42 / size,
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.all(16),
                           child: last
@@ -175,9 +180,34 @@ class _StepReaderState extends State<StepReader> {
                                     const SosBar(),
                                   ],
                                 )
-                              : Semantics(
-                                  liveRegion: true,
-                                  child: DialText(card.steps[_i], style: big),
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Semantics(
+                                      liveRegion: true,
+                                      child: DialText(
+                                        card.steps[_i],
+                                        style: big,
+                                      ),
+                                    ),
+                                    if (_i + 1 < card.steps.length) ...[
+                                      const SizedBox(height: 36),
+                                      Text(
+                                        tr('Наступний крок', 'Next step'),
+                                        style: t.titleSmall?.copyWith(
+                                          color: b.muted,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        card.steps[_i + 1],
+                                        style: t.bodyLarge?.copyWith(
+                                          color: b.muted,
+                                          fontSize: 19,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                         ),
                       ),

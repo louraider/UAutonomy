@@ -466,16 +466,6 @@ class _ChatScreenState extends State<ChatScreen> {
                   tooltip: tr('Модель і діагностика', 'Model and diagnostics'),
                   icon: const Icon(Icons.tune),
                   onPressed: _showModelSheet,
-                )
-              else
-                IconButton(
-                  tooltip: tr('Умови використання', 'Terms of use'),
-                  icon: const Icon(Icons.gavel),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const TermsScreen(),
-                    ),
-                  ),
                 ),
             ],
           ),

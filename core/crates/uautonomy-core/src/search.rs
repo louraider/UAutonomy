@@ -584,10 +584,21 @@ fn snippet(text: &str, q: &[String]) -> String {
     for line in text.lines() {
         let toks = crate::text::tokens(line);
         if q.iter().any(|w| toks.contains(w)) {
-            return truncate(line, 200);
+            return truncate(strip_step(line), 200);
         }
     }
-    truncate(text.lines().next().unwrap_or(""), 200)
+    truncate(strip_step(text.lines().next().unwrap_or("")), 200)
+}
+
+/// «8. Якщо на одязі…» без номера: в уривку номер кроку виглядав як
+/// обрізаний список.
+fn strip_step(line: &str) -> &str {
+    let line = line.trim_start();
+    let rest = line.trim_start_matches(|c: char| c.is_ascii_digit());
+    match rest.strip_prefix(". ") {
+        Some(r) if rest.len() < line.len() => r.trim_start(),
+        _ => line,
+    }
 }
 
 fn truncate(s: &str, n: usize) -> String {
@@ -627,6 +638,17 @@ mod tests {
                 "тест",
             ),
         ])
+    }
+
+    #[test]
+    fn snippet_starts_without_step_number() {
+        let text = "Кроки\n8. Якщо на одязі є скло, зніміть одяг.\n2024 рік";
+        assert_eq!(
+            snippet(text, &crate::text::tokens("одяг")),
+            "Якщо на одязі є скло, зніміть одяг."
+        );
+        assert_eq!(strip_step("2024 рік"), "2024 рік");
+        assert_eq!(strip_step("1.5 літра води"), "1.5 літра води");
     }
 
     #[test]

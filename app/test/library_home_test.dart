@@ -11,6 +11,7 @@ import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/theme_mode.dart';
 import 'package:uautonomy/widgets/emergency_tools.dart';
+import 'package:uautonomy/widgets/tourniquet_timer.dart';
 import 'package:uautonomy/widgets/brand.dart';
 
 CardView _c(String id, String cat, String title) => CardView(
@@ -72,13 +73,16 @@ Finder _dial(String text) =>
     find.byWidgetPredicate((w) => w is DialText && w.text == text);
 
 void main() {
-  testWidgets('Головна: прямі кнопки на ситуації, теми рядками', (
+  testWidgets('Головна: прямі кнопки на ситуації, теми плитками', (
     tester,
   ) async {
     await _pump(
       tester,
       LibraryScreen(version: ValueNotifier(0), loadCategories: _cats),
     );
+    expect(find.byType(GridView), findsNothing);
+    expect(find.text('112 і 103'), findsOneWidget);
+    expect(find.text('Укриття'), findsOneWidget);
     expect(find.text('Сильна кровотеча'), findsOneWidget);
     expect(find.text('Тривога вдома'), findsOneWidget);
     expect(find.text('Усі теми'), findsOneWidget);
@@ -161,9 +165,49 @@ void main() {
     final h = tester.ensureSemantics();
     await _pump(tester, CardScreen(card: _bleeding));
     expect(find.bySemanticsLabel(RegExp('Крок 1 із 3')), findsOneWidget);
-    expect(find.text('Читати по кроках'), findsOneWidget);
+    expect(find.text('По кроках'), findsOneWidget);
     h.dispose();
   });
+
+  testWidgets('Картка: «Час джгута» записує час і ховає кнопку', (
+    tester,
+  ) async {
+    addTearDown(TourniquetClock.instance.clear);
+    await _pump(tester, CardScreen(card: _bleeding));
+    await tester.tap(find.text('Час джгута'));
+    await tester.pump();
+    expect(find.text('Час джгута'), findsNothing);
+    expect(find.textContaining('Джгут накладено о'), findsOneWidget);
+    expect(find.text('По кроках'), findsOneWidget);
+  });
+
+  testWidgets('Широка картка: заборони праворуч від кроків', (tester) async {
+    await _pump(
+      tester,
+      CardScreen(card: _bleeding, standalone: false),
+      size: const Size(1300, 800),
+    );
+    expect(find.text('Чого не робити'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Чого не робити')).dx,
+      greaterThan(tester.getTopRight(find.text('Перший крок.')).dx),
+    );
+  });
+
+  for (final width in [320.0, 360.0]) {
+    for (final scale in [1.0, 1.3, 2.0]) {
+      testWidgets('Нічого не вилазить: $width, шрифт ×$scale', (tester) async {
+        for (final home in [
+          LibraryScreen(version: ValueNotifier(0), loadCategories: _cats),
+          CardScreen(card: _bleeding),
+          StepReader(card: _bleeding),
+        ]) {
+          await _pump(tester, home, size: Size(width, 700), textScale: scale);
+          expect(tester.takeException(), isNull, reason: '$home');
+        }
+      });
+    }
+  }
 
   testWidgets('SOS у темній темі не жовта пляма', (tester) async {
     await _pump(tester, const SosBar(), brightness: Brightness.dark);
