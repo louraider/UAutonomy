@@ -22,6 +22,7 @@ void main() {
     ];
     expect(phones('Викличте 103 і виконуйте вказівки.'), ['103']);
     expect(phones('Дзвоніть 112, а як ні — 101.'), ['112', '101']);
+    expect(phones('Lifeline Ukraine 7333 (цілодобово)'), ['7333']);
     expect(phones('100–120 за хвилину, 5–6 см'), isEmpty);
     expect(phones('1030 або 2112 або 103.5'), isEmpty);
     final parts = splitPhones('викличте 103 зараз');

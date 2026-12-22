@@ -19,10 +19,11 @@ void main() {
     expect(citedNumbers('Без посилань.'), isEmpty);
   });
 
-  test('після відповіді лишаються тільки джерела з посиланнями', () {
+  test('показуємо лише джерела, на які відповідь уже послалась', () {
     final a = AiAnswer('що покласти в тривожну валізку?', [_src(1), _src(2)]);
+    expect(a.shownSources, isEmpty, reason: 'модель ще нічого не написала');
     a.text.write('Документи й аптечка [2].');
-    expect(a.shownSources.length, 2, reason: 'поки модель пише, видно всі');
+    expect(a.shownSources.map((s) => s.number), [2]);
     a.done = true;
     expect(a.shownSources.map((s) => s.number), [2]);
   });

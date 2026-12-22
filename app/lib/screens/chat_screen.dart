@@ -48,6 +48,10 @@ class _ChatScreenState extends State<ChatScreen> {
   RecommendationView? _rec;
   bool _loading = false;
   bool _busy = false;
+
+  /// Запитання, на яке відповіді ще немає: видно на екрані, поки модель
+  /// завантажується (на телефоні це близько пів хвилини).
+  String? _waiting;
   String? _diag;
 
   @override
@@ -182,20 +186,29 @@ class _ChatScreenState extends State<ChatScreen> {
     final q = _input.text.trim();
     if (q.isEmpty || _busy) return;
     _input.clear();
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _waiting = q;
+    });
     final sel = _selected;
     if (!_ai.isLoaded && sel != null && askRoute(question: q).mode != 'cards') {
       if (!await _load(sel)) {
         if (mounted) {
           _input.text = q;
-          setState(() => _busy = false);
+          setState(() {
+            _busy = false;
+            _waiting = null;
+          });
         }
         return;
       }
+      // Поки модель завантажувалась, людина натиснула «Зупинити».
+      if (!mounted || _waiting != q) return;
     }
     _ai.ask(q).listen((a) {
       if (!mounted) return;
       setState(() {
+        _waiting = null;
         if (!_answers.contains(a)) _answers.insert(0, a);
         if (a.done) _busy = false;
       });
@@ -502,8 +515,14 @@ class _ChatScreenState extends State<ChatScreen> {
           child: ListView.builder(
             reverse: true,
             padding: const EdgeInsets.all(12),
-            itemCount: _answers.length,
-            itemBuilder: (context, i) => _AnswerTile(answer: _answers[i]),
+            itemCount: _answers.length + (_waiting == null ? 0 : 1),
+            itemBuilder: (context, i) {
+              final waiting = _waiting;
+              if (waiting == null) return _AnswerTile(answer: _answers[i]);
+              return i == 0
+                  ? _WaitingTile(question: waiting)
+                  : _AnswerTile(answer: _answers[i - 1]);
+            },
           ),
         ),
         Padding(
@@ -538,8 +557,13 @@ class _ChatScreenState extends State<ChatScreen> {
                       tooltip: tr('Зупинити', 'Stop'),
                       icon: const Icon(Icons.stop),
                       onPressed: () async {
+                        final waiting = _waiting;
+                        setState(() {
+                          _busy = false;
+                          _waiting = null;
+                          if (waiting != null) _input.text = waiting;
+                        });
                         await _ai.stop();
-                        setState(() => _busy = false);
                       },
                     )
                   : IconButton.filled(
@@ -553,6 +577,48 @@ class _ChatScreenState extends State<ChatScreen> {
       ],
     );
   }
+}
+
+/// Запитання людини праворуч, як у месенджері.
+class _QuestionBubble extends StatelessWidget {
+  const _QuestionBubble(this.question);
+
+  final String question;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerRight,
+    child: Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(question),
+    ),
+  );
+}
+
+class _WaitingTile extends StatelessWidget {
+  const _WaitingTile({required this.question});
+
+  final String question;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _QuestionBubble(question),
+        const SizedBox(height: 8),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: CircularProgressIndicator(),
+        ),
+      ],
+    ),
+  );
 }
 
 class _AnswerTile extends StatelessWidget {
@@ -569,17 +635,7 @@ class _AnswerTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(answer.question),
-            ),
-          ),
+          _QuestionBubble(answer.question),
           const SizedBox(height: 8),
           if (answer.route != null)
             RoutedAnswer(route: answer.route!)

@@ -32,6 +32,19 @@ void main() {
     expect(tapped, isNull);
   });
 
+  test('зірочки курсиву не лишаються в тексті, множення лишається', () {
+    String plain(String s) =>
+        inlineSpans(s).map((x) => (x as TextSpan).text).join();
+    expect(plain('*Кип\'ятіння* вбиває мікроби'), 'Кип\'ятіння вбиває мікроби');
+    expect(plain('воду (*будь-яку*), *теж*.'), 'воду (будь-яку), теж.');
+    expect(plain('***Важливо:*** чекайте'), 'Важливо: чекайте');
+    expect(plain('**Жирний** і *курсив*'), 'Жирний і курсив');
+    expect(plain('3 * 4 * 5 і 3*4*5'), '3 * 4 * 5 і 3*4*5');
+    expect(plain('ціна 5* і 6*'), 'ціна 5* і 6*');
+    expect(cleanAiText('Спершу **'), 'Спершу ');
+    expect(cleanAiText('Ціна 5*'), 'Ціна 5*');
+  });
+
   test('адреса посилання з дужками (назви статей Вікіпедії)', () {
     String? tapped;
     final spans = inlineSpans(

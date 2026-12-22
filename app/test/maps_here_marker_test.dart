@@ -70,6 +70,12 @@ void main() {
     (tester) =>
         runZoned(() => _run(tester), zoneSpecification: ignoreCancelled),
   );
+
+  testWidgets(
+    'стара карта без місць каже про це і веде в «Пакети»',
+    (tester) =>
+        runZoned(() => _runOldMap(tester), zoneSpecification: ignoreCancelled),
+  );
 }
 
 Future<void> _run(WidgetTester tester) async {
@@ -122,4 +128,45 @@ Future<void> _run(WidgetTester tester) async {
   expect(here, findsNothing);
   await tester.pumpWidget(const SizedBox());
   await settle();
+}
+
+Future<void> _runOldMap(WidgetTester tester) async {
+  final dir = Directory.systemTemp.createTempSync('map');
+  addTearDown(() => dir.deleteSync(recursive: true));
+  RustLib.initMock(api: _Core('${dir.path}/kyiv.pmtiles'));
+  addTearDown(RustLib.dispose);
+  var opened = 0;
+  Future<void> show(ValueNotifier<int> version) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(
+          body: MapsScreen(version: version, onOpenPacks: () => opened++),
+        ),
+      ),
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  final version = ValueNotifier(0);
+  final notice = find.textContaining('У цій карті немає укриттів');
+  await show(version);
+  expect(notice, findsOneWidget);
+  await tester.tap(find.text('Пакети'));
+  expect(opened, 1);
+
+  // Після оновлення карти підказка зникає.
+  File(
+    '${dir.path}/pois.json',
+  ).writeAsStringSync('{"v":1,"items":[[30.521,50.451,"shelter","Укриття"]]}');
+  version.value++;
+  await show(version);
+  expect(notice, findsNothing);
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 5));
 }

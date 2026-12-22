@@ -10,6 +10,7 @@ import 'package:uautonomy/src/rust/api/ai.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/theme_mode.dart';
+import 'package:uautonomy/widgets/emergency_tools.dart';
 import 'package:uautonomy/widgets/brand.dart';
 
 CardView _c(String id, String cat, String title) => CardView(
@@ -65,6 +66,10 @@ Future<void> _pump(
     ),
   );
 }
+
+/// Повідомлення, у якому номери служб набираються дотиком.
+Finder _dial(String text) =>
+    find.byWidgetPredicate((w) => w is DialText && w.text == text);
 
 void main() {
   testWidgets('Головна: прямі кнопки на ситуації, теми рядками', (
@@ -225,12 +230,12 @@ void main() {
     );
     await tester.enterText(find.byType(SearchBar), 'хочу умереть');
     await tester.pump();
-    expect(find.text('Lifeline Ukraine 7333'), findsOneWidget);
+    expect(_dial('Lifeline Ukraine 7333'), findsOneWidget);
     expect(find.textContaining('нічого не знайдено'), findsNothing);
     expect(searched, isEmpty);
     await tester.enterText(find.byType(SearchBar), '');
     await tester.pump();
-    expect(find.text('Lifeline Ukraine 7333'), findsNothing);
+    expect(_dial('Lifeline Ukraine 7333'), findsNothing);
   });
 
   testWidgets('Помічник без моделі: термінове — картки, решта — пошук', (
@@ -320,7 +325,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'хочу померти');
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pump();
-      expect(find.text(crisis), findsOneWidget);
+      expect(_dial(crisis), findsOneWidget);
       // На кризове повідомлення не показуємо «нічого не знайдено» і не шукаємо.
       expect(find.textContaining('нічого не знайдено'), findsNothing);
       expect(searched, isEmpty);
@@ -328,7 +333,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'рідкісна хвороба');
       await tester.tap(find.byTooltip('Знайти'));
       await tester.pump();
-      expect(find.text(noCard), findsOneWidget);
+      expect(_dial(noCard), findsOneWidget);
       expect(searched, ['рідкісна хвороба']);
     },
   );

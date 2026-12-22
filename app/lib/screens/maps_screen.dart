@@ -93,6 +93,9 @@ class _MapsScreenState extends State<MapsScreen> {
 
   /// Важливі місця вибраної області (укриття, лікарні, вода...).
   PoiSet _pois = PoiSet.empty;
+
+  /// Карту відкрито, а місць у ній немає: пакет старий, до появи pois.json.
+  bool _noPois = false;
   late Set<String> _layers =
       widget.prefs?.mapLayers ??
       {
@@ -196,10 +199,12 @@ class _MapsScreenState extends State<MapsScreen> {
       setState(_forgetPlace);
       showError(
         context,
-        tr(
-          'Для цієї області немає даних про укриття.',
-          'There is no shelter data for this region.',
-        ),
+        pois.isEmpty
+            ? _oldMapText
+            : tr(
+                'Для цієї області немає даних про укриття.',
+                'There is no shelter data for this region.',
+              ),
       );
       return;
     }
@@ -213,6 +218,7 @@ class _MapsScreenState extends State<MapsScreen> {
       if (r!.id != _region?.id) {
         _select(r);
         _pois = pois;
+        _noPois = false;
         _cameraKey = null;
         _fitTo = fit;
       }
@@ -676,13 +682,44 @@ class _MapsScreenState extends State<MapsScreen> {
     _header = r.mapPath == null ? null : mapHeader(path: r.mapPath!);
     _stamp = r.mapPath == null ? '' : mapFileStamp(r.mapPath!);
     _pois = PoiSet.empty;
+    _noPois = false;
     final path = r.mapPath;
     if (path != null) {
       PoiSet.loadBeside(path).then((p) {
-        if (mounted && _region?.mapPath == path) setState(() => _pois = p);
+        if (!mounted || _region?.mapPath != path) return;
+        setState(() {
+          _pois = p;
+          _noPois = p.isEmpty;
+        });
       });
     }
   }
+
+  static String get _oldMapText => tr(
+    'У цій карті немає укриттів, лікарень та інших місць. Завантажте '
+        'свіжу версію в «Пакетах».',
+    'This map has no shelters, hospitals or other places. Download the '
+        'latest version in “Downloads”.',
+  );
+
+  Widget _oldMapNotice() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
+    child: Row(
+      children: [
+        Icon(
+          Icons.info_outline,
+          size: 20,
+          color: BrandColors.of(context).muted,
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Text(_oldMapText)),
+        TextButton(
+          onPressed: widget.onOpenPacks,
+          child: Text(tr('Пакети', 'Downloads')),
+        ),
+      ],
+    ),
+  );
 
   void _setLayers(Set<String> v) {
     setState(() => _layers = v);
@@ -999,6 +1036,7 @@ class _MapsScreenState extends State<MapsScreen> {
             ],
           ),
         ),
+        if (_noPois) _oldMapNotice(),
         if (!_pois.isEmpty)
           PoiFilterBar(pois: _pois, enabled: _layers, onChanged: _setLayers),
         Expanded(
