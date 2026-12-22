@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/app_tabs.dart';
@@ -68,8 +67,8 @@ class NearestShelterBar extends StatelessWidget {
   );
 }
 
-/// Номери екстрених служб у тексті картки.
-final _phone = RegExp(r'(?<![\d.,])(101|102|103|104|112)(?![\d.,]?\d)');
+/// Номери екстрених служб і лінії Lifeline Ukraine (7333) у тексті.
+final _phone = RegExp(r'(?<![\d.,])(101|102|103|104|112|7333)(?![\d.,]?\d)');
 
 /// Розбиває текст на шматки: звичайний текст і номери служб.
 List<(String, bool)> splitPhones(String s) {
@@ -84,7 +83,7 @@ List<(String, bool)> splitPhones(String s) {
   return out;
 }
 
-/// Текст, у якому «103» чи «112» відкривають набирач (на телефоні).
+/// Текст, у якому «103», «112» чи «7333» відкривають набирач (на телефоні).
 class DialText extends StatefulWidget {
   const DialText(this.text, {super.key, this.style});
 
@@ -98,7 +97,9 @@ class DialText extends StatefulWidget {
 class _DialTextState extends State<DialText> {
   final _taps = <TapGestureRecognizer>[];
 
-  bool get _phoneDevice => Platform.isAndroid || Platform.isIOS;
+  bool get _phoneDevice =>
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS;
 
   void _clear() {
     for (final r in _taps) {

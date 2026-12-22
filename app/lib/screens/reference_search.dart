@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/content_lang.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/widgets/brand.dart';
+import 'package:uautonomy/widgets/emergency_tools.dart';
 import 'package:uautonomy/screens/library_screen.dart';
 import 'package:uautonomy/src/rust/api/ai.dart';
 import 'package:uautonomy/src/rust/api/library.dart';
@@ -171,7 +172,7 @@ class RoutedAnswer extends StatelessWidget {
             color: scheme.secondaryContainer,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(routeMessage(route), style: t.bodyLarge),
+          child: DialText(routeMessage(route), style: t.bodyLarge),
         ),
         for (final c in route.cards.map(cardIn))
           Card(

@@ -212,7 +212,8 @@ List<MdBlock> parseMarkdown(String src) {
   return blocks;
 }
 
-/// `**жирний**`, `__жирний__`, `` `код` ``, `[текст](адреса)` і `\`-екранування.
+/// `**жирний**`, `__жирний__`, `*курсив*` (показуємо звичайним текстом:
+/// похилого накреслення шрифт застосунку не має), `` `код` ``, `[текст](адреса)` і `\`-екранування.
 List<InlineSpan> inlineSpans(
   String s, {
   TextStyle? linkStyle,
@@ -240,6 +241,12 @@ List<InlineSpan> inlineSpans(
       i += 2;
       continue;
     }
+    if (s.startsWith('***', i)) {
+      flush();
+      bold = !bold;
+      i += 3;
+      continue;
+    }
     if ((s.startsWith('**', i) || s.startsWith('__', i))) {
       flush();
       bold = !bold;
@@ -247,6 +254,10 @@ List<InlineSpan> inlineSpans(
       continue;
     }
     if (c == '`') {
+      i++;
+      continue;
+    }
+    if (c == '*' && _italicMark(s, i)) {
       i++;
       continue;
     }
@@ -281,6 +292,37 @@ List<InlineSpan> inlineSpans(
   }
   flush();
   return spans;
+}
+
+final _wordChar = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+/// Чи `*` у позиції [i] відкриває або закриває `*курсив*`, а не є знаком
+/// множення чи приміткою: з одного боку слово, з іншого його немає, і
+/// в тому ж рядку є друга така зірочка.
+bool _italicMark(String s, int i) {
+  bool opens(int k) =>
+      (k == 0 || !_wordChar.hasMatch(s[k - 1])) &&
+      k + 1 < s.length &&
+      s[k + 1].trim().isNotEmpty;
+  bool closes(int k) =>
+      k > 0 &&
+      s[k - 1].trim().isNotEmpty &&
+      (k + 1 == s.length || !_wordChar.hasMatch(s[k + 1]));
+  bool single(int k) =>
+      s[k] == '*' &&
+      (k == 0 || (s[k - 1] != '*' && s[k - 1] != r'\')) &&
+      (k + 1 == s.length || s[k + 1] != '*');
+  if (opens(i)) {
+    for (var k = i + 2; k < s.length && s[k] != '\n'; k++) {
+      if (single(k) && closes(k)) return true;
+    }
+  }
+  if (closes(i)) {
+    for (var k = i - 2; k >= 0 && s[k] != '\n'; k--) {
+      if (single(k) && opens(k)) return true;
+    }
+  }
+  return false;
 }
 
 int _findClose(String s, int from) {
@@ -353,7 +395,8 @@ String cleanAiText(String s) {
         RegExp(r'^[\d\s.,+\-*/=×^()a-zA-Z]+$').hasMatch(inner);
     return looksMath ? math(inner) : g[0]!;
   });
-  return out;
+  // Поки модель пише, розмітка в кінці ще не закрита: «*Кип'ятіння».
+  return out.replaceFirst(RegExp(r'(?<=^|\s)\*{1,3}$'), '');
 }
 
 /// Кінець адреси посилання з позиції [from]: перша `)` поза вкладеними
