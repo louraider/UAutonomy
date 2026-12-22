@@ -339,4 +339,4 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
   .dl { flex: 1 1 100%; }
   .hero .topo { right: -420px; }
 }
-@media (max-width: 350px) { .top-side .lang { display: none; } .top { gap: 8px; } .top-side .get { padding: 0 10px; } }
+@media (max-width: 379px) { .top-side .lang { display: none; } .top { gap: 8px; } .top-side .get { padding: 0 10px; } }
