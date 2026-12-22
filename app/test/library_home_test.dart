@@ -39,6 +39,9 @@ List<CategoryView> _cats() => [
   ),
 ];
 
+RouteView _noCrisis(String q) =>
+    const RouteView(mode: 'generate', message: '', cards: []);
+
 Future<void> _pump(
   WidgetTester tester,
   Widget home, {
@@ -101,6 +104,7 @@ void main() {
       LibraryScreen(
         version: ValueNotifier(0),
         loadCategories: _cats,
+        route: _noCrisis,
         searchLibrary: (q) => q == 'опік'
             ? const [
                 HitView(
@@ -194,6 +198,39 @@ void main() {
     expect(ThemePrefs(dir.path).mode, ThemeMode.system);
     ThemePrefs(dir.path).mode = ThemeMode.dark;
     expect(ThemePrefs(dir.path).mode, ThemeMode.dark);
+  });
+
+  testWidgets('Довідка: на кризові слова лінія підтримки, а не пошук', (
+    tester,
+  ) async {
+    final searched = <String>[];
+    await _pump(
+      tester,
+      LibraryScreen(
+        version: ValueNotifier(0),
+        loadCategories: _cats,
+        route: (q) => q == 'хочу умереть'
+            ? const RouteView(
+                mode: 'cards',
+                topic: 'crisis',
+                message: 'Lifeline Ukraine 7333',
+                cards: [],
+              )
+            : _noCrisis(q),
+        searchLibrary: (q) {
+          searched.add(q);
+          return const [];
+        },
+      ),
+    );
+    await tester.enterText(find.byType(SearchBar), 'хочу умереть');
+    await tester.pump();
+    expect(find.text('Lifeline Ukraine 7333'), findsOneWidget);
+    expect(find.textContaining('нічого не знайдено'), findsNothing);
+    expect(searched, isEmpty);
+    await tester.enterText(find.byType(SearchBar), '');
+    await tester.pump();
+    expect(find.text('Lifeline Ukraine 7333'), findsNothing);
   });
 
   testWidgets('Помічник без моделі: термінове — картки, решта — пошук', (

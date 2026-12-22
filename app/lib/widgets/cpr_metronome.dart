@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -160,6 +161,29 @@ class _CprMetronomeState extends State<CprMetronome> {
     final swap =
         minutes >= 2 && minutes.isEven && _clock.elapsed.inSeconds % 120 < 15;
     final breathing = _count.breathing;
+    // Дуже великий шрифт: ритм нагорі, пояснення під ним, інакше лічильник
+    // опинився б за краєм екрана.
+    final large = MediaQuery.textScalerOf(context).scale(16) > 16 * 1.3;
+    final intro = Text(
+      tr(
+        'Натискайте в такт: $cprPerMinute за хвилину, '
+            'на глибину 5–6 см (дитині на третину грудної клітки).',
+        'Press to the beat: $cprPerMinute a minute, 5–6 cm '
+            'deep (for a child, a third of the chest depth).',
+      ),
+      style: t.bodyLarge,
+      textAlign: TextAlign.center,
+    );
+    final rhythm = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _circle),
+        child: Center(
+          heightFactor: 1,
+          child: breathing ? _breaths(t) : _counter(t, scheme),
+        ),
+      ),
+    );
     return KeepScreenOn(
       child: Scaffold(
         appBar: pageBar(
@@ -171,112 +195,68 @@ class _CprMetronomeState extends State<CprMetronome> {
             behavior: HitTestBehavior.opaque,
             onTap: breathing ? _resume : null,
             child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(
-                      tr(
-                        'Натискайте в такт: $cprPerMinute за хвилину, '
-                            'на глибину 5–6 см (дитині на третину грудної клітки).',
-                        'Press to the beat: $cprPerMinute a minute, 5–6 cm '
-                            'deep (for a child, a third of the chest depth).',
-                      ),
-                      style: t.bodyLarge,
-                      textAlign: TextAlign.center,
+              child: LayoutBuilder(
+                builder: (context, box) => SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: math.max(0, box.maxHeight - 32),
                     ),
-                    Expanded(
-                      child: Center(
-                        child: breathing
-                            ? Semantics(
-                                liveRegion: true,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      tr('2 вдихи', '2 breaths'),
-                                      style: t.displayMedium?.copyWith(
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      tr(
-                                        'Натискання продовжаться через '
-                                            '$_breathLeft с. Торкніться екрана, '
-                                            'щоб почати раніше.',
-                                        'Compressions resume in $_breathLeft s. '
-                                            'Tap the screen to start sooner.',
-                                      ),
-                                      style: t.bodyLarge,
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                ),
-                              )
-                            : AnimatedContainer(
-                                duration: const Duration(milliseconds: 80),
-                                width: _flash ? 220 : 190,
-                                height: _flash ? 220 : 190,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: _flash
-                                      ? scheme.error
-                                      : scheme.errorContainer,
-                                ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        if (!large) intro,
+                        rhythm,
+                        Column(
+                          children: [
+                            if (swap)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
                                 child: Text(
-                                  '${_count.press}',
-                                  style: t.displayLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    color: _flash
-                                        ? scheme.onError
-                                        : scheme.onErrorContainer,
+                                  tr(
+                                    'Минуло $minutes хв. Якщо є помічник, поміняйтеся.',
+                                    '$minutes min passed. If someone can help, swap.',
                                   ),
+                                  style: t.titleMedium?.copyWith(
+                                    color: scheme.error,
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
                               ),
-                      ),
-                    ),
-                    if (swap)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          tr(
-                            'Минуло $minutes хв. Якщо є помічник, поміняйтеся.',
-                            '$minutes min passed. If someone can help, swap.',
-                          ),
-                          style: t.titleMedium?.copyWith(color: scheme.error),
-                          textAlign: TextAlign.center,
+                            Text(
+                              tr(
+                                'Час ${_elapsed()} · циклів ${_count.cycles}',
+                                'Time ${_elapsed()} · cycles ${_count.cycles}',
+                              ),
+                              style: t.titleMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            if (large) intro,
+                            SwitchListTile(
+                              value: _count.onlyCompressions,
+                              onChanged: (v) => setState(() {
+                                _count.onlyCompressions = v;
+                                if (v) _resume();
+                              }),
+                              title: Text(
+                                tr(
+                                  'Лише натискання, без вдихів',
+                                  'Compressions only, no breaths',
+                                ),
+                              ),
+                              subtitle: Text(
+                                tr(
+                                  'Якщо немає маски чи іншого засобу захисту.',
+                                  'If you have no face mask or other barrier.',
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    Text(
-                      tr(
-                        'Час ${_elapsed()} · циклів ${_count.cycles}',
-                        'Time ${_elapsed()} · cycles ${_count.cycles}',
-                      ),
-                      style: t.titleMedium,
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    SwitchListTile(
-                      value: _count.onlyCompressions,
-                      onChanged: (v) => setState(() {
-                        _count.onlyCompressions = v;
-                        if (v) _resume();
-                      }),
-                      title: Text(
-                        tr(
-                          'Лише натискання, без вдихів',
-                          'Compressions only, no breaths',
-                        ),
-                      ),
-                      subtitle: Text(
-                        tr(
-                          'Якщо немає маски чи іншого засобу захисту.',
-                          'If you have no face mask or other barrier.',
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -285,4 +265,57 @@ class _CprMetronomeState extends State<CprMetronome> {
       ),
     );
   }
+
+  /// Найбільший діаметр кола; місце під нього стале, щоб решта не стрибала.
+  static const _circle = 220.0;
+
+  Widget _counter(TextTheme t, ColorScheme scheme) => AnimatedContainer(
+    duration: const Duration(milliseconds: 80),
+    width: _flash ? _circle : 190,
+    height: _flash ? _circle : 190,
+    padding: const EdgeInsets.all(24),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: _flash ? scheme.error : scheme.errorContainer,
+    ),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        '${_count.press}',
+        style: t.displayLarge?.copyWith(
+          fontWeight: FontWeight.w800,
+          color: _flash ? scheme.onError : scheme.onErrorContainer,
+        ),
+      ),
+    ),
+  );
+
+  Widget _breaths(TextTheme t) => Semantics(
+    liveRegion: true,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            tr('2 вдихи', '2 breaths'),
+            style: t.displayMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          tr(
+            'Натискання продовжаться через '
+                '$_breathLeft с. Торкніться екрана, '
+                'щоб почати раніше.',
+            'Compressions resume in $_breathLeft s. '
+                'Tap the screen to start sooner.',
+          ),
+          style: t.bodyLarge,
+          textAlign: TextAlign.center,
+        ),
+      ],
+    ),
+  );
 }

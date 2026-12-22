@@ -110,6 +110,41 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  // Найменший екран і подвоєний шрифт: раніше написи накривали лічильник.
+  for (final size in const [Size(320, 640), Size(640, 320)]) {
+    testWidgets('метроном: великий шрифт, ${size.width.toInt()} px', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(
+            size: size,
+            textScaler: const TextScaler.linear(2),
+          ),
+          child: const MaterialApp(home: CprMetronome(perCycle: 15)),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(tester.takeException(), isNull);
+      // Лічильник видно без прокрутки.
+      expect(find.text('1').hitTestable(), findsOne);
+
+      // 15 натискань по 545 мс, далі пауза на вдихи.
+      for (var i = 0; i < 16; i++) {
+        await tester.pump(const Duration(milliseconds: 545));
+      }
+      expect(find.text('2 вдихи').hitTestable(), findsOne);
+      expect(tester.takeException(), isNull);
+      final breaths = tester.getRect(find.text('2 вдихи'));
+      final elapsed = tester.getRect(find.textContaining('Час 0:'));
+      expect(breaths.overlaps(elapsed), isFalse);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('медкартка: заповнити й показати великими літерами', (
     tester,
   ) async {
