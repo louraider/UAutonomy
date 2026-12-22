@@ -1558,21 +1558,21 @@
   ]
  },
  "ms-drone-debris": {
-  "uk_hash": "44e3997547fce9be",
+  "uk_hash": "82694e26c98d5d2a",
   "title": "Downed drone or debris",
-  "summary": "Do not approach or touch it: the warhead may not have exploded. Go back the way you came to at least 100 metres away and call 101 or 102.",
+  "summary": "Do not approach or touch it: the warhead may not have exploded. Go back the way you came to at least 100 metres away, further if you can, and call 101, 102 or 112.",
   "steps": [
    "Stop. Do not go closer, even if the drone or missile looks completely destroyed.",
-   "Move at least 100 metres away, back along the way you came.",
+   "Move at least 100 metres away, further if you can, back along the way you came. Take cover behind something solid.",
    "Warn people nearby and lead children and pets away. Do not go back to the debris to do this.",
-   "Once you are away, call 101 (rescue service) or 102 (police). Do not use a phone or radio right next to the object.",
+   "Once you are away, call 101 (rescue service), 102 (police) or 112. Do not use a phone or radio right next to the object.",
    "Give the exact address or landmarks and describe what you saw.",
-   "If the debris is in your yard or house, get out and also move 100 metres away.",
+   "If the debris is in your yard or house, get out and also move at least 100 metres away.",
    "If debris blocks your exit, do not move it. Stay in a safe place and call the rescuers.",
    "Wait for the specialists at a distance and follow their instructions."
   ],
   "warnings": [
-   "Do not touch, move, take apart, pour water on or cover it with soil.",
+   "Do not touch, move, take apart, pour water on or cover it with soil. Do not touch wires or tripwires.",
    "Do not take close-up photos or post pictures online.",
    "Do not smoke or light a fire nearby.",
    "Frost, rain and time do not make debris safe.",
@@ -1590,25 +1590,26 @@
   ]
  },
  "fa-childbirth": {
-  "uk_hash": "a52fd9647615439e",
+  "uk_hash": "41fd83fe406b9d39",
   "title": "Birth has started and there is no doctor",
   "summary": "Call 103 (ambulance) and stay on the line. Do not pull the baby, the cord or the placenta. Dry the baby, lay them skin to skin on the mother's chest and cover them.",
   "steps": [
    "Call 103 and follow the dispatcher's instructions. Do not try to delay the birth.",
    "Prepare a warm place, clean towels and a blanket. Wash your hands.",
    "Help the woman lie on her side or on her back with knees raised. Put something clean underneath.",
-   "When the head appears, support it with your hand. Do not pull.",
-   "If the cord is around the neck, gently loosen it and slip it over the head.",
-   "Dry the baby at once, lay them on the mother's bare chest and cover them both. Cover the baby's head too.",
-   "If the baby is not breathing or crying, rub their back with a towel. If there is no breathing within 30 seconds, start resuscitation using the card for a child who is unresponsive and not breathing, and tell the dispatcher.",
+   "When the head appears, support it with your hand. Do not pull. If the membrane still covers the head, tear it gently.",
+   "If the cord is around the head or neck, gently loosen and unwind it.",
+   "Gently wipe mucus from the baby's mouth and nose. Dry the baby at once, lay them on the mother's bare chest and cover them both. Cover the baby's head too.",
+   "If the baby has not started breathing within 30 seconds of birth, gently rub their back. If that does not help, tap the soles of their feet with a finger. If there is still no breathing, start resuscitation at once using the card for a child who is unresponsive and not breathing, and tell the dispatcher.",
    "Do not cut the cord, wait for the medics.",
-   "The placenta will come out by itself. Do not pull the cord. Wrap the placenta in a clean towel and keep it next to the baby: a doctor must examine it.",
+   "The placenta comes out by itself, usually within 20 minutes. Do not pull the cord. If it has not come out, tell the 103 dispatcher.",
+   "Wrap the placenta in a clean towel and keep it level with the baby or higher: a doctor must examine it.",
    "While you wait, the baby can be put to the breast. Keep both of them warm."
   ],
   "warnings": [
    "Heavy bleeding, dizziness or fainting in the mother, or a baby who turns blue or breathes poorly: call 103 again at once.",
    "Do not wash the baby: they get cold very quickly.",
-   "Only if medics will definitely not come: tie the cord tightly with clean cloth 15 cm and 20 cm from the baby's belly and cut between the knots with boiled scissors."
+   "Only if medics will definitely not come: tie the cord tightly with sterile cloth 15 cm and 20 cm from the baby's belly and cut between the knots with boiled scissors. If it bleeds, tie it again at once. Cover the cut end with a sterile dressing."
   ],
   "tags": [
    "birth",
@@ -1623,7 +1624,7 @@
   ]
  },
  "fa-dehydration": {
-  "uk_hash": "2a663740f0b59183",
+  "uk_hash": "d57ca233278213d8",
   "title": "Dehydration: diarrhoea, vomiting, heat",
   "summary": "Give rehydration solution in small sips. Drowsiness, confusion, no urine, unable to drink: call 103 (ambulance).",
   "steps": [
@@ -1631,11 +1632,12 @@
    "Mix pharmacy rehydration powder in safe water as written on the packet.",
    "No powder: for 1 litre of safe water, 6 level teaspoons of sugar and half a level teaspoon of salt. Stir. It must taste no saltier than tears.",
    "Give small sips. For a child under 2, a teaspoon every 1–2 minutes.",
-   "After each loose stool: under 5 kg body weight 50 ml, 5–10 kg 100 ml, 10–20 kg 200 ml, over 20 kg 300 ml.",
+   "A child, after each loose stool: under 5 kg body weight 50 ml, 5–10 kg 100 ml, 10–20 kg 200 ml, over 20 kg 300 ml. An adult: at least 3 litres of solution a day.",
    "If the person vomits, wait 10 minutes and then give it more slowly.",
    "Keep breastfeeding or formula-feeding a baby as usual.",
    "After 24 hours make a fresh solution and pour away the old one.",
-   "If there is no improvement, or there is blood in the stool or fever, see a doctor. Show a baby to a doctor straight away."
+   "If there is no improvement or it gets worse, call 103.",
+   "See a doctor if there is blood in the stool, fever, repeated vomiting or many watery stools. Show a baby to a doctor straight away."
   ],
   "warnings": [
    "Drowsiness, confusion, unconsciousness, unable to drink, or no urine for several hours: call 103 immediately.",
@@ -1682,13 +1684,13 @@
   ]
  },
  "fa-snake-bite": {
-  "uk_hash": "5b2b5066dbe2cef0",
+  "uk_hash": "e59e44735eeb17d7",
   "title": "Snake bite",
   "summary": "Call 103 (ambulance). Move as little as possible, keep the arm or leg still, remove jewellery. Do not apply a tourniquet or suck out the venom.",
   "steps": [
    "Move away from the snake. Do not catch or kill it.",
    "Call 103 or get the person to hospital as fast as possible. The person bitten must not drive.",
-   "Calm the person; they should lie down and move as little as possible.",
+   "Calm the person. They should lie down, on their side if possible, and move as little as possible.",
    "Remove rings, watch, shoes and tight clothing near the bite: it will swell.",
    "Keep the bitten arm or leg still and put on a clean dressing.",
    "If the person is conscious, give them water to drink.",
@@ -1710,19 +1712,19 @@
   ]
  },
  "fa-insect-bite": {
-  "uk_hash": "0eb1d0d3029f3961",
+  "uk_hash": "f71aafc252a0e024",
   "title": "Bee, wasp or tick bite",
   "summary": "Scrape a sting off with a fingernail or card edge; pull a tick out with tweezers as soon as possible. Trouble breathing or a swollen face or throat: call 103 (ambulance).",
   "steps": [
    "Bee or wasp: scrape the sting off with a sliding movement of a fingernail or card edge, not tweezers.",
-   "Rinse the spot with water and apply a cold compress.",
+   "Rinse the spot with water and apply a cold compress. If it hurts a lot or is swollen, a painkiller and allergy medicine can help; follow the leaflet.",
    "Tick: remove it as soon as possible. Grip it with tweezers, or fingers through gauze, close to the skin and pull straight up. Do not twist or jerk.",
    "If the mouthpart stays in, take it out with a sterile needle, like a splinter.",
    "Treat the spot with antiseptic.",
    "After a tick, watch your health for several weeks. A round red patch that grows or does not go away, fever, rash, muscle or joint pain: see a doctor."
   ],
   "warnings": [
-   "Trouble breathing, a swollen face, tongue or throat, or fainting: call 103 and open the severe allergic reaction card.",
+   "Trouble breathing, a swollen face, tongue or throat, dizziness, fainting, a weak or fast pulse, a rash on the body, nausea, vomiting or diarrhoea: call 103 and open the severe allergic reaction card.",
    "Do not pour oil or alcohol on a tick."
   ],
   "tags": [
@@ -1736,20 +1738,20 @@
   ]
  },
  "fa-child-fever": {
-  "uk_hash": "f157c2f49400fb3e",
+  "uk_hash": "71997a737ef10810",
   "title": "High temperature in a child",
   "summary": "Give drinks, do not wrap up; from 38 °C you can give paracetamol or ibuprofen by the child's weight. A baby under 3 months with 38 °C needs a doctor straight away.",
   "steps": [
    "Take the temperature. Also watch how the child behaves: whether they drink and respond to you.",
    "A baby under 3 months with 38 °C or higher, or aged 3 to 6 months with 39 °C or higher, needs a doctor immediately.",
    "Give drinks often. Breastfeed a baby as usual.",
-   "Take off extra clothing, do not wrap the child up.",
+   "Do not wrap the child up. Take off extra warm layers, but do not undress the child to bring the temperature down.",
    "From 38 °C you can give paracetamol or ibuprofen. Take the dose from the leaflet by the child's weight.",
    "Check the child regularly, at night too.",
-   "See a doctor if the temperature lasts 5 days, a rash appears, the child does not eat, or there are signs of dehydration: dry nappies, crying without tears."
+   "See a doctor if the temperature lasts 5 days, the child does not eat, or there are signs of dehydration: dry nappies, crying without tears."
   ],
   "warnings": [
-   "Call 103 (ambulance) immediately: a rash that does not fade when pressed with a glass; hard to wake; difficulty breathing; seizures; stiff neck; blue, grey or very pale skin or lips.",
+   "Call 103 (ambulance) immediately: a rash, especially one that does not fade when pressed with a glass; the child is hard to wake, confused or not responding as usual; does not stop crying; difficulty breathing; seizures; stiff neck; light bothers them; unusually cold hands and feet; blue, grey or very pale skin or lips.",
    "Do not give aspirin to children under 16.",
    "No paracetamol under 2 months. No ibuprofen under 3 months, under 5 kg, with chickenpox or dehydration; with asthma only on a doctor's advice.",
    "Do not alternate paracetamol and ibuprofen without a doctor's advice.",
