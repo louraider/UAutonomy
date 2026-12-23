@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/maps/my_places.dart';
+import 'package:uautonomy/maps/my_shelters.dart';
 
 /// Як зберегти місце: на телефоні довгий дотик, на ПК права кнопка миші.
 String get myPlacesHowTo => tr(
-  'Довгий дотик на карті (на ПК — права кнопка миші) зберігає точку з '
-      'вашою назвою, наприклад «Місце зустрічі».',
-  'A long press on the map (right click on a PC) saves a point with '
-      'your own name, for example “Meeting point”.',
+  'Довгий дотик на карті (на ПК — права кнопка миші) зберігає укриття '
+      'або інше місце, наприклад «Місце зустрічі».',
+  'A long press on the map (right click on a PC) saves a shelter or '
+      'another place, for example “Meeting point”.',
 );
 
 /// Попередження: позначка — нотатка людини, а не перевірене укриття.
@@ -26,6 +27,7 @@ class MyPlacesList extends StatelessWidget {
     required this.regionTitle,
     required this.onGo,
     required this.onRemove,
+    this.onOpen,
   });
 
   final List<MyPlace> places;
@@ -33,25 +35,43 @@ class MyPlacesList extends StatelessWidget {
   final void Function(MyPlace p) onGo;
   final void Function(MyPlace p) onRemove;
 
+  /// Відкрити записане про укриття.
+  final void Function(MyPlace p)? onOpen;
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final shelters = [
+      for (final p in places)
+        if (p.isShelter) p,
+    ];
+    final others = [
+      for (final p in places)
+        if (!p.isShelter) p,
+    ];
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
-        Text(tr('Мої місця', 'My places'), style: t.titleLarge),
+        Text(tr('Мої укриття', 'My shelters'), style: t.titleLarge),
+        if (shelters.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(myShelterHowTo),
+          ),
+        for (final p in shelters)
+          ShelterTile(place: p, onTap: () => onOpen?.call(p)),
+        const SizedBox(height: 16),
+        Text(tr('Інші місця', 'Other places'), style: t.titleLarge),
         const SizedBox(height: 4),
-        Text(myPlacesNote, style: t.bodySmall),
-        const SizedBox(height: 8),
-        if (places.isEmpty)
+        if (others.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
               tr('Ще немає. $myPlacesHowTo', 'None yet. $myPlacesHowTo'),
             ),
           ),
-        for (final p in places)
+        for (final p in others)
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.bookmark),
@@ -69,6 +89,8 @@ class MyPlacesList extends StatelessWidget {
               onPressed: () => onRemove(p),
             ),
           ),
+        const SizedBox(height: 8),
+        Text(myPlacesNote, style: t.bodySmall),
       ],
     );
   }

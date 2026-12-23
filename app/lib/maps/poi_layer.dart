@@ -14,10 +14,18 @@ const poiMinZoom = 12.0;
 /// Значки важливих місць. Кладеться в `children` FlutterMap: перебудовується
 /// разом із камерою і малює лише те, що у видимій частині карти.
 class PoiMarkers extends StatelessWidget {
-  const PoiMarkers({super.key, required this.pois, required this.enabled});
+  const PoiMarkers({
+    super.key,
+    required this.pois,
+    required this.enabled,
+    this.onSaveShelter,
+  });
 
   final PoiSet pois;
   final Set<String> enabled;
+
+  /// «Додати в мої укриття» в картці укриття.
+  final void Function(Poi p)? onSaveShelter;
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +53,12 @@ class PoiMarkers extends StatelessWidget {
             child: PoiIcon(
               poi: p,
               size: size,
-              onTap: () =>
-                  showPoiDetails(context, p, source: pois.sources[p.source]),
+              onTap: () => showPoiDetails(
+                context,
+                p,
+                source: pois.sources[p.source],
+                onSaveShelter: onSaveShelter,
+              ),
             ),
           ),
       ],
@@ -174,12 +186,18 @@ class PoiZoomHint extends StatelessWidget {
   }
 }
 
-Future<void> showPoiDetails(BuildContext context, Poi p, {PoiSource? source}) {
+Future<void> showPoiDetails(
+  BuildContext context,
+  Poi p, {
+  PoiSource? source,
+  void Function(Poi p)? onSaveShelter,
+}) {
   final c = poiCategory(p.category)!;
   final coords = '${p.lat.toStringAsFixed(5)}, ${p.lon.toStringAsFixed(5)}';
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (context) {
       final b = BrandColors.of(context);
       Widget row(IconData icon, String text) => Padding(
@@ -224,6 +242,17 @@ Future<void> showPoiDetails(BuildContext context, Poi p, {PoiSource? source}) {
               if (p.phone.isNotEmpty) row(Icons.phone_outlined, p.phone),
               if (p.note.isNotEmpty) row(Icons.info_outline, p.note),
               row(Icons.my_location, coords),
+              if (c.id == 'shelter' && onSaveShelter != null) ...[
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  icon: const Icon(Icons.add),
+                  label: Text(tr('Додати в мої укриття', 'Add to my shelters')),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    onSaveShelter(p);
+                  },
+                ),
+              ],
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerLeft,

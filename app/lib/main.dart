@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/distribution.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/maps/my_places.dart';
 import 'package:uautonomy/downloads/download_manager.dart';
 import 'package:uautonomy/screens/chat_screen.dart';
 import 'package:uautonomy/screens/library_screen.dart';
@@ -46,6 +47,7 @@ Future<void> main() async {
   await goBagChecks.init(dir.path);
   await MedCard.init(dir.path);
   await FamilyPlan.init(dir.path);
+  MyPlacesStore(dir.path).load();
   DownloadManager.instance = DownloadManager(
     RustPackBackend(dataDir: dir.path),
   );

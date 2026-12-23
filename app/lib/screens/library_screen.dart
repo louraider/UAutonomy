@@ -1028,6 +1028,10 @@ class _CardScreenState extends State<CardScreen> {
                 const FamilyPlanButton(),
                 const SizedBox(height: 16),
               ],
+              if (card.id == 'cp-shelter') ...[
+                const MySheltersButton(),
+                const SizedBox(height: 16),
+              ],
               if (card.steps.length > 1 || tourniquet) ...[
                 Align(
                   alignment: Alignment.centerLeft,
