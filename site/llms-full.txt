@@ -128,7 +128,7 @@ APK і інсталятор для Windows збирає відкритий CI н
 
 ## Що зберігається на пристрої
 
-Пакети (картки, карти, енциклопедії, моделі ШІ), ваші налаштування, «Моя медкартка», «Сімейний план» (номери близьких і місця зустрічі) і чек-лист рюкзака, якщо ви їх заповнили, позначки про згоду з умовами використання і про рішення щодо статистики, а також ще не надіслані події статистики лежать у теці застосунку на пристрої. Ми не маємо до них доступу. Вони зникають, коли ви видаляєте застосунок (на Windows з інсталятора із сайту видалення запитає, чи стерти й дані).
+Пакети (картки, карти, енциклопедії, моделі ШІ), ваші налаштування, «Моя медкартка», «Сімейний план» (номери близьких і місця зустрічі), «Мої укриття» та інші ваші позначки на карті і чек-лист рюкзака, якщо ви їх заповнили, позначки про згоду з умовами використання і про рішення щодо статистики, а також ще не надіслані події статистики лежать у теці застосунку на пристрої. Ми не маємо до них доступу. Вони зникають, коли ви видаляєте застосунок (на Windows з інсталятора із сайту видалення запитає, чи стерти й дані).
 
 Історію розмов з помічником застосунок не зберігає після закриття.
 
@@ -1018,7 +1018,7 @@ The uautonomy.app website counts visits with Google Analytics, so we know how ma
 
 ## What is stored on the device
 
-Packs (cards, maps, encyclopedias, AI models), your settings, My medical card, the Family plan (numbers of relatives and meeting places) and the go-bag checklist if you filled them in, the records of your agreement to the terms of use and of your choice about statistics, and statistics events not yet sent are kept in the app folder on your device. We have no access to them. They are deleted when you remove the app (on Windows, the uninstaller of the website installer asks whether to delete the data too).
+Packs (cards, maps, encyclopedias, AI models), your settings, My medical card, the Family plan (numbers of relatives and meeting places), My shelters and your other marks on the map, and the go-bag checklist if you filled them in, the records of your agreement to the terms of use and of your choice about statistics, and statistics events not yet sent are kept in the app folder on your device. We have no access to them. They are deleted when you remove the app (on Windows, the uninstaller of the website installer asks whether to delete the data too).
 
 The app does not keep the history of conversations with the assistant after you close it.
 

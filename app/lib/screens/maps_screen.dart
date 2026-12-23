@@ -13,6 +13,7 @@ import 'package:uautonomy/safe_file.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/maps/my_places_list.dart';
+import 'package:uautonomy/maps/my_shelters.dart';
 import 'package:uautonomy/maps/nearest.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/map_night.dart';
@@ -107,6 +108,9 @@ class _MapsScreenState extends State<MapsScreen> {
   /// Де людина, коли вона шукала укриття, і що знайшли.
   LatLng? _me;
   List<NearPoi> _near = const [];
+
+  /// Свої укриття поруч: їх показуємо першими, бо вхід уже відомий.
+  List<NearMyShelter> _nearMine = const [];
   bool _locating = false;
 
   /// Що показати, коли відкриється карта іншої області.
@@ -144,6 +148,7 @@ class _MapsScreenState extends State<MapsScreen> {
   void _forgetPlace() {
     _me = null;
     _near = const [];
+    _nearMine = const [];
     _fixedAt = null;
     _manual = false;
   }
@@ -167,6 +172,7 @@ class _MapsScreenState extends State<MapsScreen> {
     DateTime? fixedAt,
     bool manual = false,
   }) async {
+    final mine = nearestMyShelters(_places, lat, lon);
     // Людина в іншій області, ніж показана карта: відкриваємо її область.
     var r = _region;
     var pois = _pois;
@@ -176,6 +182,8 @@ class _MapsScreenState extends State<MapsScreen> {
           .firstOrNull;
       if (other == null) {
         setState(_forgetPlace);
+        // Карти немає, але свої укриття записані словами.
+        if (mine.isNotEmpty) return _showPlaces();
         showError(
           context,
           tr(
@@ -196,7 +204,7 @@ class _MapsScreenState extends State<MapsScreen> {
     }
     if (!mounted) return;
     final near = nearestPois(pois.items, lat, lon);
-    if (near.isEmpty) {
+    if (near.isEmpty && mine.isEmpty) {
       setState(_forgetPlace);
       showError(
         context,
@@ -212,7 +220,10 @@ class _MapsScreenState extends State<MapsScreen> {
     final me = LatLng(lat, lon);
     final fit = LatLngBounds.fromPoints([
       me,
-      LatLng(near.first.poi.lat, near.first.poi.lon),
+      if (mine.isNotEmpty)
+        LatLng(mine.first.place.lat, mine.first.place.lng)
+      else
+        LatLng(near.first.poi.lat, near.first.poi.lon),
     ]);
     setState(() {
       // Спершу область: _select прибирає позначку попередньої області.
@@ -225,6 +236,7 @@ class _MapsScreenState extends State<MapsScreen> {
       }
       _me = me;
       _near = near;
+      _nearMine = mine;
       _fixedAt = fixedAt;
       _manual = manual;
       if (!_layers.contains('shelter')) {
@@ -282,6 +294,15 @@ class _MapsScreenState extends State<MapsScreen> {
                 },
                 icon: const Icon(Icons.add_location_alt_outlined),
                 label: Text(tr('Вибрати точку на карті', 'Choose a point')),
+              ),
+            if (_places.any((p) => p.isShelter))
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  _showPlaces();
+                },
+                icon: const Icon(Icons.shield_outlined),
+                label: Text(tr('Мої укриття', 'My shelters')),
               ),
             if (at.needsSettings)
               OutlinedButton.icon(
@@ -401,7 +422,24 @@ class _MapsScreenState extends State<MapsScreen> {
                   ),
                   style: t.bodySmall,
                 ),
-              if (shelterDataSparse(_near))
+              if (_nearMine.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(tr('Ваші укриття', 'Your shelters'), style: t.titleMedium),
+                for (final m in _nearMine)
+                  ShelterTile(
+                    place: m.place,
+                    distance: '${distanceText(m.meters)} ${m.direction}',
+                    onTap: () {
+                      Navigator.of(ctx).pop();
+                      _shelterDetails(m.place);
+                    },
+                  ),
+                if (_near.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(tr('На карті', 'On the map'), style: t.titleMedium),
+                ],
+              ],
+              if (_nearMine.isEmpty && shelterDataSparse(_near))
                 Container(
                   margin: const EdgeInsets.only(top: 8),
                   padding: const EdgeInsets.all(12),
@@ -478,9 +516,19 @@ class _MapsScreenState extends State<MapsScreen> {
     super.initState();
     widget.version.addListener(_reload);
     nearestShelterRequest.addListener(_onShelterRequest);
+    myPlacesRequest.addListener(_onPlacesRequest);
     _places = _store?.load() ?? const [];
     _reload();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onShelterRequest());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _onShelterRequest();
+      _onPlacesRequest();
+    });
+  }
+
+  void _onPlacesRequest() {
+    if (!myPlacesRequest.value || !mounted) return;
+    myPlacesRequest.value = false;
+    _showPlaces();
   }
 
   void _onShelterRequest() {
@@ -500,6 +548,20 @@ class _MapsScreenState extends State<MapsScreen> {
     final store = _store;
     final r = _region;
     if (store == null || r == null) return;
+    final kind = await askPlaceKind(context);
+    if (kind == null || !mounted) return;
+    if (kind == NewPlaceKind.shelter) {
+      return _editShelter(
+        MyPlace(
+          name: '',
+          lat: at.latitude,
+          lng: at.longitude,
+          zoom: _zoomNow(),
+          region: r.id,
+          savedAt: DateTime.now(),
+        ),
+      );
+    }
     final name = await askPlaceName(context);
     if (name == null || name.isEmpty || !mounted) return;
     final p = MyPlace(
@@ -515,6 +577,88 @@ class _MapsScreenState extends State<MapsScreen> {
     if (!store.save(next)) return showSaveFailed(context);
     setState(() => _places = next);
   }
+
+  /// Форма укриття. Уже збережене замінюється, нове додається в кінець.
+  Future<void> _editShelter(MyPlace p) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          ShelterForm(place: p, onSave: (next) => _replacePlace(p, next)),
+    ),
+  );
+
+  bool _replacePlace(MyPlace old, MyPlace next) {
+    final all = _places.contains(old)
+        ? [for (final x in _places) identical(x, old) ? next : x]
+        : [..._places, next];
+    if (_store?.save(all) != true) {
+      showSaveFailed(context);
+      return false;
+    }
+    setState(() {
+      _places = all;
+      _nearMine = const [];
+    });
+    return true;
+  }
+
+  /// Укриття з карти. Якщо воно вже збережене, відкриваємо наявний запис, а
+  /// не створюємо другий такий самий.
+  void _saveShelterPoi(Poi p) {
+    final r = _region;
+    if (r == null) return;
+    final old = _places
+        .where(
+          (x) => x.isShelter && distanceMeters(x.lat, x.lng, p.lat, p.lon) < 5,
+        )
+        .firstOrNull;
+    final name = p.address.isNotEmpty ? p.address : p.title;
+    _editShelter(
+      old ??
+          MyPlace(
+            name: name.characters.take(60).toString(),
+            lat: p.lat,
+            lng: p.lon,
+            zoom: 17,
+            region: r.id,
+            savedAt: DateTime.now(),
+          ),
+    );
+  }
+
+  Future<void> _shelterDetails(MyPlace p) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) {
+      void then(VoidCallback f) {
+        Navigator.of(ctx).pop();
+        f();
+      }
+
+      return SafeArea(
+        child: ShelterDetails(
+          place: p,
+          onShow: () => then(() => _goToPlace(p)),
+          onChecked: () => then(() {
+            final s = p.shelter ?? const ShelterNotes();
+            _replacePlace(
+              p,
+              p.withShelter(
+                p.name,
+                ShelterNotes(
+                  entrance: s.entrance,
+                  fallback: s.fallback,
+                  checkedAt: DateTime.now(),
+                ),
+              ),
+            );
+          }),
+          onEdit: () => then(() => _editShelter(p)),
+          onRemove: () => then(() => _removePlace(p)),
+        ),
+      );
+    },
+  );
 
   double _zoomNow() {
     try {
@@ -577,6 +721,10 @@ class _MapsScreenState extends State<MapsScreen> {
             Navigator.of(ctx).pop();
             _goToPlace(p);
           },
+          onOpen: (p) {
+            Navigator.of(ctx).pop();
+            _shelterDetails(p);
+          },
           onRemove: (p) {
             _removePlace(p);
             setSheet(() {});
@@ -601,7 +749,12 @@ class _MapsScreenState extends State<MapsScreen> {
     try {
       _camera.move(LatLng(picked.lat, picked.lon), 17);
     } catch (_) {}
-    showPoiDetails(context, picked, source: _pois.sources[picked.source]);
+    showPoiDetails(
+      context,
+      picked,
+      source: _pois.sources[picked.source],
+      onSaveShelter: _store == null ? null : _saveShelterPoi,
+    );
   }
 
   Future<void> _placeSheet(MyPlace p) => showModalBottomSheet<void>(
@@ -640,6 +793,7 @@ class _MapsScreenState extends State<MapsScreen> {
   void dispose() {
     widget.version.removeListener(_reload);
     nearestShelterRequest.removeListener(_onShelterRequest);
+    myPlacesRequest.removeListener(_onPlacesRequest);
     super.dispose();
   }
 
@@ -678,6 +832,7 @@ class _MapsScreenState extends State<MapsScreen> {
       // «Ви тут» і список укриттів належали іншій області.
       _me = null;
       _near = const [];
+      _nearMine = const [];
       _fixedAt = null;
       _manual = false;
       _picking = false;
@@ -906,7 +1061,11 @@ class _MapsScreenState extends State<MapsScreen> {
           }),
           maximumZoom: 18,
         ),
-        PoiMarkers(pois: _pois, enabled: _layers),
+        PoiMarkers(
+          pois: _pois,
+          enabled: _layers,
+          onSaveShelter: _store == null ? null : _saveShelterPoi,
+        ),
         if (!_pois.isEmpty && _layers.isNotEmpty) const PoiZoomHint(),
         if (_me case final me?)
           MarkerLayer(
@@ -942,7 +1101,8 @@ class _MapsScreenState extends State<MapsScreen> {
                 height: 64,
                 alignment: Alignment.topCenter,
                 child: GestureDetector(
-                  onTap: () => _placeSheet(p),
+                  onTap: () =>
+                      p.isShelter ? _shelterDetails(p) : _placeSheet(p),
                   child: Semantics(
                     button: true,
                     label: tr('Моє місце: ${p.name}', 'My place: ${p.name}'),
@@ -970,7 +1130,11 @@ class _MapsScreenState extends State<MapsScreen> {
                             ),
                           ),
                         ),
-                        Icon(Icons.bookmark, color: brand.blue, size: 28),
+                        Icon(
+                          p.isShelter ? Icons.shield : Icons.bookmark,
+                          color: brand.blue,
+                          size: 28,
+                        ),
                       ],
                     ),
                   ),
@@ -1035,7 +1199,7 @@ class _MapsScreenState extends State<MapsScreen> {
                 ),
               if (_store != null)
                 IconButton(
-                  tooltip: tr('Мої місця', 'My places'),
+                  tooltip: tr('Мої укриття й місця', 'My shelters and places'),
                   icon: const Icon(Icons.bookmarks_outlined),
                   onPressed: _showPlaces,
                 ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/app_tabs.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/maps/my_places.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/brand.dart';
 
@@ -40,9 +41,27 @@ class HomeActions extends StatelessWidget {
       row: large,
       onTap: () => openNearestShelter(context),
     );
-    if (large) {
-      return Column(children: [call, const SizedBox(height: 10), shelter]);
-    }
+    final tiles = large
+        ? Column(children: [call, const SizedBox(height: 10), shelter])
+        : _pair(call, shelter);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        tiles,
+        ValueListenableBuilder(
+          valueListenable: MyPlacesStore.shelterCount,
+          builder: (context, n, _) => n == 0
+              ? const SizedBox.shrink()
+              : const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: MySheltersButton(),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _pair(Widget call, Widget shelter) {
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,6 +73,22 @@ class HomeActions extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Записані укриття відкриваються одразу, без GPS і без карти.
+class MySheltersButton extends StatelessWidget {
+  const MySheltersButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size.fromHeight(48),
+      alignment: Alignment.centerLeft,
+    ),
+    onPressed: () => openMyShelters(context),
+    icon: const Icon(Icons.shield_outlined),
+    label: Text(tr('Мої укриття: як зайти', 'My shelters: how to get in')),
+  );
 }
 
 class _ActionTile extends StatelessWidget {

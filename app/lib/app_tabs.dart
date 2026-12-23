@@ -24,6 +24,15 @@ void openReceiveFromOther(BuildContext context) {
   Navigator.of(context).popUntil((r) => r.isFirst);
 }
 
+/// «Мої укриття» з головної: список на «Картах», без пошуку місця.
+final myPlacesRequest = ValueNotifier<bool>(false);
+
+void openMyShelters(BuildContext context) {
+  myPlacesRequest.value = true;
+  appTabRequest.value = AppTab.maps;
+  Navigator.of(context).popUntil((r) => r.isFirst);
+}
+
 /// «Найближче укриття» з головної: «Карти» самі визначають місце.
 final nearestShelterRequest = ValueNotifier<bool>(false);
 

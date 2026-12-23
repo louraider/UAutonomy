@@ -6,6 +6,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/app_tabs.dart';
+import 'package:uautonomy/downloads/download_manager.dart';
+import 'package:uautonomy/maps/my_places.dart';
 import 'package:uautonomy/maps/nearest.dart';
 import 'package:uautonomy/screens/maps_screen.dart';
 import 'package:uautonomy/src/rust/api/maps.dart';
@@ -75,6 +78,12 @@ void main() {
     'стара карта без місць каже про це і веде в «Пакети»',
     (tester) =>
         runZoned(() => _runOldMap(tester), zoneSpecification: ignoreCancelled),
+  );
+
+  testWidgets(
+    'своє укриття стоїть першим у «Найближчих» і відкривається без GPS',
+    (tester) =>
+        runZoned(() => _runMine(tester), zoneSpecification: ignoreCancelled),
   );
 }
 
@@ -167,6 +176,85 @@ Future<void> _runOldMap(WidgetTester tester) async {
   version.value++;
   await show(version);
   expect(notice, findsNothing);
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 5));
+}
+
+Future<void> _runMine(WidgetTester tester) async {
+  final dir = Directory.systemTemp.createTempSync('map');
+  addTearDown(() => dir.deleteSync(recursive: true));
+  addTearDown(() => MyPlacesStore.shelterCount.value = 0);
+  File('${dir.path}/pois.json')
+      .writeAsStringSync('{"v":1,"items":[[30.521,50.451,"shelter","Школа"]]}');
+  MyPlacesStore(dir.path).save([
+    MyPlace(
+      name: 'Паркінг',
+      lat: 50.452,
+      lng: 30.52,
+      zoom: 17,
+      region: 'kyiv',
+      savedAt: DateTime(2026, 12, 20),
+      shelter: const ShelterNotes(entrance: 'Заїзд з двору'),
+    ),
+  ]);
+  RustLib.initMock(api: _Core('${dir.path}/kyiv.pmtiles'));
+  addTearDown(RustLib.dispose);
+  var at = const Located(lat: 50.45, lon: 30.52);
+  Future<void> settle() async {
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: Scaffold(
+        body: MapsScreen(
+          version: ValueNotifier(0),
+          onOpenPacks: () {},
+          prefs: DownloadPrefs(dir.path),
+          locate: () async => at,
+        ),
+      ),
+    ),
+  );
+  await settle();
+  void close() => Navigator.of(tester.element(find.byType(MapsScreen))).pop();
+
+  await tester.tap(find.text('Найближче укриття'));
+  await settle();
+  expect(find.text('Ваші укриття'), findsOneWidget);
+  expect(find.textContaining('Заїзд з двору'), findsOneWidget);
+  expect(
+    tester.getTopLeft(find.text('Паркінг').last).dy,
+    lessThan(tester.getTopLeft(find.textContaining('Школа').last).dy),
+  );
+  close();
+  await settle();
+
+  // GPS вимкнено: список своїх укриттів усе одно під рукою.
+  at = const Located(problem: LocateProblem.off);
+  await tester.tap(find.text('Найближче укриття'));
+  await settle();
+  await tester.tap(find.text('Мої укриття'));
+  await settle();
+  expect(find.textContaining('Заїзд з двору'), findsOneWidget);
+  close();
+  await settle();
+
+  // З головної, теж без визначення місця.
+  myPlacesRequest.value = true;
+  await settle();
+  expect(find.textContaining('Заїзд з двору'), findsOneWidget);
+  await tester.tap(find.text('Паркінг').last);
+  await settle();
+  await tester.tap(find.text('Вхід перевірено сьогодні'));
+  await settle();
+  expect(MyPlacesStore(dir.path).load().single.shelter?.checkedAt, isNotNull);
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 5));
 }
