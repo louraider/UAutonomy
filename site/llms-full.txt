@@ -476,9 +476,9 @@ Privacy: this program will not transfer any information to other networked syste
 
 ### Сигнали
 
-- Повітряна тривога: безперервні сирени, радіо, ТБ, застосунок «Повітряна тривога». Негайно в укриття.
+- Повітряна тривога: сигнал «Увага всім» і голос, який називає рівень. Червоний: ракети або масована атака дронів. Жовтий: дрони. В обох випадках в укриття.
 
-- «Увага всім»: протяжні сирени й гудки. Увімкніть радіо чи ТБ: повідомлення передадуть протягом 5 хвилин.
+- Відбій оголошують голосом, без сирени.
 
 - До відбою укриття не залишайте.
 
@@ -618,7 +618,7 @@ There is no iPhone app yet; it is planned. You can already open the maps in the 
 
 Emergency numbers: 112 any emergency · 101 rescue service (fire, collapsed buildings, explosive objects) · 102 police · 103 ambulance · 104 gas emergency.
 
-- Air raid alert (a continuous siren, or an alert in the Air Alert app): go to the nearest shelter. Signs say «Укриття» (Ukryttia). Stay there until the all-clear.
+- Air raid alert (a signal with a voice message, or an alert in the Air Alert app): go to the nearest shelter. Signs say «Укриття» (Ukryttia). Stay there until the all-clear.
 
 - No time to reach a shelter: put two walls between you and the street, for example a hallway, and keep away from windows.
 
@@ -1038,9 +1038,9 @@ Where we meet if there is no signal:
 
 ### Signals
 
-- Air raid alert: continuous sirens, radio, TV, the Air Alert app («Повітряна тривога»). Go to a shelter at once.
+- Air raid alert: a signal and a voice naming the level. Red («червоний»): missiles or a mass drone attack. Yellow («жовтий»): drones. Go to a shelter in both cases.
 
-- “Attention everyone”: long sirens and horns. Turn on the radio or TV: a message will follow within 5 minutes.
+- The all-clear («відбій») is given by voice, with no siren.
 
 - Do not leave the shelter until the all-clear.
 
@@ -1132,7 +1132,7 @@ Want to help financially? See [Support the project](https://uautonomy.app/en/sup
 
 ## Тривога, укриття, евакуація
 
-- [Сигнали тривоги: що означають](https://uautonomy.app/kartky/syhnaly-tryvohy)Безперервна сирена — повітряна тривога, негайно в укриття. «Увага всім» — увімкніть радіо чи телевізор. Виходьте лише після відбою.
+- [Сигнали тривоги: жовтий і червоний рівень, відбій](https://uautonomy.app/kartky/syhnaly-tryvohy)Сигнал «Увага всім» і голос, який називає рівень. Жовтий: загроза дронів. Червоний: ракети або масована атака дронів. В обох випадках ідіть в укриття. Відбій оголошують голосом, без сирени.
 
 - [Повітряна тривога, а ви вдома](https://uautonomy.app/kartky/povitriana-tryvoha-vdoma)Ідіть в укриття. Якщо не встигаєте — за дві стіни від вулиці, подалі від вікон.
 
@@ -1172,7 +1172,7 @@ Short step-by-step instructions for air raid alerts, shelling, evacuation and po
 
 ## Air raid alerts, shelters, evacuation
 
-- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)A continuous siren means an air raid alert: go to a shelter immediately. "Attention everyone": turn on the radio or TV. Leave only after the all-clear.
+- [Alert signals: yellow and red level, all-clear](https://uautonomy.app/en/cards/alert-signals)The "Attention everyone" signal and a voice naming the level. Yellow: drone threat. Red: missiles or a mass drone attack. Go to a shelter in both cases. The all-clear is given by voice, with no siren.
 
 - [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)Go to a shelter. If you can't make it in time, put two walls between you and the street and stay away from windows.
 
@@ -1206,21 +1206,27 @@ These cards are in the Autonomy app and work without the internet or power. The 
 
 Сторінка: https://uautonomy.app/kartky/syhnaly-tryvohy
 
-# Сигнали тривоги: що означають
+# Сигнали тривоги: жовтий і червоний рівень, відбій
 
-Безперервна сирена — повітряна тривога, негайно в укриття. «Увага всім» — увімкніть радіо чи телевізор. Виходьте лише після відбою.
+Сигнал «Увага всім» і голос, який називає рівень. Жовтий: загроза дронів. Червоний: ракети або масована атака дронів. В обох випадках ідіть в укриття. Відбій оголошують голосом, без сирени.
 
 ## Що робити
 
-- «Увага всім»: протяжні сирени, гудки підприємств і автомобілів, гучномовці. Увімкніть радіо або телевізор: офіційне повідомлення передають протягом 5 хвилин.
+- Повітряна тривога: звучить сигнал «Увага всім», а голос називає рівень загрози. За червоного рівня сигнал триває 1 хвилину, за жовтого 30 секунд.
 
-- Слухайте, де і що сталося, як довго триватиме і що робити. Не вимикайте приймач, можуть бути нові повідомлення. Передайте інформацію сусідам.
+- Червоний рівень: загроза ракет, ракет із дронами або масованої атаки дронів. Негайно йдіть в укриття.
 
-- Повітряна тривога: безперервне звучання сирен, дублюється радіо, ТБ, застосунком «Повітряна тривога». Негайно йдіть в укриття або в безпечне місце в квартирі.
+- Жовтий рівень: загроза дронів. Його оголошують окремо за районами. Небезпека є, тож теж ідіть в укриття. Деякі заклади в цей час можуть працювати.
 
-- Відбій: повідомляють сирени, радіо, ТБ, офіційні телеграм-канали і застосунок. До відбою укриття не залишайте.
+- Не розчули рівень? Дійте як за червоного.
+
+- Відбій: його оголошують лише голосом, сирени не буде. Чекайте на голосове повідомлення або перевірте офіційні канали й застосунок «Повітряна тривога».
+
+- «Увага всім» без повідомлення про тривогу: увімкніть радіо або телевізор і слухайте, що сталося і що робити. Передайте інформацію сусідам.
 
 Увага. Не виходьте з укриття до відбою: це небезпечно для життя.
+
+Увага. Рівень може змінитися з жовтого на червоний, поки ви в дорозі чи на роботі.
 
 Ця картка є в застосунку «Автономія» і працює без інтернету та світла. Там же офлайн-карти вашої області, Вікіпедія і ШІ-помічник українською. Безкоштовно, без реклами. Нові картки й поради перед відключеннями — у [Telegram-каналі](https://t.me/uatonomy).
 
@@ -1228,9 +1234,9 @@ These cards are in the Autonomy app and work without the internet or power. The 
 
 ## Джерело
 
-[Сигнал «Слідувати в укриття» (за ДСНС)](https://www.bdpu.org.ua/wp-content/uploads/2025/04/shho-robyty-koly-chutno-sygnal-sliduvaty-v-ukryttya-bdpu.pdf).
+[Постанова КМУ № 1092 (2026)](https://zakon.rada.gov.ua/laws/show/1092-2026-%D0%BF); [Сигнал «Слідувати в укриття» (за ДСНС)](https://www.bdpu.org.ua/wp-content/uploads/2025/04/shho-robyty-koly-chutno-sygnal-sliduvaty-v-ukryttya-bdpu.pdf).
 
-Картку склала редакція «Автономії» за цими матеріалами. Оновлено 22 листопада 2026. Вона не замінює офіційних сповіщень і рятувальників. У небезпеці телефонуйте 112.
+Картку склала редакція «Автономії» за цими матеріалами. Оновлено 23 грудня 2026. Вона не замінює офіційних сповіщень і рятувальників. У небезпеці телефонуйте 112.
 
 ## Тривога, укриття, евакуація
 
@@ -1250,21 +1256,27 @@ These cards are in the Autonomy app and work without the internet or power. The 
 
 Сторінка: https://uautonomy.app/en/cards/alert-signals
 
-# Alert signals: what they mean
+# Alert signals: yellow and red level, all-clear
 
-A continuous siren means an air raid alert: go to a shelter immediately. "Attention everyone": turn on the radio or TV. Leave only after the all-clear.
+The "Attention everyone" signal and a voice naming the level. Yellow: drone threat. Red: missiles or a mass drone attack. Go to a shelter in both cases. The all-clear is given by voice, with no siren.
 
 ## What to do
 
-- "Attention everyone" (Uvaha vsim): long sirens, factory and car horns, loudspeakers. Turn on the radio or TV: an official message is broadcast within 5 minutes.
+- Air raid alert (povitriana tryvoha): the "Attention everyone" (Uvaha vsim) signal sounds and a voice names the threat level. The signal lasts 1 minute for red and 30 seconds for yellow.
 
-- Listen for where and what happened, how long it will last and what to do. Keep the receiver on, there may be new messages. Pass the information on to your neighbours.
+- Red level (chervonyi riven): a threat of missiles, missiles with drones, or a mass drone attack. Go to a shelter immediately.
 
-- Air raid alert (povitriana tryvoha): sirens sound continuously, repeated on radio, TV and the "Air Alert" (Povitriana tryvoha) app. Go to a shelter or a safe place in your flat immediately.
+- Yellow level (zhovtyi riven): a drone threat. It is announced separately by district. There is danger, so go to a shelter too. Some places may stay open during it.
 
-- All-clear (vidbii): announced by sirens, radio, TV, official Telegram channels and the app. Do not leave the shelter until the all-clear.
+- Did not catch the level? Act as if it were red.
+
+- All-clear (vidbii): announced by voice only, there will be no siren. Wait for the voice message or check official channels and the "Air Alert" (Povitriana tryvoha) app.
+
+- "Attention everyone" without an air raid message: turn on the radio or TV and listen for what happened and what to do. Pass the information on to your neighbours.
 
 Warning. Do not leave the shelter before the all-clear: it is life-threatening.
+
+Warning. The level can change from yellow to red while you are on your way or at work.
 
 This card is in the Autonomy app and works without the internet or power. The app also has offline maps of your region, encyclopedias and an AI assistant. Free, no ads.
 
@@ -1272,9 +1284,9 @@ This card is in the Autonomy app and works without the internet or power. The ap
 
 ## Source
 
-[Сигнал «Слідувати в укриття» (за ДСНС)](https://www.bdpu.org.ua/wp-content/uploads/2025/04/shho-robyty-koly-chutno-sygnal-sliduvaty-v-ukryttya-bdpu.pdf).
+[Постанова КМУ № 1092 (2026)](https://zakon.rada.gov.ua/laws/show/1092-2026-%D0%BF); [Сигнал «Слідувати в укриття» (за ДСНС)](https://www.bdpu.org.ua/wp-content/uploads/2025/04/shho-robyty-koly-chutno-sygnal-sliduvaty-v-ukryttya-bdpu.pdf).
 
-The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 22 November 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
+The Autonomy editors wrote this card from these materials (in Ukrainian) and translated it. Updated 23 December 2026. If the translation differs from the Ukrainian original, the original applies. The card does not replace official alerts and rescuers. In danger, call 112.
 
 ## Air raid alerts, shelters, evacuation
 
@@ -1328,7 +1340,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Тривога, укриття, евакуація
 
-- [Сигнали тривоги: що означають](https://uautonomy.app/kartky/syhnaly-tryvohy)
+- [Сигнали тривоги: жовтий і червоний рівень, відбій](https://uautonomy.app/kartky/syhnaly-tryvohy)
 
 - [Правило двох стін і двох виходів](https://uautonomy.app/kartky/pravylo-dvokh-stin)
 
@@ -1378,7 +1390,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Air raid alerts, shelters, evacuation
 
-- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+- [Alert signals: yellow and red level, all-clear](https://uautonomy.app/en/cards/alert-signals)
 
 - [The rule of two walls and two exits](https://uautonomy.app/en/cards/rule-of-two-walls)
 
@@ -1422,7 +1434,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Тривога, укриття, евакуація
 
-- [Сигнали тривоги: що означають](https://uautonomy.app/kartky/syhnaly-tryvohy)
+- [Сигнали тривоги: жовтий і червоний рівень, відбій](https://uautonomy.app/kartky/syhnaly-tryvohy)
 
 - [Повітряна тривога, а ви вдома](https://uautonomy.app/kartky/povitriana-tryvoha-vdoma)
 
@@ -1466,7 +1478,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Air raid alerts, shelters, evacuation
 
-- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+- [Alert signals: yellow and red level, all-clear](https://uautonomy.app/en/cards/alert-signals)
 
 - [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
 
@@ -1514,7 +1526,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Тривога, укриття, евакуація
 
-- [Сигнали тривоги: що означають](https://uautonomy.app/kartky/syhnaly-tryvohy)
+- [Сигнали тривоги: жовтий і червоний рівень, відбій](https://uautonomy.app/kartky/syhnaly-tryvohy)
 
 - [Повітряна тривога, а ви вдома](https://uautonomy.app/kartky/povitriana-tryvoha-vdoma)
 
@@ -1562,7 +1574,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Air raid alerts, shelters, evacuation
 
-- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+- [Alert signals: yellow and red level, all-clear](https://uautonomy.app/en/cards/alert-signals)
 
 - [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
 
@@ -1610,7 +1622,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Тривога, укриття, евакуація
 
-- [Сигнали тривоги: що означають](https://uautonomy.app/kartky/syhnaly-tryvohy)
+- [Сигнали тривоги: жовтий і червоний рівень, відбій](https://uautonomy.app/kartky/syhnaly-tryvohy)
 
 - [Повітряна тривога, а ви вдома](https://uautonomy.app/kartky/povitriana-tryvoha-vdoma)
 
@@ -1658,7 +1670,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Air raid alerts, shelters, evacuation
 
-- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+- [Alert signals: yellow and red level, all-clear](https://uautonomy.app/en/cards/alert-signals)
 
 - [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
 
@@ -1706,7 +1718,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Тривога, укриття, евакуація
 
-- [Сигнали тривоги: що означають](https://uautonomy.app/kartky/syhnaly-tryvohy)
+- [Сигнали тривоги: жовтий і червоний рівень, відбій](https://uautonomy.app/kartky/syhnaly-tryvohy)
 
 - [Повітряна тривога, а ви вдома](https://uautonomy.app/kartky/povitriana-tryvoha-vdoma)
 
@@ -1754,7 +1766,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Air raid alerts, shelters, evacuation
 
-- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+- [Alert signals: yellow and red level, all-clear](https://uautonomy.app/en/cards/alert-signals)
 
 - [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
 
@@ -1802,7 +1814,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Тривога, укриття, евакуація
 
-- [Сигнали тривоги: що означають](https://uautonomy.app/kartky/syhnaly-tryvohy)
+- [Сигнали тривоги: жовтий і червоний рівень, відбій](https://uautonomy.app/kartky/syhnaly-tryvohy)
 
 - [Повітряна тривога, а ви вдома](https://uautonomy.app/kartky/povitriana-tryvoha-vdoma)
 
@@ -1850,7 +1862,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Air raid alerts, shelters, evacuation
 
-- [Alert signals: what they mean](https://uautonomy.app/en/cards/alert-signals)
+- [Alert signals: yellow and red level, all-clear](https://uautonomy.app/en/cards/alert-signals)
 
 - [Air raid alert while you are at home](https://uautonomy.app/en/cards/air-raid-alert-at-home)
 

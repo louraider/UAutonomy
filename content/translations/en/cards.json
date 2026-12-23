@@ -1,16 +1,19 @@
 {
  "cp-signals": {
-  "uk_hash": "547dd7537931f529",
-  "title": "Alert signals: what they mean",
-  "summary": "A continuous siren means an air raid alert: go to a shelter immediately. \"Attention everyone\": turn on the radio or TV. Leave only after the all-clear.",
+  "uk_hash": "e31cc9827f8b4bac",
+  "title": "Alert signals: yellow and red level, all-clear",
+  "summary": "The \"Attention everyone\" signal and a voice naming the level. Yellow: drone threat. Red: missiles or a mass drone attack. Go to a shelter in both cases. The all-clear is given by voice, with no siren.",
   "steps": [
-   "\"Attention everyone\" (Uvaha vsim): long sirens, factory and car horns, loudspeakers. Turn on the radio or TV: an official message is broadcast within 5 minutes.",
-   "Listen for where and what happened, how long it will last and what to do. Keep the receiver on, there may be new messages. Pass the information on to your neighbours.",
-   "Air raid alert (povitriana tryvoha): sirens sound continuously, repeated on radio, TV and the \"Air Alert\" (Povitriana tryvoha) app. Go to a shelter or a safe place in your flat immediately.",
-   "All-clear (vidbii): announced by sirens, radio, TV, official Telegram channels and the app. Do not leave the shelter until the all-clear."
+   "Air raid alert (povitriana tryvoha): the \"Attention everyone\" (Uvaha vsim) signal sounds and a voice names the threat level. The signal lasts 1 minute for red and 30 seconds for yellow.",
+   "Red level (chervonyi riven): a threat of missiles, missiles with drones, or a mass drone attack. Go to a shelter immediately.",
+   "Yellow level (zhovtyi riven): a drone threat. It is announced separately by district. There is danger, so go to a shelter too. Some places may stay open during it.",
+   "Did not catch the level? Act as if it were red.",
+   "All-clear (vidbii): announced by voice only, there will be no siren. Wait for the voice message or check official channels and the \"Air Alert\" (Povitriana tryvoha) app.",
+   "\"Attention everyone\" without an air raid message: turn on the radio or TV and listen for what happened and what to do. Pass the information on to your neighbours."
   ],
   "warnings": [
-   "Do not leave the shelter before the all-clear: it is life-threatening."
+   "Do not leave the shelter before the all-clear: it is life-threatening.",
+   "The level can change from yellow to red while you are on your way or at work."
   ],
   "tags": [
    "siren",
@@ -19,7 +22,10 @@
    "all clear",
    "alarm",
    "signal",
-   "attention everyone"
+   "attention everyone",
+   "yellow level",
+   "red level",
+   "threat level"
   ]
  },
  "cp-air-raid-home": {
