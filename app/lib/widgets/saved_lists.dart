@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/safe_file.dart';
 
 /// Список рядків у файлі теки даних (по рядку на запис). Без теки
 /// (тести вигляду) живе лише в пам'яті.
@@ -24,11 +25,11 @@ class SavedList {
     } catch (_) {}
   }
 
-  void set(List<String> v) {
+  /// `false`: у пам'яті зміна є, а на пристрій не записалася.
+  bool set(List<String> v) {
     items.value = List.unmodifiable(v);
-    try {
-      _file?.writeAsStringSync(v.join('\n'));
-    } catch (_) {}
+    final f = _file;
+    return f == null || saveRecord(f, v.join('\n'));
   }
 }
 

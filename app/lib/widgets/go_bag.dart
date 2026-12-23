@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/safe_file.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/saved_lists.dart';
@@ -149,9 +150,12 @@ class GoBagScreen extends StatelessWidget {
           valueListenable: goBagChecks.items,
           builder: (context, done, _) {
             final set = done.toSet();
-            void toggle(String id, bool on) => goBagChecks.set(
-              on ? [...done, id] : done.where((x) => x != id).toList(),
-            );
+            void save(List<String> v) {
+              if (!goBagChecks.set(v)) showSaveFailed(context);
+            }
+
+            void toggle(String id, bool on) =>
+                save(on ? [...done, id] : done.where((x) => x != id).toList());
             return ListView(
               padding: const EdgeInsets.only(bottom: 32),
               children: [
@@ -192,7 +196,7 @@ class GoBagScreen extends StatelessWidget {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton(
-                        onPressed: () => goBagChecks.set(const []),
+                        onPressed: () => save(const []),
                         child: Text(
                           tr('Зняти всі відмітки', 'Clear all ticks'),
                         ),

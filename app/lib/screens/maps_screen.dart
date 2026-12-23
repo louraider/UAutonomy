@@ -9,6 +9,7 @@ import 'package:uautonomy/downloads/download_widgets.dart';
 import 'package:uautonomy/content_lang.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/maps/my_places.dart';
+import 'package:uautonomy/safe_file.dart';
 import 'package:uautonomy/screens/common.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/maps/my_places_list.dart';
@@ -509,8 +510,10 @@ class _MapsScreenState extends State<MapsScreen> {
       region: r.id,
       savedAt: DateTime.now(),
     );
-    setState(() => _places = [..._places, p]);
-    store.save(_places);
+    final next = [..._places, p];
+    // Не збереглося: не показуємо позначку, яка зникне після перезапуску.
+    if (!store.save(next)) return showSaveFailed(context);
+    setState(() => _places = next);
   }
 
   double _zoomNow() {
@@ -522,8 +525,9 @@ class _MapsScreenState extends State<MapsScreen> {
   }
 
   void _removePlace(MyPlace p) {
-    setState(() => _places = [..._places]..remove(p));
-    _store?.save(_places);
+    final next = [..._places]..remove(p);
+    if (_store?.save(next) == false) return showSaveFailed(context);
+    setState(() => _places = next);
   }
 
   void _goToPlace(MyPlace p) {

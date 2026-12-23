@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:uautonomy/safe_file.dart';
+
 /// Особиста позначка на офлайн-карті: місце зустрічі родини, дім бабусі.
 /// Це нотатка людини, а не перевірене укриття: застосунок не обіцяє, що
 /// там безпечно чи відчинено.
@@ -81,9 +83,7 @@ class MyPlacesStore {
     }
   }
 
-  void save(List<MyPlace> places) {
-    try {
-      _file.writeAsStringSync(jsonEncode([for (final p in places) p.toJson()]));
-    } catch (_) {}
-  }
+  /// `false`: запис не вдався, на пристрої лишається попередній список.
+  bool save(List<MyPlace> places) =>
+      saveRecord(_file, jsonEncode([for (final p in places) p.toJson()]));
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Цифровий підпис · Автономія</title>
-<meta name="description" content="Як підписано файли «Автономії» для Windows: хто збирає, хто перевіряє й затверджує підпис, що застосунок надсилає в мережу. Code signing policy.">
+<meta name="description" content="Чи підписано файли «Автономії» для Windows, хто їх збирає, хто затверджуватиме підпис, що застосунок надсилає в мережу. Code signing policy.">
 <link rel="canonical" href="https://uautonomy.app/code-signing">
 <meta name="theme-color" content="#1F4FD1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -29,20 +29,20 @@
 </header>
 <main id="main" class="wrap doc">
 <h1>Цифровий підпис файлів для Windows</h1>
-<p>Інсталятор і програму «Автономія» для Windows підписано цифровим підписом. Так Windows знає, від кого файл, і що його ніхто не змінив після збирання.</p>
-<p>Безкоштовний підпис надає <a href="https://signpath.io">SignPath.io</a>, сертифікат видано <a href="https://signpath.org">SignPath Foundation</a>. Тому у вікні Windows видавцем указано «SignPath Foundation».</p>
+<p><b>Інсталятор і ZIP-архів із сайту поки що без цифрового підпису</b>, тому Windows може попередити про невідомого видавця. Щоб перевірити, що файл не змінили, порівняйте його з <a href="/sha256">контрольною сумою SHA-256</a>. Застосунок із <a href="/store">Microsoft Store</a> підписує сам магазин.</p>
+<p>Ми подали заявку на безкоштовний підпис від <a href="https://signpath.io">SignPath.io</a> із сертифікатом <a href="https://signpath.org">SignPath Foundation</a>. Коли її схвалять, підписуватимемо файли за правилами нижче, і Windows показуватиме видавцем «SignPath Foundation».</p>
 
-<h2>Що підписуємо</h2>
+<h2>Що підписуватимемо</h2>
 <ul>
   <li>Інсталятор <code>avtonomiia-windows-setup.exe</code>.</li>
   <li>У ZIP-архіві й після встановлення: <code>uautonomy.exe</code>, ядро <code>rust_lib_uautonomy.dll</code> і бібліотеки плагінів, зібрані з цього репозиторію.</li>
 </ul>
-<p>Усе збирає відкритий CI на GitHub з коду в <a href="https://github.com/louraider/UAutonomy">github.com/louraider/UAutonomy</a> (ліцензія Apache-2.0). Підписуємо лише збірки з гілки <code>main</code>. Сторонні бібліотеки (Microsoft Visual C++, llama.cpp, Flutter) лишаються з підписами їхніх авторів або без підпису, ми їх не переписуємо.</p>
+<p>Усе збирає відкритий CI на GitHub з коду в <a href="https://github.com/louraider/UAutonomy">github.com/louraider/UAutonomy</a> (ліцензія Apache-2.0). Підписуватимемо лише збірки з гілки <code>main</code>. Сторонні бібліотеки (Microsoft Visual C++, llama.cpp, Flutter) лишаться з підписами їхніх авторів або без підпису.</p>
 
 <h2>Хто за це відповідає</h2>
 <ul>
   <li>Автори змін і рецензенти: <a href="https://github.com/louraider/UAutonomy/graphs/contributors">учасники репозиторію</a>. Кожна зміна потрапляє в <code>main</code> лише через pull request.</li>
-  <li>Затверджує кожен підпис вручну в SignPath: власник проєкту, <a href="https://github.com/louraider">louraider</a>.</li>
+  <li>Затверджуватиме кожен підпис вручну в SignPath: власник проєкту, <a href="https://github.com/louraider">louraider</a>.</li>
   <li>Усі, хто має доступ до репозиторію й SignPath, входять із двофакторною автентифікацією.</li>
 </ul>
 
@@ -51,6 +51,7 @@
 
 <h2 lang="en">Code signing policy</h2>
 <div lang="en">
+<p>The files on this site are not signed yet: our application to SignPath Foundation is pending. This policy applies once signing starts.</p>
 <p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
 <p>Signed artifacts: the Windows installer <code>avtonomiia-windows-setup.exe</code>, and <code>uautonomy.exe</code>, <code>rust_lib_uautonomy.dll</code> and Flutter plugin DLLs built from this repository. Only builds of the <code>main</code> branch made by GitHub Actions from <a href="https://github.com/louraider/UAutonomy">github.com/louraider/UAutonomy</a> (Apache-2.0) are signed. Third-party binaries are not re-signed.</p>
 <p>Committers and reviewers: <a href="https://github.com/louraider/UAutonomy/graphs/contributors">repository contributors</a>; every change reaches <code>main</code> through a pull request. Approvers (every signing request is approved manually): <a href="https://github.com/louraider">louraider</a> (project owner). All team members use multi-factor authentication for GitHub and SignPath.</p>
