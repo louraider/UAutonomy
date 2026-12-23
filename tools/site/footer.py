@@ -29,6 +29,7 @@ PAIRS = {
     "/kalkuliator": "/en/calculator",
     "/pidtrymaty": "/en/support",
     "/pamiatka": "/en/leaflet",
+    "/rivni-tryvohy": "/en/alert-levels",
     "/orhanizatsiiam": "/en/organisations",
     "/ukryttia-poruch": "/en/shelters-nearby",
     "/kartky": "/en/cards",
@@ -69,6 +70,7 @@ def head_lang(path: str) -> str:
 
 LINKS = [
     ("/kartky", "Картки"),
+    ("/rivni-tryvohy", "Жовтий і червоний рівень тривоги"),
     ("/ukryttia-poruch", "Укриття й пункти незламності поруч"),
     ("/kalkuliator", "Калькулятор зарядної станції"),
     ("/pamiatka", "Пам'ятка для друку"),
@@ -83,6 +85,7 @@ LINKS = [
 
 LINKS_EN = [
     ("/en/cards", "Cards"),
+    ("/en/alert-levels", "Yellow and red alert levels"),
     ("/en/shelters-nearby", "Shelters and invincibility points nearby"),
     ("/en/calculator", "Power station calculator"),
     ("/en/leaflet", "Printable leaflet"),
@@ -197,11 +200,13 @@ STATIC = {
     "pamiatka.html": "/pamiatka",
     "pidtrymaty.html": "/pidtrymaty",
     "privacy.html": "/privacy",
+    "rivni-tryvohy.html": "/rivni-tryvohy",
     "en/index.html": "/en",
     "en/code-signing.html": "/en/code-signing",
     "en/calculator.html": "/en/calculator",
     "en/organisations.html": "/en/organisations",
     "en/leaflet.html": "/en/leaflet",
+    "en/alert-levels.html": "/en/alert-levels",
     "en/support.html": "/en/support",
     "en/privacy.html": "/en/privacy",
 }
