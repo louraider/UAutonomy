@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/safe_file.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/form_section.dart';
 
@@ -78,17 +79,13 @@ class MedCard {
 
   static bool get isEmpty => data.value.values.every((v) => v.trim().isEmpty);
 
-  static void save(Map<String, String> v) {
+  /// `false`: запис не вдався, лишається попередня версія.
+  static bool save(Map<String, String> v) {
+    final f = _file;
+    final empty = v.values.every((x) => x.trim().isEmpty);
+    if (f != null && !saveRecord(f, empty ? null : jsonEncode(v))) return false;
     data.value = Map.unmodifiable(v);
-    try {
-      final f = _file;
-      if (f == null) return;
-      if (isEmpty) {
-        if (f.existsSync()) f.deleteSync();
-      } else {
-        f.writeAsStringSync(jsonEncode(v));
-      }
-    } catch (_) {}
+    return true;
   }
 }
 
@@ -120,7 +117,9 @@ class _MedCardScreenState extends State<MedCardScreen> {
   }
 
   void _save() {
-    MedCard.save({for (final e in _c.entries) e.key: e.value.text.trim()});
+    final v = {for (final e in _c.entries) e.key: e.value.text.trim()};
+    // Не збереглося: форма лишається відкритою, введене не зникає.
+    if (!MedCard.save(v)) return showSaveFailed(context);
     setState(() => _editing = false);
   }
 

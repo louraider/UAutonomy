@@ -62,6 +62,7 @@
     if (it[3]) li.appendChild(el('p', null, it[3]));
     if (it[4]) li.appendChild(el('p', null, it[4]));
     var extra = [it[5], it[6]].filter(Boolean).join('; ');
+    if (restricted(it)) li.appendChild(el('p', 'near-limit', tr('Відкрите не для всіх: можуть не впустити.', 'Not open to everyone: you may not be let in.')));
     if (extra) li.appendChild(el('p', 'near-note', extra));
     var src = el('p', 'near-note');
     var a = el('a', null, tr('На карті', 'On the map'));
@@ -71,6 +72,16 @@
     src.appendChild(document.createTextNode(tr(' · Дані: ', ' · Data: ') + data.sources[it[7]]));
     li.appendChild(src);
     return li;
+  }
+
+  // «лише для учасників освітнього процесу»: туди пустять не всіх.
+  function restricted(it) { return (it[6] || '').indexOf('лише для') >= 0; }
+
+  // Місце не визначилося: старий список показував би укриття біля колишньої
+  // точки. Знайдене за адресою лишаємо.
+  function forgetHere() {
+    here = null;
+    if (mode === 'geo') { mode = null; list.textContent = ''; hideMap(); }
   }
 
   function wanted(it) {
@@ -86,7 +97,12 @@
       if (wanted(it)) rows.push([dist(here[0], here[1], it[0], it[1]), it]);
     });
     rows.sort(function (a, b) { return a[0] - b[0]; });
-    rows = rows.filter(function (r) { return r[0] <= MAX_KM * 1000; }).slice(0, 10);
+    rows = rows.filter(function (r) { return r[0] <= MAX_KM * 1000; });
+    // Як у застосунку: спершу відкриті для всіх, а найближче «лише для…»
+    // додаємо в кінець, з приміткою, щоб воно не займало місця відкритих.
+    var open = rows.filter(function (r) { return !restricted(r[1]); }).slice(0, 10);
+    var closed = rows.filter(function (r) { return restricted(r[1]); })[0];
+    rows = closed && (open.length < 10 || closed[0] < open[open.length - 1][0]) ? open.concat([closed]) : open;
     list.textContent = '';
     if (!rows.length) {
       hideMap();
@@ -218,6 +234,7 @@
         render();
       }, function (err) {
         btn.disabled = false;
+        forgetHere();
         say(err.code === 1
           ? tr('Браузер не дав доступу до місця. Дозвольте геолокацію для uautonomy.app у налаштуваннях і спробуйте ще раз.',
             'The browser did not allow access to your location. Allow location for uautonomy.app in the settings and try again.')

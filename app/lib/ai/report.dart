@@ -26,6 +26,19 @@ Future<void> showReportSheet(
   );
 }
 
+/// Форма скарги на GitHub. Розмови в адресі немає: адреса лишається в історії
+/// браузера і в журналах. Текст людина вставляє з буфера сама.
+Uri githubReportUri() => Uri.parse(issuesUrl).replace(
+  query: _query({
+    'title': tr('Погана відповідь помічника', 'Bad assistant answer'),
+    'body': tr(
+      'Вставте сюди скопійований текст скарги. Його побачать усі.',
+      'Paste the copied report text here. Everyone will see it.',
+    ),
+    'labels': 'ai-report',
+  }),
+);
+
 class _ReportSheet extends StatelessWidget {
   const _ReportSheet({required this.report});
 
@@ -66,13 +79,6 @@ class _ReportSheet extends StatelessWidget {
           'Autonomy: bad assistant answer',
         ),
         'body': report,
-      }),
-    );
-    final github = Uri.parse(issuesUrl).replace(
-      query: _query({
-        'title': tr('Погана відповідь помічника', 'Bad assistant answer'),
-        'body': report,
-        'labels': 'ai-report',
       }),
     );
     return SafeArea(
@@ -116,9 +122,22 @@ class _ReportSheet extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: () => _open(context, github),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: report));
+                if (context.mounted) await _open(context, githubReportUri());
+              },
               icon: const Icon(Icons.open_in_new),
               label: Text(tr('Написати на GitHub', 'Write on GitHub')),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              tr(
+                'На GitHub скаргу побачать усі. Текст буде скопійовано: '
+                    'вставте його у форму й приберіть особисте.',
+                'Everyone can see reports on GitHub. The text will be copied: '
+                    'paste it into the form and remove anything personal.',
+              ),
+              style: t.bodySmall,
             ),
             const SizedBox(height: 8),
             TextButton.icon(

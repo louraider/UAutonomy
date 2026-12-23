@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/safe_file.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/form_section.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -76,17 +77,15 @@ class FamilyPlan {
     } catch (_) {}
   }
 
-  static void save(FamilyPlanData v) {
+  /// `false`: запис не вдався, лишається попередня версія.
+  static bool save(FamilyPlanData v) {
+    final f = _file;
+    if (f != null &&
+        !saveRecord(f, v.isEmpty ? null : jsonEncode(v.toJson()))) {
+      return false;
+    }
     data.value = v;
-    try {
-      final f = _file;
-      if (f == null) return;
-      if (v.isEmpty) {
-        if (f.existsSync()) f.deleteSync();
-      } else {
-        f.writeAsStringSync(jsonEncode(v.toJson()));
-      }
-    } catch (_) {}
+    return true;
   }
 }
 
@@ -173,7 +172,7 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
   }
 
   void _save() {
-    FamilyPlan.save(
+    final saved = FamilyPlan.save(
       FamilyPlanData(
         contacts: [
           for (var i = 0; i < _names.length; i++)
@@ -186,6 +185,8 @@ class _FamilyPlanScreenState extends State<FamilyPlanScreen> {
         notes: _notes.text.trim(),
       ),
     );
+    // Не збереглося: форма лишається відкритою, введене не зникає.
+    if (!saved) return showSaveFailed(context);
     setState(() {
       _editing = false;
       _load();

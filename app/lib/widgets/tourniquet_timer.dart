@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
+import 'package:uautonomy/safe_file.dart';
 import 'package:uautonomy/widgets/brand.dart' show flowButtonStyle;
 
 /// Картки, де крок велить записати час накладання джгута.
@@ -16,6 +17,10 @@ class TourniquetClock {
   static final instance = TourniquetClock();
 
   final appliedAt = ValueNotifier<DateTime?>(null);
+
+  /// `false`: час видно на екрані, але на пристрій він не записався і
+  /// зникне, якщо застосунок закриється.
+  bool stored = true;
   File? _file;
 
   /// Годинник для тестів.
@@ -33,25 +38,19 @@ class TourniquetClock {
 
   void mark() {
     final t = now();
+    stored = _save(t.toIso8601String());
     appliedAt.value = t;
-    _save(t.toIso8601String());
   }
 
   void clear() {
-    appliedAt.value = null;
     _save(null);
+    stored = true;
+    appliedAt.value = null;
   }
 
-  void _save(String? v) {
+  bool _save(String? v) {
     final f = _file;
-    if (f == null) return;
-    try {
-      if (v == null) {
-        if (f.existsSync()) f.deleteSync();
-      } else {
-        f.writeAsStringSync(v);
-      }
-    } catch (_) {}
+    return f == null || saveRecord(f, v);
   }
 }
 
@@ -204,6 +203,22 @@ class _TourniquetTimerState extends State<TourniquetTimer> {
                 ),
                 style: t.bodyMedium?.copyWith(color: scheme.onErrorContainer),
               ),
+              if (!_c.stored)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    tr(
+                      'Час не зберігся на пристрої і зникне, якщо закрити '
+                          'застосунок. Запишіть його зараз.',
+                      'The time was not saved on the device and will be lost '
+                          'if the app closes. Write it down now.',
+                    ),
+                    style: t.bodyMedium?.copyWith(
+                      color: scheme.onErrorContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
