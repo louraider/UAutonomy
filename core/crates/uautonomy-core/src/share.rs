@@ -823,7 +823,7 @@ fn card_html(c: &crate::Card) -> String {
     }
     b.push_str("</ol>");
     if !c.warnings.is_empty() {
-        b.push_str("<h3>Чого не робити</h3><ul>");
+        b.push_str("<h3>Увага</h3><ul>");
         for w in &c.warnings {
             b.push_str(&format!("<li>{}</li>", esc(w)));
         }

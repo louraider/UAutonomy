@@ -28,16 +28,18 @@ void openReceiveFromOther(BuildContext context) {
 final myPlacesRequest = ValueNotifier<bool>(false);
 
 void openMyShelters(BuildContext context) {
-  myPlacesRequest.value = true;
-  appTabRequest.value = AppTab.maps;
+  // Спершу закрити екрани поверх вкладок: «Карти» відкривають список одразу
+  // на запит, і popUntil після нього закрив би й сам список.
   Navigator.of(context).popUntil((r) => r.isFirst);
+  appTabRequest.value = AppTab.maps;
+  myPlacesRequest.value = true;
 }
 
 /// «Найближче укриття» з головної: «Карти» самі визначають місце.
 final nearestShelterRequest = ValueNotifier<bool>(false);
 
 void openNearestShelter(BuildContext context) {
-  nearestShelterRequest.value = true;
-  appTabRequest.value = AppTab.maps;
   Navigator.of(context).popUntil((r) => r.isFirst);
+  appTabRequest.value = AppTab.maps;
+  nearestShelterRequest.value = true;
 }

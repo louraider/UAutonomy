@@ -4,6 +4,7 @@ import 'package:uautonomy/maps/my_places.dart';
 import 'package:uautonomy/maps/nearest.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/form_section.dart';
+import 'package:uautonomy/widgets/unsaved_guard.dart';
 
 /// Як додати укриття, поки список порожній.
 String get myShelterHowTo => tr(
@@ -322,10 +323,19 @@ class _ShelterFormState extends State<ShelterForm> {
     super.dispose();
   }
 
-  void _save() {
+  bool _changed() =>
+      _checked ||
+      _name.text.trim() != widget.place.name.trim() ||
+      _entrance.text.trim() != _old.entrance.trim() ||
+      _fallback.text.trim() != _old.fallback.trim();
+
+  bool _save() {
     final name = _name.text.trim();
-    if (name.isEmpty) return setState(() => _nameMissing = true);
-    final ok = widget.onSave(
+    if (name.isEmpty) {
+      setState(() => _nameMissing = true);
+      return false;
+    }
+    return widget.onSave(
       widget.place.withShelter(
         name,
         ShelterNotes(
@@ -336,91 +346,100 @@ class _ShelterFormState extends State<ShelterForm> {
         ),
       ),
     );
-    if (ok) Navigator.of(context).pop();
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tr('Моє укриття', 'My shelter'))),
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              TextField(
-                controller: _name,
-                maxLength: 60,
-                decoration:
-                    formBox(
-                      tr('Назва', 'Name'),
-                      tr(
-                        'Наприклад: Школа біля дому',
-                        'Example: School near home',
+  Widget build(BuildContext context) => UnsavedGuard(
+    fields: [_name, _entrance, _fallback],
+    changed: _changed,
+    onSave: _save,
+    child: Scaffold(
+      appBar: AppBar(title: Text(tr('Моє укриття', 'My shelter'))),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                TextField(
+                  controller: _name,
+                  maxLength: 60,
+                  decoration:
+                      formBox(
+                        tr('Назва', 'Name'),
+                        tr(
+                          'Наприклад: Школа біля дому',
+                          'Example: School near home',
+                        ),
+                      ).copyWith(
+                        errorText: _nameMissing
+                            ? tr('Напишіть назву', 'Enter a name')
+                            : null,
                       ),
-                    ).copyWith(
-                      errorText: _nameMissing
-                          ? tr('Напишіть назву', 'Enter a name')
-                          : null,
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _entrance,
+                  maxLength: 300,
+                  minLines: 2,
+                  maxLines: 5,
+                  decoration: formBox(
+                    tr('Як зайти', 'How to get in'),
+                    tr(
+                      'Наприклад: з двору біля арки, металеві двері, 12 '
+                          'сходинок униз',
+                      'Example: from the yard by the arch, metal door, 12 '
+                          'steps down',
                     ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _entrance,
-                maxLength: 300,
-                minLines: 2,
-                maxLines: 5,
-                decoration: formBox(
-                  tr('Як зайти', 'How to get in'),
-                  tr(
-                    'Наприклад: з двору біля арки, металеві двері, 12 '
-                        'сходинок униз',
-                    'Example: from the yard by the arch, metal door, 12 '
-                        'steps down',
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _fallback,
-                maxLength: 300,
-                minLines: 1,
-                maxLines: 4,
-                decoration: formBox(
-                  tr('Куди йти, якщо зачинено', 'Where to go if it is locked'),
-                  tr(
-                    'Наприклад: паркінг на Садовій, 3',
-                    'Example: car park at 3 Sadova Street',
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _fallback,
+                  maxLength: 300,
+                  minLines: 1,
+                  maxLines: 4,
+                  decoration: formBox(
+                    tr(
+                      'Куди йти, якщо зачинено',
+                      'Where to go if it is locked',
+                    ),
+                    tr(
+                      'Наприклад: паркінг на Садовій, 3',
+                      'Example: car park at 3 Sadova Street',
+                    ),
                   ),
                 ),
-              ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: _checked,
-                onChanged: (v) => setState(() => _checked = v ?? false),
-                title: Text(
-                  tr('Вхід перевірено сьогодні', 'Entrance checked today'),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _checked,
+                  onChanged: (v) => setState(() => _checked = v ?? false),
+                  title: Text(
+                    tr('Вхід перевірено сьогодні', 'Entrance checked today'),
+                  ),
+                  subtitle: Text(shelterCheckedText(_old)),
                 ),
-                subtitle: Text(shelterCheckedText(_old)),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                tr(
-                  'Перевіряйте вхід, коли немає тривоги. Запис лишається на '
-                      'цьому пристрої.',
-                  'Check the entrance when there is no alert. The note stays '
-                      'on this device.',
+                const SizedBox(height: 8),
+                Text(
+                  tr(
+                    'Перевіряйте вхід, коли немає тривоги. Запис лишається на '
+                        'цьому пристрої.',
+                    'Check the entrance when there is no alert. The note stays '
+                        'on this device.',
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _save,
-                child: Text(tr('Зберегти', 'Save')),
-              ),
-            ],
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () {
+                    if (_save()) Navigator.of(context).pop();
+                  },
+                  child: Text(tr('Зберегти', 'Save')),
+                ),
+              ],
+            ),
           ),
         ),
       ),

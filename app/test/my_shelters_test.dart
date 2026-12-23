@@ -145,6 +145,14 @@ void main() {
     expect(saved.single.shelter?.checkedAt, isNull);
     expect(find.byType(ShelterForm), findsOneWidget);
 
+    // «Назад» з незбереженим: запис знову не вдався, форма лишається.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Зберегти').last);
+    await tester.pumpAndSettle();
+    expect(saved, hasLength(2));
+    expect(find.byType(ShelterForm), findsOneWidget);
+
     ok = true;
     await tester.tap(find.text('Вхід перевірено сьогодні'));
     await tester.pump();

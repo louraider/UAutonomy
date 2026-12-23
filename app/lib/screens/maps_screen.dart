@@ -695,7 +695,10 @@ class _MapsScreenState extends State<MapsScreen> {
               ? () => then(() => _share(p))
               : null,
           onUnshare: _shared.enabled ? () => then(() => _unshare(p)) : null,
-          onRemove: () => then(() => _removePlace(p)),
+          onRemove: () async {
+            if (!await confirmRemovePlace(ctx, p) || !ctx.mounted) return;
+            then(() => _removePlace(p));
+          },
         ),
       );
     },
@@ -769,7 +772,8 @@ class _MapsScreenState extends State<MapsScreen> {
             Navigator.of(ctx).pop();
             _shelterDetails(p);
           },
-          onRemove: (p) {
+          onRemove: (p) async {
+            if (!await confirmRemovePlace(ctx, p) || !ctx.mounted) return;
             _removePlace(p);
             setSheet(() {});
           },
@@ -819,7 +823,8 @@ class _MapsScreenState extends State<MapsScreen> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
-                onPressed: () {
+                onPressed: () async {
+                  if (!await confirmRemovePlace(ctx, p) || !ctx.mounted) return;
                   Navigator.of(ctx).pop();
                   _removePlace(p);
                 },

@@ -13,6 +13,7 @@ import 'package:uautonomy/widgets/saved_lists.dart';
 void main() {
   setUp(() => KeepScreenOn.enabled = false);
   familyPlanTests();
+  unsavedTests();
   englishTests();
 
   test('номери служб у тексті, але не частини інших чисел', () {
@@ -218,5 +219,82 @@ void englishTests() {
     expect(directionText(50, 30, 50.01, 30), 'north');
     expect(distanceText(1234), '1.2 km');
     expect(LocateProblem.off.message, startsWith('Location is off'));
+  });
+}
+
+void unsavedTests() {
+  Future<void> open(WidgetTester tester, Widget screen) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => screen)),
+            child: const Text('відкрити'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('відкрити'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> back(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('сімейний план: «Назад» не губить введене', (tester) async {
+    FamilyPlan.save(const FamilyPlanData());
+    addTearDown(() => FamilyPlan.save(const FamilyPlanData()));
+    await open(tester, const FamilyPlanScreen());
+    // Нічого не ввели: виходимо без запитань.
+    await back(tester);
+    expect(find.byType(FamilyPlanScreen), findsNothing);
+
+    await tester.tap(find.text('відкрити'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Ім’я'), 'Мама');
+    await tester.pump();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Зберегти зміни?'), findsOne);
+    // Дотик повз діалог лишає у формі.
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(FamilyPlanScreen), findsOne);
+
+    await back(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Зберегти'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(FamilyPlanScreen), findsNothing);
+    expect(FamilyPlan.data.value.contacts.single.name, 'Мама');
+  });
+
+  testWidgets('медкартка: «Не зберігати» лишає попередній запис', (
+    tester,
+  ) async {
+    MedCard.save(const {'blood': 'II'});
+    addTearDown(() => MedCard.save(const {}));
+    await open(tester, const MedCardScreen());
+    await tester.tap(find.byTooltip('Змінити'));
+    await tester.pump();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Група крові й резус'),
+      'III',
+    );
+    await tester.pump();
+    await back(tester);
+    await tester.tap(find.text('Не зберігати'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MedCardScreen), findsNothing);
+    expect(MedCard.data.value['blood'], 'II');
   });
 }
