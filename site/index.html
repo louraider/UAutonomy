@@ -421,6 +421,8 @@
     .then(function (rel) {
       // Реліз один, а файли в ньому оновлюються: published_at лишається датою першої збірки.
       var built = rel.published_at || rel.created_at;
+      // Назва релізу: «Автономія 0.2.260: остання версія».
+      var ver = /\d+\.\d+\.\d+/.exec(rel.name || '');
       (rel.assets || []).forEach(function (a) {
         if (a.name !== 'avtonomiia.apk') return;
         document.getElementById('size-android').textContent = 'APK-файл, ' + mb(a.size);
@@ -428,7 +430,7 @@
       });
       // «21 грудня 2026 р.» без «р.», бо далі йде крапка речення.
       var date = new Date(built).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*р\.$/, '');
-      note.textContent = 'Тестова версія від ' + date + '. iPhone поки що не підтримується (див. нижче).';
+      note.textContent = 'Тестова версія ' + (ver ? ver[0] + ' ' : '') + 'від ' + date + '. iPhone поки що не підтримується (див. нижче).';
     })
     .catch(function (e) {
       if (e.message !== 'none') return;

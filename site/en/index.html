@@ -401,13 +401,15 @@
     .then(function (rel) {
       // Реліз один, а файли в ньому оновлюються: published_at лишається датою першої збірки.
       var built = rel.published_at || rel.created_at;
+      // Назва релізу: «Автономія 0.2.260: остання версія».
+      var ver = /\d+\.\d+\.\d+/.exec(rel.name || '');
       (rel.assets || []).forEach(function (a) {
         if (a.name !== 'avtonomiia.apk') return;
         document.getElementById('size-android').textContent = 'APK file, ' + mb(a.size);
         built = a.updated_at || built;
       });
       var date = new Date(built).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-      note.textContent = 'Test version of ' + date + '. iPhone is not supported yet (see below).';
+      note.textContent = 'Test version ' + (ver ? ver[0] + ' ' : '') + 'of ' + date + '. iPhone is not supported yet (see below).';
     })
     .catch(function (e) {
       if (e.message !== 'none') return;

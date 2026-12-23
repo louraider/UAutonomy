@@ -40,6 +40,9 @@ jobs:
       - name: Сайт - SEO-файли збігаються з джерелом
         run: python3 tools/site/build_seo.py --check
         working-directory: .
+      - name: Опис випуску
+        run: python3 -m unittest discover -s tools/release && python3 tools/release/notes.py
+        working-directory: .
       - name: Правила важливих місць на карті (tools/maps/pois.py)
         run: python3 -m unittest tools/maps/test_pois.py tools/maps/test_official_pois.py
         working-directory: .
@@ -154,7 +157,7 @@ jobs:
           UAUTONOMY_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           for i in 1 2 3; do
-            flutter build apk --release --split-per-abi --split-debug-info=build/symbols --build-number=${{ github.run_number }} --dart-define=UAUTONOMY_BUILD=${{ github.run_number }} --dart-define=UAUTONOMY_DIST=site --dart-define=UAUTONOMY_STATS_KEY=${{ vars.UAUTONOMY_STATS_KEY || 'A-EU-3389314094' }} --dart-define=UAUTONOMY_STATS_HOST=${{ vars.UAUTONOMY_STATS_HOST || 'https://uautonomy.app' }} && exit 0
+            flutter build apk --release --split-per-abi --split-debug-info=build/symbols --build-name=0.2.${{ github.run_number }} --build-number=${{ github.run_number }} --dart-define=UAUTONOMY_BUILD=${{ github.run_number }} --dart-define=UAUTONOMY_DIST=site --dart-define=UAUTONOMY_STATS_KEY=${{ vars.UAUTONOMY_STATS_KEY || 'A-EU-3389314094' }} --dart-define=UAUTONOMY_STATS_HOST=${{ vars.UAUTONOMY_STATS_HOST || 'https://uautonomy.app' }} && exit 0
             echo "::warning::спроба $i не вдалася, повтор"; sleep 60
           done
           exit 1
@@ -289,7 +292,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build windows --release --build-number=${{ github.run_number }} --dart-define=UAUTONOMY_BUILD=${{ github.run_number }} --dart-define=UAUTONOMY_DIST=site --dart-define=UAUTONOMY_STATS_KEY=${{ vars.UAUTONOMY_STATS_KEY || 'A-EU-3389314094' }} --dart-define=UAUTONOMY_STATS_HOST=${{ vars.UAUTONOMY_STATS_HOST || 'https://uautonomy.app' }}
+      - run: flutter build windows --release --build-name=0.2.${{ github.run_number }} --build-number=${{ github.run_number }} --dart-define=UAUTONOMY_BUILD=${{ github.run_number }} --dart-define=UAUTONOMY_DIST=site --dart-define=UAUTONOMY_STATS_KEY=${{ vars.UAUTONOMY_STATS_KEY || 'A-EU-3389314094' }} --dart-define=UAUTONOMY_STATS_HOST=${{ vars.UAUTONOMY_STATS_HOST || 'https://uautonomy.app' }}
       - name: Модулі llama.cpp у збірці (чи є Vulkan)
         shell: pwsh
         run: Get-ChildItem build/windows/x64/runner/Release -Recurse -Include *.dll | Select-Object Name, Length | Format-Table -AutoSize
@@ -343,7 +346,7 @@ jobs:
           if (-not (Test-Path $iscc)) {
             choco install innosetup -y --no-progress | Out-Null
           }
-          $base = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+)').Matches[0].Groups[1].Value
+          $base = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9]+\.[0-9]+)\.').Matches[0].Groups[1].Value
           $ver = "$base.${{ github.run_number }}"
           $src = (Resolve-Path build/windows/x64/runner/Release).Path
           & $iscc /Qp "/DSourceDir=$src" "/DAppVersion=$ver" "/DOutputDir=$PWD\build\installer" windows/installer/avtonomiia.iss
@@ -549,6 +552,9 @@ jobs:
   #   не замінює файл за кнопкою «Завантажити».
   #   https://github.com/louraider/UAutonomy/releases/download/app/avtonomiia.apk
   # - `app-main`: свіжа збірка після кожного злиття в main, для тестувальників.
+  # Випуск для людей має ще й незмінний реліз `v0.2.<номер запуску>` з тими
+  # самими файлами й описом із CHANGELOG.md: історія, лічильники завантажень
+  # і Obtainium. Сайт і перевірка оновлень далі дивляться на `app`.
   release:
     name: Реліз збірок (app / app-main)
     if: >-
@@ -566,7 +572,10 @@ jobs:
       group: release-${{ github.event_name == 'push' && 'app-main' || 'app' }}
       cancel-in-progress: false
     steps:
+      # Уся історія й теги: опис випуску порівнює CHANGELOG.md з попереднім.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           name: uautonomy-android-apk
@@ -588,10 +597,42 @@ jobs:
           mv android/avtonomiia-armeabi-v7a.apk android/avtonomiia-x86_64.apk .
           zip -r -q -9 avtonomiia-windows-x64.zip Avtonomiia
           # Що застосунок вважає останньою версією (див. lib/update/update_check.dart).
-          printf '{"build": %s, "commit": "%s", "date": "%s"}\n' "$GITHUB_RUN_NUMBER" "${GITHUB_SHA::7}" "$(date -u +%Y-%m-%d)" > version.json
+          printf '{"build": %s, "version": "0.2.%s", "commit": "%s", "date": "%s"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" "${GITHUB_SHA::7}" "$(date -u +%Y-%m-%d)" > version.json
           cat version.json
           sha256sum avtonomiia.apk avtonomiia-armeabi-v7a.apk avtonomiia-x86_64.apk avtonomiia-windows-setup.exe avtonomiia-windows-x64.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
+      - name: Випуск із номером версії
+        if: env.TAG == 'app'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v0.2.$GITHUB_RUN_NUMBER"
+          # Повторний запуск тієї самої збірки не чіпає вже випущеного.
+          case "$(gh release view "$V" --json isDraft -q .isDraft 2>/dev/null || true)" in
+            false) echo "$V уже є"; exit 0 ;;
+            true) gh release delete "$V" --yes ;; # недороблена чернетка
+          esac
+          # Попередній випуск: останній v-тег, а вперше — тег app.
+          PREV=$(git tag --list 'v0.*' --sort=-v:refname | head -1)
+          PREV=${PREV:-app}
+          {
+            python3 tools/release/notes.py "$PREV"
+            echo
+            echo "Файл для більшості телефонів: avtonomiia-arm64-v8a.apk. Для Windows: avtonomiia-windows-setup.exe. Контрольні суми: SHA256SUMS.txt."
+            echo
+            echo "Медичні картки складено за Наказом МОЗ №441, але лікар їх ще не перевірив."
+            echo
+            echo "Усі зміни в коді: https://github.com/$GITHUB_REPOSITORY/compare/$(git rev-parse --short "$PREV^{commit}")...$V"
+          } > notes.md
+          cat notes.md
+          # Тут кожен APK названо за архітектурою, щоб Obtainium вибрав свій.
+          mkdir versioned
+          cp dist/avtonomiia.apk versioned/avtonomiia-arm64-v8a.apk
+          cp dist/avtonomiia-armeabi-v7a.apk dist/avtonomiia-x86_64.apk dist/avtonomiia-windows-setup.exe dist/avtonomiia-windows-x64.zip versioned/
+          (cd versioned && sha256sum -- *.apk *.exe *.zip > SHA256SUMS.txt)
+          # Чернетка, доки не завантажено всі файли: недоробленого випуску ніхто не побачить.
+          gh release create "$V" versioned/* --draft --latest --target "$GITHUB_SHA" --title "Автономія 0.2.$GITHUB_RUN_NUMBER" --notes-file notes.md
+          gh release edit "$V" --draft=false --latest
       - name: Оновити реліз
         env:
           GH_TOKEN: ${{ github.token }}
@@ -600,7 +641,7 @@ jobs:
           git push -f origin "refs/tags/$TAG"
           if [ "$TAG" = app ]; then
             KIND="Збірка для людей"
-            TITLE="Автономія: остання версія"
+            TITLE="Автономія 0.2.$GITHUB_RUN_NUMBER: остання версія"
           else
             KIND="Тестова збірка з main (для тестувальників; сайт веде на реліз app)"
             TITLE="Автономія: тестова збірка з main"
