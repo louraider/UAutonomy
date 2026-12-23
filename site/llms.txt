@@ -30,6 +30,7 @@
 - [Найближчі укриття й пункти незламності за відкритими даними громад](https://uautonomy.app/ukryttia-poruch)
 - [Жовтий і червоний рівень тривоги: укриття, школи, магазини, Нова пошта, метро, потяги](https://uautonomy.app/rivni-tryvohy)
 - [Пам'ятка A4 на тривогу і блекаут для друку](https://uautonomy.app/pamiatka)
+- [Для закладів: табличка про укриття, пам'ятка працівникам, аркуш інструктажу і згоди](https://uautonomy.app/dlia-zakladiv)
 - [Для громад і організацій: безкоштовні пілоти](https://uautonomy.app/orhanizatsiiam)
 - [Підтримати проєкт: банка monobank](https://uautonomy.app/pidtrymaty)
 - [Увесь текст сайту одним файлом](https://uautonomy.app/llms-full.txt)
@@ -42,6 +43,7 @@
 - [Nearest shelters and invincibility points](https://uautonomy.app/en/shelters-nearby)
 - [Power station calculator](https://uautonomy.app/en/calculator)
 - [Yellow and red alert levels: shelters, schools, shops, post, metro, trains](https://uautonomy.app/en/alert-levels)
+- [For businesses: shelter sign, staff memo, briefing and consent sheet](https://uautonomy.app/en/for-businesses)
 - [Printable A4 leaflet](https://uautonomy.app/en/leaflet)
 - [Privacy policy](https://uautonomy.app/en/privacy) · [Terms of use](https://uautonomy.app/en/terms)
 

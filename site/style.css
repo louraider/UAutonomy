@@ -288,6 +288,28 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
 .memo .memo-foot { display: flex; gap: 14px; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid #D3DBE4; }
 .memo .memo-foot img { width: 96px; height: 96px; flex: none; }
 @media (max-width: 620px) { .memo .memo-cols { grid-template-columns: minmax(0, 1fr); } .memo { padding: 16px; } }
+/* Набір для закладів: табличка, пам'ятка, аркуш інструктажу */
+.kit [hidden] { display: none !important; }
+.kit-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.calc .kit-opt input { width: 20px; height: 20px; min-height: 0; flex: none; accent-color: var(--blue); }
+.kit .calc .warn { margin: 0; }
+.kit-fields label { display: block; margin-top: 10px; font-weight: 600; }
+.kit-fields input { margin-top: 4px; font-weight: 400 !important; }
+.sign { container-type: inline-size; aspect-ratio: var(--ratio, 420 / 297); width: 100%; background: #FFFFFF; color: #0D1B2A; border: 1px solid var(--line); margin: 16px 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.sign p { margin: 0; padding: 0 6cqw; overflow-wrap: break-word; }
+.sign-text { font: 800 9cqw/1.12 var(--display); text-align: center; }
+.sign-more { margin-top: 4cqw; font-size: 3.2cqw; line-height: 1.35; }
+.sign-more p { display: flex; gap: 1.5cqw; }
+.sign-more .line { flex: 1; border-bottom: .3cqw solid currentColor; }
+.kit .memo .line { display: inline-block; min-width: 40%; border-bottom: 1px solid #0D1B2A; min-height: 1.2em; }
+.kit .memo .memo-fill .line { display: block; }
+.kit .memo .memo-fill p:has(span:not(.line)) { align-items: baseline; }
+.kit .memo [data-f]:not(.line) { font-weight: 600; }
+.kit .memo-say, .kit .kit-choice { margin: 14px 0; }
+.kit .kit-choice p { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.kit .box { width: 18px; height: 18px; border: 2px solid #0D1B2A; flex: none; }
+.kit .kit-signs { gap: 22px; margin-top: 26px; }
+.kit .kit-src { color: #4B5A6B; font-size: 13px; margin-top: 12px; }
 /* Справжні знімки застосунку */
 .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .shot { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -311,6 +333,12 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
   .memo .memo-fill { gap: 16px; margin: 12px 0 14px; }
   .memo .memo-foot img { width: 30mm; height: 30mm; }
   .memo section, .memo .memo-foot { break-inside: avoid; }
+  /* Пам'ятку читають зі стіни, тож літери більші, ніж в аркуші на підпис. */
+  #doc-memo { font-size: 14.5pt; }
+  #doc-memo h3 { font-size: 17pt; }
+  .kit > :not(.to-print) { display: none !important; }
+  .kit .sign { width: var(--w); height: var(--h); aspect-ratio: auto; border: 0; margin: 0; }
+  body:has(.kit), body:has(.kit) .wrap { padding: 0 !important; margin: 0; }
 }
 
 @media (max-width: 900px) {
