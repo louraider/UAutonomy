@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<!-- Дані родини не мають виходити зі сторінки: жодних запитів, жодної аналітики. Не додавайте сюди ga.js. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Картки в кишеню для родини · Автономія</title>
+<meta name="description" content="Картка з номерами рідних і місцем зустрічі для дитини, літньої людини й дорослого, на випадок, коли телефон сів. Заповніть і надрукуйте або візьміть порожні. Дані лишаються у вашому браузері.">
+<link rel="canonical" href="https://uautonomy.app/kartky-v-kysheniu">
+<meta property="og:title" content="Картки в кишеню для родини">
+<meta property="og:description" content="Картка з номерами рідних і місцем зустрічі для дитини, літньої людини й дорослого, на випадок, коли телефон сів. Заповніть і надрукуйте або візьміть порожні. Дані лишаються у вашому браузері.">
+<meta property="og:url" content="https://uautonomy.app/kartky-v-kysheniu">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:image" content="https://uautonomy.app/og.png">
+<meta property="og:site_name" content="Автономія">
+<meta name="theme-color" content="#1F4FD1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<!-- lang:start -->
+<link rel="alternate" hreflang="uk" href="https://uautonomy.app/kartky-v-kysheniu">
+<link rel="alternate" hreflang="en" href="https://uautonomy.app/en/pocket-cards">
+<link rel="alternate" hreflang="x-default" href="https://uautonomy.app/kartky-v-kysheniu">
+<script src="/lang.js"></script>
+<!-- lang:end -->
+</head>
+<body>
+<a class="skip" href="#main">До змісту</a>
+<header class="doc-top">
+  <div class="wrap top">
+    <a class="brand" href="/"><img src="/mark-on-blue.svg" alt=""><span>автономія</span></a>
+    <nav aria-label="Розділи"><a href="/ukryttia-poruch">Укриття</a><a href="/kartky">Картки</a><a href="/kalkuliator">Калькулятор</a><a href="/pamiatka">Пам'ятка</a></nav>
+    <div class="top-side"><a class="lang" href="/en/pocket-cards" hreflang="en" lang="en" data-lang="en" aria-label="English version">EN</a><a class="get" href="/#install">Завантажити</a></div>
+  </div>
+</header>
+<main id="main" class="wrap doc kit">
+<h1>Картки в кишеню для родини</h1>
+<p class="lead-doc">Телефон може сісти, загубитися чи зламатися. Картка в кишені підкаже дитині, бабусі чи тому, хто їм допомагає, кому дзвонити й де ви зустрічаєтеся.</p>
+<p><b>Ми не отримуємо цих даних.</b> Вони лишаються у вашому браузері й зникають, коли ви закриваєте сторінку. Аналітики тут немає.</p>
+<p class="cta-links"><button type="button" class="dl ghost" data-print="doc-blank">Надрукувати порожні</button></p>
+
+<form id="family" class="calc">
+  <fieldset class="kit-fields">
+    <legend>Родина</legend>
+    <div id="people"></div>
+    <button type="button" class="btn fam-add" id="add-person">Додати людину</button>
+  </fieldset>
+  <fieldset class="kit-fields">
+    <legend>Хто ще допоможе</legend>
+    <p class="calc-hint">Найкраще родич чи друг з іншого міста: туди може бути легше додзвонитися.</p>
+    <div id="extra"></div>
+    <button type="button" class="btn fam-add" id="add-extra">Додати номер</button>
+  </fieldset>
+  <fieldset class="kit-fields">
+    <legend>Де зустрічаємося</legend>
+    <label>Біля дому<input type="text" name="near" autocomplete="off" placeholder="вхід до бібліотеки, вул. Соборна, 5"></label>
+    <label>Якщо виїхали з міста<input type="text" name="far" autocomplete="off" placeholder="у тітки Ірини, місто, вулиця, будинок"></label>
+    <label>Хто забирає дитину зі школи чи садочка<input type="text" name="pickup" autocomplete="off" placeholder="Ганна, якщо не може, то Андрій"></label>
+    <p class="calc-hint">Буде лише на картках дорослих.</p>
+  </fieldset>
+</form>
+<template id="tpl-person">
+  <div class="fam-row">
+    <div class="fam-kind" role="group" aria-label="Для кого картка">
+        <label class="kit-opt"><input type="radio" name="kind" value="child"> Дитина</label>
+        <label class="kit-opt"><input type="radio" name="kind" value="adult"> Дорослий</label>
+        <label class="kit-opt"><input type="radio" name="kind" value="older"> Літня людина, великі літери</label>
+    </div>
+    <label>Ім'я та прізвище<input type="text" data-k="name" autocomplete="off"></label>
+    <label>Дата народження, необов'язково<input type="text" data-k="born" autocomplete="off"></label>
+    <label>Телефон, якщо є<input type="tel" data-k="phone" autocomplete="off"></label>
+    <label>Як підписати цей номер на картках рідних<input type="text" data-k="label" autocomplete="off" placeholder="Олена, мама Марії"></label>
+    <label class="kit-opt"><input type="checkbox" data-k="places" checked> Друкувати місця зустрічі на звороті</label>
+    <button type="button" class="btn fam-del">Прибрати</button>
+  </div>
+</template>
+<template id="tpl-extra">
+  <div class="fam-row">
+    <label>Хто це<input type="text" data-k="label" autocomplete="off" placeholder="Ірина, тітка"></label>
+    <label>Телефон<input type="tel" data-k="phone" autocomplete="off"></label>
+    <button type="button" class="btn fam-del">Прибрати</button>
+  </div>
+</template>
+
+<h2>Перевірте перед друком</h2>
+<p>На папері буде те саме. Порожні поля стануть лініями, щоб дописати ручкою.</p>
+<p class="cta-links"><button type="button" class="dl primary" data-print="doc-filled">Надрукувати картки</button></p>
+<section class="kit-doc pocket" id="doc-filled">
+  <p class="pc-head">Виріжте по пунктиру, складіть навпіл написами назовні й покладіть кожному в кишеню.</p>
+  <div class="pc-sheet" id="cards-filled"></div>
+  <p class="pc-foot">Картку може прочитати кожен, хто її знайде. Не пишіть на ній номерів документів і того, де лежать ключі.</p>
+</section>
+
+<h2>Порожні картки</h2>
+<p>Чотири картки на аркуші A4. Заповніть ручкою. Немає принтера? Перепишіть картку від руки на цупкий папір.</p>
+<p class="cta-links"><button type="button" class="dl ghost" data-print="doc-blank">Надрукувати порожні</button></p>
+<section class="kit-doc pocket" id="doc-blank">
+  <p class="pc-head">Виріжте по пунктиру, складіть навпіл написами назовні й покладіть кожному в кишеню.</p>
+  <div class="pc-sheet" id="cards-blank"></div>
+  <p class="pc-foot">Картку може прочитати кожен, хто її знайде. Не пишіть на ній номерів документів і того, де лежать ключі.</p>
+</section>
+
+<h2>Як користуватися</h2>
+<ul>
+  <li>Друкуйте вдома. Принтер у друкарні чи на роботі може зберегти копію.</li>
+  <li>Дитині покладіть картку в кишеню куртки й у рюкзак. Поясніть, кому її показати: поліцейському, рятувальнику, вчителю чи продавцю.</li>
+  <li>Живете в окупації або їдете через російські блокпости? Подумайте, чи безпечно мати при собі номери рідних.</li>
+  <li>Змінився номер чи місце зустрічі? Надрукуйте нові картки всім.</li>
+</ul>
+
+<h2>Перевірте родину трьома питаннями</h2>
+<ol>
+  <li>Де зустрічаємося, якщо не можемо повернутися додому?</li>
+  <li>Кому телефонуємо, якщо одне до одного не додзвонитися?</li>
+  <li>Хто забирає дитину, якщо батьки не можуть приїхати?</li>
+</ol>
+<p>Нехай кожен відповість окремо, без картки. Якщо відповіді різні, домовтеся ще раз.</p>
+<p class="note">Загальні поради на тривогу й відключення світла є в <a href="/pamiatka">пам'ятці для друку</a>. Що взяти з собою: <a href="/kartky/tryvozhnyi-riukzak">тривожний рюкзак</a>.</p>
+</main>
+<script type="application/json" id="family-text">{"near": "Зустрічаємося біля дому", "far": "Якщо виїхали з міста", "pickup": "Дитину зі школи чи садочка забирає", "sos": "Ніхто не відповідає? Телефонуйте 102 або 112.", "nameHint": "ім'я, прізвище, дата народження", "born": "Дата народження:", "ask": {"child": "Я без дорослих. Зателефонуйте, будь ласка, моїм рідним:", "adult": "Мої рідні:", "older": "Допоможіть зателефонувати моїм рідним:", "blank": "Зателефонуйте, будь ласка, моїм рідним:"}}</script>
+<script src="/kyshenia.js"></script>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="">автономія</a>
+    <span>Безкоштовно, без реклами й облікових записів</span>
+    <a href="/kartky">Картки</a>
+    <a href="/rivni-tryvohy">Жовтий і червоний рівень тривоги</a>
+    <a href="/ukryttia-poruch">Укриття й пункти незламності поруч</a>
+    <a href="/kalkuliator">Калькулятор зарядної станції</a>
+    <a href="/pamiatka">Пам'ятка для друку</a>
+    <a href="/kartky-v-kysheniu">Картки в кишеню для родини</a>
+    <a href="/dlia-zakladiv">Табличка про укриття для закладу</a>
+    <a href="/orhanizatsiiam">Для громад і організацій</a>
+    <a href="/pidtrymaty">Підтримати</a>
+    <a href="https://t.me/uatonomy">Telegram-канал</a>
+    <a href="https://github.com/louraider/UAutonomy/issues">Повідомити про помилку</a>
+    <a href="/terms">Умови використання</a>
+    <a href="/privacy">Приватність</a>
+    <a href="/code-signing">Цифровий підпис (Code signing policy)</a>
+    <a href="/en/pocket-cards" hreflang="en" lang="en" data-lang="en">English</a>
+  </div>
+</footer>
+</body>
+</html>

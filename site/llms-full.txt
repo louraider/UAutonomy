@@ -456,7 +456,7 @@ Privacy: this program will not transfer any information to other networked syste
 
 Одна сторінка A4 з головним на випадок тривоги і відключень. Роздрукуйте, впишіть від руки адресу свого укриття й телефони рідних і повісьте біля дверей. Можна повісити в під'їзді чи укритті: QR-код веде на безкоштовний застосунок, який працює без інтернету.
 
-Надрукувати [Усі картки](https://uautonomy.app/kartky)
+Надрукувати [Картки в кишеню для родини](https://uautonomy.app/kartky-v-kysheniu)
 
 У вікні друку оберіть A4 і вимкніть «Колонтитули», щоб уся пам'ятка вмістилася на сторінку.
 
@@ -771,6 +771,76 @@ uautonomy.app/dlia-zakladiv
 - Пальне, ліки, продукти першої необхідності, пошта й фінансові послуги можуть працювати за жовтого рівня й після 4 червня 2027 року без укриття, за згодою працівників і з заходами безпеки.
 
 За [постановою уряду № 1092](https://docs.dtkt.ua/doc/1092-2026-%D0%BF) зі змінами до 10 грудня 2026 року, перевірено 23 грудня. Це зразки, а не юридична консультація: ваша громада чи галузь може мати додаткові вимоги. Що працює під час тривоги для відвідувачів: [жовтий і червоний рівень](https://uautonomy.app/rivni-tryvohy). Помітили неточність? [Напишіть нам](https://github.com/louraider/UAutonomy/issues).
+
+---
+
+Сторінка: https://uautonomy.app/kartky-v-kysheniu
+
+# Картки в кишеню для родини
+
+Телефон може сісти, загубитися чи зламатися. Картка в кишені підкаже дитині, бабусі чи тому, хто їм допомагає, кому дзвонити й де ви зустрічаєтеся.
+
+Ми не отримуємо цих даних. Вони лишаються у вашому браузері й зникають, коли ви закриваєте сторінку. Аналітики тут немає.
+
+Надрукувати порожні
+
+Родина
+
+Додати людину Хто ще допоможе
+
+Найкраще родич чи друг з іншого міста: туди може бути легше додзвонитися.
+
+Додати номер Де зустрічаємося Біля дому Якщо виїхали з міста Хто забирає дитину зі школи чи садочка
+
+Буде лише на картках дорослих.
+
+Дитина Дорослий Літня людина, великі літери
+
+Ім'я та прізвище Дата народження, необов'язково Телефон, якщо є Як підписати цей номер на картках рідних Друкувати місця зустрічі на звороті Прибрати
+
+Хто це Телефон Прибрати
+
+## Перевірте перед друком
+
+На папері буде те саме. Порожні поля стануть лініями, щоб дописати ручкою.
+
+Надрукувати картки
+
+Виріжте по пунктиру, складіть навпіл написами назовні й покладіть кожному в кишеню.
+
+Картку може прочитати кожен, хто її знайде. Не пишіть на ній номерів документів і того, де лежать ключі.
+
+## Порожні картки
+
+Чотири картки на аркуші A4. Заповніть ручкою. Немає принтера? Перепишіть картку від руки на цупкий папір.
+
+Надрукувати порожні
+
+Виріжте по пунктиру, складіть навпіл написами назовні й покладіть кожному в кишеню.
+
+Картку може прочитати кожен, хто її знайде. Не пишіть на ній номерів документів і того, де лежать ключі.
+
+## Як користуватися
+
+- Друкуйте вдома. Принтер у друкарні чи на роботі може зберегти копію.
+
+- Дитині покладіть картку в кишеню куртки й у рюкзак. Поясніть, кому її показати: поліцейському, рятувальнику, вчителю чи продавцю.
+
+- Живете в окупації або їдете через російські блокпости? Подумайте, чи безпечно мати при собі номери рідних.
+
+- Змінився номер чи місце зустрічі? Надрукуйте нові картки всім.
+
+## Перевірте родину трьома питаннями
+
+- Де зустрічаємося, якщо не можемо повернутися додому?
+
+- Кому телефонуємо, якщо одне до одного не додзвонитися?
+
+- Хто забирає дитину, якщо батьки не можуть приїхати?
+
+Нехай кожен відповість окремо, без картки. Якщо відповіді різні, домовтеся ще раз.
+
+Загальні поради на тривогу й відключення світла є в [пам'ятці для друку](https://uautonomy.app/pamiatka). Що взяти з собою: [тривожний рюкзак](https://uautonomy.app/kartky/tryvozhnyi-riukzak).
 
 ---
 
@@ -1264,7 +1334,7 @@ The Google Play and App Store versions will not have this button: store rules do
 
 One A4 page with the essentials for air raid alerts and power cuts in Ukraine. Print it, write in the address of your shelter and your family's phone numbers by hand, and put it up by the door. You can also put it up in the stairwell or a shelter: the QR code leads to the free app that works without the internet.
 
-Print [All cards](https://uautonomy.app/en/cards)
+Print [Pocket cards for your family](https://uautonomy.app/en/pocket-cards)
 
 In the print dialog choose A4 and turn off Headers and footers so the whole leaflet fits on one page.
 
@@ -1581,6 +1651,76 @@ uautonomy.app/en/for-businesses
 - Fuel, medicines, essential food, postal and financial services may work at the yellow level without a shelter after 4 June 2027 too, with staff consent and safety measures.
 
 Based on [Government Resolution No. 1092](https://docs.dtkt.ua/doc/1092-2026-%D0%BF) as amended up to 10 December 2026 (in Ukrainian), checked on 23 December. These are samples, not legal advice: your community or industry may have extra requirements. What stays open during an alert, for visitors: [yellow and red levels](https://uautonomy.app/en/alert-levels). Found a mistake? [Tell us](https://github.com/louraider/UAutonomy/issues).
+
+---
+
+Сторінка: https://uautonomy.app/en/pocket-cards
+
+# Pocket cards for your family
+
+A phone can run out of battery, get lost or break. A card in the pocket tells your child, your grandmother or whoever is helping them who to call and where you meet.
+
+We do not receive this data. It stays in your browser and disappears when you close the page. There are no analytics here.
+
+Print blank ones
+
+Family
+
+Add a person Who else can help
+
+Best of all, a relative or friend in another city: it may be easier to get through to them.
+
+Add a number Where we meet Near home If we have left the city Who picks up the child from school or kindergarten
+
+Shown only on the adults’ cards.
+
+Child Adult Older person, large type
+
+Full name Date of birth, optional Phone, if any How to label this number on the family’s cards Print the meeting places on the back Remove
+
+Who it is Phone Remove
+
+## Check before you print
+
+The paper will look the same. Empty fields become lines, so you can fill them in by hand. The main phrases are also in Ukrainian, so that anyone in Ukraine can help.
+
+Print the cards
+
+Cut along the dashed line, fold in half with the text outside and put one in everyone’s pocket.
+
+Anyone who finds a card can read it. Do not write document numbers on it or where the keys are.
+
+## Blank cards
+
+Four cards on an A4 sheet. Fill them in with a pen. No printer? Copy a card by hand onto thick paper.
+
+Print blank ones
+
+Cut along the dashed line, fold in half with the text outside and put one in everyone’s pocket.
+
+Anyone who finds a card can read it. Do not write document numbers on it or where the keys are.
+
+## How to use them
+
+- Print at home. A printer in a print shop or at work may keep a copy.
+
+- Put one card in your child’s jacket pocket and one in their backpack. Explain who to show it to: a police officer, a rescuer, a teacher or a shop assistant.
+
+- Do you live under occupation or travel through Russian checkpoints? Consider whether it is safe to carry your family’s numbers.
+
+- Has a number or a meeting place changed? Print new cards for everyone.
+
+## Test your family with three questions
+
+- Where do we meet if we can’t return home?
+
+- Who do we call if we can’t reach each other?
+
+- Who picks up the child if the parents can’t come?
+
+Let everyone answer separately, without the card. If the answers differ, agree on them again.
+
+General advice for air raid alerts and power cuts is in the [printable leaflet](https://uautonomy.app/en/leaflet). What to take with you: [emergency bag](https://uautonomy.app/en/cards/emergency-bag).
 
 ---
 
