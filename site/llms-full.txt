@@ -522,7 +522,93 @@ Privacy: this program will not transfer any information to other networked syste
 
 «Автономія»: усе це і більше без інтернету. Картки «що робити зараз», офлайн-карти з укриттями, Вікіпедія і ШІ-помічник українською. Безкоштовно, без реклами. Android і Windows: uautonomy.app
 
-Пам'ятка не замінює офіційних сповіщень і рятувальників. Детальніше в [картках](https://uautonomy.app/kartky). Найближчі укриття за даними громад: [укриття поруч](https://uautonomy.app/ukryttia-poruch).
+Пам'ятка не замінює офіційних сповіщень і рятувальників. Детальніше в [картках](https://uautonomy.app/kartky). Що працює під час тривоги: [жовтий і червоний рівень](https://uautonomy.app/rivni-tryvohy). Найближчі укриття за даними громад: [укриття поруч](https://uautonomy.app/ukryttia-poruch).
+
+---
+
+Сторінка: https://uautonomy.app/rivni-tryvohy
+
+# Жовтий і червоний рівень тривоги: що робити
+
+За обох рівнів ідіть в укриття. Рівень каже, чим загрожують: жовтий означає дрони, червоний означає ракети або масовану атаку дронів.
+
+## Червоний рівень
+
+Ракети, ракети разом із дронами або масована атака дронів. Сигнал «Увага всім» триває 1 хвилину, голос каже «червоний рівень».
+
+Негайно в укриття. Магазини й заклади зупиняють роботу.
+
+## Жовтий рівень
+
+Дрони. Сигнал триває 30 секунд, голос каже «жовтий рівень». Його оголошують окремо за районами.
+
+Теж в укриття. Частина закладів може працювати.
+
+[Знайти укриття поруч](https://uautonomy.app/ukryttia-poruch) [Пам'ятка для друку](https://uautonomy.app/pamiatka)
+
+## Чи треба йти в укриття за жовтого рівня?
+
+Так. Дрон теж убиває, і жовтий рівень можуть змінити на червоний. Дозвіл закладам працювати не означає, що там безпечно.
+
+Не встигаєте до укриття? Станьте за другою від вулиці несучою стіною, подалі від вікон. Докладніше в картці [«Правило двох стін»](https://uautonomy.app/kartky/pravylo-dvokh-stin).
+
+## Як дізнатися про відбій?
+
+Відбій оголошують лише голосом, без сигналу «Увага всім». В укритті його можна не почути, тож перевіряйте офіційні канали або застосунок «Повітряна тривога».
+
+## Чи працюють школи й садочки за жовтого рівня?
+
+Без облаштованого укриття заняття припиняють. Якщо укриття є, діти спускаються туди й можуть вчитися там. Лишатися в класах не можна, пояснила освітня омбудсменка Надія Лещик.
+
+Тривога застала перед виходом до школи? Перечекайте її в укритті, а про запізнення й розклад спитайте в класного керівника: кожна школа має свій порядок.
+
+## Чи працюють магазини, кафе й аптеки?
+
+За жовтого рівня можуть, якщо виконали вимоги щодо укриття. Ті, хто не встиг, можуть тимчасово працювати до 4 червня 2027 року включно, якщо працівники погодилися і заклад подбав про їхню безпеку. Кожен заклад вирішує сам, тож двері можуть бути й зачинені.
+
+Чи лишатися всередині, відвідувач вирішує сам і на власний ризик. Заклад має попередити про тривогу й сказати, де найближче укриття. На вході має бути табличка, чи є в закладі укриття.
+
+Коли жовтий рівень змінюють на червоний, роботу зупиняють.
+
+## Чи працює Нова пошта?
+
+Ні, за жодного рівня. У вересні 2026 року компанія повідомила, що відділення, термінали й сортувальні центри зупиняються під час кожної тривоги. Відділення може зачинитися й без тривоги, якщо небезпеку помітить власна система компанії.
+
+Уряд дозволяє пошті працювати за жовтого рівня, тож правила компанії можуть змінитися. Перед виходом перевірте відділення в застосунку Нової пошти.
+
+## Чи працює метро?
+
+Уряд рекомендував Києву, Харкову й Дніпру за жовтого рівня возити пасажирів у повному обсязі, зокрема наземними ділянками, а за червоного обмежено. Остаточно вирішує місто, тому дивіться оголошення метрополітену.
+
+Про автобуси, тролейбуси й трамваї загального правила в постанові немає, його теж установлює місто.
+
+## Чи їздять потяги?
+
+За жовтого рівня потяги їдуть, посадка й висадка тривають. Чи чекати на вокзалі, вирішуєте самі.
+
+За червоного посадку й висадку припиняють, а людей ведуть у найближче укриття. Чи зупиняти потяг у дорозі, вирішує Укрзалізниця.
+
+## Чи можуть змусити працювати за жовтого рівня?
+
+Ні. Якщо роботодавець хоче працювати під час тривоги, він має погодити це з працівниками, а перед тим розповісти про ризики, укриття й порядок дій. Згоду дають один раз, але вона не дозволяє змушувати людину працювати в небезпечних для життя умовах.
+
+Якщо небезпека безпосередня або рівень змінився, роботу припиняють.
+
+Під час тривоги зв'язок може зникнути. Застосунок «Автономія» тримає на телефоні картки «що робити зараз» і карти з укриттями. Працює без інтернету, безкоштовно, без реклами.
+
+[Завантажити для Android](https://uautonomy.app/android) [Для Windows](https://uautonomy.app/store)
+
+Джерела, перевірено 23 грудня 2026 року
+
+- [Постанова уряду № 1092 від 04.09.2026](https://docs.dtkt.ua/doc/1092-2026-%D0%BF) зі змінами до 10.12.2026: рівні, сигнали, заклади, школи, метро.
+
+- [Постанова уряду № 1129 від 15.09.2026](https://docs.dtkt.ua/doc/1129-2026-%D0%BF): залізниця.
+
+- [Роз'яснення освітньої омбудсменки](https://oplatforma.com.ua/news/126668-osvitianam-poiasnyly-iak-diiaty-pid-chas-zhovtogo-rivnia-povitrianoi-zagrozy), 10.09.2026.
+
+- [Повідомлення про роботу Нової пошти](https://www.slovoidilo.ua/2026/09/18/novyna/bezpeka/nova-poshta-vvodyt-novi-pravyla-roboty-tryvoh), 18.09.2026.
+
+Сторінка не замінює офіційних сповіщень. Правила змінюються, а міста й компанії можуть мати суворіші. Помітили неточність? [Напишіть нам](https://github.com/louraider/UAutonomy/issues).
 
 ---
 
@@ -1084,7 +1170,93 @@ Where we meet if there is no signal:
 
 Autonomy: all this and more without the internet. “What to do now” cards, offline maps with shelters, encyclopedias and an AI assistant, in English and Ukrainian. Free, no ads. Android and Windows: uautonomy.app
 
-The leaflet does not replace official alerts and rescuers. More in the [cards](https://uautonomy.app/en/cards). The nearest shelters from community data: [shelters nearby](https://uautonomy.app/en/shelters-nearby).
+The leaflet does not replace official alerts and rescuers. More in the [cards](https://uautonomy.app/en/cards). What stays open during an alert: [yellow and red levels](https://uautonomy.app/en/alert-levels). The nearest shelters from community data: [shelters nearby](https://uautonomy.app/en/shelters-nearby).
+
+---
+
+Сторінка: https://uautonomy.app/en/alert-levels
+
+# Yellow and red air raid alerts: what to do
+
+Go to a shelter at either level. The level tells you what the threat is: yellow means drones, red means missiles or a mass drone attack.
+
+## Red level
+
+Missiles, missiles together with drones, or a mass drone attack. The “Attention everyone” signal lasts 1 minute and a voice says «червоний рівень» (chervonyi riven).
+
+Go to a shelter immediately. Shops and other venues stop working.
+
+## Yellow level
+
+Drones. The signal lasts 30 seconds and a voice says «жовтий рівень» (zhovtyi riven). It is announced separately for each district.
+
+Go to a shelter too. Some places may stay open.
+
+[Find a shelter nearby](https://uautonomy.app/en/shelters-nearby) [Printable leaflet](https://uautonomy.app/en/leaflet)
+
+## Do I need to go to a shelter at the yellow level?
+
+Yes. Drones kill too, and a yellow alert can be raised to red. Permission for a business to stay open does not mean it is safe there.
+
+Can’t reach a shelter in time? Stand behind the second load-bearing wall from the street, away from windows. See the card [“The rule of two walls”](https://uautonomy.app/en/cards/rule-of-two-walls).
+
+## How do I know the alert is over?
+
+The all-clear, «відбій» (vidbii), is announced by voice only, without the “Attention everyone” signal. You may not hear it in a shelter, so check official channels or the Air Alert app.
+
+## Do schools and kindergartens work at the yellow level?
+
+Without an equipped shelter, lessons stop. If there is a shelter, children go down to it and can study there. They must not stay in their classrooms, explained Nadiia Leshchyk, Ukraine’s education ombudsperson.
+
+Did the alert start before you left for school? Wait it out in a shelter and ask the class teacher about lateness and the timetable: each school has its own procedure.
+
+## Are shops, cafés and pharmacies open?
+
+At the yellow level they may be, if they meet the shelter requirements. Those that did not manage in time may keep working temporarily until 4 June 2027 inclusive, if their staff have agreed and the business has taken safety measures. Each place decides for itself, so the doors may still be closed.
+
+Visitors decide for themselves, and at their own risk, whether to stay inside. The business must warn you about the alert and tell you where the nearest shelter is. A sign at the entrance must say whether the place has a shelter.
+
+When yellow changes to red, work stops.
+
+## Is Nova Poshta open?
+
+No, not at either level. In September 2026 the company said that its branches, terminals and sorting centres stop during every alert. A branch may also close without an alert if the company’s own monitoring system detects a danger.
+
+The government allows postal services to work at the yellow level, so the company’s rules may change. Check the branch in the Nova Poshta app before you go.
+
+## Does the metro run?
+
+The government recommended that Kyiv, Kharkiv and Dnipro run a full metro service at the yellow level, including the above-ground sections, and a limited one at the red level. The city makes the final decision, so check the metro’s announcements.
+
+The resolution has no general rule for buses, trolleybuses and trams. The city sets that too.
+
+## Do trains run?
+
+At the yellow level trains run, and passengers can get on and off. It is up to you whether to wait at the station.
+
+At the red level boarding and getting off stop, and people are taken to the nearest shelter. Ukrzaliznytsia, the national railway, decides whether to stop a train that is already on its way.
+
+## Can my employer make me work at the yellow level?
+
+No. An employer who wants to keep working during an alert must agree this with the staff, and first tell them about the risks, the shelter and what to do. You give consent once, but it does not allow anyone to force you to work in conditions that endanger your life.
+
+If there is immediate danger or the level changes, work stops.
+
+You may lose your connection during an alert. The Autonomy app keeps “what to do now” cards and maps with shelters on your phone. It works without the internet and is free, with no ads.
+
+[Download for Android](https://uautonomy.app/android) [For Windows](https://uautonomy.app/store)
+
+Sources, checked on 23 December 2026
+
+- [Government Resolution No. 1092 of 4 September 2026](https://docs.dtkt.ua/doc/1092-2026-%D0%BF), as amended up to 10 December 2026: levels, signals, businesses, schools, metro (in Ukrainian).
+
+- [Government Resolution No. 1129 of 15 September 2026](https://docs.dtkt.ua/doc/1129-2026-%D0%BF): railways (in Ukrainian).
+
+- [Explanation by the education ombudsperson](https://oplatforma.com.ua/news/126668-osvitianam-poiasnyly-iak-diiaty-pid-chas-zhovtogo-rivnia-povitrianoi-zagrozy), 10 September 2026 (in Ukrainian).
+
+- [Report on how Nova Poshta works](https://www.slovoidilo.ua/2026/09/18/novyna/bezpeka/nova-poshta-vvodyt-novi-pravyla-roboty-tryvoh), 18 September 2026 (in Ukrainian).
+
+This page does not replace official alerts. The rules change, and cities and companies may have stricter ones. Found a mistake? [Tell us](https://github.com/louraider/UAutonomy/issues).
 
 ---
 

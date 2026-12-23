@@ -40,6 +40,7 @@ PAGES = [
     ("/kalkuliator", "kalkuliator.html"),
     ("/pidtrymaty", "pidtrymaty.html"),
     ("/pamiatka", "pamiatka.html"),
+    ("/rivni-tryvohy", "rivni-tryvohy.html"),
     ("/orhanizatsiiam", "orhanizatsiiam.html"),
     ("/en", "en/index.html"),
     ("/en/privacy", "en/privacy.html"),
@@ -48,6 +49,7 @@ PAGES = [
     ("/en/calculator", "en/calculator.html"),
     ("/en/support", "en/support.html"),
     ("/en/leaflet", "en/leaflet.html"),
+    ("/en/alert-levels", "en/alert-levels.html"),
     ("/en/organisations", "en/organisations.html"),
 ]
 
