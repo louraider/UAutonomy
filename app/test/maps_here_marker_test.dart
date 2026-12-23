@@ -285,6 +285,23 @@ Future<void> _runMine(WidgetTester tester) async {
   await tester.tap(find.text('Вхід перевірено сьогодні'));
   await settle();
   expect(MyPlacesStore(dir.path).load().single.shelter?.checkedAt, isNotNull);
+
+  // Видалення перепитує: «Скасувати» нічого не чіпає.
+  await tester.tap(find.byType(MySheltersButton));
+  await settle();
+  await tester.tap(find.text('Паркінг').last);
+  await settle();
+  await tester.ensureVisible(find.text('Видалити'));
+  await tester.tap(find.text('Видалити'));
+  await settle();
+  await tester.tap(find.text('Скасувати'));
+  await settle();
+  expect(MyPlacesStore(dir.path).load(), hasLength(1));
+  await tester.tap(find.text('Видалити'));
+  await settle();
+  await tester.tap(find.widgetWithText(FilledButton, 'Видалити'));
+  await settle();
+  expect(MyPlacesStore(dir.path).load(), isEmpty);
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 5));
 }

@@ -914,13 +914,13 @@ class _CardScreenState extends State<CardScreen> {
             : null,
         body: LayoutBuilder(
           builder: (context, box) {
-            // На широкому екрані заборони стоять поруч з кроками, а не
+            // На широкому екрані попередження стоять поруч з кроками, а не
             // після них: їх видно одразу, без гортання.
             final aside =
                 box.maxWidth >= _asideFrom && card.warnings.isNotEmpty;
             final body = _body(context, card, aside: aside);
             if (!aside) return body;
-            // Рядок не ширший за 1200: на надширокому моніторі заборони
+            // Рядок не ширший за 1200: на надширокому моніторі попередження
             // інакше відлітали б за пів екрана від кроків.
             return ContentWidth(
               maxWidth: 1200,
@@ -945,7 +945,7 @@ class _CardScreenState extends State<CardScreen> {
     );
   }
 
-  /// Від цієї ширини картки заборони йдуть окремою колонкою.
+  /// Від цієї ширини картки попередження йдуть окремою колонкою.
   static const _asideFrom = 960.0;
 
   Widget _body(BuildContext context, CardView card, {required bool aside}) {
@@ -1149,7 +1149,9 @@ class _CardScreenState extends State<CardScreen> {
   }
 }
 
-/// «Чого не робити»: під кроками на телефоні, збоку на широкому екрані.
+/// Попередження: під кроками на телефоні, збоку на широкому екрані. Серед них
+/// є не лише заборони, а й ознаки, за яких треба дзвонити 103, тому заголовок
+/// і значок нейтральні.
 class _Warnings extends StatelessWidget {
   const _Warnings(this.warnings);
 
@@ -1169,7 +1171,7 @@ class _Warnings extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('Чого не робити', 'Do not'),
+            tr('Увага', 'Warning'),
             style: t.titleMedium?.copyWith(color: b.danger),
           ),
           const SizedBox(height: 6),
@@ -1179,7 +1181,7 @@ class _Warnings extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.block, size: 20, color: b.danger),
+                  Icon(Icons.warning_amber, size: 20, color: b.danger),
                   const SizedBox(width: 10),
                   Expanded(child: DialText(w, style: t.bodyMedium)),
                 ],

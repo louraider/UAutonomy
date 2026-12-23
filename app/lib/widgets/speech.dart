@@ -82,7 +82,7 @@ class Speech {
 /// Текст сторінки «Після кроків» для читання вголос.
 String warningsSpeech(List<String> warnings) => warnings.isEmpty
     ? tr('Кроки закінчено.', 'Those were all the steps.')
-    : '${tr('Чого не робити.', 'Do not.')} ${warnings.join(' ')}';
+    : '${tr('Увага.', 'Warning.')} ${warnings.join(' ')}';
 
 /// Крок для читання вголос: «Крок 2. …».
 String stepSpeech(int i, String step) =>

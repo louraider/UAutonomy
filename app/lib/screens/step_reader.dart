@@ -159,7 +159,7 @@ class _StepReaderState extends State<StepReader> {
                                   children: [
                                     if (card.warnings.isNotEmpty) ...[
                                       Text(
-                                        tr('Чого не робити', 'Do not'),
+                                        tr('Увага', 'Warning'),
                                         style: t.titleLarge?.copyWith(
                                           color: b.danger,
                                         ),

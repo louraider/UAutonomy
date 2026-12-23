@@ -96,6 +96,36 @@ class MyPlacesList extends StatelessWidget {
   }
 }
 
+/// Видалене не повернути, тож спершу перепитуємо.
+Future<bool> confirmRemovePlace(BuildContext context, MyPlace p) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('Видалити «${p.name}»?', 'Delete “${p.name}”?')),
+        content: Text(
+          p.isShelter
+              ? tr(
+                  'Разом з укриттям зникне все, що ви про нього записали. '
+                      'Повернути запис не вийде.',
+                  'Everything you wrote about this shelter will be deleted '
+                      'too. This cannot be undone.',
+                )
+              : tr('Повернути позначку не вийде.', 'This cannot be undone.'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(tr('Скасувати', 'Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(tr('Видалити', 'Delete')),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
 /// Діалог назви для нового місця. `null` — людина передумала.
 Future<String?> askPlaceName(BuildContext context) {
   final c = TextEditingController(text: tr('Місце зустрічі', 'Meeting point'));

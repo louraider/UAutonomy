@@ -6,6 +6,7 @@ import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/safe_file.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:uautonomy/widgets/form_section.dart';
+import 'package:uautonomy/widgets/unsaved_guard.dart';
 
 /// Поля медкартки: ключ і підпис. Порядок — як їх питають медики.
 List<(String, String, String)> get medFields => [
@@ -116,106 +117,121 @@ class _MedCardScreenState extends State<MedCardScreen> {
     super.dispose();
   }
 
-  void _save() {
+  bool _changed() =>
+      _editing &&
+      _c.entries.any(
+        (e) => e.value.text.trim() != (MedCard.data.value[e.key] ?? '').trim(),
+      );
+
+  bool _save() {
     final v = {for (final e in _c.entries) e.key: e.value.text.trim()};
     // Не збереглося: форма лишається відкритою, введене не зникає.
-    if (!MedCard.save(v)) return showSaveFailed(context);
+    if (!MedCard.save(v)) {
+      showSaveFailed(context);
+      return false;
+    }
     setState(() => _editing = false);
+    return true;
   }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final d = MedCard.data.value;
-    return Scaffold(
-      appBar: pageBar(
-        context,
-        title: Text(tr('Моя медкартка', 'My medical card')),
-        actions: [
-          if (!_editing)
-            IconButton(
-              tooltip: tr('Змінити', 'Edit'),
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => setState(() => _editing = true),
-            ),
-        ],
-      ),
-      body: ContentWidth(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-          children: [
-            if (_editing) ...[
-              Text(
-                tr(
-                  'Заповніть те, що варто знати медикам, якщо ви не зможете '
-                      'сказати самі. Дані лишаються лише на цьому пристрої й нікуди '
-                      'не надсилаються. Будь-яке поле можна лишити порожнім.',
-                  'Fill in what medics should know if you cannot tell them '
-                      'yourself. The data stays on this device only and is not '
-                      'sent anywhere. Any field can be left empty.',
-                ),
-                style: t.bodyMedium,
+    return UnsavedGuard(
+      fields: [..._c.values],
+      changed: _changed,
+      onSave: _save,
+      child: Scaffold(
+        appBar: pageBar(
+          context,
+          title: Text(tr('Моя медкартка', 'My medical card')),
+          actions: [
+            if (!_editing)
+              IconButton(
+                tooltip: tr('Змінити', 'Edit'),
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => setState(() => _editing = true),
               ),
-              const SizedBox(height: 16),
-              for (final (icon, title, keys) in medGroups)
-                FormSection(
-                  icon: icon,
-                  title: title,
-                  children: [
-                    for (final (k, label, hint) in medFields)
-                      if (keys.contains(k))
-                        TextField(
-                          controller: _c[k],
-                          minLines: 1,
-                          maxLines: 3,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: formBox(label, hint),
-                        ),
-                  ],
+          ],
+        ),
+        body: ContentWidth(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+            children: [
+              if (_editing) ...[
+                Text(
+                  tr(
+                    'Заповніть те, що варто знати медикам, якщо ви не зможете '
+                        'сказати самі. Дані лишаються лише на цьому пристрої й нікуди '
+                        'не надсилаються. Будь-яке поле можна лишити порожнім.',
+                    'Fill in what medics should know if you cannot tell them '
+                        'yourself. The data stays on this device only and is not '
+                        'sent anywhere. Any field can be left empty.',
+                  ),
+                  style: t.bodyMedium,
                 ),
-              const SizedBox(height: 4),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
-                onPressed: _save,
-                child: Text(tr('Зберегти', 'Save')),
-              ),
-            ] else ...[
-              for (final (icon, title, keys) in medGroups)
-                if (keys.any((k) => (d[k] ?? '').isNotEmpty))
+                const SizedBox(height: 16),
+                for (final (icon, title, keys) in medGroups)
                   FormSection(
                     icon: icon,
                     title: title,
                     children: [
-                      for (final (k, label, _) in medFields)
-                        if (keys.contains(k) && (d[k] ?? '').isNotEmpty)
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(label, style: t.labelLarge),
-                              SelectableText(
-                                d[k]!,
-                                style: t.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
+                      for (final (k, label, hint) in medFields)
+                        if (keys.contains(k))
+                          TextField(
+                            controller: _c[k],
+                            minLines: 1,
+                            maxLines: 3,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: formBox(label, hint),
                           ),
                     ],
                   ),
-              const SizedBox(height: 8),
-              Text(
-                tr(
-                  'Зберігається лише на цьому пристрої. Паперову записку з групою '
-                      'крові й алергіями все одно варто мати при собі.',
-                  'Stored on this device only. Still carry a paper note with '
-                      'your blood type and allergies.',
+                const SizedBox(height: 4),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: _save,
+                  child: Text(tr('Зберегти', 'Save')),
                 ),
-                style: t.bodySmall,
-              ),
+              ] else ...[
+                for (final (icon, title, keys) in medGroups)
+                  if (keys.any((k) => (d[k] ?? '').isNotEmpty))
+                    FormSection(
+                      icon: icon,
+                      title: title,
+                      children: [
+                        for (final (k, label, _) in medFields)
+                          if (keys.contains(k) && (d[k] ?? '').isNotEmpty)
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(label, style: t.labelLarge),
+                                SelectableText(
+                                  d[k]!,
+                                  style: t.headlineSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                      ],
+                    ),
+                const SizedBox(height: 8),
+                Text(
+                  tr(
+                    'Зберігається лише на цьому пристрої. Паперову записку з групою '
+                        'крові й алергіями все одно варто мати при собі.',
+                    'Stored on this device only. Still carry a paper note with '
+                        'your blood type and allergies.',
+                  ),
+                  style: t.bodySmall,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

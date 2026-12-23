@@ -67,7 +67,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Severe bleeding'), findsOneWidget);
     expect(find.text('Press on the wound.'), findsOneWidget);
-    expect(find.text('Do not'), findsOneWidget);
+    expect(find.text('Warning'), findsOneWidget);
     expect(find.text('Not yet checked by a doctor'), findsWidgets);
     expect(find.textContaining('Translated from Ukrainian'), findsOneWidget);
     expect(find.textContaining('Verbatim from Ministry of Health'), findsOne);
@@ -95,7 +95,7 @@ void main() {
     await tester.pumpWidget(_app(const CardScreen(card: _card)));
     await tester.pumpAndSettle();
     expect(find.text('Сильна кровотеча'), findsOneWidget);
-    expect(find.text('Чого не робити'), findsOneWidget);
+    expect(find.text('Увага'), findsOneWidget);
     expect(find.textContaining('Translated'), findsNothing);
   });
 

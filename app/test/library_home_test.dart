@@ -209,7 +209,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Далі'));
     await tester.pump();
-    expect(find.text('Чого не робити'), findsOneWidget);
+    expect(find.text('Увага'), findsOneWidget);
     expect(find.byType(SosBar), findsOneWidget);
     expect(find.text('Готово'), findsOneWidget);
   });
@@ -240,9 +240,9 @@ void main() {
       CardScreen(card: _bleeding, standalone: false),
       size: const Size(1300, 800),
     );
-    expect(find.text('Чого не робити'), findsOneWidget);
+    expect(find.text('Увага'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Чого не робити')).dx,
+      tester.getTopLeft(find.text('Увага')).dx,
       greaterThan(tester.getTopRight(find.text('Перший крок.')).dx),
     );
   });

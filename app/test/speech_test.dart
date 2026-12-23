@@ -65,7 +65,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Далі'));
     await tester.pump();
-    expect(said.last, 'Чого не робити. Не гасіть самі.');
+    expect(said.last, 'Увага. Не гасіть самі.');
     await tester.tap(find.byTooltip('Не читати вголос'));
     await tester.pump();
     expect(said.last, '<stop>');
@@ -104,7 +104,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Next'));
     await tester.pump();
-    expect(said.last, 'Do not. Do not put it out yourself.');
+    expect(said.last, 'Warning. Do not put it out yourself.');
   });
 
   testWidgets('без українського голосу кнопки озвучки немає', (tester) async {
