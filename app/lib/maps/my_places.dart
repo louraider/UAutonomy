@@ -7,7 +7,12 @@ import 'package:uautonomy/safe_file.dart';
 /// Що людина записала про укриття, до якого ходила сама: як зайти й куди
 /// йти, якщо зачинено.
 class ShelterNotes {
-  const ShelterNotes({this.entrance = '', this.fallback = '', this.checkedAt});
+  const ShelterNotes({
+    this.entrance = '',
+    this.fallback = '',
+    this.checkedAt,
+    this.shared = false,
+  });
 
   /// «З двору біля арки, металеві двері, 12 сходинок униз».
   final String entrance;
@@ -18,10 +23,21 @@ class ShelterNotes {
   /// Коли людина востаннє перевірила вхід. `null` — ще не перевіряла.
   final DateTime? checkedAt;
 
+  /// Людина поділилася цією точкою з усіма (див. shared_shelters.dart).
+  final bool shared;
+
+  ShelterNotes copyWith({DateTime? checkedAt, bool? shared}) => ShelterNotes(
+    entrance: entrance,
+    fallback: fallback,
+    checkedAt: checkedAt ?? this.checkedAt,
+    shared: shared ?? this.shared,
+  );
+
   Map<String, Object> toJson() => {
     'entrance': entrance,
     'fallback': fallback,
     if (checkedAt case final at?) 'checked_at': at.toIso8601String(),
+    if (shared) 'shared': true,
   };
 
   static ShelterNotes? fromJson(Object? v) {
@@ -31,6 +47,7 @@ class ShelterNotes {
       entrance: s('entrance'),
       fallback: s('fallback'),
       checkedAt: DateTime.tryParse(s('checked_at')),
+      shared: v['shared'] == true,
     );
   }
 }

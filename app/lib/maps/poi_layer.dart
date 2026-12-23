@@ -6,6 +6,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/maps/poi_data.dart';
+import 'package:uautonomy/maps/shared_shelters.dart';
+import 'package:uautonomy/safe_file.dart';
 import 'package:uautonomy/theme.dart';
 
 /// З якого масштабу видно значки. Далі тисячі точок злилися б у пляму.
@@ -193,6 +195,9 @@ Future<void> showPoiDetails(
   void Function(Poi p)? onSaveShelter,
 }) {
   final c = poiCategory(p.category)!;
+  final shared = c.id == 'shelter'
+      ? SharedShelters.instance.near(p.lat, p.lon)
+      : null;
   final coords = '${p.lat.toStringAsFixed(5)}, ${p.lon.toStringAsFixed(5)}';
   return showModalBottomSheet<void>(
     context: context,
@@ -241,6 +246,8 @@ Future<void> showPoiDetails(
               if (p.hours.isNotEmpty) row(Icons.schedule, p.hours),
               if (p.phone.isNotEmpty) row(Icons.phone_outlined, p.phone),
               if (p.note.isNotEmpty) row(Icons.info_outline, p.note),
+              if (shared != null && p.source != Poi.people)
+                row(Icons.people_outline, shared.text),
               row(Icons.my_location, coords),
               if (c.id == 'shelter' && onSaveShelter != null) ...[
                 const SizedBox(height: 12),
@@ -265,9 +272,48 @@ Future<void> showPoiDetails(
                   },
                 ),
               ),
+              if (shared != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.lock_outline, size: 18),
+                    label: Text(tr('Там зачинено', 'It is locked')),
+                    onPressed: () {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final ok = SharedShelters.instance.vote(
+                        shared.lat,
+                        shared.lon,
+                        ShelterVote.closed,
+                      );
+                      Navigator.of(context).pop();
+                      if (!ok) return showSaveFailed(messenger.context);
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            tr(
+                              'Дякуємо. Якщо так скажуть ще люди, точка '
+                                  'зникне з карти.',
+                              'Thank you. If others report it too, the mark '
+                                  'will be removed from the map.',
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               const SizedBox(height: 4),
               Text(
-                p.official
+                p.source == Poi.people
+                    ? tr(
+                        'Точку додали користувачі застосунку. Ні громада, ні '
+                            'автори застосунку її не перевіряли, і двері '
+                            'можуть бути зачинені.',
+                        'This mark was added by app users. Neither the local '
+                            'council nor the app authors have checked it, and '
+                            'the door may be locked.',
+                      )
+                    : p.official
                     ? tr(
                         'Офіційні відкриті дані: ${source?.credit ?? 'громада'}. '
                             'Їх оновлюють разом із картою, тож вони можуть '

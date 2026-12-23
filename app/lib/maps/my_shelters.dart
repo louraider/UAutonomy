@@ -98,6 +98,8 @@ class ShelterDetails extends StatelessWidget {
     required this.onChecked,
     required this.onEdit,
     required this.onRemove,
+    this.onShare,
+    this.onUnshare,
   });
 
   final MyPlace place;
@@ -105,6 +107,10 @@ class ShelterDetails extends StatelessWidget {
   final VoidCallback onChecked;
   final VoidCallback onEdit;
   final VoidCallback onRemove;
+
+  /// Поділитися точкою з усіма; `null` — у цій збірці чи області не можна.
+  final VoidCallback? onShare;
+  final VoidCallback? onUnshare;
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +152,41 @@ class ShelterDetails extends StatelessWidget {
             icon: const Icon(Icons.check),
             label: Text(tr('Вхід перевірено сьогодні', 'Checked today')),
           ),
+          if (s.shared && onUnshare != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              tr(
+                'Ви поділилися цією точкою. Інші побачать її, коли її '
+                    'позначать троє людей.',
+                'You shared this point. Others will see it once three people '
+                    'have marked it.',
+              ),
+              style: t.bodySmall,
+            ),
+            TextButton.icon(
+              onPressed: onUnshare,
+              icon: const Icon(Icons.undo),
+              label: Text(tr('Більше не ділитися', 'Stop sharing')),
+            ),
+          ] else if (onShare != null) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: canShareShelter(s, DateTime.now()) ? onShare : null,
+              icon: const Icon(Icons.people_outline),
+              label: Text(tr('Поділитися з усіма', 'Share with everyone')),
+            ),
+            if (!canShareShelter(s, DateTime.now()))
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  tr(
+                    'Щоб поділитися, спершу перевірте вхід і позначте це.',
+                    'To share, first check the entrance and mark it here.',
+                  ),
+                  style: t.bodySmall,
+                ),
+              ),
+          ],
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -167,6 +208,53 @@ class ShelterDetails extends StatelessWidget {
     );
   }
 }
+
+/// Ділитися можна лише тим, що людина перевірила щойно: сервер записує
+/// позначку сьогоднішнім днем.
+bool canShareShelter(ShelterNotes s, DateTime now) {
+  final at = s.checkedAt;
+  return at != null && now.difference(at) <= const Duration(days: 7);
+}
+
+/// Що саме піде на сервер, перш ніж людина погодиться.
+Future<bool> confirmShareShelter(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('Поділитися з усіма?', 'Share with everyone?')),
+        content: SingleChildScrollView(
+          child: Text(
+            tr(
+              'Діліться лише укриттям, куди пускають усіх, а не підвалом '
+                  'свого дому.\n\n'
+                  'Ми отримаємо точку на карті, позначку, що там відчинено, і '
+                  'випадковий номер, щоб не порахувати вас двічі. Назва й '
+                  'нотатки лишаться на вашому пристрої.\n\n'
+                  'Точку побачать усі, коли її позначать троє людей. '
+                  'Передумати можна будь-коли.',
+              'Share only a shelter that is open to everyone, not the '
+                  'basement of your own building.\n\n'
+                  'We receive the point on the map, a mark that it is open, '
+                  'and a random number so that you are not counted twice. '
+                  'The name and notes stay on your device.\n\n'
+                  'Everyone will see the point once three people have marked '
+                  'it. You can change your mind at any time.',
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(tr('Скасувати', 'Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(tr('Поділитися', 'Share')),
+          ),
+        ],
+      ),
+    ) ??
+    false;
 
 /// Що зберігає довгий дотик на карті.
 enum NewPlaceKind { shelter, other }
@@ -244,6 +332,7 @@ class _ShelterFormState extends State<ShelterForm> {
           entrance: _entrance.text.trim(),
           fallback: _fallback.text.trim(),
           checkedAt: _checked ? DateTime.now() : _old.checkedAt,
+          shared: _old.shared,
         ),
       ),
     );

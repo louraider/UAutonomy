@@ -121,7 +121,10 @@ class Poi {
   /// Ключ джерела в [PoiSet.sources]: "osm" або офіційний набір громади.
   final String source;
 
-  bool get official => source != 'osm';
+  /// Джерело точок, які позначили користувачі застосунку.
+  static const people = 'people';
+
+  bool get official => source != 'osm' && source != people;
 
   /// Заголовок для картки: назва, а якщо її немає - вид («Укриття»).
   String get title => name.isNotEmpty ? name : kind;
