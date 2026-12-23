@@ -570,6 +570,8 @@ Privacy: this program will not transfer any information to other networked syste
 
 Чи лишатися всередині, відвідувач вирішує сам і на власний ризик. Заклад має попередити про тривогу й сказати, де найближче укриття. На вході має бути табличка, чи є в закладі укриття.
 
+У вас свій заклад? [Надрукуйте табличку й документи для працівників](https://uautonomy.app/dlia-zakladiv).
+
 Коли жовтий рівень змінюють на червоний, роботу зупиняють.
 
 ## Чи працює Нова пошта?
@@ -611,6 +613,164 @@ Privacy: this program will not transfer any information to other networked syste
 - [Повідомлення про роботу Нової пошти](https://www.slovoidilo.ua/2026/09/18/novyna/bezpeka/nova-poshta-vvodyt-novi-pravyla-roboty-tryvoh), 18.09.2026.
 
 Сторінка не замінює офіційних сповіщень. Правила змінюються, а міста й компанії можуть мати суворіші. Помітили неточність? [Напишіть нам](https://github.com/louraider/UAutonomy/issues).
+
+---
+
+Сторінка: https://uautonomy.app/dlia-zakladiv
+
+# Табличка про укриття й документи для закладу
+
+Магазинам, кафе, салонам, офісам. Впишіть дані один раз і надрукуйте табличку на вхід, пам'ятку працівникам і аркуш інструктажу зі згодою. Безкоштовно, без реєстрації.
+
+Скільки людей можуть бути в закладі одночасно до 20 (табличка на аркуші A3) 21–99 (60 × 40 см) 100 і більше (100 × 60 см) Що є для людей Укриття Безпечний простір, облаштований за вимогами Ні того, ні того Укриття за межами закладу
+
+Можна працювати за жовтого рівня, якщо працівники погодилися, відвідувачів попереджають, а найближче укриття всім відоме. Якщо є лише приміщення з найменшим ризиком (наприклад, коридор за двома капітальними стінами), напис на табличці однаково «не забезпечений».
+
+Якщо є приміщення з найменшим ризиком ураження, його можна використати, але напис на табличці однаково «не забезпечений». Якщо немає нічого, працювати за жовтого рівня можна тимчасово до 4 червня 2027 року включно, за згодою працівників і з заходами безпеки.
+
+Для 100 і більше людей потрібен доступ до готового укриття достатньої місткості. Без нього працювати за жовтого рівня можна тимчасово до 4 червня 2027 року включно, за згодою працівників і з заходами безпеки.
+
+Для 100 і більше людей безпечного простору замало: потрібен доступ до готового укриття достатньої місткості.
+
+Дані закладу Назва закладу Адреса укриття Куди йти Відстань Як потрапити Приміщення з найменшим ризиком, якщо є Хто відповідає за оповіщення Телефон відповідального
+
+Усе лишається у вашому браузері, ми цих даних не отримуємо.
+
+## 1. Табличка на вхід
+
+Постанова задає розмір і один із трьох написів. Кольору й шрифту вона не визначає. Повісьте біля входу або на зовнішній стіні чи огорожі.
+
+Об'єкт забезпечений укриттям
+
+Адреса:
+
+Напрямок:
+
+Відстань:
+
+Доступ:
+
+Надрукувати табличку
+
+Друкуйте на A3 без полів і масштабування. Аркуш A4 замалий: його ширина 29,7 см, а треба щонайменше 30.
+
+У вікні друку оберіть «Зберегти як PDF» і віднесіть файл у друкарню: розмір 60 × 40 см уже заданий.
+
+У вікні друку оберіть «Зберегти як PDF» і віднесіть файл у друкарню: розмір 100 × 60 см уже заданий.
+
+Найкраще працює в Chrome або Edge.
+
+## 2. Пам'ятка працівникам
+
+Один аркуш A4. Повісьте там, де її бачать усі: біля каси, у підсобці, на рецепції.
+
+Надрукувати пам'ятку
+
+## Повітряна тривога: що робить працівник
+
+Заклад:
+
+Укриття:
+
+Якщо до укриття не встигнути:
+
+Відповідальний:
+
+### Почули тривогу
+
+- Дізнайтеся рівень: його називає голос. Не розчули? Дійте як за червоного.
+
+- Одразу скажіть відвідувачам про тривогу, її рівень і де укриття.
+
+- Допоможіть дітям, літнім людям і людям з інвалідністю.
+
+### Червоний рівень
+
+- Зупиніть роботу й обслуговування.
+
+- Вимкніть небезпечне обладнання, якщо це не затримає вихід.
+
+- Негайно ведіть усіх в укриття.
+
+### Жовтий рівень
+
+- Найбезпечніше перейти в укриття.
+
+- Працюють ті, хто погодився. Нікого не можна змушувати.
+
+- Відвідувач сам вирішує, чи лишатися. Попередьте його про ризик.
+
+- Рівень змінився або небезпека поруч? Зупиніть роботу і йдіть в укриття.
+
+### Відбій
+
+- Його оголошують лише голосом, без сирени. Перевірте офіційні канали.
+
+- До відбою з укриття не виходьте.
+
+- Уламки й підозрілі предмети не чіпайте, телефонуйте 101 або 112.
+
+### Що сказати відвідувачам
+
+«Увага, повітряна тривога, жовтий (червоний) рівень. Найближче укриття: . Просимо пройти туди».
+
+112 єдиний номер · 101 рятувальники · 102 поліція · 103 швидка
+
+uautonomy.app/dlia-zakladiv
+
+## 3. Аркуш інструктажу і згоди
+
+Один аркуш на кожного працівника. Спершу розкажіть про ризики, укриття й порядок дій, потім просіть підпис. Людина може не погодитися. Уряд не затвердив обов'язкової форми. Згоду можна оформити й протоколом загальних зборів або електронним підписом.
+
+Надрукувати аркуш
+
+## Інструктаж і згода працівника
+
+Робота під час жовтого рівня загрози, постанова КМУ № 1092 від 04.09.2026
+
+Заклад:
+
+Працівник (ПІБ):
+
+Посада:
+
+### Мені розповіли
+
+- Жовтий рівень означає загрозу дронів. Удар або уламки можуть поранити чи вбити людей і в приміщенні.
+
+- Чи має заклад укриття або безпечний простір і де найближче укриття:
+
+- Куди йти, якщо до укриття не встигнути:
+
+- Хто оповіщає про тривогу і що робити за жовтого рівня, за червоного й після відбою.
+
+- За зміни рівня або безпосередньої небезпеки робота припиняється.
+
+### Моє рішення (позначте одне)
+
+Погоджуюся працювати під час жовтого рівня загрози.
+
+Не погоджуюся працювати під час жовтого рівня загрози.
+
+Згоду дають один раз, повторювати її під час кожної тривоги не треба. Вона не обмежує прав працівника й не дозволяє змушувати його працювати в небезпечних для життя чи здоров'я умовах.
+
+Працівник (підпис, дата):
+
+Інструктаж провів (ПІБ, підпис, дата):
+
+uautonomy.app/dlia-zakladiv
+
+## Що ще варто знати
+
+- Про тривогу треба негайно повідомити працівників і відвідувачів.
+
+- За червоного рівня зупиніть роботу: дозвіл працювати стосується лише жовтого.
+
+- Якщо укриття поки немає, до 4 червня 2027 року його треба знайти або облаштувати безпечний простір. Підтвердити це можна документами: наказом, планом заходів, домовленістю з власником укриття.
+
+- Пальне, ліки, продукти першої необхідності, пошта й фінансові послуги можуть працювати за жовтого рівня й після 4 червня 2027 року без укриття, за згодою працівників і з заходами безпеки.
+
+За [постановою уряду № 1092](https://docs.dtkt.ua/doc/1092-2026-%D0%BF) зі змінами до 10 грудня 2026 року, перевірено 23 грудня. Це зразки, а не юридична консультація: ваша громада чи галузь може мати додаткові вимоги. Що працює під час тривоги для відвідувачів: [жовтий і червоний рівень](https://uautonomy.app/rivni-tryvohy). Помітили неточність? [Напишіть нам](https://github.com/louraider/UAutonomy/issues).
 
 ---
 
@@ -1218,6 +1378,8 @@ At the yellow level they may be, if they meet the shelter requirements. Those th
 
 Visitors decide for themselves, and at their own risk, whether to stay inside. The business must warn you about the alert and tell you where the nearest shelter is. A sign at the entrance must say whether the place has a shelter.
 
+Do you run a business? [Print the sign and the staff documents](https://uautonomy.app/en/for-businesses).
+
 When yellow changes to red, work stops.
 
 ## Is Nova Poshta open?
@@ -1259,6 +1421,166 @@ Sources, checked on 23 December 2026
 - [Report on how Nova Poshta works](https://www.slovoidilo.ua/2026/09/18/novyna/bezpeka/nova-poshta-vvodyt-novi-pravyla-roboty-tryvoh), 18 September 2026 (in Ukrainian).
 
 This page does not replace official alerts. The rules change, and cities and companies may have stricter ones. Found a mistake? [Tell us](https://github.com/louraider/UAutonomy/issues).
+
+---
+
+Сторінка: https://uautonomy.app/en/for-businesses
+
+# Shelter sign and air raid documents for your business
+
+For shops, cafés, salons and offices in Ukraine. Enter your details once and print the sign for the entrance, a staff memo and a briefing sheet with consent. Free, no sign-up.
+
+How many people can be inside at the same time up to 20 (sign on an A3 sheet) 21–99 (60 × 40 cm) 100 or more (100 × 60 cm) What people can use A shelter A safe space fitted out to the requirements Neither The shelter is outside the premises
+
+You may work at the yellow level if your staff have agreed, visitors are warned, and everyone knows the nearest shelter. If you only have a lowest-risk room (for example, a corridor behind two main walls), the sign must still say “not provided”.
+
+If you have a lowest-risk room, you may use it, but the sign must still say “not provided”. If you have nothing, you may work at the yellow level temporarily until 4 June 2027 inclusive, with your staff’s consent and safety measures.
+
+For 100 people or more you need access to a ready shelter with enough room. Without it you may work at the yellow level temporarily until 4 June 2027 inclusive, with your staff’s consent and safety measures.
+
+For 100 people or more a safe space is not enough: you need access to a ready shelter with enough room.
+
+Your business Name of the business Shelter address Which way to go Distance How to get in Room with the lowest risk, if any Who announces alerts Their phone number
+
+Everything stays in your browser. We do not receive this data.
+
+## 1. Sign for the entrance
+
+The resolution sets the size and one of three texts. It does not set the colour or the font. Put the sign by the entrance, or on an outside wall or fence.
+
+The text must be in Ukrainian, so fill in the address, direction and access in Ukrainian too. The three texts mean “The facility is provided with a shelter”, “…with a safe space” and “The facility is not provided with a shelter”.
+
+Об'єкт забезпечений укриттям
+
+Адреса:
+
+Напрямок:
+
+Відстань:
+
+Доступ:
+
+Print the sign
+
+Print on A3 without margins or scaling. A4 is too small: it is 29.7 cm wide, and you need at least 30.
+
+In the print dialog choose “Save as PDF” and take the file to a print shop: the size of 60 × 40 cm is already set.
+
+In the print dialog choose “Save as PDF” and take the file to a print shop: the size of 100 × 60 cm is already set.
+
+Works best in Chrome or Edge.
+
+## 2. Staff memo
+
+One A4 sheet. Put it where everyone sees it: by the till, in the staff room, at reception.
+
+Print the memo
+
+## Air raid alert: what staff do
+
+Business:
+
+Shelter:
+
+If you can’t reach the shelter in time:
+
+Person in charge:
+
+### You hear an alert
+
+- Find out the level: a voice says it. Didn’t catch it? Act as for red.
+
+- Tell visitors at once about the alert, its level and where the shelter is.
+
+- Help children, older people and people with disabilities.
+
+### Red level «червоний»
+
+- Stop work and customer service.
+
+- Switch off dangerous equipment if it does not delay leaving.
+
+- Take everyone to the shelter immediately.
+
+### Yellow level «жовтий»
+
+- It is safest to go to the shelter.
+
+- Those who have agreed keep working. Nobody may be forced.
+
+- Visitors decide for themselves whether to stay. Warn them about the risk.
+
+- The level has changed or the danger is close? Stop work and go to the shelter.
+
+### All-clear «відбій»
+
+- It is announced by voice only, without a siren. Check official channels.
+
+- Do not leave the shelter before the all-clear.
+
+- Do not touch debris or suspicious objects. Call 101 or 112.
+
+### What to tell visitors
+
+“Attention, air raid alert, yellow (red) level. The nearest shelter is: . Please go there.”
+
+112 all emergencies · 101 rescuers · 102 police · 103 ambulance
+
+uautonomy.app/en/for-businesses
+
+## 3. Briefing and consent sheet
+
+One sheet for each employee. First explain the risks, the shelter and what to do, then ask for a signature. The person may refuse. The government has not approved a mandatory form. Consent can also be recorded in the minutes of a general staff meeting or with an electronic signature. Staff records in Ukraine are kept in Ukrainian, so have the [Ukrainian version](https://uautonomy.app/dlia-zakladiv) signed as well.
+
+Print the sheet
+
+## Employee briefing and consent
+
+Work at the yellow threat level, Cabinet of Ministers Resolution No. 1092 of 4 September 2026
+
+Business:
+
+Employee (full name):
+
+Position:
+
+### I have been told
+
+- The yellow level means a threat of drones. A strike or debris can injure or kill people indoors too.
+
+- Whether the business has a shelter or a safe space, and where the nearest shelter is:
+
+- Where to go if I can’t reach the shelter in time:
+
+- Who announces an alert and what to do at the yellow level, at the red level and after the all-clear.
+
+- If the level changes or there is immediate danger, work stops.
+
+### My decision (tick one)
+
+I agree to work at the yellow threat level.
+
+I do not agree to work at the yellow threat level.
+
+Consent is given once and does not have to be repeated for every alert. It does not limit the employee’s rights and does not allow anyone to force them to work in conditions that endanger life or health.
+
+Employee (signature, date):
+
+Briefed by (full name, signature, date):
+
+uautonomy.app/en/for-businesses
+
+## What else to know
+
+- Tell staff and visitors about an alert immediately.
+
+- Stop work at the red level: permission to work covers the yellow level only.
+
+- If you have no shelter yet, you need to find one or fit out a safe space by 4 June 2027. Documents can show that you are working on it: an order, an action plan, an agreement with the owner of a shelter.
+
+- Fuel, medicines, essential food, postal and financial services may work at the yellow level without a shelter after 4 June 2027 too, with staff consent and safety measures.
+
+Based on [Government Resolution No. 1092](https://docs.dtkt.ua/doc/1092-2026-%D0%BF) as amended up to 10 December 2026 (in Ukrainian), checked on 23 December. These are samples, not legal advice: your community or industry may have extra requirements. What stays open during an alert, for visitors: [yellow and red levels](https://uautonomy.app/en/alert-levels). Found a mistake? [Tell us](https://github.com/louraider/UAutonomy/issues).
 
 ---
 
