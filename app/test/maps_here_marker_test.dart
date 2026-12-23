@@ -14,6 +14,7 @@ import 'package:uautonomy/screens/maps_screen.dart';
 import 'package:uautonomy/src/rust/api/maps.dart';
 import 'package:uautonomy/src/rust/frb_generated.dart';
 import 'package:uautonomy/theme.dart';
+import 'package:uautonomy/widgets/home_actions.dart';
 
 class _Core implements RustLibApi {
   _Core(this.mapPath);
@@ -213,11 +214,29 @@ Future<void> _runMine(WidgetTester tester) async {
     MaterialApp(
       theme: buildTheme(Brightness.light),
       home: Scaffold(
-        body: MapsScreen(
-          version: ValueNotifier(0),
-          onOpenPacks: () {},
-          prefs: DownloadPrefs(dir.path),
-          locate: () async => at,
+        // Як у застосунку: кнопка з головної і вже відкриті «Карти».
+        body: Column(
+          children: [
+            const MySheltersButton(),
+            Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const Scaffold(body: MySheltersButton()),
+                  ),
+                ),
+                child: const Text('картка'),
+              ),
+            ),
+            Expanded(
+              child: MapsScreen(
+                version: ValueNotifier(0),
+                onOpenPacks: () {},
+                prefs: DownloadPrefs(dir.path),
+                locate: () async => at,
+              ),
+            ),
+          ],
         ),
       ),
     ),
@@ -247,8 +266,19 @@ Future<void> _runMine(WidgetTester tester) async {
   await settle();
 
   // З головної, теж без визначення місця.
-  myPlacesRequest.value = true;
+  addTearDown(() => appTabRequest.value = null);
+  await tester.tap(find.byType(MySheltersButton));
   await settle();
+  expect(find.textContaining('Заїзд з двору'), findsOneWidget);
+  close();
+  await settle();
+
+  // З картки поверх вкладок: картка закривається, список лишається.
+  await tester.tap(find.text('картка'));
+  await settle();
+  await tester.tap(find.byType(MySheltersButton).last);
+  await settle();
+  expect(find.text('картка'), findsOneWidget);
   expect(find.textContaining('Заїзд з двору'), findsOneWidget);
   await tester.tap(find.text('Паркінг').last);
   await settle();
