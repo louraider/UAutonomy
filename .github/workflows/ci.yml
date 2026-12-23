@@ -40,6 +40,9 @@ jobs:
       - name: Сайт - SEO-файли збігаються з джерелом
         run: python3 tools/site/build_seo.py --check
         working-directory: .
+      - name: Спільні позначки укриттів (site/api)
+        run: node --test tools/site/tests/*.test.mjs
+        working-directory: .
       - name: Опис випуску
         run: python3 -m unittest discover -s tools/release && python3 tools/release/notes.py
         working-directory: .

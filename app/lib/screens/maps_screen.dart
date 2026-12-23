@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -19,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uautonomy/screens/map_night.dart';
 import 'package:uautonomy/maps/poi_data.dart';
 import 'package:uautonomy/maps/poi_layer.dart';
+import 'package:uautonomy/maps/shared_shelters.dart';
 import 'package:uautonomy/maps/overview_map.dart';
 import 'package:uautonomy/src/rust/api/maps.dart';
 import 'package:uautonomy/widgets/brand.dart';
@@ -81,6 +83,8 @@ class _MapsScreenState extends State<MapsScreen> {
       : MyPlacesStore(widget.prefs!.dir);
   List<MyPlace> _places = const [];
 
+  final _shared = SharedShelters.instance;
+
   /// Новий на кожну карту (область чи тема): flutter_map бере початкову
   /// камеру лише з контролера без камери, а старий тримав би попередню
   /// область.
@@ -127,6 +131,7 @@ class _MapsScreenState extends State<MapsScreen> {
 
   Future<void> _findShelter() async {
     if (_locating) return;
+    unawaited(_shared.sync());
     setState(() {
       _locating = true;
       _picking = false;
@@ -196,10 +201,10 @@ class _MapsScreenState extends State<MapsScreen> {
         return;
       }
       r = other;
-      pois = await PoiSet.loadBeside(other.mapPath!);
+      pois = await _loadPois(other);
       if (!mounted) return;
     } else if (pois.isEmpty) {
-      pois = await PoiSet.loadBeside(r.mapPath!);
+      pois = await _loadPois(r);
       if (!mounted) return;
     }
     if (!mounted) return;
@@ -517,6 +522,8 @@ class _MapsScreenState extends State<MapsScreen> {
     widget.version.addListener(_reload);
     nearestShelterRequest.addListener(_onShelterRequest);
     myPlacesRequest.addListener(_onPlacesRequest);
+    _shared.version.addListener(_onShared);
+    unawaited(_shared.sync());
     _places = _store?.load() ?? const [];
     _reload();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -598,6 +605,11 @@ class _MapsScreenState extends State<MapsScreen> {
       _places = all;
       _nearMine = const [];
     });
+    // Поділену точку, яку людина знову перевірила, підтверджуємо й для всіх.
+    final was = old.shelter, now = next.shelter;
+    if (now != null && now.shared && now.checkedAt != was?.checkedAt) {
+      _shared.vote(next.lat, next.lng, ShelterVote.open);
+    }
     return true;
   }
 
@@ -625,6 +637,38 @@ class _MapsScreenState extends State<MapsScreen> {
     );
   }
 
+  Future<void> _share(MyPlace p) async {
+    final s = p.shelter;
+    if (s == null || !await confirmShareShelter(context) || !mounted) return;
+    // Спершу запис на пристрої: інакше позначку не можна було б відкликати.
+    final next = p.withShelter(p.name, s.copyWith(shared: true));
+    if (!_replacePlace(p, next)) return;
+    if (!_shared.vote(p.lat, p.lng, ShelterVote.open)) {
+      _replacePlace(next, p);
+      return showSaveFailed(context);
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          tr(
+            'Дякуємо. Якщо зв’язку немає, позначка піде, щойно він з’явиться.',
+            'Thank you. If you are offline, the mark will be sent once you '
+                'are back online.',
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _unshare(MyPlace p) {
+    final s = p.shelter;
+    if (s == null) return;
+    if (!_shared.vote(p.lat, p.lng, ShelterVote.none)) {
+      return showSaveFailed(context);
+    }
+    _replacePlace(p, p.withShelter(p.name, s.copyWith(shared: false)));
+  }
+
   Future<void> _shelterDetails(MyPlace p) => showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -643,17 +687,14 @@ class _MapsScreenState extends State<MapsScreen> {
             final s = p.shelter ?? const ShelterNotes();
             _replacePlace(
               p,
-              p.withShelter(
-                p.name,
-                ShelterNotes(
-                  entrance: s.entrance,
-                  fallback: s.fallback,
-                  checkedAt: DateTime.now(),
-                ),
-              ),
+              p.withShelter(p.name, s.copyWith(checkedAt: DateTime.now())),
             );
           }),
           onEdit: () => then(() => _editShelter(p)),
+          onShare: _shared.allowedIn(p.region)
+              ? () => then(() => _share(p))
+              : null,
+          onUnshare: _shared.enabled ? () => then(() => _unshare(p)) : null,
           onRemove: () => then(() => _removePlace(p)),
         ),
       );
@@ -672,6 +713,9 @@ class _MapsScreenState extends State<MapsScreen> {
     final next = [..._places]..remove(p);
     if (_store?.save(next) == false) return showSaveFailed(context);
     setState(() => _places = next);
+    if (p.shelter?.shared ?? false) {
+      _shared.vote(p.lat, p.lng, ShelterVote.none);
+    }
   }
 
   void _goToPlace(MyPlace p) {
@@ -794,6 +838,7 @@ class _MapsScreenState extends State<MapsScreen> {
     widget.version.removeListener(_reload);
     nearestShelterRequest.removeListener(_onShelterRequest);
     myPlacesRequest.removeListener(_onPlacesRequest);
+    _shared.version.removeListener(_onShared);
     super.dispose();
   }
 
@@ -844,7 +889,7 @@ class _MapsScreenState extends State<MapsScreen> {
     _noPois = false;
     final path = r.mapPath;
     if (path != null) {
-      PoiSet.loadBeside(path).then((p) {
+      _loadPois(r).then((p) {
         if (!mounted || _region?.mapPath != path) return;
         setState(() {
           _pois = p;
@@ -852,6 +897,19 @@ class _MapsScreenState extends State<MapsScreen> {
         });
       });
     }
+  }
+
+  /// Місця з пакета карти разом із точками, які позначили користувачі.
+  Future<PoiSet> _loadPois(RegionView r) async =>
+      _shared.addTo(await PoiSet.loadBeside(r.mapPath!), r.bbox);
+
+  /// Прийшов новий список від користувачів: оновлюємо значки на карті.
+  void _onShared() {
+    final r = _region;
+    if (r?.mapPath == null) return;
+    _loadPois(r!).then((p) {
+      if (mounted && _region?.mapPath == r.mapPath) setState(() => _pois = p);
+    });
   }
 
   static String get _oldMapText => tr(
