@@ -1044,7 +1044,7 @@ class _CardScreenState extends State<CardScreen> {
                           ),
                         if (tourniquet && marked == null)
                           const TourniquetButton(),
-                        if (canSpeak && !isEn)
+                        if (canSpeak)
                           OutlinedButton.icon(
                             style: flowButtonStyle,
                             onPressed: () => _steps(card, speak: true),
@@ -1052,7 +1052,7 @@ class _CardScreenState extends State<CardScreen> {
                               Icons.volume_up_outlined,
                               size: 20,
                             ),
-                            label: const Text('Слухати кроки'),
+                            label: Text(tr('Слухати кроки', 'Listen to steps')),
                           ),
                       ],
                     ),

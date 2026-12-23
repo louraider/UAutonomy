@@ -17,7 +17,7 @@ import html
 import json
 import pathlib
 
-from footer import doc_header, footer
+from footer import doc_header, footer, head_lang
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASE = "https://uautonomy.app"
@@ -93,6 +93,7 @@ def page(d) -> str:
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
+{head_lang("/ukryttia-poruch")}
 <script src="/ga.js"></script>
 <script type="application/ld+json">
 {ld_s}
@@ -159,7 +160,134 @@ def page(d) -> str:
 <p class="note">{attrib}.</p>
 </details>
 </main>
-{footer()}
+{footer(current="/ukryttia-poruch")}
+<script src="/ukryttia-poruch.js"></script>
+</body>
+</html>
+"""
+
+
+KIND_EN = {
+    "Найпростіше укриття": "Basic shelter", "Пункт обігріву": "Heating point",
+    "Протирадіаційне укриття": "Anti-radiation shelter", "Споруда подвійного призначення": "Dual-use structure",
+    "Сховище": "Blast shelter", "Пункт незламності": "Invincibility point", "Укриття": "Shelter",
+    "Станція метро": "Metro station",
+}
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+             "October", "November", "December"]
+
+
+def page_en(d) -> str:
+    """Англійська сторінка /en/shelters-nearby: ті самі дані, адреси українською."""
+    srcs = {s["id"]: s for s in d["sources"]}
+    by_pub = collections.Counter(srcs[i[9]]["publisher"] for i in d["items"])
+    kinds = collections.Counter(i[4] for i in d["items"])
+    shelters = sum(1 for i in d["items"] if i[2] == "shelter")
+    points = len(d["items"]) - shelters
+    y, m, dd = d["generated"].split("-")
+    date = f"{int(dd)} {MONTHS_EN[int(m) - 1]} {y}"
+    path = "/en/shelters-nearby"
+    url = BASE + path
+    desc = ("Find the nearest bomb shelters, invincibility points and heating points in Ukraine from open "
+            "community data: Kyiv, Lviv, Dnipro, Chernivtsi region and more. Your location stays in the browser.")
+    ld = {"@context": "https://schema.org", "@type": "WebApplication",
+          "name": "Shelters and invincibility points nearby", "url": url, "inLanguage": "en",
+          "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any browser",
+          "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "UAH"},
+          "description": desc, "publisher": {"@id": f"{BASE}/#org"}}
+    ld_s = json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")
+    top = "\n".join(f"  <li>{e(p)}: {n}</li>" for p, n in by_pub.most_common(8))
+    kinds_li = "\n".join(f"  <li>{e(KIND_EN.get(k, k))}: {n}</li>" for k, n in kinds.most_common())
+    attrib = "; ".join(
+        f'<a href="{a(s["url"])}">{e(s["publisher"])}</a>' for s in
+        sorted(d["sources"], key=lambda s: (-by_pub[s["publisher"]], s["publisher"])))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shelters and invincibility points nearby · Autonomy</title>
+<meta name="description" content="{a(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:title" content="Shelters and invincibility points nearby">
+<meta property="og:description" content="{a(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://uautonomy.app/og.png">
+<meta property="og:site_name" content="Autonomy">
+<meta name="theme-color" content="#1F4FD1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+{head_lang(path)}
+<script src="/ga.js"></script>
+<script type="application/ld+json">
+{ld_s}
+</script>
+</head>
+<body>
+<!-- Згенеровано tools/site/build_seo.py з tools/maps/official/pois-official.json. Не правте вручну. -->
+<a class="skip" href="#main">Skip to content</a>
+{doc_header(path)}
+<main id="main" class="wrap doc">
+<h1>Shelters and invincibility points nearby</h1>
+<p class="lead-doc">Over {len(d["items"]) // 1000},000 addresses from open data published by Ukrainian communities. The search runs in your browser; we never receive your location.</p>
+
+<div class="near">
+  <p class="cta-links"><button type="button" class="dl primary" id="find">Find the nearest</button></p>
+  <div class="near-search" role="search">
+    <label for="near-q">Or search by address (addresses are in Ukrainian)</label>
+    <div class="near-q-row">
+      <input id="near-q" type="search" placeholder="For example: Lviv, Городоцька" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="dl ghost" id="near-go">Search</button>
+    </div>
+  </div>
+  <fieldset class="near-filter">
+    <legend>What to look for</legend>
+    <label><input type="radio" name="cat" value="all" checked> Everything</label>
+    <label><input type="radio" name="cat" value="shelter"> Shelters</label>
+    <label><input type="radio" name="cat" value="resilience"> Invincibility and heating points</label>
+  </fieldset>
+  <p id="near-status" role="status" class="calc-hint"></p>
+  <div id="near-map" class="near-map" hidden></div>
+  <ol id="near-list" class="near-list"></ol>
+</div>
+
+<p class="near-note">Neither your coordinates nor the address you type leave the browser: the page downloads the whole list and does the search and distance maths itself. Results are also shown on an OpenStreetMap map; the page loads its tiles only after a search.</p>
+
+<div class="warn">
+  <p><strong>Warning.</strong> This is community data as of {date}. A shelter may be locked, renamed or out of use, and an invincibility point (a heated place with power and connectivity) only opens during power cuts. Find your nearest shelter in advance, before an alert. During shelling, do not run far: the <a href="/en/cards/rule-of-two-walls">rule of two walls</a> is safer than a dash down the street. In danger, call 112.</p>
+</div>
+
+<div class="cta">
+  <p><strong>We add the same data to the offline maps in the Autonomy app.</strong> Download the map of your region in advance and it will work without the internet or power. Free, no ads.</p>
+  <p class="cta-links"><a class="dl primary" href="/android">Download for Android</a> <a class="dl ghost" href="/en/store">For Windows</a></p>
+</div>
+
+<h2>What the data contains</h2>
+<p>{len(d["items"])} points in total: {shelters} shelters and {points} invincibility and heating points from {len(by_pub)} data publishers.</p>
+<ul>
+{kinds_li}
+</ul>
+<p>The data is most complete in Kyiv, Lviv and Dnipro. The rest of the country is patchy: communities publish datasets under Cabinet of Ministers Resolution No. 835, but about half leave out coordinates. Kharkiv and Odesa do not publish machine-readable datasets. If nothing turns up near you, it does not mean there are no shelters: ask the local council or check your community's website and social media.</p>
+<p>Publishers with the most points (names in Ukrainian):</p>
+<ul>
+{top}
+</ul>
+
+<h2>How we collect the data</h2>
+<p>We only use open datasets whose licence allows redistribution; at the moment all of them are CC BY 4.0. We fix records with swapped latitude and longitude, and drop points outside Ukraine and empty ones. We do not take the names or phone numbers of the people in charge. The script and a full description of the sources are open: <a href="https://github.com/louraider/UAutonomy/tree/main/tools/maps/official">tools/maps/official</a>.</p>
+<p>Spotted a closed shelter or a wrong address? The data publisher, that is your city, town or village council, can fix it fastest. You can also <a href="https://github.com/louraider/UAutonomy/issues">report it to us</a>.</p>
+
+<h2>Sources</h2>
+<p class="note">Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We cut the datasets down to the fields we need and fixed obvious coordinate errors.</p>
+<details class="sources">
+<summary>All {len(by_pub)} data publishers</summary>
+<p class="note">{attrib}.</p>
+</details>
+</main>
+{footer(current=path)}
 <script src="/ukryttia-poruch.js"></script>
 </body>
 </html>
@@ -170,5 +298,7 @@ def build():
     """Повертає {шлях файлу: вміст} і список (адреса, файл) для sitemap."""
     d = json.loads(DATA.read_text(encoding="utf-8"))
     files = {ROOT / "site/ukryttia-poruch.html": page(d),
+             ROOT / "site/en/shelters-nearby.html": page_en(d),
              ROOT / "site/data/ukryttia.json": compact(d)}
-    return files, [("/ukryttia-poruch", "ukryttia-poruch.html")]
+    return files, [("/ukryttia-poruch", "ukryttia-poruch.html"),
+                   ("/en/shelters-nearby", "en/shelters-nearby.html")]

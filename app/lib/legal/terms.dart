@@ -12,6 +12,9 @@ import 'package:uautonomy/widgets/markdown_view.dart';
 const termsVersion = '2026-11-25';
 
 const termsAsset = 'assets/legal/terms_uk.md';
+
+/// Переклад умов англійською (див. tools/site/build_terms.py).
+const termsAssetEn = 'assets/legal/terms_en.md';
 const gemmaTermsAsset = 'assets/legal/GEMMA_TERMS_OF_USE.txt';
 const gemmaPolicyAsset = 'assets/legal/GEMMA_PROHIBITED_USE_POLICY.txt';
 
@@ -60,7 +63,7 @@ Future<bool> ensureTermsAccepted(BuildContext context) async {
                 'The model must not be used to break the law or for prohibited '
                 'purposes (Gemma Prohibited Use Policy): crime, violence, hate, '
                 'fraud, surveillance, deception, impersonating a professional, etc.\n\n'
-                'By agreeing you accept the Autonomy Terms of Use (in Ukrainian).',
+                'By agreeing you accept the Autonomy Terms of Use.',
           ),
         ),
       ),
@@ -87,7 +90,7 @@ Future<bool> ensureTermsAccepted(BuildContext context) async {
   return true;
 }
 
-/// Повний текст умов українською і посилання на оригінали умов Gemma.
+/// Повний текст умов мовою інтерфейсу і посилання на оригінали умов Gemma.
 class TermsScreen extends StatelessWidget {
   const TermsScreen({super.key});
 
@@ -98,7 +101,7 @@ class TermsScreen extends StatelessWidget {
       appBar: pageBar(context, title: const SizedBox()),
       body: ContentWidth(
         child: FutureBuilder<String>(
-          future: rootBundle.loadString(termsAsset),
+          future: rootBundle.loadString(isEn ? termsAssetEn : termsAsset),
           builder: (context, snap) {
             if (!snap.hasData) {
               return const Center(child: CircularProgressIndicator());
@@ -106,15 +109,6 @@ class TermsScreen extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                if (isEn) ...[
-                  const Text(
-                    'The terms of use are published in Ukrainian; that text is '
-                    'the binding one. In short: the app gives reference '
-                    'information, not medical or professional advice; AI answers '
-                    'can be wrong; in an emergency call 112.',
-                  ),
-                  const SizedBox(height: 16),
-                ],
                 MarkdownView(data: snap.data!),
                 const SizedBox(height: 16),
                 ListTile(

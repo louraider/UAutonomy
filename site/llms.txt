@@ -9,6 +9,7 @@
 - ШІ-помічник може помилятися; на медичні питання він показує картки.
 - «Автономія» не замінює лікаря, рятувальників чи офіційні сповіщення. У небезпеці телефонуйте 112 (101 — ДСНС, 103 — швидка).
 - Версії для iPhone ще немає (у планах).
+- Застосунок і сайт двомовні: українська й англійська. Мову застосунок бере з мови системи, її можна змінити в налаштуваннях. Англійські картки перекладено з українських.
 
 ## Завантажити
 
@@ -32,6 +33,15 @@
 - [Підтримати проєкт: банка monobank](https://uautonomy.app/pidtrymaty)
 - [Увесь текст сайту одним файлом](https://uautonomy.app/llms-full.txt)
 - [Telegram-канал проєкту](https://t.me/uatonomy)
+
+## English
+
+- [Home page in English](https://uautonomy.app/en): the app is fully available in English (interface, cards, AI assistant, terms)
+- [“What to do now” cards in English](https://uautonomy.app/en/cards)
+- [Nearest shelters and invincibility points](https://uautonomy.app/en/shelters-nearby)
+- [Power station calculator](https://uautonomy.app/en/calculator)
+- [Printable A4 leaflet](https://uautonomy.app/en/leaflet)
+- [Privacy policy](https://uautonomy.app/en/privacy) · [Terms of use](https://uautonomy.app/en/terms)
 
 ## Для розробників
 

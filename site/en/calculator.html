@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How long will a power station last: calculator · Autonomy</title>
+<meta name="description" content="Work out how many hours a portable power station or power bank will run a router, laptop, fridge, boiler and lights during a power cut. Free, no sign-up.">
+<link rel="canonical" href="https://uautonomy.app/en/calculator">
+<meta name="theme-color" content="#1F4FD1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<!-- lang:start -->
+<link rel="alternate" hreflang="uk" href="https://uautonomy.app/kalkuliator">
+<link rel="alternate" hreflang="en" href="https://uautonomy.app/en/calculator">
+<link rel="alternate" hreflang="x-default" href="https://uautonomy.app/kalkuliator">
+<script src="/lang.js"></script>
+<!-- lang:end -->
+<script src="/ga.js"></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Power station calculator",
+ "url": "https://uautonomy.app/en/calculator",
+ "inLanguage": "en",
+ "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "Any browser",
+ "isAccessibleForFree": true,
+ "offers": {"@type": "Offer", "price": "0", "priceCurrency": "UAH"},
+ "description": "How many hours a power station or power bank will run a router, laptop, fridge, boiler and lights.",
+ "publisher": {"@id": "https://uautonomy.app/#org"}
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="doc-top">
+  <div class="wrap top">
+    <a class="brand" href="/en"><img src="/mark-on-blue.svg" alt=""><span>autonomy</span></a>
+    <nav aria-label="Sections"><a href="/en/shelters-nearby">Shelters</a><a href="/en/cards">Cards</a><a href="/en/calculator" aria-current="page">Calculator</a><a href="/en/leaflet">Leaflet</a></nav>
+    <div class="top-side"><a class="lang" href="/kalkuliator" hreflang="uk" lang="uk" data-lang="uk" aria-label="Українська версія">УКР</a><a class="get" href="/en#install">Download</a></div>
+  </div>
+</header>
+<main id="main" class="wrap doc">
+<h1>How long will a power station last</h1>
+<p class="lead-doc">Enter the capacity of your power station or power bank and what you will plug into it. The calculator shows how many hours the charge will last. Typical device power is filled in; the exact figure is on the label or the power adapter.</p>
+
+<form class="calc" id="calc" onsubmit="return false">
+  <fieldset>
+    <legend>Capacity</legend>
+    <div class="calc-row two">
+      <label for="cap" class="sr-only">Capacity</label>
+      <input id="cap" type="number" inputmode="decimal" min="1" step="any" value="1024">
+      <select id="unit" aria-label="Capacity unit">
+        <option value="wh">Wh (power station)</option>
+        <option value="mah">mAh (power bank)</option>
+      </select>
+    </div>
+    <p class="calc-hint" id="cap-hint">The capacity of a power station is usually written on the case in Wh.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>What you plug in</legend>
+    <div class="calc-head" aria-hidden="true"><span>Device</span><span>W</span><span>Qty</span></div>
+    <div id="devices"></div>
+    <button type="button" class="btn" id="add">Add your own device</button>
+  </fieldset>
+
+  <output class="calc-out" id="out" for="cap unit devices" aria-live="polite">
+    <span class="calc-hours" id="hours">—</span>
+    <span id="detail">Turn on at least one device.</span>
+  </output>
+</form>
+
+<div class="cta">
+  <p><strong>During a power cut there may be no internet.</strong> The Autonomy app keeps “what to do now” cards, offline maps and an AI assistant on your phone, in English and Ukrainian. Free, no ads.</p>
+  <p class="cta-links"><a class="dl primary" href="/android">Download for Android</a> <a class="dl ghost" href="/en/store">For Windows</a></p>
+</div>
+
+<h2>How we calculate</h2>
+<p>Run time = capacity × 0.85 ÷ total power of the devices. The 0.85 factor accounts for inverter losses and for the station not being drained to zero. For a power bank we convert mAh to Wh at a battery voltage of 3.7 V: 20,000 mAh ≈ 74 Wh.</p>
+<p>Example: a 1024 Wh station, a router (10 W) and a fibre terminal (6 W). 1024 × 0.85 ÷ 16 ≈ 54 hours, that is more than two days of internet.</p>
+
+<h2>Tips to make the charge last longer</h2>
+<ul>
+  <li>Power the router and the fibre terminal from the 12 V or USB output with an adapter, not from the 230 V socket: there is less inverter loss.</li>
+  <li>A fridge does not run all the time: the compressor switches on now and then, so the average power is much lower than the start-up power. Do not open it without need.</li>
+  <li>Check the start-up power: a fridge and a boiler pump take several times more for a moment. The station's inverter must handle it.</li>
+  <li>Charge the station every time the power comes back, even if it is only half empty.</li>
+  <li>Put a generator for recharging outdoors only. How to avoid carbon monoxide poisoning: see the <a href="/en/cards/generator">Generator</a> card.</li>
+</ul>
+
+<h2>Questions</h2>
+<h3>How long will a router run on a 20,000 mAh power bank?</h3>
+<p>About 6 hours for a 10 W router: 20,000 mAh × 3.7 V ≈ 74 Wh, about 63 Wh after losses, divided by 10 W. If you also power the fibre terminal, it comes to about 4 hours.</p>
+<h3>Can a power station run a fridge?</h3>
+<p>Usually yes, if the inverter can handle the compressor's start-up power (often 600–1000 W for a moment). A modern fridge uses about 40–80 W on average, so a 1000 Wh station keeps it going for 10–20 hours. The exact yearly consumption is on the energy label: divide kWh per year by 8.76 to get the average watts.</p>
+<h3>Can it power a gas boiler?</h3>
+<p>Yes, a boiler needs electricity only for its controls and pump, about 60–150 W. A boiler needs a pure sine wave inverter; most power stations have one, but check the boiler manual.</p>
+
+<p class="note">The result is approximate: the real power of devices and the losses of different stations vary. The calculator works in your browser and does not send data anywhere.</p>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/en"><img src="/favicon.svg" alt="">autonomy</a>
+    <span>Free, no ads, no accounts</span>
+    <a href="/en/cards">Cards</a>
+    <a href="/en/shelters-nearby">Shelters and invincibility points nearby</a>
+    <a href="/en/calculator">Power station calculator</a>
+    <a href="/en/leaflet">Printable leaflet</a>
+    <a href="/en/organisations">For communities and organisations</a>
+    <a href="/en/support">Support the project</a>
+    <a href="https://t.me/uatonomy">Telegram channel (in Ukrainian)</a>
+    <a href="https://github.com/louraider/UAutonomy/issues">Report a problem</a>
+    <a href="/en/terms">Terms of use</a>
+    <a href="/en/privacy">Privacy</a>
+    <a href="/en/code-signing">Code signing policy</a>
+    <a href="/kalkuliator" hreflang="uk" lang="uk" data-lang="uk">Українською</a>
+  </div>
+</footer>
+<script>
+(function () {
+  var EFF = 0.85, PB_VOLT = 3.7;
+  var presets = [
+    ['Wi-Fi router', 10, 1, true],
+    ['Fibre terminal (ONU)', 6, 1, true],
+    ['Laptop', 50, 0, false],
+    ['Phone charging', 10, 0, false],
+    ['LED bulb', 8, 0, false],
+    ['Fridge (average)', 60, 0, false],
+    ['Gas boiler (controls and pump)', 100, 0, false],
+    ['TV', 80, 0, false]
+  ];
+  var list = document.getElementById('devices');
+  var cap = document.getElementById('cap'), unit = document.getElementById('unit');
+  var hours = document.getElementById('hours'), detail = document.getElementById('detail');
+  var hint = document.getElementById('cap-hint');
+
+  function row(name, watts, qty, custom) {
+    var d = document.createElement('div');
+    d.className = 'calc-dev';
+    var n = custom ? '<input class="dev-name" type="text" value="' + name + '" aria-label="Device name">' : '<span class="dev-name">' + name + '</span>';
+    d.innerHTML = n +
+      '<input class="dev-w" type="number" inputmode="decimal" min="0" step="any" value="' + watts + '" aria-label="Power, W">' +
+      '<input class="dev-q" type="number" inputmode="numeric" min="0" step="1" value="' + qty + '" aria-label="Quantity">';
+    list.appendChild(d);
+  }
+  presets.forEach(function (p) { row(p[0], p[1], p[2], false); });
+
+  function fmt(h) {
+    if (!isFinite(h)) return '—';
+    if (h < 1) return Math.round(h * 60) + ' min';
+    var whole = Math.floor(h), m = Math.round((h - whole) * 60);
+    if (m === 60) { whole += 1; m = 0; }
+    return whole + ' h' + (m ? ' ' + m + ' min' : '');
+  }
+  function num(el) { var v = parseFloat(String(el.value).replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; }
+
+  function calc() {
+    var wh = num(cap) * (unit.value === 'mah' ? PB_VOLT / 1000 : 1);
+    hint.textContent = unit.value === 'mah'
+      ? 'Power bank: ' + Math.round(wh) + ' Wh at 3.7 V.'
+      : 'The capacity of a power station is usually written on the case in Wh.';
+    var total = 0;
+    list.querySelectorAll('.calc-dev').forEach(function (d) {
+      total += num(d.querySelector('.dev-w')) * num(d.querySelector('.dev-q'));
+    });
+    if (!wh) { hours.textContent = '—'; detail.textContent = 'Enter the capacity.'; return; }
+    if (!total) { hours.textContent = '—'; detail.textContent = 'Enter a quantity for at least one device.'; return; }
+    var h = wh * EFF / total;
+    hours.textContent = fmt(h);
+    detail.textContent = 'Load ' + Math.round(total) + ' W, about ' + Math.round(wh * EFF) + ' Wh available' + (h >= 24 ? ' (≈ ' + (h / 24).toFixed(1) + ' days)' : '') + '.';
+  }
+  document.getElementById('calc').addEventListener('input', calc);
+  unit.addEventListener('change', function () {
+    if (unit.value === 'mah' && num(cap) < 5000) cap.value = 20000;
+    if (unit.value === 'wh' && num(cap) >= 5000) cap.value = 1024;
+    calc();
+  });
+  document.getElementById('add').addEventListener('click', function () {
+    row('Your device', 20, 1, true); calc();
+    var inputs = list.querySelectorAll('.dev-name'); inputs[inputs.length - 1].focus();
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

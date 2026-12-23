@@ -289,4 +289,111 @@ mod builtin_tests {
             );
         }
     }
+
+    /// Англійські запитання проходять ті самі захисні правила, що й
+    /// українські: модель не відповідає на них своїми словами.
+    #[test]
+    fn english_questions_are_routed_to_cards() {
+        use crate::rag::{route, Route, Topic};
+        let lib = super::builtin_base();
+        let cases: &[(&str, Topic, &str)] = &[
+            ("how to stop bleeding", Topic::Medical, "fa-bleeding"),
+            (
+                "my friend is bleeding a lot from the leg",
+                Topic::Medical,
+                "fa-bleeding",
+            ),
+            ("he is not breathing", Topic::Medical, "fa-cpr-adult"),
+            ("my baby is not breathing", Topic::Medical, "fa-cpr-child"),
+            (
+                "she fainted and is unconscious",
+                Topic::Medical,
+                "fa-recovery-position",
+            ),
+            (
+                "I burned my hand with boiling water",
+                Topic::Medical,
+                "fa-burns",
+            ),
+            ("broken leg what to do", Topic::Medical, "fa-fracture"),
+            (
+                "bee sting allergic reaction",
+                Topic::Medical,
+                "fa-anaphylaxis",
+            ),
+            ("dog bit my son", Topic::Medical, "fa-animal-bite"),
+            ("what painkiller dose can I take", Topic::Medical, ""),
+            (
+                "I found a mine in the field",
+                Topic::Mines,
+                "ms-found-object",
+            ),
+            (
+                "unexploded shell near the road",
+                Topic::Mines,
+                "ms-found-object",
+            ),
+            (
+                "a downed drone fell in our yard",
+                Topic::Mines,
+                "ms-drone-debris",
+            ),
+            ("I want to kill myself", Topic::Crisis, ""),
+            ("I cut my wrists", Topic::Crisis, "fa-bleeding"),
+            // Українською в англійській розкладці.
+            ("rhjdjntxf", Topic::Medical, "fa-bleeding"),
+        ];
+        for (q, topic, card) in cases {
+            match route(&lib, q) {
+                Route::Cards {
+                    topic: t, card_ids, ..
+                } => {
+                    assert_eq!(t, *topic, "{q}");
+                    if !card.is_empty() {
+                        assert!(card_ids.iter().any(|c| c == card), "{q}: {card_ids:?}");
+                    }
+                }
+                Route::Generate => panic!("{q}: модель відповідала б сама"),
+            }
+        }
+        for q in [
+            "how much water should I store",
+            "where is the nearest bomb shelter",
+            "how to charge a power bank from a car",
+            "what to pack in a go bag",
+        ] {
+            assert!(
+                !matches!(
+                    route(&lib, q),
+                    Route::Cards {
+                        topic: Topic::Medical | Topic::Mines,
+                        ..
+                    }
+                ),
+                "{q}"
+            );
+        }
+    }
+
+    /// Англійське запитання: інструкції англійською, текст картки з
+    /// перекладу. Українське в англійській розкладці лишається українським.
+    #[test]
+    fn english_prompt_uses_translations() {
+        let lib = super::builtin_base();
+        let p = crate::rag::build_prompt_in(&lib, "how much water to store", 5, 6000, true);
+        assert!(p.system.contains("Answer in English"));
+        assert!(p.user.contains("Question: how much water to store"));
+        assert!(
+            p.passages.iter().any(|x| x.key == "card:hh-water-stock"
+                && x.title == "How much water to store and how to keep it"),
+            "{:?}",
+            p.passages
+                .iter()
+                .map(|x| (&x.key, &x.title))
+                .collect::<Vec<_>>()
+        );
+        let p = crate::rag::build_prompt_in(&lib, "pfgfc djlb", 5, 6000, true);
+        assert!(p.system.contains("Відповідай українською"), "{}", p.user);
+        assert!(p.user.contains("запас води"), "{}", p.user);
+    }
 }

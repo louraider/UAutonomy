@@ -47,7 +47,7 @@ class _StepReaderState extends State<StepReader> {
     final steps = card.steps;
     Speech.speak(
       _i < steps.length
-          ? 'Крок ${_i + 1}. ${steps[_i]}'
+          ? stepSpeech(_i, steps[_i])
           : warningsSpeech(card.warnings),
     );
   }
@@ -102,12 +102,12 @@ class _StepReaderState extends State<StepReader> {
               actions: [
                 ValueListenableBuilder(
                   valueListenable: Speech.available,
-                  builder: (context, ok, _) => !ok || isEn
+                  builder: (context, ok, _) => !ok
                       ? const SizedBox.shrink()
                       : IconButton(
                           tooltip: _speaking
-                              ? 'Не читати вголос'
-                              : 'Читати вголос',
+                              ? tr('Не читати вголос', 'Stop reading aloud')
+                              : tr('Читати вголос', 'Read aloud'),
                           isSelected: _speaking,
                           icon: const Icon(Icons.volume_off_outlined),
                           selectedIcon: const Icon(Icons.volume_up),

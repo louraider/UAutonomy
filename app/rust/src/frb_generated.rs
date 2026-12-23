@@ -101,12 +101,14 @@ fn wire__crate__api__ai__build_rag_prompt_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_question = <String>::sse_decode(&mut deserializer);
             let api_context_tokens = <u32>::sse_decode(&mut deserializer);
+            let api_english = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok = Ok::<_, ()>(crate::api::ai::build_rag_prompt(
                         api_question,
                         api_context_tokens,
+                        api_english,
                     ))?;
                     std::result::Result::Ok(output_ok)
                 })())

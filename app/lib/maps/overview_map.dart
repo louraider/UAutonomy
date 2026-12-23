@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:uautonomy/l10n.dart';
 import 'package:uautonomy/theme.dart';
 
 /// Межі областей: ідентифікатор області → її контури.
@@ -114,7 +115,7 @@ class _UkraineOverviewMapState extends State<UkraineOverviewMap> {
         final order = shapes.keys.toList()
           ..sort((a, b) => _rank(a).compareTo(_rank(b)));
         return Semantics(
-          label: 'Карта областей України',
+          label: tr('Карта областей України', 'Map of the regions of Ukraine'),
           child: FlutterMap(
             options: MapOptions(
               initialCameraFit: CameraFit.bounds(

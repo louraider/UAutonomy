@@ -12,8 +12,8 @@ import 'package:uautonomy/src/rust/api/library.dart' as libapi;
 bool isLatinQuestion(String q) =>
     !RegExp(r'[\u0400-\u04FF]').hasMatch(q) && RegExp(r'[A-Za-z]').hasMatch(q);
 
-/// Відповідь на запитання латиницею: лише картки з пошуку (пошук знає
-/// англійські назви й теги карток і виправляє розкладку), без моделі.
+/// Відповідь на запитання латиницею, коли модель не завантажено: картки з
+/// пошуку (пошук знає англійські назви й теги карток і виправляє розкладку).
 RouteView latinRoute(
   String question,
   List<libapi.HitView> Function({required String query}) search,
@@ -30,18 +30,18 @@ RouteView latinRoute(
     topic: 'latin',
     message: cards.isEmpty
         ? tr(
-            'Помічник відповідає лише українською, а за цими словами карток не '
-                'знайшлося. Спробуйте інші слова або пошук у «Довідці». Якщо є '
-                'загроза життю, телефонуйте 112.',
-            'The AI assistant works only in Ukrainian, and no cards matched '
-                'these words. Try other words or search the Guide. If a life is '
-                'in danger, call 112.',
+            'Модель ШІ не завантажено, а за цими словами карток не знайшлося. '
+                'Спробуйте інші слова або пошук у «Довідці». Якщо є загроза '
+                'життю, телефонуйте 112.',
+            'The AI model is not loaded, and no cards matched these words. Try '
+                'other words or search the Guide. If a life is in danger, call '
+                '112.',
           )
         : tr(
-            'Помічник відповідає лише українською. Ось картки, які знайшлися '
-                'за цими словами. Якщо є загроза життю, телефонуйте 112.',
-            'The AI assistant works only in Ukrainian, so here are the cards '
-                'that match your words. If a life is in danger, call 112.',
+            'Модель ШІ не завантажено. Ось картки, які знайшлися за цими '
+                'словами. Якщо є загроза життю, телефонуйте 112.',
+            'The AI model is not loaded, so here are the cards that match your '
+                'words. If a life is in danger, call 112.',
           ),
     cards: cards,
   );
@@ -232,12 +232,12 @@ class AiService {
   ) async {
     // Медичне запитання, міни чи криза: ШІ не відповідає своїми словами,
     // показуємо картки з дослівним текстом джерела. Працює і без моделі.
-    // Запитання латиницею — так само, лише картки: модель, бібліотека й
-    // захисні правила (медицина, міни, криза) розраховані на українську,
-    // і англійське «how to stop bleeding» оминуло б їх.
-    // Виняток: кризові слова ядро розуміє й англійською.
+    // Ядро впізнає ці теми й англійською, і в англійській розкладці.
+    final latin = isLatinQuestion(question);
     var route = askRoute(question: question);
-    if (isLatinQuestion(question) && route.topic != 'crisis') {
+    final engine = _engine;
+    // Без моделі на запитання латиницею хоча б картки з пошуку.
+    if (route.mode != 'cards' && latin && engine == null) {
       route = latinRoute(question, libapi.search);
     }
     if (route.mode == 'cards') {
@@ -250,10 +250,12 @@ class AiService {
         ..close();
       return;
     }
-    final engine = _engine;
+    // Запитання англійською: модель відповідає англійською, картки
+    // з перекладом іде в запит англійською.
     final rag = await buildRagPrompt(
       question: question,
       contextTokens: _model?.contextSize ?? 4096,
+      english: latin,
     );
     final answer = AiAnswer(question, rag.sources);
     if (rag.sources.isEmpty) {
@@ -267,7 +269,7 @@ class AiService {
     }
     if (engine == null) {
       answer
-        ..error = 'Модель не завантажено'
+        ..error = tr('Модель не завантажено', 'The model is not loaded')
         ..done = true;
       controller
         ..add(answer)

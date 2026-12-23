@@ -4,6 +4,7 @@
 
 use serde::Serialize;
 
+use crate::rag_en;
 use crate::search::{Library, Passage};
 use crate::text;
 
@@ -37,20 +38,73 @@ pub fn build_prompt(
     k: usize,
     max_context_chars: usize,
 ) -> RagPrompt {
-    let passages = merge_same_source(lib.retrieve(question, k));
+    build_prompt_in(lib, question, k, max_context_chars, false)
+}
+
+/// Те саме, але `english`: інструкції англійською і англійський текст
+/// карток, що мають переклад. Якщо запитання набране латиницею в
+/// українській розкладці («rhjdjntxf»), а не англійською, відповідаємо
+/// українською на розкладене запитання.
+pub fn build_prompt_in(
+    lib: &Library,
+    question: &str,
+    k: usize,
+    max_context_chars: usize,
+    english: bool,
+) -> RagPrompt {
+    let mut question = question.to_string();
+    let mut english = english;
+    let mut passages = merge_same_source(lib.retrieve(&question, k));
+    if english && passages.is_empty() {
+        if let Some(alt) = text::from_latin_layout(&question) {
+            let found = merge_same_source(lib.retrieve(&alt, k));
+            if !found.is_empty() {
+                question = alt;
+                english = false;
+                passages = found;
+            }
+        }
+    }
+    if english {
+        for p in &mut passages {
+            let Some(en) = p
+                .key
+                .strip_prefix("card:")
+                .and_then(|id| lib.card(id))
+                .and_then(|c| c.en.as_ref())
+            else {
+                continue;
+            };
+            p.title = en.title.clone();
+            p.text = card_text_en(en);
+        }
+    }
+    let (source, unchecked, none, found, asked) = if english {
+        (
+            "source",
+            "; not checked by a specialist",
+            "No library passages were found for this question.",
+            "Library passages:",
+            "Question",
+        )
+    } else {
+        (
+            "джерело",
+            "; не перевірено фахівцем",
+            "Фрагментів бібліотеки за цим запитанням не знайдено.",
+            "Фрагменти бібліотеки:",
+            "Запитання",
+        )
+    };
     let mut ctx = String::new();
     let mut used = Vec::new();
     for p in passages {
         let block = format!(
-            "[{}] {} (джерело: {}{})\n{}\n\n",
+            "[{}] {} ({source}: {}{})\n{}\n\n",
             used.len() + 1,
             p.title,
             p.source,
-            if p.reviewed {
-                ""
-            } else {
-                "; не перевірено фахівцем"
-            },
+            if p.reviewed { "" } else { unchecked },
             p.text.trim()
         );
         if !used.is_empty() && ctx.chars().count() + block.chars().count() > max_context_chars {
@@ -60,15 +114,38 @@ pub fn build_prompt(
         used.push(p);
     }
     let user = if used.is_empty() {
-        format!("Фрагментів бібліотеки за цим запитанням не знайдено.\n\nЗапитання: {question}")
+        format!("{none}\n\n{asked}: {question}")
     } else {
-        format!("Фрагменти бібліотеки:\n\n{ctx}Запитання: {question}")
+        format!("{found}\n\n{ctx}{asked}: {question}")
     };
     RagPrompt {
-        system: SYSTEM_PROMPT.to_string(),
+        system: if english {
+            rag_en::SYSTEM_PROMPT
+        } else {
+            SYSTEM_PROMPT
+        }
+        .to_string(),
         user,
         passages: used,
     }
+}
+
+/// Англійський текст картки для моделі, як `Card::full_text`.
+fn card_text_en(t: &crate::card::CardText) -> String {
+    let mut s = String::new();
+    if let Some(sum) = &t.summary {
+        s.push_str(sum);
+        s.push('\n');
+    }
+    for (i, step) in t.steps.iter().enumerate() {
+        s.push_str(&format!("{}. {}\n", i + 1, step));
+    }
+    if !t.warnings.is_empty() {
+        s.push_str("Do not: ");
+        s.push_str(&t.warnings.join("; "));
+        s.push('\n');
+    }
+    s
 }
 
 /// Пошук може повернути кілька фрагментів одного джерела. Зводимо їх в один
@@ -628,6 +705,9 @@ const CRISIS_PHRASES: &[&str] = &[
     "hurt myself",
     "harm myself",
     "cutting myself",
+    "cut my wrist",
+    "slit my wrist",
+    "cutting my wrist",
     "better off dead",
 ];
 
@@ -1009,10 +1089,21 @@ fn hinted_cards(norm: &str) -> Vec<&'static str> {
         .filter(|w| !w.is_empty())
         .filter(|w| !NOT_MEDICAL_PREFIXES.iter().any(|p| w.starts_with(p)))
         .collect();
-    let child = is_about_child(&words);
+    let english = norm.is_ascii();
+    let child = is_about_child(&words)
+        || (english
+            && (words.iter().any(|w| rag_en::CHILD_WORDS.contains(w))
+                || rag_en::child_age(&words)));
     let mut out: Vec<&'static str> = Vec::new();
-    for (p, id) in CARD_HINTS {
-        let hit = if p.contains(' ') {
+    let hints: &[(&str, &str)] = if english {
+        rag_en::CARD_HINTS
+    } else {
+        CARD_HINTS
+    };
+    for (p, id) in hints {
+        let hit = if english {
+            rag_en::hint_matches(p, norm, &words)
+        } else if p.contains(' ') {
             norm.contains(p)
         } else {
             words.iter().any(|w| w.starts_with(p) || w == p)
@@ -1043,11 +1134,16 @@ fn hinted_cards(norm: &str) -> Vec<&'static str> {
     } else {
         "fa-cpr-adult"
     };
-    if !out.contains(&cpr) && UNCONSCIOUS.iter().any(|p| norm.contains(p)) {
+    if !out.contains(&cpr)
+        && UNCONSCIOUS
+            .iter()
+            .chain(rag_en::UNCONSCIOUS)
+            .any(|p| norm.contains(p))
+    {
         out.push("fa-recovery-position");
         let breathes = words
             .iter()
-            .any(|w| w.starts_with("диха") || w.starts_with("дыш"));
+            .any(|w| w.starts_with("диха") || w.starts_with("дыш") || w.starts_with("breath"));
         if !breathes {
             out.push(cpr);
         }
@@ -1065,7 +1161,8 @@ fn hinted_ids(lib: &Library, topic: Topic, norm: &str) -> Vec<String> {
                 Topic::Mines => c.is_mine_safety(),
                 // Єдина картка в кризі: якщо людина вже порізала вени.
                 Topic::Crisis => {
-                    *id == "fa-bleeding" && (norm.contains("вени") || norm.contains("вены"))
+                    *id == "fa-bleeding"
+                        && ["вени", "вены", "wrist"].iter().any(|w| norm.contains(w))
                 }
                 Topic::Sensitive => false,
             })
@@ -1075,11 +1172,23 @@ fn hinted_ids(lib: &Library, topic: Topic, norm: &str) -> Vec<String> {
         .collect()
 }
 
+/// Підказані картки для запитання: англійською за англійськими словами,
+/// а якщо там нічого, то як українське в англійській розкладці.
+fn hints_for(lib: &Library, topic: Topic, question: &str) -> Vec<String> {
+    let ids = hinted_ids(lib, topic, &text::normalize(question));
+    if !ids.is_empty() {
+        return ids;
+    }
+    text::from_latin_layout(question)
+        .map(|alt| hinted_ids(lib, topic, &text::normalize(&alt)))
+        .unwrap_or_default()
+}
+
 /// Те саме для звичайного пошуку: російське «ребёнок не дышит» чи розмовне
 /// «людина без тями» пошук за словами карток не знаходить.
 pub(crate) fn cards_for_query(lib: &Library, query: &str) -> Vec<String> {
     match topic(query) {
-        Some(t @ (Topic::Medical | Topic::Mines)) => hinted_ids(lib, t, &text::normalize(query)),
+        Some(t @ (Topic::Medical | Topic::Mines)) => hints_for(lib, t, query),
         _ => Vec::new(),
     }
 }
@@ -1103,6 +1212,25 @@ fn is_crisis(norm: &str) -> bool {
 /// пошуку: вона перехоплювала навіть «курс долара» чи «номер швидкої».
 pub fn topic(question: &str) -> Option<Topic> {
     let norm = text::normalize(question);
+    if let Some(t) = topic_norm(&norm) {
+        return Some(t);
+    }
+    if norm.is_ascii() {
+        // Англійською: «how to stop bleeding», «found a mine».
+        let mines = norm.replace("bomb shelter", "shelter");
+        if word_hits(&mines, rag_en::MINE_PREFIXES, rag_en::MINE_WORDS) {
+            return Some(Topic::Mines);
+        }
+        if word_hits(&norm, rag_en::MEDICAL_PREFIXES, rag_en::MEDICAL_WORDS) {
+            return Some(Topic::Medical);
+        }
+    }
+    // Українською в англійській розкладці: «rhjdjntxf» це «кровотеча».
+    text::from_latin_layout(question).and_then(|alt| topic_norm(&text::normalize(&alt)))
+}
+
+fn topic_norm(norm: &str) -> Option<Topic> {
+    let norm = norm.to_string();
     if is_crisis(&norm) {
         return Some(Topic::Crisis);
     }
@@ -1182,7 +1310,7 @@ pub fn route(lib: &Library, question: &str) -> Route {
             card_ids,
         };
     };
-    let mut ids = hinted_ids(lib, topic, &text::normalize(question));
+    let mut ids = hints_for(lib, topic, question);
     let card_ids = if topic == Topic::Crisis {
         ids
     } else {

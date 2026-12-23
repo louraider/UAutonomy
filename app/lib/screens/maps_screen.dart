@@ -64,8 +64,8 @@ class _MapsScreenState extends State<MapsScreen> {
   /// до 30 днів під назвою теми. З однією назвою на все темна карта
   /// показувала світлі ділянки, а оновлена старі.
   vtr.Theme _theme(RegionView r, {required bool night}) {
-    final id = '${r.id}-$_stamp-${night ? 'night' : 'day'}';
-    return _themes[id] ??= mapTheme(night: night, id: id);
+    final id = '${r.id}-$_stamp-${night ? 'night' : 'day'}-${lang.name}';
+    return _themes[id] ??= mapTheme(night: night, id: id, english: isEn);
   }
 
   /// Колір тла світлої теми OpenMapTiles (шар `background`) і його нічний
@@ -1209,9 +1209,22 @@ String mapFileStamp(String path) {
 /// Світла тема OpenMapTiles, але з підписами з `name:latin`: tilemaker
 /// кладе туди назву у вихідному письмі (кирилицею), а `name`/`name_en`
 /// не заповнює. Без цього карта була б зовсім без назв.
-vtr.Theme mapTheme({bool night = false, required String id}) {
+/// `english`: англійська назва з OpenStreetMap (`name:en`, є в картах,
+/// зібраних після 2026-12-22), а де її немає, то кирилицею.
+vtr.Theme mapTheme({
+  bool night = false,
+  required String id,
+  bool english = false,
+}) {
+  final label = english
+      ? [
+          'coalesce',
+          ['get', 'name:en'],
+          ['get', 'name:latin'],
+        ]
+      : '{name:latin}';
   Object? fix(Object? v) => switch (v) {
-    '{name}' || '{name_en}' => '{name:latin}',
+    '{name}' || '{name_en}' => label,
     Map<String, dynamic> m => {for (final e in m.entries) e.key: fix(e.value)},
     List<dynamic> l => [for (final x in l) fix(x)],
     _ => v,

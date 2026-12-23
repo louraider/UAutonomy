@@ -24,6 +24,8 @@ from html.parser import HTMLParser
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_cards  # noqa: E402
 import build_shelters  # noqa: E402
+import build_terms  # noqa: E402
+import footer  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
@@ -39,7 +41,14 @@ PAGES = [
     ("/pidtrymaty", "pidtrymaty.html"),
     ("/pamiatka", "pamiatka.html"),
     ("/orhanizatsiiam", "orhanizatsiiam.html"),
-    ("/en", "en.html"),
+    ("/en", "en/index.html"),
+    ("/en/privacy", "en/privacy.html"),
+    ("/en/terms", "en/terms.html"),
+    ("/en/code-signing", "en/code-signing.html"),
+    ("/en/calculator", "en/calculator.html"),
+    ("/en/support", "en/support.html"),
+    ("/en/leaflet", "en/leaflet.html"),
+    ("/en/organisations", "en/organisations.html"),
 ]
 
 # Кожна відповідь має бути зрозумілою без решти сторінки: її цитують пошук і ШІ.
@@ -99,6 +108,65 @@ FAQ = [
     ),
 ]
 
+# Те саме англійською для /en. Тримайте відповіді в парі з українськими.
+FAQ_EN = [
+    (
+        "Is Autonomy really free?",
+        "Yes. The app, maps, encyclopedias and AI assistant are free, with no ads and no accounts. "
+        "The app sends anonymous statistics only with your consent, and you can turn them off in the settings.",
+    ),
+    (
+        "Does the app work without the internet or power?",
+        "Yes. The emergency cards are available straight after installation. Regional maps, encyclopedias "
+        "and the AI model need to be downloaded once, while you have the internet, in the Downloads tab. "
+        "After that everything works offline on your phone or laptop battery.",
+    ),
+    (
+        "Is the app in English?",
+        "Yes. The interface, all the cards, the AI assistant, reading aloud and the terms of use are in "
+        "English and Ukrainian. The app picks the language of your phone or computer, and you can switch it "
+        "in Settings. Street names on the maps are in English where OpenStreetMap has them, otherwise in "
+        "Ukrainian; shelter addresses come from Ukrainian community data and stay in Ukrainian.",
+    ),
+    (
+        "Which devices does Autonomy run on?",
+        "Android phones (64-bit, roughly 2017 or newer; for old 32-bit phones there is a separate APK without "
+        "the AI assistant) and computers with Windows 10 and 11. There is no iPhone version yet. For now an "
+        "iPhone can open the maps in its browser through Share from a phone or PC on the same Wi-Fi network.",
+    ),
+    (
+        "How much space does the app take?",
+        "The app itself is small. Most of the space goes to the packs you choose yourself: the map of your "
+        "region, Wikipedia, the AI model. The size of each pack is shown before you download it, so you can "
+        "take only what you need.",
+    ),
+    (
+        "How does the AI assistant work without the internet?",
+        "The language model runs on the device itself: Gemma 4 E2B on a phone, Gemma 4 E4B or the Ukrainian "
+        "MamayLM 12B on a computer, depending on its power. The assistant answers in English or Ukrainian "
+        "from the library and shows the source. AI can make mistakes; for medical questions it shows the cards.",
+    ),
+    (
+        "Where do the medical cards come from, and has a doctor checked them?",
+        "The medical cards follow Ukraine's Ministry of Health Order No. 441 and quote it word for word. No "
+        "doctor has checked them yet, and no deminer has checked the mine safety cards, and the app says so "
+        "plainly. The English cards are translated from Ukrainian; if they differ, the Ukrainian original "
+        "applies. Autonomy does not replace doctors, rescuers or official alerts. In danger, call 112.",
+    ),
+    (
+        "Is it safe to install the APK from the website?",
+        "The APK and the Windows installer are built by open CI on GitHub from open source code (Apache-2.0). "
+        "SHA-256 checksums are published at uautonomy.app/sha256. Every content pack is signed with the "
+        "project key, and the app rejects a tampered file.",
+    ),
+    (
+        "How do I pass the app and maps to others without the internet?",
+        "Turn on Share: your phone or PC gives out the app and packs over local Wi-Fi, and the other device "
+        "connects by scanning a QR code. This way you can prepare family or neighbours when mobile internet "
+        "is down.",
+    ),
+]
+
 FEATURES = [
     "Картки «що робити зараз»: кровотеча, опіки, повітряна тривога, мінна небезпека, блекаут, вода, тепло",
     "Офлайн-карти всіх областей України, Києва і Криму на основі OpenStreetMap",
@@ -109,9 +177,9 @@ FEATURES = [
 ]
 
 
-def faq_html() -> str:
+def faq_html(faq=FAQ) -> str:
     items = []
-    for q, a in FAQ:
+    for q, a in faq:
         items.append(
             "        <details>\n"
             f"          <summary><h3>{html.escape(q, quote=False)}</h3></summary>\n"
@@ -119,6 +187,30 @@ def faq_html() -> str:
             "        </details>"
         )
     return "\n".join(items)
+
+
+def jsonld_en() -> str:
+    """JSON-LD англійської головної: застосунок і FAQ англійською."""
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebPage", "@id": f"{BASE}/en#page", "url": f"{BASE}/en", "inLanguage": "en",
+             "name": "Autonomy: offline emergency guide for Ukraine", "isPartOf": {"@id": f"{BASE}/#site"},
+             "about": {"@id": f"{BASE}/#app"}},
+            {
+                "@type": "FAQPage",
+                "@id": f"{BASE}/en#faq",
+                "inLanguage": "en",
+                "mainEntity": [
+                    {"@type": "Question", "name": q,
+                     "acceptedAnswer": {"@type": "Answer", "text": a}}
+                    for q, a in FAQ_EN
+                ],
+            },
+        ],
+    }
+    body = json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
+    return f'<script type="application/ld+json">\n{body}\n</script>'
 
 
 def jsonld() -> str:
@@ -142,7 +234,7 @@ def jsonld() -> str:
                 "url": f"{BASE}/",
                 "applicationCategory": "ReferenceApplication",
                 "operatingSystem": "Android, Windows 10, Windows 11",
-                "inLanguage": "uk",
+                "inLanguage": ["uk", "en"],
                 "isAccessibleForFree": True,
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "UAH"},
                 "downloadUrl": [f"{BASE}/android", f"{BASE}/store", f"{BASE}/windows"],
@@ -173,7 +265,7 @@ def replace_between(text: str, name: str, content: str) -> str:
     start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
     pattern = re.compile(re.escape(start) + ".*?" + re.escape(end), re.S)
     if not pattern.search(text):
-        sys.exit(f"index.html: немає позначок {start} / {end}")
+        sys.exit(f"немає позначок {start} / {end}")
     return pattern.sub(lambda m: f"{start}\n{content}\n{end}", text, count=1)
 
 
@@ -267,14 +359,25 @@ def main() -> None:
     index = index_path.read_text(encoding="utf-8")
     new_index = replace_between(index, "faq", faq_html())
     new_index = replace_between(new_index, "jsonld", jsonld())
+    en_path = SITE / "en/index.html"
+    en_index = replace_between(en_path.read_text(encoding="utf-8"), "faq", faq_html(FAQ_EN))
+    en_index = replace_between(en_index, "jsonld", jsonld_en())
     card_files, card_pages = build_cards.build()
     PAGES.extend(card_pages)
     shelter_files, shelter_pages = build_shelters.build()
     PAGES.extend(shelter_pages)
+    terms_files = build_terms.build()
     outputs = dict(card_files)
     outputs.update(shelter_files)
-    card_files = {**card_files, **shelter_files}
-    outputs[index_path] = new_index
+    outputs.update(terms_files)
+    # Статичні сторінки: спільні шапка, підвал і блок мови (footer.py).
+    fresh = {index_path: new_index, en_path: en_index}
+    for name, current in footer.STATIC.items():
+        path = SITE / name
+        text = fresh.get(path) or path.read_text(encoding="utf-8")
+        outputs[path] = footer.render(text, current)
+    new_index = outputs[index_path]
+    card_files = {**card_files, **shelter_files, **terms_files, en_path: outputs[en_path]}
     outputs[SITE / "sitemap.xml"] = sitemap()
     outputs[SITE / "llms-full.txt"] = llms_full(new_index, card_files)
     stale = []

@@ -11,20 +11,23 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var tts: TextToSpeech? = null
-    private var ttsUk: Boolean? = null
-    private val ttsWaiting = mutableListOf<MethodChannel.Result>()
+    // null, поки рушій синтезу запускається; далі чи запустився.
+    private var ttsReady: Boolean? = null
+    private var ttsLang: String? = null
+    private val ttsWaiting = mutableListOf<Pair<String, MethodChannel.Result>>()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // Озвучка кроків картки системним синтезом мови, без інтернету.
-        // Кнопку показуємо, лише якщо є український голос.
+        // Кнопку показуємо, лише якщо є голос мови інтерфейсу.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.uautonomy/tts")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "init" -> ttsInit(result)
+                    "init" -> ttsInit(call.argument<String>("lang") ?: "uk", result)
                     "speak" -> {
                         val text = call.argument<String>("text") ?: ""
-                        val ok = ttsUk == true && tts?.speak(
+                        val lang = call.argument<String>("lang") ?: "uk"
+                        val ok = ttsReady == true && ttsUse(lang) && tts?.speak(
                             text, TextToSpeech.QUEUE_FLUSH, null, "step"
                         ) == TextToSpeech.SUCCESS
                         result.success(ok)
@@ -63,24 +66,33 @@ class MainActivity : FlutterActivity() {
             }
     }
 
-    private fun ttsInit(result: MethodChannel.Result) {
-        ttsUk?.let { result.success(it); return }
-        ttsWaiting.add(result)
+    private fun ttsLocale(lang: String): Locale =
+        if (lang == "en") Locale.UK else Locale("uk", "UA")
+
+    private fun ttsHas(lang: String): Boolean {
+        val engine = tts ?: return false
+        return engine.isLanguageAvailable(ttsLocale(lang)) >= TextToSpeech.LANG_AVAILABLE
+    }
+
+    /// Перемикає голос на потрібну мову; false, якщо такого голосу немає.
+    private fun ttsUse(lang: String): Boolean {
+        if (ttsLang == lang) return true
+        val engine = tts ?: return false
+        if (!ttsHas(lang)) return false
+        if (engine.setLanguage(ttsLocale(lang)) < TextToSpeech.LANG_AVAILABLE) return false
+        ttsLang = lang
+        return true
+    }
+
+    private fun ttsInit(lang: String, result: MethodChannel.Result) {
+        ttsReady?.let { result.success(it && ttsUse(lang)); return }
+        ttsWaiting.add(lang to result)
         if (tts != null) return
         tts = TextToSpeech(this) { status ->
-            var uk = false
-            if (status == TextToSpeech.SUCCESS) {
-                val engine = tts
-                val locale = Locale("uk", "UA")
-                if (engine != null &&
-                    engine.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE
-                ) {
-                    uk = engine.setLanguage(locale) >= TextToSpeech.LANG_AVAILABLE
-                    engine.setSpeechRate(0.9f)
-                }
-            }
-            ttsUk = uk
-            ttsWaiting.forEach { it.success(uk) }
+            val ok = status == TextToSpeech.SUCCESS
+            if (ok) tts?.setSpeechRate(0.9f)
+            ttsReady = ok
+            ttsWaiting.forEach { (l, r) -> r.success(ok && ttsUse(l)) }
             ttsWaiting.clear()
         }
     }

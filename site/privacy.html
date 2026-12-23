@@ -10,6 +10,12 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
+<!-- lang:start -->
+<link rel="alternate" hreflang="uk" href="https://uautonomy.app/privacy">
+<link rel="alternate" hreflang="en" href="https://uautonomy.app/en/privacy">
+<link rel="alternate" hreflang="x-default" href="https://uautonomy.app/privacy">
+<script src="/lang.js"></script>
+<!-- lang:end -->
 <script src="/ga.js"></script>
 </head>
 <body>
@@ -18,7 +24,7 @@
   <div class="wrap top">
     <a class="brand" href="/"><img src="/mark-on-blue.svg" alt=""><span>автономія</span></a>
     <nav aria-label="Розділи"><a href="/ukryttia-poruch">Укриття</a><a href="/kartky">Картки</a><a href="/kalkuliator">Калькулятор</a><a href="/pamiatka">Пам'ятка</a></nav>
-    <div class="top-side"><a class="lang" href="/en" hreflang="en" lang="en" aria-label="English version">EN</a><a class="get" href="/#install">Завантажити</a></div>
+    <div class="top-side"><a class="lang" href="/en/privacy" hreflang="en" lang="en" data-lang="en" aria-label="English version">EN</a><a class="get" href="/#install">Завантажити</a></div>
   </div>
 </header>
 <main id="main" class="wrap doc">
@@ -79,6 +85,7 @@
 <p>На сайті працює Google Analytics 4. Він ставить у браузері файли cookie <code>_ga</code> і <code>_ga_*</code> і передає Google, які сторінки ви відкрили, звідки прийшли (пошук, посилання), країну й місто за IP-адресою, мову, тип пристрою і браузера, кліки на посилання завантаження. Google Analytics 4 не зберігає саму IP-адресу. Ми не передаємо Google імені, пошти чи інших даних, за якими вас можна впізнати.</p>
 <p>Рекламні функції вимкнені: дані не використовуються для реклами, Google Signals вимкнено, обміну з рекламними сервісами немає. Дані зберігаються 2 місяці, потім Google їх видаляє. Ми бачимо лише загальну статистику. Google обробляє ці дані за <a href="https://policies.google.com/privacy">своєю політикою</a>.</p>
 <p>Калькулятор зарядної станції і пошук найближчих укриттів працюють у вашому браузері. Геолокацію, яку ви дозволяєте для пошуку укриттів, сторінка не надсилає ні нам, ні Google: вона завантажує весь список точок і рахує відстань сама. Знайдені точки сторінка показує на карті OpenStreetMap. Для цього браузер завантажує з сервера OpenStreetMap зображення ділянки карти навколо знайдених точок, тож OpenStreetMap бачить вашу IP-адресу і приблизно, яку місцевість ви переглядаєте. Самих координат чи введеної адреси сторінка туди не надсилає. OpenStreetMap обробляє ці дані за <a href="https://osmfoundation.org/wiki/Privacy_Policy">своєю політикою</a>.</p>
+<p>Ще сайт пам'ятає у вашому браузері, яку мову ви вибрали (українську чи англійську), щоб наступного разу відкритися нею. Цей вибір лишається в браузері й нікуди не надсилається.</p>
 <p>Аналітика не вмикається взагалі, якщо ваш браузер надсилає сигнал Global Privacy Control чи Do Not Track. Можна також вимкнути її тут для цього браузера:</p>
 <p><button type="button" id="analytics-toggle" class="btn">Вимкнути аналітику на цьому сайті</button> <span id="analytics-state" role="status"></span></p>
 <script>
@@ -124,7 +131,7 @@
     <a href="/terms">Умови використання</a>
     <a href="/privacy">Приватність</a>
     <a href="/code-signing">Цифровий підпис (Code signing policy)</a>
-    <a href="/en">English</a>
+    <a href="/en/privacy" hreflang="en" lang="en" data-lang="en">English</a>
   </div>
 </footer>
 </body>

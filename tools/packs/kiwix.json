@@ -14,5 +14,11 @@
    "description": "Підручники й посібники з Вікіпідручника (uk.wikibooks.org), офлайн. Близько 20 МБ."},
   {"id": "zim-appropedia-en", "dir": "other", "prefix": "appropedia_en_all_maxi",
    "title": "Appropedia: вода, енергія, саморобні рішення (англ.)", "tier": "family", "license": "CC-BY-SA-4.0",
-   "description": "Вікі про прості технології для автономного життя: очищення води, сонячна енергія, печі, туалети, городництво. Англійською, близько 0,6 ГБ. Є і в Lastbook."}
+   "description": "Вікі про прості технології для автономного життя: очищення води, сонячна енергія, печі, туалети, городництво. Англійською, близько 0,6 ГБ. Є і в Lastbook."},
+  {"id": "zim-wikipedia-en-medicine", "dir": "wikipedia", "prefix": "wikipedia_en_medicine_nopic",
+   "title": "Wikipedia English: медицина (англ.)", "tier": "family", "license": "CC-BY-SA-4.0",
+   "description": "Медичні статті англійської Вікіпедії без зображень, офлайн. Для тих, хто читає англійською."},
+  {"id": "zim-wikipedia-en-top", "dir": "wikipedia", "prefix": "wikipedia_en_top_mini",
+   "title": "Wikipedia English: найпопулярніші статті (англ.)", "tier": "family", "license": "CC-BY-SA-4.0",
+   "description": "Найпопулярніші статті англійської Вікіпедії, стислі, офлайн. Для тих, хто читає англійською."}
 ]
