@@ -42,6 +42,7 @@ PAGES = [
     ("/pamiatka", "pamiatka.html"),
     ("/rivni-tryvohy", "rivni-tryvohy.html"),
     ("/dlia-zakladiv", "dlia-zakladiv.html"),
+    ("/kartky-v-kysheniu", "kartky-v-kysheniu.html"),
     ("/orhanizatsiiam", "orhanizatsiiam.html"),
     ("/en", "en/index.html"),
     ("/en/privacy", "en/privacy.html"),
@@ -52,6 +53,7 @@ PAGES = [
     ("/en/leaflet", "en/leaflet.html"),
     ("/en/alert-levels", "en/alert-levels.html"),
     ("/en/for-businesses", "en/for-businesses.html"),
+    ("/en/pocket-cards", "en/pocket-cards.html"),
     ("/en/organisations", "en/organisations.html"),
 ]
 

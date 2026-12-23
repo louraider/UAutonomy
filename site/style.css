@@ -310,6 +310,30 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
 .kit .box { width: 18px; height: 18px; border: 2px solid #0D1B2A; flex: none; }
 .kit .kit-signs { gap: 22px; margin-top: 26px; }
 .kit .kit-src { color: #4B5A6B; font-size: 13px; margin-top: 12px; }
+/* Картки в кишеню: ліва половина стає зворотом, коли скласти навпіл */
+.fam-row { border-bottom: 1px solid var(--line); padding: 8px 0 16px; margin-bottom: 8px; }
+.fam-row .fam-del { margin-top: 10px; }
+.fam-kind { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.kit-fields .kit-opt { display: flex; margin-top: 4px; font-weight: 400; }
+.calc .kit-opt input { margin-top: 0; }
+.pocket { background: #FFFFFF; color: #0D1B2A; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 16px 0; }
+.pocket p { margin: 0; overflow-wrap: anywhere; }
+.pc-head, .pc-foot { font-size: 14px; color: #4B5A6B; }
+.pc-sheet { margin: 10px 0; }
+.pc + .pc { margin-top: -1px; }
+.pc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px dashed #4B5A6B; font-size: 15px; line-height: 1.3; min-height: 200px; }
+.pc-side { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pc-side + .pc-side { border-left: 1px dotted #4B5A6B; }
+.pc-label { font-size: .85em; color: #4B5A6B; }
+.pc-value { font-weight: 600; }
+.pc-name { font: 800 1.35em/1.15 var(--display); }
+.pc-ask { font-weight: 600; padding-top: 4px; }
+.pc-contact { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; }
+.pc-contact b { font-size: 1.15em; white-space: nowrap; }
+.pc-sos { font-weight: 600; margin-top: auto !important; padding-top: 8px; }
+.pc-line { border-bottom: 1px solid #0D1B2A; min-height: 1.7em; }
+.pc-older { font-size: 19px; }
+@media (max-width: 620px) { .pocket { padding: 10px; } .pc { font-size: 13px; } .pc-older { font-size: 15px; } .pc-side { padding: 8px; } }
 /* Справжні знімки застосунку */
 .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .shot { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -336,6 +360,13 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
   /* Пам'ятку читають зі стіни, тож літери більші, ніж в аркуші на підпис. */
   #doc-memo { font-size: 14.5pt; }
   #doc-memo h3 { font-size: 17pt; }
+  .pocket { border: 0; padding: 0; margin: 0; }
+  .pc { font-size: 10.5pt; min-height: 57mm; break-inside: avoid; }
+  .pc-older { font-size: 13.5pt; }
+  .pc-blank { min-height: 63mm; }
+  .pc-blank .pc-line { min-height: 8mm; }
+  .pc-side { padding: 4mm 5mm; }
+  .pc-head, .pc-foot { font-size: 9.5pt; }
   .kit > :not(.to-print) { display: none !important; }
   .kit .sign { width: var(--w); height: var(--h); aspect-ratio: auto; border: 0; margin: 0; }
   body:has(.kit), body:has(.kit) .wrap { padding: 0 !important; margin: 0; }
