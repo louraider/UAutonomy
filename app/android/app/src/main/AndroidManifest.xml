@@ -10,6 +10,8 @@
         android:label="Автономія"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:largeHeap="true">
         <!-- LiteRT-LM на GPU (Android 12+): необов'язкова бібліотека OpenCL. -->
         <uses-native-library android:name="libOpenCL.so" android:required="false"/>

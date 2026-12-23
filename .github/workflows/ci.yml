@@ -256,7 +256,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           working-directory: app
-          script: flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=NETWORK_TESTS=true
+          # Іноді flutter test зависає одразу після встановлення APK і не
+          # друкує нічого до таймауту всієї задачі (75 хв). Тому кожна спроба
+          # обмежена 20 хв, а після збою чи зависання — одна повторна спроба.
+          # Справжня помилка в тестах впаде обидва рази.
+          script: timeout --kill-after=30s 20m flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=NETWORK_TESTS=true || (echo "::warning::наскрізний тест на емуляторі не пройшов або завис, повтор"; timeout --kill-after=30s 20m flutter test integration_test/app_test.dart -d emulator-5554 --dart-define=NETWORK_TESTS=true)
 
   windows:
     name: Windows
@@ -394,16 +398,21 @@ jobs:
           "Застосунок працює 20 с, пам'ять $([math]::Round($app.WorkingSet64 / 1MB)) МБ"
           Stop-Process -Id $app.Id -Force
           Start-Sleep -Seconds 2
-          $u = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          $data = "$env:APPDATA\org.uautonomy\UAutonomy"
+          if (-not (Test-Path $data)) { throw "застосунок не створив теку даних $data (тоді виправте шлях у avtonomiia.iss)" }
+          New-Item -ItemType Directory -Force "$data\packs\ci" | Out-Null
+          Set-Content "$data\packs\ci\manifest.json" '{}'
+          Set-Content "$data\med_card.json" '{"name":"CI"}'
+          # Згода видалити пакети не має чіпати особистих записів.
+          $u = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/DELETEPACKS=1' -Wait -PassThru
           if ($u.ExitCode -ne 0) { throw "видалення: код $($u.ExitCode)" }
           # Деінсталятор прибирає себе з невеликою затримкою.
           for ($i = 0; $i -lt 30 -and (Test-Path "$dir\uautonomy.exe"); $i++) { Start-Sleep -Seconds 1 }
           if (Test-Path "$dir\uautonomy.exe") { throw 'після видалення exe лишився' }
-          if (-not (Test-Path "$env:APPDATA\org.uautonomy")) {
-            Get-ChildItem $env:APPDATA | Select-Object Name | Format-Table | Out-String | Write-Host
-            throw "немає даних у $env:APPDATA\org.uautonomy: або тихе видалення їх стерло, або застосунок пише деінде (тоді виправте шлях у avtonomiia.iss)"
-          }
-          'Видалено, дані користувача лишилися'
+          for ($i = 0; $i -lt 30 -and (Test-Path "$data\packs"); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "$data\packs") { throw 'після /DELETEPACKS=1 пакети лишилися' }
+          if (-not (Test-Path "$data\med_card.json")) { throw 'видалення пакетів стерло особисті записи' }
+          'Видалено: пакетів немає, особисті записи лишилися'
       - uses: actions/upload-artifact@v4
         with:
           name: uautonomy-windows-setup

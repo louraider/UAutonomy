@@ -267,6 +267,7 @@ details.sources summary { cursor: pointer; font-weight: 600; color: var(--blue);
 .near-pin { width: 28px; height: 28px; margin: 0; border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 .near-map { height: 360px; margin: 16px 0; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; z-index: 0; }
 @media (max-width: 520px) { .near-map { height: 300px; } }
+.near-limit { font-weight: 700; }
 .near-note { color: var(--muted); font-size: 15px; }
 
 /* Пам'ятка A4 */

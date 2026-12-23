@@ -16,6 +16,9 @@
     { "source": "/windows-zip", "destination": "https://github.com/louraider/UAutonomy/releases/download/app/avtonomiia-windows-x64.zip", "permanent": false },
     { "source": "/sha256", "destination": "https://github.com/louraider/UAutonomy/releases/download/app/SHA256SUMS.txt", "permanent": false },
     { "source": "/catalog.json", "destination": "https://github.com/louraider/UAutonomy/releases/download/packs/catalog.json", "permanent": false },
+    { "source": "/catalog.json.sig", "destination": "https://github.com/louraider/UAutonomy/releases/download/packs/catalog.json.sig", "permanent": false },
+    { "source": "/ios", "destination": "/#install", "permanent": false },
+    { "source": "/en/ios", "destination": "/en#install", "permanent": false },
     { "source": "/github", "destination": "https://github.com/louraider/UAutonomy", "permanent": false }
   ],
   "headers": [

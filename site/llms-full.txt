@@ -320,23 +320,23 @@ APK і інсталятор для Windows збирає відкритий CI н
 
 # Цифровий підпис файлів для Windows
 
-Інсталятор і програму «Автономія» для Windows підписано цифровим підписом. Так Windows знає, від кого файл, і що його ніхто не змінив після збирання.
+Інсталятор і ZIP-архів із сайту поки що без цифрового підпису, тому Windows може попередити про невідомого видавця. Щоб перевірити, що файл не змінили, порівняйте його з [контрольною сумою SHA-256](https://uautonomy.app/sha256). Застосунок із [Microsoft Store](https://uautonomy.app/store) підписує сам магазин.
 
-Безкоштовний підпис надає [SignPath.io](https://signpath.io), сертифікат видано [SignPath Foundation](https://signpath.org). Тому у вікні Windows видавцем указано «SignPath Foundation».
+Ми подали заявку на безкоштовний підпис від [SignPath.io](https://signpath.io) із сертифікатом [SignPath Foundation](https://signpath.org). Коли її схвалять, підписуватимемо файли за правилами нижче, і Windows показуватиме видавцем «SignPath Foundation».
 
-## Що підписуємо
+## Що підписуватимемо
 
 - Інсталятор avtonomiia-windows-setup.exe.
 
 - У ZIP-архіві й після встановлення: uautonomy.exe, ядро rust_lib_uautonomy.dll і бібліотеки плагінів, зібрані з цього репозиторію.
 
-Усе збирає відкритий CI на GitHub з коду в [github.com/louraider/UAutonomy](https://github.com/louraider/UAutonomy) (ліцензія Apache-2.0). Підписуємо лише збірки з гілки main. Сторонні бібліотеки (Microsoft Visual C++, llama.cpp, Flutter) лишаються з підписами їхніх авторів або без підпису, ми їх не переписуємо.
+Усе збирає відкритий CI на GitHub з коду в [github.com/louraider/UAutonomy](https://github.com/louraider/UAutonomy) (ліцензія Apache-2.0). Підписуватимемо лише збірки з гілки main. Сторонні бібліотеки (Microsoft Visual C++, llama.cpp, Flutter) лишаться з підписами їхніх авторів або без підпису.
 
 ## Хто за це відповідає
 
 - Автори змін і рецензенти: [учасники репозиторію](https://github.com/louraider/UAutonomy/graphs/contributors). Кожна зміна потрапляє в main лише через pull request.
 
-- Затверджує кожен підпис вручну в SignPath: власник проєкту, [louraider](https://github.com/louraider).
+- Затверджуватиме кожен підпис вручну в SignPath: власник проєкту, [louraider](https://github.com/louraider).
 
 - Усі, хто має доступ до репозиторію й SignPath, входять із двофакторною автентифікацією.
 
@@ -345,6 +345,8 @@ APK і інсталятор для Windows збирає відкритий CI н
 Програма не передає нічого на інші комп’ютери, якщо користувач цього не попросив. Вона виходить в інтернет лише щоб завантажити каталог, пакети й моделі, які людина вибрала, перевірити оновлення і, тільки за згодою, надіслати анонімну статистику. Деталі в [політиці приватності](https://uautonomy.app/privacy).
 
 ## Code signing policy
+
+The files on this site are not signed yet: our application to SignPath Foundation is pending. This policy applies once signing starts.
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
@@ -978,23 +980,23 @@ Questions and bug reports: [github.com/louraider/UAutonomy/issues](https://githu
 
 # Code signing policy
 
-The Autonomy installer and app for Windows are digitally signed. This lets Windows know who the file comes from and that nobody changed it after it was built.
+The installer and the ZIP archive on this site are not digitally signed yet, so Windows may warn about an unknown publisher. To check that a file was not changed, compare it with its [SHA-256 checksum](https://uautonomy.app/sha256). The app in the [Microsoft Store](https://uautonomy.app/en/store) is signed by the Store itself.
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). That is why Windows shows “SignPath Foundation” as the publisher.
+We have applied for free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Once the application is approved, we will sign the files under the policy below, and Windows will show “SignPath Foundation” as the publisher.
 
-## What is signed
+## What will be signed
 
 - The installer avtonomiia-windows-setup.exe.
 
 - In the ZIP archive and after installation: uautonomy.exe, the core rust_lib_uautonomy.dll and the plugin DLLs built from this repository.
 
-Everything is built by open CI on GitHub Actions from the code at [github.com/louraider/UAutonomy](https://github.com/louraider/UAutonomy) (Apache-2.0 licence). Only builds of the main branch are signed. Third-party binaries (Microsoft Visual C++, llama.cpp, Flutter) keep their authors' signatures or stay unsigned; we do not re-sign them.
+Everything is built by open CI on GitHub Actions from the code at [github.com/louraider/UAutonomy](https://github.com/louraider/UAutonomy) (Apache-2.0 licence). Only builds of the main branch will be signed. Third-party binaries (Microsoft Visual C++, llama.cpp, Flutter) will keep their authors' signatures or stay unsigned.
 
 ## Who is responsible
 
 - Committers and reviewers: [repository contributors](https://github.com/louraider/UAutonomy/graphs/contributors). Every change reaches main only through a pull request.
 
-- Approver: every signing request is approved manually in SignPath by the project owner, [louraider](https://github.com/louraider).
+- Approver: every signing request will be approved manually in SignPath by the project owner, [louraider](https://github.com/louraider).
 
 - Everyone with access to the repository and to SignPath uses multi-factor authentication.
 
