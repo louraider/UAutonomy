@@ -2,7 +2,7 @@
 (function () {
   var btn = document.getElementById('find'), status = document.getElementById('near-status');
   var list = document.getElementById('near-list'), data = null, here = null;
-  var SHELTER_KINDS = null, MAX_KM = 30;
+  var SHELTER_KINDS = null, MAX_KM = 30, WALK_KM = 3;
   // Сторінка є українською і англійською (/en/shelters-nearby); дані й
   // адреси лишаються українськими, перекладаємо лише інтерфейс і види точок.
   var EN = document.documentElement.lang === 'en';
@@ -14,17 +14,37 @@
     'Станція метро': 'Metro station'
   };
   function kind(i) { var k = data.kinds[i]; return EN && KIND_EN[k] ? KIND_EN[k] : k; }
-  // Адреси в даних українською: англійські назви міст замінюємо українськими.
-  var CITY = {
-    kyiv: 'київ', kiev: 'київ', lviv: 'львів', dnipro: 'дніпро', chernivtsi: 'чернівці', kharkiv: 'харків',
-    odesa: 'одеса', odessa: 'одеса', zaporizhzhia: 'запоріжжя', vinnytsia: 'вінниця', poltava: 'полтава',
-    chernihiv: 'чернігів', sumy: 'суми', zhytomyr: 'житомир', rivne: 'рівне', lutsk: 'луцьк',
-    ternopil: 'тернопіль', uzhhorod: 'ужгород', khmelnytskyi: 'хмельницький', cherkasy: 'черкаси',
-    kropyvnytskyi: 'кропивницький', mykolaiv: 'миколаїв', kherson: 'херсон', 'ivano-frankivsk': 'івано-франківськ',
-    bila: 'біла', tserkva: 'церква', irpin: 'ірпінь', bucha: 'буча', brovary: 'бровари'
-  };
+  // Коли поруч чи в місті нічого немає, дрібного сірого рядка замало: під ним
+  // показуємо помітний блок з тим, що робити далі.
+  var box = document.createElement('div');
+  box.className = 'warn';
+  box.setAttribute('role', 'status');
+  box.hidden = true;
+  status.after(box);
 
-  function say(t) { status.textContent = t; }
+  function say(t) { status.textContent = t; box.hidden = true; }
+  function gap(status, title) {
+    say(status);
+    box.textContent = '';
+    var p = el('p');
+    p.appendChild(el('strong', null, title));
+    p.appendChild(document.createTextNode(tr(
+      ' Це не означає, що укриттів там немає: громада могла не опублікувати їх у відкритих даних. ' +
+      'Знайдіть найближче заздалегідь через сайт або гарячу лінію своєї громади.',
+      ' It does not mean there are no shelters: the community may not have published them as open data. ' +
+      'Find the nearest one in advance on your community’s website or hotline.')));
+    box.appendChild(p);
+    p = el('p', null, tr('Якщо тривога вже триває, а укриття поруч ви не знаєте: ',
+      'If an alert is on and you know no shelter nearby: '));
+    var a = el('a', null, tr('правило двох стін', 'the two-wall rule'));
+    a.href = tr('/kartky/pravylo-dvokh-stin', '/en/cards/rule-of-two-walls');
+    p.appendChild(a);
+    p.appendChild(document.createTextNode('.'));
+    box.appendChild(p);
+    box.hidden = false;
+    // На телефоні блок опиняється під формою, за краєм екрана.
+    box.scrollIntoView({ block: 'nearest' });
+  }
   function dist(lat1, lon1, lat2, lon2) {
     var r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
     var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
@@ -41,16 +61,6 @@
 
   // Режим списку: найближчі до вас (geo) або знайдені за адресою (query).
   var mode = null, query = '';
-
-  function norm(t) { return (t || '').toLowerCase().replace(/[’ʼ`´]/g, "'").replace(/ё/g, 'е'); }
-  // Слова, які нічого не звужують: «вул. Городоцька» шукаємо як «городоцька».
-  var STOP = { 'вул': 1, 'вулиця': 1, 'просп': 1, 'проспект': 1, 'пров': 1, 'провулок': 1, 'пл': 1, 'площа': 1,
-    'бульв': 1, 'бульвар': 1, 'м': 1, 'місто': 1, 'смт': 1, 'с': 1, 'село': 1, 'буд': 1, 'будинок': 1,
-    'street': 1, 'st': 1, 'avenue': 1, 'ave': 1, 'city': 1 };
-  function words(q) {
-    return norm(q).split(/[\s,.;:№#"«»()]+/).filter(function (w) { return w && !STOP[w]; })
-      .map(function (w) { return CITY[w] || w; });
-  }
 
   function item(it, meters, n) {
     var li = el('li');
@@ -106,42 +116,61 @@
     list.textContent = '';
     if (!rows.length) {
       hideMap();
-      say(tr('У межах ' + MAX_KM + ' км у наших даних нічого немає. Громада могла не опублікувати координати: питайте в місцевій раді.',
-        'Nothing in our data within ' + MAX_KM + ' km. The community may not have published coordinates: ask the local council.'));
+      gap('', tr('У межах ' + MAX_KM + ' км від вас у наших даних нічого немає.',
+        'Our data has nothing within ' + MAX_KM + ' km of you.'));
       return;
     }
-    say(tr('Найближчі ' + rows.length + ' за прямою відстанню. Справжній шлях довший.',
-      'The nearest ' + rows.length + ' in a straight line. The real route is longer.'));
+    var status = tr('Найближчі ' + rows.length + ' за прямою відстанню. Справжній шлях довший.',
+      'The nearest ' + rows.length + ' in a straight line. The real route is longer.');
+    var nearest = Math.min.apply(null, rows.map(function (r) { return r[0]; }));
+    // За кілька кілометрів під час тривоги не дійти, а ближче укриття
+    // найчастіше є, просто його немає в даних.
+    if (nearest > WALK_KM * 1000) {
+      gap(status, tr('Найближча точка в наших даних аж за ' + fmt(nearest) + '.',
+        'The nearest point in our data is ' + fmt(nearest) + ' away.'));
+    } else say(status);
     rows.forEach(function (r, i) { list.appendChild(item(r[1], r[0], i + 1)); });
     showMap(rows);
   }
 
   var SHOW = 20;
   function renderQuery() {
-    var ws = words(query);
+    var res = window.shelterSearch.find(data, query, wanted), city = res.city, found = res.items;
     list.textContent = '';
-    if (!ws.length) { hideMap(); say(tr('Введіть місто й вулицю, наприклад: Львів, Городоцька.', 'Enter a city and street, for example: Lviv, Horodotska.')); return; }
-    var found = data.items.filter(function (it) {
-      if (!wanted(it)) return false;
-      // Міста в адресі часто немає («вул. Городоцька, 36»), тож шукаємо ще
-      // в назві розпорядника («Львівська міська рада») і виду точки.
-      var hay = norm(it[3] + ' ' + it[4] + ' ' + data.sources[it[7]] + ' ' + data.kinds[it[2]]);
-      return ws.every(function (w) { return hay.indexOf(w) >= 0; });
-    });
-    if (!found.length) {
+    if (!city && !res.words.length) { hideMap(); say(tr('Введіть місто й вулицю, наприклад: Львів, Городоцька.', 'Enter a city and street, for example: Lviv, Horodotska.')); return; }
+    if (city && !res.inCity) {
       hideMap();
-      say(tr('За запитом «' + query.trim() + '» нічого не знайшлося. Спробуйте лише назву вулиці або міста. ' +
-        'Громада могла не опублікувати дані: питайте в місцевій раді.',
-        'Nothing found for “' + query.trim() + '”. Addresses are in Ukrainian: try the street name in Ukrainian, ' +
-        'or use “Find the nearest”. The community may not have published data: ask the local council.'));
+      gap('', tr(city.uk + ': у наших даних немає ' + (cat() === 'resilience' ? 'пунктів незламності й обігріву' : cat() === 'shelter' ? 'укриттів' : 'ні укриттів, ні пунктів незламності') + ' цього міста.',
+        city.en + ': our data has no ' + (cat() === 'resilience' ? 'invincibility or heating points' : cat() === 'shelter' ? 'shelters' : 'shelters or invincibility points') + ' in this city.'));
       return;
     }
+    if (!found.length) {
+      hideMap();
+      say(city
+        ? tr(city.uk + ': за словами «' + res.words.join(' ') + '» нічого не знайшлося. Точок у цьому місті в наших даних: ' +
+            res.inCity + '. Перевірте назву вулиці або введіть лише місто.',
+            city.en + ': nothing found for “' + res.words.join(' ') + '”. Points in this city in our data: ' + res.inCity +
+            '. Addresses are in Ukrainian: try the street name in Ukrainian or just the city.')
+        : tr('За запитом «' + query.trim() + '» нічого не знайшлося. Спробуйте лише назву вулиці або міста. ' +
+            'Громада могла не опублікувати дані: питайте в місцевій раді.',
+            'Nothing found for “' + query.trim() + '”. Addresses are in Ukrainian: try the street name in Ukrainian, ' +
+            'or use “Find the nearest”. The community may not have published data: ask the local council.'));
+      return;
+    }
+    // Лише назва міста: спершу ближчі до центру, а не за абеткою вулиць.
+    var fromCentre = !here && city && !res.words.length;
     var rows = found.map(function (it) { return [here ? dist(here[0], here[1], it[0], it[1]) : null, it]; });
     if (here) rows.sort(function (a, b) { return a[0] - b[0]; });
+    else if (fromCentre) rows.sort(function (a, b) {
+      return window.shelterSearch.km(city.lat, city.lon, a[1][0], a[1][1]) - window.shelterSearch.km(city.lat, city.lon, b[1][0], b[1][1]);
+    });
     else rows.sort(function (a, b) { return (a[1][4] || '').localeCompare(b[1][4] || '', 'uk', { numeric: true }); });
     var shown = rows.slice(0, SHOW);
     say(found.length > SHOW
-      ? tr('Знайдено ' + found.length + ', показано перші ' + SHOW + '. Додайте номер будинку чи назву міста, щоб звузити.',
+      ? fromCentre
+        ? tr(city.uk + ': знайдено ' + found.length + ', показано ' + SHOW + ' найближчих до центру. Додайте вулицю, щоб звузити.',
+          city.en + ': found ' + found.length + ', showing the ' + SHOW + ' nearest to the centre. Add a street to narrow it down.')
+        : tr('Знайдено ' + found.length + ', показано перші ' + SHOW + '. Додайте номер будинку чи назву міста, щоб звузити.',
         'Found ' + found.length + ', showing the first ' + SHOW + '. Add a house number or a city to narrow it down.')
       : tr('Знайдено ' + found.length + '.', 'Found ' + found.length + '.'));
     shown.forEach(function (r, i) { list.appendChild(item(r[1], r[0], i + 1)); });

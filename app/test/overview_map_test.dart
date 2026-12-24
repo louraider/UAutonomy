@@ -29,6 +29,25 @@ void main() {
     }
   });
 
+  test('область за координатами', () async {
+    final shapes = await loadRegionShapes();
+    for (final (id, lat, lon) in [
+      ('kharkivska', 49.99, 36.23),
+      ('odeska', 46.48, 30.73),
+      ('zaporizka', 47.84, 35.14),
+      ('lvivska', 49.84, 24.03),
+      ('sumska', 50.91, 34.80),
+      // Київ усередині Київської області.
+      ('kyiv', 50.45, 30.52),
+      ('kyivska', 49.80, 30.11),
+    ]) {
+      expect(regionIdAt(shapes, lat, lon), id);
+    }
+    // GPS глушать: телефон «опинився» в Лімі чи Варшаві.
+    expect(regionIdAt(shapes, -12.05, -77.04), isNull);
+    expect(regionIdAt(shapes, 52.23, 21.01), isNull);
+  });
+
   testWidgets('натискання на карту вибирає область', (tester) async {
     String? tapped;
     await tester.pumpWidget(

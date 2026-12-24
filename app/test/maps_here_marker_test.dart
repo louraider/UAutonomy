@@ -16,10 +16,13 @@ import 'package:uautonomy/src/rust/frb_generated.dart';
 import 'package:uautonomy/theme.dart';
 import 'package:uautonomy/widgets/home_actions.dart';
 
+import 'fake_packs.dart';
+
 class _Core implements RustLibApi {
   _Core(this.mapPath);
 
-  final String mapPath;
+  /// `null`, поки карту Києва не завантажено.
+  String? mapPath;
   static final _bbox = Float64List.fromList([30.2, 50.2, 30.9, 50.6]);
 
   @override
@@ -32,6 +35,14 @@ class _Core implements RustLibApi {
       centerLon: 30.52,
       packId: 'map-kyiv',
       mapPath: mapPath,
+    ),
+    RegionView(
+      id: 'lvivska',
+      title: 'Львівська',
+      bbox: Float64List.fromList([22.6, 48.7, 25.5, 50.7]),
+      centerLat: 49.84,
+      centerLon: 24.03,
+      packId: 'map-lvivska',
     ),
   ];
 
@@ -76,6 +87,12 @@ void main() {
   );
 
   testWidgets(
+    'без карти: завантажити її можна просто з «Укриття»',
+    (tester) =>
+        runZoned(() => _runNoMap(tester), zoneSpecification: ignoreCancelled),
+  );
+
+  testWidgets(
     'стара карта без місць каже про це і веде в «Пакети»',
     (tester) =>
         runZoned(() => _runOldMap(tester), zoneSpecification: ignoreCancelled),
@@ -96,6 +113,10 @@ Future<void> _run(WidgetTester tester) async {
   ).writeAsStringSync('{"v":1,"items":[[30.521,50.451,"shelter","Укриття"]]}');
   RustLib.initMock(api: _Core('${dir.path}/kyiv.pmtiles'));
   addTearDown(RustLib.dispose);
+
+  DownloadManager.instance = DownloadManager(
+    FakeBackend([pack('map-lvivska', 'map', region: 'lvivska')]),
+  );
 
   var at = const Located(lat: 50.45, lon: 30.52);
   // Файл укриттів читається справжнім введенням-виведенням і в ізоляті.
@@ -134,8 +155,85 @@ Future<void> _run(WidgetTester tester) async {
   at = const Located(lat: 49.84, lon: 24.03);
   await tester.tap(find.text('Найближче укриття'));
   await settle();
-  expect(find.textContaining('поза завантаженими картами'), findsOneWidget);
+  // Названо область, де людина, і є що натиснути, а не лише повідомлення.
+  expect(find.text('Потрібна карта: Львівська'), findsOneWidget);
+  expect(find.text('Завантажити карту · 1 КБ'), findsOneWidget);
+  expect(find.text('Правило двох стін'), findsOneWidget);
   expect(here, findsNothing);
+  await tester.pumpWidget(const SizedBox());
+  await settle();
+}
+
+Future<void> _runNoMap(WidgetTester tester) async {
+  final dir = Directory.systemTemp.createTempSync('map');
+  addTearDown(() => dir.deleteSync(recursive: true));
+  File(
+    '${dir.path}/pois.json',
+  ).writeAsStringSync('{"v":1,"items":[[30.521,50.451,"shelter","Укриття"]]}');
+  final core = _Core(null);
+  RustLib.initMock(api: core);
+  addTearDown(RustLib.dispose);
+  final packs = FakeBackend([pack('map-kyiv', 'map', region: 'kyiv')]);
+  DownloadManager.instance = DownloadManager(packs);
+  final version = ValueNotifier(0);
+  var at = const Located(lat: 50.45, lon: 30.52);
+  Future<void> settle() async {
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: Scaffold(
+        body: MapsScreen(
+          version: version,
+          onOpenPacks: () {},
+          locate: () async => at,
+        ),
+      ),
+    ),
+  );
+  await settle();
+  // Як кнопка «Укриття» на головній.
+  addTearDown(() => appTabRequest.value = null);
+  openNearestShelter(tester.element(find.byType(MapsScreen)));
+  await settle();
+  expect(find.text('Потрібна карта: Київ'), findsOneWidget);
+  await tester.tap(find.text('Завантажити карту · 1 КБ').last);
+  await settle();
+  expect(packs.started, ['map-kyiv']);
+  expect(find.text('Знайти укриття'), findsNothing);
+
+  // Завантажилось: пошук продовжується з того самого вікна.
+  core.mapPath = '${dir.path}/kyiv.pmtiles';
+  await packs.finish('map-kyiv');
+  version.value++;
+  await settle();
+  await tester.tap(find.text('Знайти укриття'));
+  await settle();
+  expect(find.textContaining('Потрібна карта'), findsNothing);
+  expect(
+    find.byWidgetPredicate(
+      (w) => w is Semantics && w.properties.label == 'Ви тут',
+    ),
+    findsOneWidget,
+  );
+
+  // GPS глушать: телефон показує Ліму. Точку можна вибрати на карті.
+  Navigator.of(tester.element(find.byType(MapsScreen))).pop();
+  await settle();
+  at = const Located(lat: -12.05, lon: -77.04);
+  await tester.tap(find.text('Найближче укриття'));
+  await settle();
+  expect(find.text('Телефон показує місце поза Україною'), findsOneWidget);
+  await tester.tap(find.text('Вибрати точку на карті'));
+  await settle();
+  expect(find.textContaining('Пересуньте карту так'), findsOneWidget);
   await tester.pumpWidget(const SizedBox());
   await settle();
 }

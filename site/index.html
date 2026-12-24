@@ -184,7 +184,24 @@
     <div>
       <h1>Знання, які працюють без інтернету і світла</h1>
       <p class="lead">Безкоштовна офлайн-бібліотека для українців: що робити при кровотечі чи обстрілі, карти вашої області, енциклопедії та ШІ-помічник українською. Усе зберігається на телефоні чи комп'ютері.</p>
-      <div class="downloads">
+      <script>
+        // iPadOS називає себе Mac, але в Mac немає сенсорного екрана.
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+          document.documentElement.classList.add('ios');
+        }
+      </script>
+      <div class="downloads for-ios">
+        <a class="dl primary" href="/ukryttia-poruch">
+          <strong>Знайти укриття</strong>
+          <span>У браузері, без встановлення</span>
+        </a>
+        <a class="dl secondary" href="/kartky">
+          <strong>Картки «що робити»</strong>
+          <span>Тривога, евакуація, блекаут</span>
+        </a>
+      </div>
+      <p class="release-note for-ios">Застосунку для iPhone поки немає. Укриття, картки й калькулятор працюють просто на сайті.</p>
+      <div class="downloads not-ios">
         <a class="dl primary" id="dl-android" href="/android">
           <strong>Завантажити для Android</strong>
           <span id="size-android">APK-файл</span>
@@ -194,7 +211,7 @@
           <span>Microsoft Store, Windows 10 і 11</span>
         </a>
       </div>
-      <p class="release-note" id="release-note">Тестова версія. iPhone поки що не підтримується (<a href="#install">див. нижче</a>).</p>
+      <p class="release-note not-ios" id="release-note">Тестова версія. iPhone поки що не підтримується (<a href="#install">див. нижче</a>).</p>
     </div>
     <div class="device" role="img" aria-label="Головний екран застосунку: пошук, номери екстрених служб, найближче укриття і що робити зараз">
       <div class="screen">
