@@ -334,6 +334,24 @@ class NewSources(unittest.TestCase):
         self.assertEqual(sum(i[9] == "b" for i in out), 10)
         self.assertEqual([s["id"] for s in sources], ["a", "b", "x"])
 
+    def test_replace_source(self):
+        def item(n, sid):
+            return [30 + n / 100, 50.0, "shelter", "", "Укриття", f"вул. Миру, {n}", "", "", "", sid]
+        old = {"sources": [{"id": "a"}, {"id": "b"}], "items": [item(1, "a"), item(2, "b")]}
+        sources, items = op.replace_source(old, "b", [{"id": "b"}], [item(3, "b")])
+        self.assertEqual([s["id"] for s in sources], ["a", "b"])
+        self.assertEqual(items, [item(1, "a"), item(3, "b")])
+
+    def test_odesa_table(self):
+        """Таблиця Одеси лежить у репозиторії й читається без мережі."""
+        with open(os.path.join(op.OFFICIAL_DIR, "sources.json"), encoding="utf-8") as fh:
+            cfg = json.load(fh)
+        cfg["sources"] = [s for s in cfg["sources"] if s["id"] == "odesa"]
+        op.GEO = {"одеса (одеська)|вул ланжеронівська|26": [30.745, 46.486]}
+        _, items, _, _ = op.build(cfg, None, lambda *_: None)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0][4:6], ["Сховище", "вул. Ланжеронівська, 26, Одеса"])
+
 
 if __name__ == "__main__":
     unittest.main()

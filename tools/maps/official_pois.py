@@ -20,6 +20,7 @@ OpenStreetMap:
     --geocode FILE     узяти координати з результату geocode_osm.py
     --keep-from FILE   попередній pois-official.json: джерело, яке втратило
                        понад 10 % укриттів, лишити таким, як у ньому
+    --only ID          оновити у вихідному файлі лише одне джерело
     --fix-snapshot     лише виправити точки-заглушки в готовому файлі, без мережі:
                        official_pois.py --fix-snapshot pois-official.json --geocode FILE
 
@@ -52,6 +53,7 @@ import urllib.request
 from html.parser import HTMLParser
 from xml.etree import ElementTree
 
+OFFICIAL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "official")
 UA = "uautonomy-maps-importer/1 (+https://github.com/louraider/UAutonomy)"
 TIMEOUT = 90
 RETRIES = 3
@@ -915,8 +917,7 @@ def in_area(lon, lat, name):
     """Чи лежить точка в області (спрощені межі з OSM, official/oblasts.json)."""
     global _AREAS
     if _AREAS is None:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "official", "oblasts.json")
-        with open(path, encoding="utf-8") as fh:
+        with open(os.path.join(OFFICIAL_DIR, "oblasts.json"), encoding="utf-8") as fh:
             _AREAS = json.load(fh)["areas"]
     inside = False
     for ring in _AREAS[name]:  # парна кількість перетинів: зовні або в отворі
@@ -1076,6 +1077,13 @@ def keep_lost(items, sources, old, replaced=()):
     return items, sorted(sources, key=lambda s: s["id"]), kept
 
 
+def replace_source(old, sid, sources, items):
+    """Попередній файл, у якому записи одного джерела замінено новими."""
+    items = [it for it in old["items"] if it[9] != sid] + items
+    sources = [s for s in old["sources"] if s["id"] != sid] + sources
+    return sorted(sources, key=lambda s: s["id"]), sort_items(items)
+
+
 def sort_items(items):
     items.sort(key=lambda x: (CATEGORY_ORDER.index(x[2]), x[1], x[0], x[5], x[3], x[9]))
     return items
@@ -1231,6 +1239,11 @@ def run_source(f, src, allowed, log):
     base["license"] = src["license"]
     if kind == "arcgis":
         return [(base, normalize_records(fetch_arcgis(f, src, log), src))]
+    if src.get("file"):
+        # Таблиця лежить у репозиторії поруч із sources.json (Одеса: сайт з
+        # переліком пускає лише через перевірку браузера).
+        with open(os.path.join(OFFICIAL_DIR, src["file"]), "rb") as fh:
+            return [(base, normalize_records(parse_file(fh.read(), "", src["file"]), src))]
     if kind == "file":
         # Полтавська ОВА: перелік розкладено по сторінках районів.
         recs = [r for u in src.get("urls") or [src["url"]] for r in parse_file(f.get(u), "", u)]
@@ -1323,6 +1336,7 @@ def main(argv):
     unlocated = opt(args, "--unlocated")
     geocode = opt(args, "--geocode")
     keep_from = opt(args, "--keep-from")
+    only = opt(args, "--only")
     if geocode:
         with open(geocode, encoding="utf-8") as fh:
             GEO = json.load(fh)["addresses"]
@@ -1351,7 +1365,12 @@ def main(argv):
         return 2
     with open(args[0], encoding="utf-8") as fh:
         cfg = json.load(fh)
+    if only:
+        cfg["sources"] = [s for s in cfg["sources"] if s["id"] == only]
     sources, items, report, dupes = build(cfg, Fetcher(cache))
+    if only:
+        with open(args[1], encoding="utf-8") as fh:
+            sources, items = replace_source(json.load(fh), only, sources, items)
     if keep_from:
         replaced = {f"{s['id']}:{p}" for s in cfg["sources"] for p in s.get("skip_packages", ())}
         with open(keep_from, encoding="utf-8") as fh:
