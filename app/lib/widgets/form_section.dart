@@ -64,6 +64,7 @@ class FormSection extends StatelessWidget {
 InputDecoration formBox(String label, [String? example]) => InputDecoration(
   labelText: label,
   helperText: example,
-  helperMaxLines: 2,
+  // Зі шрифтом 200% приклад займає більше рядків.
+  helperMaxLines: 6,
   border: const OutlineInputBorder(),
 );

@@ -265,30 +265,35 @@ Future<NewPlaceKind?> askPlaceKind(BuildContext context) =>
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.shield_outlined),
-              title: Text(tr('Моє укриття', 'My shelter')),
-              subtitle: Text(
-                tr(
-                  'Як зайти й куди йти, якщо зачинено',
-                  'How to get in and where to go if it is locked',
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.shield_outlined),
+                title: Text(tr('Моє укриття', 'My shelter')),
+                subtitle: Text(
+                  tr(
+                    'Як зайти й куди йти, якщо зачинено',
+                    'How to get in and where to go if it is locked',
+                  ),
                 ),
+                onTap: () => Navigator.of(ctx).pop(NewPlaceKind.shelter),
               ),
-              onTap: () => Navigator.of(ctx).pop(NewPlaceKind.shelter),
-            ),
-            ListTile(
-              leading: const Icon(Icons.bookmark_outline),
-              title: Text(tr('Інше місце', 'Another place')),
-              subtitle: Text(
-                tr('Наприклад, місце зустрічі', 'For example, a meeting point'),
+              ListTile(
+                leading: const Icon(Icons.bookmark_outline),
+                title: Text(tr('Інше місце', 'Another place')),
+                subtitle: Text(
+                  tr(
+                    'Наприклад, місце зустрічі',
+                    'For example, a meeting point',
+                  ),
+                ),
+                onTap: () => Navigator.of(ctx).pop(NewPlaceKind.other),
               ),
-              onTap: () => Navigator.of(ctx).pop(NewPlaceKind.other),
-            ),
-            const SizedBox(height: 8),
-          ],
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -401,13 +406,10 @@ class _ShelterFormState extends State<ShelterForm> {
                   minLines: 1,
                   maxLines: 4,
                   decoration: formBox(
+                    tr('Якщо зачинено', 'If locked'),
                     tr(
-                      'Куди йти, якщо зачинено',
-                      'Where to go if it is locked',
-                    ),
-                    tr(
-                      'Наприклад: паркінг на Садовій, 3',
-                      'Example: car park at 3 Sadova Street',
+                      'Куди йти тоді. Наприклад: паркінг на Садовій, 3',
+                      'Where to go then. Example: car park at 3 Sadova Street',
                     ),
                   ),
                 ),

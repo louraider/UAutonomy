@@ -241,4 +241,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // Текст, що не вліз, має прокручуватися, а не обрізатися.
+  for (final (name, size, open, last) in [
+    (
+      'видалення на вузькому екрані',
+      const Size(320, 480),
+      (BuildContext c) => confirmRemovePlace(c, _school),
+      'Разом з укриттям',
+    ),
+    (
+      'вибір місця в альбомній орієнтації',
+      const Size(640, 320),
+      askPlaceKind,
+      'Наприклад, місце зустрічі',
+    ),
+  ]) {
+    testWidgets('шрифт 200%: $name', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => open(context),
+            child: const Text('go'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        find.ancestor(
+          of: find.textContaining(last),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
 }

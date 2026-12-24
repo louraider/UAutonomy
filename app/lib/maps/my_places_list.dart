@@ -102,15 +102,17 @@ Future<bool> confirmRemovePlace(BuildContext context, MyPlace p) async =>
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(tr('Видалити «${p.name}»?', 'Delete “${p.name}”?')),
-        content: Text(
-          p.isShelter
-              ? tr(
-                  'Разом з укриттям зникне все, що ви про нього записали. '
-                      'Повернути запис не вийде.',
-                  'Everything you wrote about this shelter will be deleted '
-                      'too. This cannot be undone.',
-                )
-              : tr('Повернути позначку не вийде.', 'This cannot be undone.'),
+        content: SingleChildScrollView(
+          child: Text(
+            p.isShelter
+                ? tr(
+                    'Разом з укриттям зникне все, що ви про нього записали. '
+                        'Повернути запис не вийде.',
+                    'Everything you wrote about this shelter will be deleted '
+                        'too. This cannot be undone.',
+                  )
+                : tr('Повернути позначку не вийде.', 'This cannot be undone.'),
+          ),
         ),
         actions: [
           TextButton(
