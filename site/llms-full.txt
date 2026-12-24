@@ -2806,7 +2806,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 - Станція метро: 171
 
-Найповніші дані у Києві, Львові й Дніпрі. Решта країни латками: громади публікують набори за постановою КМУ №835, але близько половини не заповнюють координат. Харків і Одеса машиночитаних наборів не публікують. Якщо поруч з вами нічого не знайшлося, це не означає, що укриттів немає: питайте в місцевій раді або дивіться сайт і соцмережі своєї громади.
+Найповніші дані у Києві, Львові й Дніпрі, у Хмельницькій і Черкаській областях. В інших місцях громади часто публікують укриття без координат, і ми додаємо лише ті адреси, які вдалося точно знайти на карті. Для Харкова, Одеси, Запоріжжя, Херсона, Сум і Чернігова відкритих даних, які можна додати, ми не знайшли. Якщо поруч з вами нічого немає, подивіться [мапу укриттів ДСНС](https://shelters.dsns.gov.ua/) або запитайте в місцевій раді.
 
 Найбільше точок:
 
@@ -2828,7 +2828,7 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Як ми збираємо дані
 
-Беремо лише відкриті набори з ліцензією, що дозволяє поширення: зараз усі вони під CC BY 4.0. Записи з плутаними широтою й довготою виправляємо, точки поза Україною й порожні відкидаємо. Імен і телефонів відповідальних осіб не беремо. Скрипт і повний опис джерел відкриті: [tools/maps/official](https://github.com/louraider/UAutonomy/tree/main/tools/maps/official).
+Беремо лише набори й переліки громад та обласних адміністрацій, які дозволено поширювати: зараз усі вони під CC BY 4.0. Якщо в переліку є тільки адреса, шукаємо точний збіг в OpenStreetMap, а решту пропускаємо. Записи з плутаними широтою й довготою виправляємо, точки поза Україною й порожні відкидаємо. Імен і телефонів відповідальних осіб не беремо. Скрипт і повний опис джерел відкриті: [tools/maps/official](https://github.com/louraider/UAutonomy/tree/main/tools/maps/official).
 
 Помітили закрите укриття чи помилку в адресі? Найшвидше її виправить розпорядник даних, тобто ваша міська, селищна чи сільська рада. Нам теж можна написати в [Telegram-канал](https://t.me/uatonomy).
 
@@ -2884,7 +2884,7 @@ We add the same data to the offline maps in the Autonomy app. Download the map o
 
 - Metro station: 171
 
-The data is most complete in Kyiv, Lviv and Dnipro. The rest of the country is patchy: communities publish datasets under Cabinet of Ministers Resolution No. 835, but about half leave out coordinates. Kharkiv and Odesa do not publish machine-readable datasets. If nothing turns up near you, it does not mean there are no shelters: ask the local council or check your community's website and social media.
+The data is most complete in Kyiv, Lviv and Dnipro and in the Khmelnytskyi and Cherkasy regions. Elsewhere communities often publish shelters without coordinates, and we add only the addresses we could match exactly on the map. For Kharkiv, Odesa, Zaporizhzhia, Kherson, Sumy and Chernihiv we found no open data we are able to add. If there is nothing near you, check the [State Emergency Service shelter map](https://shelters.dsns.gov.ua/) or ask the local council.
 
 Publishers with the most points (names in Ukrainian):
 
@@ -2906,7 +2906,7 @@ Publishers with the most points (names in Ukrainian):
 
 ## How we collect the data
 
-We only use open datasets whose licence allows redistribution; at the moment all of them are CC BY 4.0. We fix records with swapped latitude and longitude, and drop points outside Ukraine and empty ones. We do not take the names or phone numbers of the people in charge. The script and a full description of the sources are open: [tools/maps/official](https://github.com/louraider/UAutonomy/tree/main/tools/maps/official).
+We only use datasets and lists from communities and regional administrations that may be redistributed; at the moment all of them are CC BY 4.0. If a list has only addresses, we look for an exact match in OpenStreetMap and skip the rest. We fix records with swapped latitude and longitude, and drop points outside Ukraine and empty ones. We do not take the names or phone numbers of the people in charge. The script and a full description of the sources are open: [tools/maps/official](https://github.com/louraider/UAutonomy/tree/main/tools/maps/official).
 
 Spotted a closed shelter or a wrong address? The data publisher, that is your city, town or village council, can fix it fastest. You can also [report it to us](https://github.com/louraider/UAutonomy/issues).
 
