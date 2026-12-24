@@ -78,7 +78,7 @@ while IFS=$'\t' read -r id title bbox; do
   rm -f "$WORK/$id.osm.pbf" "$WORK/$id-poi.osm.pbf" "$WORK/$id-poi.geojsonseq"
   "$HUB" pack "$dir" --id "map-$id" --kind map --tier family --region "$id" \
     --title "Карта: $title" --version "$DATE" --license "ODbL-1.0" \
-    --description "$NOTE: тайли й важливі місця (укриття, лікарні, вода). © учасники OpenStreetMap; укриття й пункти незламності також з відкритих даних громад (CC BY 4.0, джерела в pois.json)"
+    --description "$NOTE: тайли й важливі місця (укриття, лікарні, вода). © учасники OpenStreetMap; укриття й пункти незламності також з відкритих даних громад (здебільшого CC BY 4.0, джерела в pois.json)"
   echo "::endgroup::"
 done < "$WORK/selected.tsv"
 ls -la "$OUT"/*/
