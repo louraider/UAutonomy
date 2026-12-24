@@ -143,7 +143,7 @@ def page(d) -> str:
 <ul>
 {kinds_li}
 </ul>
-<p>Найповніші дані у Києві, Львові й Дніпрі, у Хмельницькій і Черкаській областях. В інших місцях громади часто публікують укриття без координат, і ми додаємо лише ті адреси, які вдалося точно знайти на карті. Для Харкова, Одеси, Запоріжжя, Херсона, Сум і Чернігова відкритих даних, які можна додати, ми не знайшли. Якщо поруч з вами нічого немає, подивіться <a href="https://shelters.dsns.gov.ua/" rel="noopener">мапу укриттів ДСНС</a> або запитайте в місцевій раді.</p>
+<p>Найповніші дані у Києві, Львові й Дніпрі, у Хмельницькій і Черкаській областях. В інших місцях громади часто публікують укриття без координат, і ми додаємо лише ті адреси, які вдалося точно знайти на карті. Для Харкова, Запоріжжя, Херсона, Сум і Чернігова відкритих даних, які можна додати, ми не знайшли. Якщо поруч з вами нічого немає, подивіться <a href="https://shelters.dsns.gov.ua/" rel="noopener">мапу укриттів ДСНС</a> або запитайте в місцевій раді.</p>
 <p>Найбільше точок:</p>
 <ul>
 {top}
@@ -271,7 +271,7 @@ def page_en(d) -> str:
 <ul>
 {kinds_li}
 </ul>
-<p>The data is most complete in Kyiv, Lviv and Dnipro and in the Khmelnytskyi and Cherkasy regions. Elsewhere communities often publish shelters without coordinates, and we add only the addresses we could match exactly on the map. For Kharkiv, Odesa, Zaporizhzhia, Kherson, Sumy and Chernihiv we found no open data we are able to add. If there is nothing near you, check the <a href="https://shelters.dsns.gov.ua/" rel="noopener">State Emergency Service shelter map</a> or ask the local council.</p>
+<p>The data is most complete in Kyiv, Lviv and Dnipro and in the Khmelnytskyi and Cherkasy regions. Elsewhere communities often publish shelters without coordinates, and we add only the addresses we could match exactly on the map. For Kharkiv, Zaporizhzhia, Kherson, Sumy and Chernihiv we found no open data we are able to add. If there is nothing near you, check the <a href="https://shelters.dsns.gov.ua/" rel="noopener">State Emergency Service shelter map</a> or ask the local council.</p>
 <p>Publishers with the most points (names in Ukrainian):</p>
 <ul>
 {top}
