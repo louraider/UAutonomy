@@ -20,12 +20,14 @@
 поправкою на розмір: місто «важить» більше за село) саме це місто. Так
 вулиця Волі в селі під Луцьком не стане проспектом Волі в Луцьку.
 Ключ відкидаємо, якщо:
-- місто з такою назвою не одне (два place=city/town далі ніж 30 км);
+- місто з такою назвою не одне (два place=city/town далі ніж 30 км); якщо
+  джерело обласне, рахуємо лише міста цієї області;
 - назва вулиці без типу чи без імені («шевченка») у місті відповідає кільком
   вулицям;
 - будинки з такою адресою лежать далі ніж 300 м один від одного.
 
 Вихід: {"v": 1, "osm": "<дата витягу>", "addresses": {ключ: [lon, lat]}}.
+Якщо файл уже є, старі адреси в ньому лишаються.
 Ключ має вигляд «місто|вулиця|будинок», як його будує official_pois.address_keys.
 """
 import json
@@ -35,7 +37,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from official_pois import (  # noqa: E402
-    norm_house, norm_settlement, norm_street, street_type, street_variants)
+    in_area, norm_house, norm_settlement, norm_street, street_type, street_variants)
 
 # Скільки від центру міста ще вважаємо «тим самим містом».
 RADIUS_KM = {"city": 15.0, "town": 6.0}
@@ -96,12 +98,24 @@ class Grid:
         return best
 
 
+def split_area(settlement):
+    """«миколаїв (миколаївська)» -> («миколаїв», «Миколаївська»)."""
+    name, _, area = settlement.partition(" (")
+    return name, area.rstrip(")").capitalize()
+
+
 def places_from(found, settlements):
-    """{назва: (тип, (lon, lat))}; назви з кількома далекими містами - геть."""
+    """{назва: (тип, (lon, lat))}; назви з кількома далекими містами - геть.
+
+    Назві з областю підходить лише місто в цій області.
+    """
     out, bad = {}, set()
-    for name, kind, pt in found:
-        if name not in settlements:
-            continue
+    wanted = {}
+    for s in settlements:
+        wanted.setdefault(split_area(s)[0], []).append(s)
+    pairs = [(s, kind, pt) for name, kind, pt in found for s in wanted.get(name, ())
+             if not split_area(s)[1] or in_area(*pt, split_area(s)[1])]
+    for name, kind, pt in pairs:
         if name in out and km(out[name][1], pt) > SAME_PLACE_KM:
             bad.add(name)
         if name not in out or kind == "city":
@@ -111,15 +125,18 @@ def places_from(found, settlements):
     return out, bad
 
 
-def assign(addr_city, pt, places, grid=None):
-    """До якого міста належить адреса: addr:city або найближчий населений пункт."""
+def assign(addr_city, pt, places, grid=None, near=None):
+    """До якого міста належить адреса: addr:city або найближчий населений пункт.
+
+    places - міста без області або лише одної області, тож назви в них єдині.
+    """
     if addr_city:
         if addr_city not in places:
             return None
         kind, c = places[addr_city]
         return addr_city if km(c, pt) <= RADIUS_KM[kind] * 2 else None
     if grid is not None:
-        near = grid.nearest(pt)
+        near = near or grid.nearest(pt)
         if not near or near[1] not in places or places[near[1]][1] != near[2]:
             return None
         name = near[1]
@@ -135,16 +152,25 @@ def assign(addr_city, pt, places, grid=None):
 
 def resolve(unlocated, objects, places, grid=None):
     """objects: [(вулиця з OSM як є, будинок, addr:city, (lon, lat))]."""
-    hits, streets_of = {}, {}
+    hits, streets_of, by_area = {}, {}, {}
+    for s, place in places.items():
+        name, area = split_area(s)
+        by_area.setdefault(area, {})[name] = place
     for street, house, city, pt in objects:
-        s = assign(city, pt, places, grid)
-        if not s:
+        found = []
+        near = None if city or grid is None else grid.nearest(pt)
+        for area, group in by_area.items():
+            name = assign(city, pt, group, grid, near)
+            if name:
+                found.append(f"{name} ({area.lower()})" if area else name)
+        if not found:
             continue
         full, variants = osm_street_keys(street)
-        for v in variants:
-            key = f"{s}|{v}|{house}"
-            hits.setdefault(key, []).append(pt)
-            streets_of.setdefault(f"{s}|{v}", set()).add(full)
+        for s in found:
+            for v in variants:
+                key = f"{s}|{v}|{house}"
+                hits.setdefault(key, []).append(pt)
+                streets_of.setdefault(f"{s}|{v}", set()).add(full)
     out = {}
     for keys in unlocated:
         for k in keys:
@@ -165,6 +191,7 @@ def scan(pbf, settlements, streets):
     import osmium
 
     found, all_places, objects = [], [], []
+    names = {split_area(s)[0] for s in settlements}
     fp = osmium.FileProcessor(pbf).with_locations().with_filter(
         osmium.filter.KeyFilter("place", "addr:housenumber"))
     for o in fp:
@@ -177,7 +204,7 @@ def scan(pbf, settlements, streets):
             if place in RADIUS_KM:
                 for nk in ("name", "name:uk"):
                     n = norm_settlement(t.get(nk, ""))
-                    if n in settlements:
+                    if n in names:
                         found.append((n, place, pt))
                         break
         house = norm_house(t.get("addr:housenumber", ""))
@@ -211,6 +238,10 @@ def main(argv):
     found, all_places, objects = scan(pbf, settlements, streets)
     places, bad = places_from(found, settlements)
     out = resolve(unlocated, objects, places, Grid(all_places))
+    located = sum(1 for keys in unlocated if any(k in out for k in keys))
+    if os.path.exists(dst):  # раніше знайдені адреси лишаємо, нові точки мають перевагу
+        with open(dst, encoding="utf-8") as fh:
+            out = {**json.load(fh)["addresses"], **out}
     import osmium
     stamp = osmium.io.Reader(pbf, osmium.osm.osm_entity_bits.NOTHING)
     osm_date = (stamp.header().get("osmosis_replication_timestamp") or "")[:10]
@@ -219,7 +250,6 @@ def main(argv):
         json.dump({"v": 1, "osm": osm_date, "addresses": dict(sorted(out.items()))},
                   fh, ensure_ascii=False, separators=(",", ":"))
         fh.write("\n")
-    located = sum(1 for keys in unlocated if any(k in out for k in keys))
     print(f"адрес: {len(unlocated)}, знайдено в OSM: {located}; "
           f"міст: {len(places)}, неоднозначних назв: {len(bad)}")
     return 0

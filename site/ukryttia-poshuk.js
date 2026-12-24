@@ -49,6 +49,19 @@
     ['Ізмаїл', 'Izmail', 45.35, 28.837, 7, 'ізмаїлі измаил']
   ];
 
+  // Куди вести, коли точок міста в наших даних немає або їх замало. Мапа ДСНС
+  // показує всю країну, але відкритого набору з неї немає, тому лише посилання.
+  // Адреси перевірено 24.12.2026.
+  var DSNS = 'https://shelters.dsns.gov.ua/';
+  var OFFICIAL = {
+    'Харків': 'https://smart.khmr.gov.ua/opendataportal',
+    'Одеса': 'https://omr.gov.ua/ua/citizens/map-shelter/',
+    'Запоріжжя': 'https://ukryttya.zp.gov.ua/',
+    'Миколаїв': 'https://mkrada.gov.ua/shelters/',
+    'Суми': 'https://smr.gov.ua/uk/dovidka/naselenniu-pry-vynyknenni-nadzvychainykh-sytuatsii/' +
+      '24854-zakhisni-sporudi-ta-ukrittya-na-teritoriji-m-sumi.html'
+  };
+
   // Слова, які нічого не звужують: «вул. Городоцька» шукаємо як «городоцька».
   var STOP = {};
   ('вул вулиця просп проспект пров провулок пл площа бульв бульвар м місто смт с село буд будинок в у біля поруч ' +
@@ -114,10 +127,10 @@
       });
     }
     return {
-      city: c && { uk: c[0], en: c[1], lat: c[2], lon: c[3] },
+      city: c && { uk: c[0], en: c[1], lat: c[2], lon: c[3], official: OFFICIAL[c[0]] || '' },
       words: q.words, items: items, inCity: c ? pool.length : 0
     };
   }
 
-  root.shelterSearch = { find: find, parse: parse, km: km, cities: CITIES };
+  root.shelterSearch = { find: find, parse: parse, km: km, cities: CITIES, dsns: DSNS, official: OFFICIAL };
 })(typeof window === 'undefined' ? globalThis : window);

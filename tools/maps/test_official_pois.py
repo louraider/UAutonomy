@@ -233,6 +233,106 @@ class Addresses(unittest.TestCase):
         pl, bad = g.places_from([("миколаївка", "town", (30.0, 48.0)),
                                  ("миколаївка", "town", (35.0, 48.0))], {"миколаївка"})
         self.assertEqual((pl, bad), ({}, {"миколаївка"}))
+        # Джерело обласне: рахуємо лише місто цієї області.
+        pl, bad = g.places_from([("миколаїв", "city", (31.99, 46.97)),
+                                 ("миколаїв", "town", (23.98, 49.52))],
+                                {"миколаїв", "миколаїв (миколаївська)"})
+        self.assertEqual((set(pl), bad), ({"миколаїв (миколаївська)"}, {"миколаїв"}))
+        out = g.resolve([["миколаїв (миколаївська)|вул морехідна|2а"]], [
+            ("вулиця Морехідна", "2а", "", (31.96, 46.965)),
+            ("вулиця Морехідна", "2а", "миколаїв", (23.98, 49.52))], pl)
+        self.assertEqual(out, {"миколаїв (миколаївська)|вул морехідна|2а": [31.96, 46.965]})
+
+
+class NewSources(unittest.TestCase):
+    """Обласні мапи, сторінки й PDF: що додали заради міст без наборів."""
+
+    def tearDown(self):
+        op.GEO = None
+        op.UNLOCATED = None
+
+    def test_split_address(self):
+        for text, want in {
+            "Дніпропетровська область м. Дніпро вул. Прапорна, буд. 23":
+                ("м. Дніпро", "вул. Прапорна", "23", ""),
+            "м. Миколаїв, вул. Чайковського,30": ("м. Миколаїв", "вул. Чайковського", "30", ""),
+            "м. Кам'янське Проспект Свободи 12а": ("м. Кам'янське", "Проспект Свободи", "12а", ""),
+            "с. Покутниці": ("с. Покутниці", "", "", ""),
+        }.items():
+            self.assertEqual(op.split_address(text), want, text)
+
+    def test_houses(self):
+        for raw, want in {"12-а": "12а", "12, А": "12а", "буд. 8": "8", "34Б під'їзд 2": "34б",
+                          "7, корп. 3": "7", "23/16": "23/16", "б/н": ""}.items():
+            self.assertEqual(op.norm_house(raw), want, raw)
+
+    def test_keys_village_parentheses_and_area(self):
+        self.assertEqual(op.address_keys("с. Калинівка", "вул. Миру", "1"), [])
+        keys = op.address_keys("Шостка", "вул. Берегова (Некрасова)", "20А", "Сумська")
+        self.assertIn("шостка (сумська)|вул берегова|20а", keys)
+        self.assertIn("шостка (сумська)|вул некрасова|20а", keys)
+        self.assertEqual(op.swap_name("Петлюри Симона"), "Симона Петлюри")
+        self.assertEqual(op.swap_name("вул. Миру"), "")
+
+    def test_org_name_keeps_only_institution(self):
+        self.assertEqual(op.org_name("КОЗИНСЬКА СЕЛИЩНА РАДА (ЄДРПОУ: 04054613); номер телефону: "
+                                     "+38 (044) 000-00-00; електронна пошта: a@b.ua"),
+                         "КОЗИНСЬКА СЕЛИЩНА РАДА")
+        self.assertEqual(op.org_name("ШЕВЧЕНКО ТАРАС ГРИГОРОВИЧ"), "")
+
+    def test_html_table(self):
+        page = """<html><table><tr><td>меню</td></tr></table><table>
+            <tr><th>type</th><th>address</th><th>capacity</th></tr>
+            <tr><td>ПРУ</td><td>вул.&nbsp;Миру, 1</td><td>50</td></tr></table>"""
+        self.assertEqual(op.parse_file(page.encode()),
+                         [{"type": "ПРУ", "address": "вул. Миру, 1", "capacity": "50"}])
+
+    def test_pdf_rows(self):
+        head = ["№ з/п", "Тип споруди (СХ, НУ)", "Адреса розташування"]
+        rows = op.pdf_table_rows([[head, ["1", "2", "3"], ["1.", "НУ", "вул. Миру, 1"]],
+                                  [["", "", "корпус 2"], ["2.", "СХ", "вул. Миру, 3"]]])
+        self.assertEqual([(r["Тип"], r["Адреса"]) for r in rows],
+                         [("НУ", "вул. Миру, 1 корпус 2"), ("СХ", "вул. Миру, 3")])
+        rows = op.pdf_list_rows("Протирадіаційні укриття\n1.\nвул. Миру, 1\n2.\nвул. Рідна,\n68\n")
+        self.assertEqual(rows[0], {"Тип": "Протирадіаційні укриття", "Адреса": "вул. Миру, 1"})
+
+    def test_drop_area_and_bad_points(self):
+        s = src(area="Черкаська", columns={"address": ["a"], "lat": ["lat"], "lon": ["lon"]},
+                drop={"стан": "непридатн"}, bad_points=[[49.4, 32.1, "Черкаси"]])
+        row = {"a": "вул. Миру, 1, Черкаси", "lat": "49.44", "lon": "32.06", "стан": "придатна"}
+        self.assertIsNotNone(op.normalize(row, s))
+        self.assertIsNone(op.normalize({**row, "стан": "Непридатна"}, s))
+        self.assertIsNone(op.normalize({**row, "lat": "50.45", "lon": "30.52"}, s))  # Київ
+        self.assertIsNone(op.normalize({**row, "lat": "49.4", "lon": "32.1"}, s))
+        other = {**row, "a": "вул. Миру, 1, Сміла", "lat": "49.4", "lon": "32.1"}
+        self.assertIsNotNone(op.normalize(other, s))  # та сама точка, але свого міста
+
+    def test_renamed_town(self):
+        s = src(area="Дніпропетровська", columns={"address": ["a"]},
+                renamed={"Першотравенськ": "Шахтарське"})
+        op.GEO = {"шахтарське (дніпропетровська)|вул шкільна|39": [36.4, 48.35]}
+        it = op.normalize({"a": "м. Першотравенськ, вул. Шкільна, 39"}, s)
+        self.assertEqual(it[:2], [36.4, 48.35])
+
+    def test_known_shelters(self):
+        old = [32.06, 49.44, "shelter", "", "Сховище", "вул. Миру, 1, Черкаси", "", "", "", "a"]
+        known = op.Known([old])
+        same = [32.0601, 49.4401, *old[2:4], "Укриття", "вулиця Миру, 1", "", "", "", "b"]
+        self.assertTrue(known.has(same))                                       # та сама адреса
+        self.assertTrue(known.has([32.06, 49.4401, *old[2:5], "інша", "", "", "", "b"]))
+        self.assertFalse(known.has([*same[:5], "вулиця Миру, 3", "", "", "", "b"]))
+
+    def test_keep_lost(self):
+        def item(n, sid):
+            return [30 + n / 100, 50.0, "shelter", "", "Укриття", f"вул. Миру, {n}", "", "", "", sid]
+        old = {"sources": [{"id": i} for i in "abcd"],
+               "items": [item(n, "a") for n in range(10)] + [item(n, "b") for n in range(20, 30)]
+               + [item(40, "c"), item(41, "d")]}
+        items = [item(n, "a") for n in range(9)] + [item(n, "b") for n in range(20, 25)] + [item(40, "x")]
+        out, sources, kept = op.keep_lost(items, [{"id": i} for i in "abx"], old, {"d"})
+        self.assertEqual(kept, [("b", 10, 5)])  # a втратило рівно 10 %, c є в x, d замінено
+        self.assertEqual(sum(i[9] == "b" for i in out), 10)
+        self.assertEqual([s["id"] for s in sources], ["a", "b", "x"])
 
 
 if __name__ == "__main__":
