@@ -2828,13 +2828,13 @@ The Autonomy editors wrote this card from these materials (in Ukrainian) and tra
 
 ## Як ми збираємо дані
 
-Беремо лише набори й переліки громад та обласних адміністрацій, які дозволено поширювати: зараз усі вони під CC BY 4.0. Якщо в переліку є тільки адреса, шукаємо точний збіг в OpenStreetMap, а решту пропускаємо. Записи з плутаними широтою й довготою виправляємо, точки поза Україною й порожні відкидаємо. Імен і телефонів відповідальних осіб не беремо. Скрипт і повний опис джерел відкриті: [tools/maps/official](https://github.com/louraider/UAutonomy/tree/main/tools/maps/official).
+Беремо лише набори й переліки громад та обласних адміністрацій, які дозволено поширювати: майже всі вони під CC BY 4.0, а перелік Одеси взято з розпорядження міської військової адміністрації. Якщо в переліку є тільки адреса, шукаємо точний збіг в OpenStreetMap, а решту пропускаємо. Записи з плутаними широтою й довготою виправляємо, точки поза Україною й порожні відкидаємо. Імен і телефонів відповідальних осіб не беремо. Скрипт і повний опис джерел відкриті: [tools/maps/official](https://github.com/louraider/UAutonomy/tree/main/tools/maps/official).
 
 Помітили закрите укриття чи помилку в адресі? Найшвидше її виправить розпорядник даних, тобто ваша міська, селищна чи сільська рада. Нам теж можна написати в [Telegram-канал](https://t.me/uatonomy).
 
 ## Джерела
 
-Ліцензія [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.uk). Ми скоротили набори до потрібних полів і виправили очевидні помилки координат.
+Ліцензія [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.uk), крім Одеси: її перелік є офіційним документом, який авторське право не охороняє. Ми скоротили набори до потрібних полів і виправили очевидні помилки координат.
 
 Усі 161 розпорядників даних
 
@@ -2906,13 +2906,13 @@ Publishers with the most points (names in Ukrainian):
 
 ## How we collect the data
 
-We only use datasets and lists from communities and regional administrations that may be redistributed; at the moment all of them are CC BY 4.0. If a list has only addresses, we look for an exact match in OpenStreetMap and skip the rest. We fix records with swapped latitude and longitude, and drop points outside Ukraine and empty ones. We do not take the names or phone numbers of the people in charge. The script and a full description of the sources are open: [tools/maps/official](https://github.com/louraider/UAutonomy/tree/main/tools/maps/official).
+We only use datasets and lists from communities and regional administrations that may be redistributed: almost all of them are CC BY 4.0, and the Odesa list comes from an order of the city military administration. If a list has only addresses, we look for an exact match in OpenStreetMap and skip the rest. We fix records with swapped latitude and longitude, and drop points outside Ukraine and empty ones. We do not take the names or phone numbers of the people in charge. The script and a full description of the sources are open: [tools/maps/official](https://github.com/louraider/UAutonomy/tree/main/tools/maps/official).
 
 Spotted a closed shelter or a wrong address? The data publisher, that is your city, town or village council, can fix it fastest. You can also [report it to us](https://github.com/louraider/UAutonomy/issues).
 
 ## Sources
 
-Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We cut the datasets down to the fields we need and fixed obvious coordinate errors.
+Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), except Odesa: its list is an official document, which copyright does not cover. We cut the datasets down to the fields we need and fixed obvious coordinate errors.
 
 All 161 data publishers
 

@@ -52,6 +52,14 @@
     // На телефоні блок опиняється під формою, за краєм екрана.
     box.scrollIntoView({ block: 'nearest' });
   }
+  // Одеса, Миколаїв: на карті знайшлася лише частина адрес з переліку міста.
+  function partial(city) {
+    if (!city || !city.official) return;
+    status.appendChild(document.createTextNode(tr(' У нас є не всі укриття міста, решту шукайте на ',
+      ' We do not have all the shelters in this city; look for the rest on the ')));
+    status.appendChild(link(city.official, tr('мапі міської ради', 'city council map')));
+    status.appendChild(document.createTextNode('.'));
+  }
   function link(href, text) { var a = el('a', null, text); a.href = href; a.rel = 'noopener'; return a; }
   function dist(lat1, lon1, lat2, lon2) {
     var r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
@@ -163,6 +171,7 @@
             'Громада могла не опублікувати дані: питайте в місцевій раді.',
             'Nothing found for “' + query.trim() + '”. Addresses are in Ukrainian: try the street name in Ukrainian, ' +
             'or use “Find the nearest”. The community may not have published data: ask the local council.'));
+      partial(city);
       return;
     }
     // Лише назва міста: спершу ближчі до центру, а не за абеткою вулиць.
@@ -181,6 +190,7 @@
         : tr('Знайдено ' + found.length + ', показано перші ' + SHOW + '. Додайте номер будинку чи назву міста, щоб звузити.',
         'Found ' + found.length + ', showing the first ' + SHOW + '. Add a house number or a city to narrow it down.')
       : tr('Знайдено ' + found.length + '.', 'Found ' + found.length + '.'));
+    partial(city);
     shown.forEach(function (r, i) { list.appendChild(item(r[1], r[0], i + 1)); });
     showMap(shown);
   }

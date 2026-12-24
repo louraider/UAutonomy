@@ -62,7 +62,7 @@ def page(d) -> str:
     date = human_date(d["generated"])
     url = f"{BASE}/ukryttia-poruch"
     desc = ("Найближчі укриття, пункти незламності й обігріву за відкритими даними громад: "
-            "Київ, Львів, Дніпро, Вінниця, Черкаси, Хмельницький та інші. Геолокація не покидає браузер.")
+            "Київ, Львів, Дніпро, Одеса, Вінниця, Черкаси та інші. Геолокація не покидає браузер.")
     ld = {"@context": "https://schema.org", "@type": "WebApplication",
           "name": "Укриття й пункти незламності поруч", "url": url, "inLanguage": "uk",
           "applicationCategory": "UtilitiesApplication", "operatingSystem": "Будь-який браузер",
@@ -150,11 +150,11 @@ def page(d) -> str:
 </ul>
 
 <h2>Як ми збираємо дані</h2>
-<p>Беремо лише набори й переліки громад та обласних адміністрацій, які дозволено поширювати: зараз усі вони під CC BY 4.0. Якщо в переліку є тільки адреса, шукаємо точний збіг в OpenStreetMap, а решту пропускаємо. Записи з плутаними широтою й довготою виправляємо, точки поза Україною й порожні відкидаємо. Імен і телефонів відповідальних осіб не беремо. Скрипт і повний опис джерел відкриті: <a href="https://github.com/louraider/UAutonomy/tree/main/tools/maps/official">tools/maps/official</a>.</p>
+<p>Беремо лише набори й переліки громад та обласних адміністрацій, які дозволено поширювати: майже всі вони під CC BY 4.0, а перелік Одеси взято з розпорядження міської військової адміністрації. Якщо в переліку є тільки адреса, шукаємо точний збіг в OpenStreetMap, а решту пропускаємо. Записи з плутаними широтою й довготою виправляємо, точки поза Україною й порожні відкидаємо. Імен і телефонів відповідальних осіб не беремо. Скрипт і повний опис джерел відкриті: <a href="https://github.com/louraider/UAutonomy/tree/main/tools/maps/official">tools/maps/official</a>.</p>
 <p>Помітили закрите укриття чи помилку в адресі? Найшвидше її виправить розпорядник даних, тобто ваша міська, селищна чи сільська рада. Нам теж можна написати в <a href="https://t.me/uatonomy">Telegram-канал</a>.</p>
 
 <h2>Джерела</h2>
-<p class="note">Ліцензія <a href="https://creativecommons.org/licenses/by/4.0/deed.uk">CC BY 4.0</a>. Ми скоротили набори до потрібних полів і виправили очевидні помилки координат.</p>
+<p class="note">Ліцензія <a href="https://creativecommons.org/licenses/by/4.0/deed.uk">CC BY 4.0</a>, крім Одеси: її перелік є офіційним документом, який авторське право не охороняє. Ми скоротили набори до потрібних полів і виправили очевидні помилки координат.</p>
 <details class="sources">
 <summary>Усі {len(by_pub)} розпорядників даних</summary>
 <p class="note">{attrib}.</p>
@@ -190,7 +190,7 @@ def page_en(d) -> str:
     path = "/en/shelters-nearby"
     url = BASE + path
     desc = ("Find the nearest bomb shelters, invincibility points and heating points in Ukraine from open "
-            "community data: Kyiv, Lviv, Dnipro, Vinnytsia, Cherkasy, Khmelnytskyi and more. Your location stays in the browser.")
+            "community data: Kyiv, Lviv, Dnipro, Odesa, Vinnytsia, Cherkasy and more. Your location stays in the browser.")
     ld = {"@context": "https://schema.org", "@type": "WebApplication",
           "name": "Shelters and invincibility points nearby", "url": url, "inLanguage": "en",
           "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any browser",
@@ -278,11 +278,11 @@ def page_en(d) -> str:
 </ul>
 
 <h2>How we collect the data</h2>
-<p>We only use datasets and lists from communities and regional administrations that may be redistributed; at the moment all of them are CC BY 4.0. If a list has only addresses, we look for an exact match in OpenStreetMap and skip the rest. We fix records with swapped latitude and longitude, and drop points outside Ukraine and empty ones. We do not take the names or phone numbers of the people in charge. The script and a full description of the sources are open: <a href="https://github.com/louraider/UAutonomy/tree/main/tools/maps/official">tools/maps/official</a>.</p>
+<p>We only use datasets and lists from communities and regional administrations that may be redistributed: almost all of them are CC BY 4.0, and the Odesa list comes from an order of the city military administration. If a list has only addresses, we look for an exact match in OpenStreetMap and skip the rest. We fix records with swapped latitude and longitude, and drop points outside Ukraine and empty ones. We do not take the names or phone numbers of the people in charge. The script and a full description of the sources are open: <a href="https://github.com/louraider/UAutonomy/tree/main/tools/maps/official">tools/maps/official</a>.</p>
 <p>Spotted a closed shelter or a wrong address? The data publisher, that is your city, town or village council, can fix it fastest. You can also <a href="https://github.com/louraider/UAutonomy/issues">report it to us</a>.</p>
 
 <h2>Sources</h2>
-<p class="note">Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We cut the datasets down to the fields we need and fixed obvious coordinate errors.</p>
+<p class="note">Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, except Odesa: its list is an official document, which copyright does not cover. We cut the datasets down to the fields we need and fixed obvious coordinate errors.</p>
 <details class="sources">
 <summary>All {len(by_pub)} data publishers</summary>
 <p class="note">{attrib}.</p>
