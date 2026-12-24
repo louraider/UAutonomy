@@ -161,6 +161,7 @@ def page(d) -> str:
 </details>
 </main>
 {footer(current="/ukryttia-poruch")}
+<script src="/ukryttia-poshuk.js"></script>
 <script src="/ukryttia-poruch.js"></script>
 </body>
 </html>
@@ -288,6 +289,7 @@ def page_en(d) -> str:
 </details>
 </main>
 {footer(current=path)}
+<script src="/ukryttia-poshuk.js"></script>
 <script src="/ukryttia-poruch.js"></script>
 </body>
 </html>

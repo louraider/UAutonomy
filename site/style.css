@@ -72,6 +72,11 @@ code { font: 14px var(--mono); background: var(--surface); border: 1px solid var
 .hero .fact { margin: 20px 0 0; color: var(--on-blue-muted); }
 
 .downloads { display: flex; flex-wrap: wrap; gap: 12px; }
+/* На iPhone застосунку немає: замість APK і Windows показуємо те, що працює в браузері. */
+.for-ios { display: none; }
+.ios .for-ios { display: block; }
+.ios .downloads.for-ios { display: flex; }
+.ios .not-ios { display: none; }
 .dl { display: flex; flex-direction: column; gap: 2px; padding: 14px 20px; border-radius: 14px; text-decoration: none; min-height: 64px; justify-content: center; align-items: center; text-align: center;
   transition: transform .15s ease, background-color .15s ease; }
 .dl strong { font-size: 17px; font-weight: 700; }

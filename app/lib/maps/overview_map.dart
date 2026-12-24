@@ -42,6 +42,42 @@ Future<RegionShapes> _load(AssetBundle bundle) async {
   };
 }
 
+/// Область, у межах якої лежить точка, або `null`. Межі приблизні, тож
+/// біля самої границі областей можлива сусідня. Київ лежить усередині
+/// Київської області: з кількох влучань беремо найменше.
+String? regionIdAt(RegionShapes shapes, double lat, double lon) {
+  String? best;
+  var bestArea = double.infinity;
+  for (final e in shapes.entries) {
+    for (final ring in e.value) {
+      if (!_inRing(ring, lat, lon)) continue;
+      final b = LatLngBounds.fromPoints(ring);
+      final area = (b.north - b.south) * (b.east - b.west);
+      if (area < bestArea) {
+        best = e.key;
+        bestArea = area;
+      }
+    }
+  }
+  return best;
+}
+
+bool _inRing(List<LatLng> ring, double lat, double lon) {
+  var inside = false;
+  for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    final a = ring[i], b = ring[j];
+    if ((a.latitude > lat) != (b.latitude > lat) &&
+        lon <
+            (b.longitude - a.longitude) *
+                    (lat - a.latitude) /
+                    (b.latitude - a.latitude) +
+                a.longitude) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
 /// Україна цілком, з невеликим запасом по краях.
 final _ukraine = LatLngBounds(
   const LatLng(44.2, 22.0),

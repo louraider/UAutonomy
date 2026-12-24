@@ -146,7 +146,24 @@
     <div>
       <h1>Know what to do, even without the internet or power</h1>
       <p class="lead">A free offline library for people in Ukraine: what to do with bleeding or under shelling, maps of your region, encyclopedias and an AI assistant. Everything is stored on your phone or computer.</p>
-      <div class="downloads">
+      <script>
+        // iPadOS називає себе Mac, але в Mac немає сенсорного екрана.
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+          document.documentElement.classList.add('ios');
+        }
+      </script>
+      <div class="downloads for-ios">
+        <a class="dl primary" href="/en/shelters-nearby">
+          <strong>Find a shelter</strong>
+          <span>In the browser, nothing to install</span>
+        </a>
+        <a class="dl secondary" href="/en/cards">
+          <strong>“What to do” cards</strong>
+          <span>Alerts, evacuation, blackouts</span>
+        </a>
+      </div>
+      <p class="release-note for-ios">There is no iPhone app yet. Shelters, cards and the calculator work right on this site.</p>
+      <div class="downloads not-ios">
         <a class="dl primary" id="dl-android" href="/android">
           <strong>Download for Android</strong>
           <span id="size-android">APK file</span>
@@ -156,7 +173,7 @@
           <span>Microsoft Store, Windows 10 and 11</span>
         </a>
       </div>
-      <p class="release-note" id="release-note">Test version. iPhone is not supported yet (<a href="#install">see below</a>).</p>
+      <p class="release-note not-ios" id="release-note">Test version. iPhone is not supported yet (<a href="#install">see below</a>).</p>
     </div>
     <div class="device" role="img" aria-label="The app home screen: search, emergency numbers, the nearest shelter and what to do now">
       <div class="screen">

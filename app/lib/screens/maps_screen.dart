@@ -17,11 +17,13 @@ import 'package:uautonomy/maps/my_places_list.dart';
 import 'package:uautonomy/maps/my_shelters.dart';
 import 'package:uautonomy/maps/nearest.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uautonomy/screens/library_screen.dart' show openCard;
 import 'package:uautonomy/screens/map_night.dart';
 import 'package:uautonomy/maps/poi_data.dart';
 import 'package:uautonomy/maps/poi_layer.dart';
 import 'package:uautonomy/maps/shared_shelters.dart';
 import 'package:uautonomy/maps/overview_map.dart';
+import 'package:uautonomy/src/rust/api/library.dart' show card;
 import 'package:uautonomy/src/rust/api/maps.dart';
 import 'package:uautonomy/widgets/brand.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart';
@@ -189,15 +191,7 @@ class _MapsScreenState extends State<MapsScreen> {
         setState(_forgetPlace);
         // Карти немає, але свої укриття записані словами.
         if (mine.isNotEmpty) return _showPlaces();
-        showError(
-          context,
-          tr(
-            'Ви поза завантаженими картами. Завантажте карту своєї області '
-                'в «Пакетах», щоб шукати укриття поруч.',
-            'You are outside the downloaded maps. Download your region’s map '
-                'in “Downloads” to find shelters nearby.',
-          ),
-        );
+        await _needMap(lat, lon);
         return;
       }
       r = other;
@@ -274,6 +268,35 @@ class _MapsScreenState extends State<MapsScreen> {
   /// Чи відкрита карта, на якій можна вибрати точку.
   bool get _mapShown => _region?.mapPath != null && _header != null;
 
+  /// Для місця, де людина, карти на пристрої немає: називаємо її область і
+  /// даємо завантажити карту тут же, а не шукати її в «Пакетах».
+  Future<void> _needMap(double lat, double lon) async {
+    final id = regionIdAt(await loadRegionShapes(), lat, lon);
+    if (!mounted) return;
+    final r = _regions.where((x) => x.id == id).firstOrNull;
+    // Під вікном теж лишиться кнопка завантаження саме цієї області. Уже
+    // відкриту карту іншої області не ховаємо.
+    if (r != null && _region?.mapPath == null) setState(() => _select(r));
+    final next = await showModalBottomSheet<_NeedMapNext>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => _NeedMapSheet(
+        region: r,
+        manager: DownloadManager.instance,
+        canPick: _mapShown,
+      ),
+    );
+    if (!mounted) return;
+    switch (next) {
+      case _NeedMapNext.search:
+        await _findShelter();
+      case _NeedMapNext.pick:
+        setState(() => _picking = true);
+      case null:
+    }
+  }
+
   /// Місце не визначено: пояснюємо чому й даємо інший шлях до укриття,
   /// а не повідомлення, що перекриває кнопки карти.
   Future<void> _locateProblem(Located at) => showModalBottomSheet<void>(
@@ -299,6 +322,19 @@ class _MapsScreenState extends State<MapsScreen> {
                 },
                 icon: const Icon(Icons.add_location_alt_outlined),
                 label: Text(tr('Вибрати точку на карті', 'Choose a point')),
+              ),
+            // Без жодної карти й GPS не допоможе: область вибирають на карті
+            // України під цим вікном.
+            if (_regions.isNotEmpty && _regions.every((x) => x.mapPath == null))
+              FilledButton.icon(
+                onPressed: () => Navigator.of(ctx).pop(),
+                icon: const Icon(Icons.map_outlined),
+                label: Text(
+                  tr(
+                    'Вибрати область і завантажити карту',
+                    'Choose a region and download its map',
+                  ),
+                ),
               ),
             if (_places.any((p) => p.isShelter))
               OutlinedButton.icon(
@@ -1464,6 +1500,125 @@ vtr.Theme mapTheme({
   if (night) data = nightMapStyle(data) as Map<String, dynamic>;
   data['id'] = id;
   return vtr.ThemeReader().read(data);
+}
+
+enum _NeedMapNext { search, pick }
+
+/// «Укриття» натиснуто там, для чого карти ще немає.
+class _NeedMapSheet extends StatelessWidget {
+  const _NeedMapSheet({
+    required this.region,
+    required this.manager,
+    required this.canPick,
+  });
+
+  /// Область, де людина, або `null`, якщо місце визначилося поза Україною:
+  /// так буває й тоді, коли GPS глушать чи підміняють.
+  final RegionView? region;
+  final DownloadManager manager;
+
+  /// Чи відкрита карта, на якій можна вибрати точку самому.
+  final bool canPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = region;
+    final text = Theme.of(context).textTheme;
+    final name = r == null ? '' : regionName(r.id, r.title);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              r == null
+                  ? tr(
+                      'Телефон показує місце поза Україною',
+                      'Your phone shows a place outside Ukraine',
+                    )
+                  : tr('Потрібна карта: $name', 'Map needed: $name'),
+              style: text.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              r == null
+                  ? tr(
+                      'Коли GPS глушать, місце буває хибним. Якщо ви в '
+                          'Україні, виберіть свою область або точку на карті '
+                          'самі.',
+                      'When GPS is jammed, the location can be wrong. If you '
+                          'are in Ukraine, choose your region or a point on '
+                          'the map yourself.',
+                    )
+                  : tr(
+                      'Укриття поруч застосунок шукає на карті області, а її '
+                          'ще не завантажено. Після завантаження пошук '
+                          'працюватиме й без інтернету.',
+                      'The app looks for shelters on the region’s map, which '
+                          'is not downloaded yet. Once it is, the search '
+                          'works offline too.',
+                    ),
+              style: text.bodyLarge,
+            ),
+            const SizedBox(height: 16),
+            if (r == null) ...[
+              FilledButton.icon(
+                onPressed: () =>
+                    Navigator.of(context)
+                        .pop(canPick ? _NeedMapNext.pick : null),
+                icon: const Icon(Icons.map_outlined),
+                label: Text(
+                  canPick
+                      ? tr('Вибрати точку на карті', 'Choose a point')
+                      : tr('Вибрати область', 'Choose a region'),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ] else ...[
+              ListenableBuilder(
+                listenable: manager,
+                builder: (context, _) {
+                  final p = manager.mapFor(r.id);
+                  if (p == null || !manager.isInstalled(p.id)) {
+                    return PackDownloadPanel(
+                      manager: manager,
+                      find: (m) => m.mapFor(r.id),
+                      label: tr('карту', 'map'),
+                    );
+                  }
+                  return FilledButton.icon(
+                    onPressed: () =>
+                        Navigator.of(context).pop(_NeedMapNext.search),
+                    icon: const Icon(Icons.near_me),
+                    label: Text(tr('Знайти укриття', 'Find a shelter')),
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+            ],
+            Text(
+              tr(
+                'Якщо тривога вже триває, не чекайте на карту.',
+                'If an air raid alert is on now, do not wait for the map.',
+              ),
+              style: text.bodyLarge,
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () {
+                final c = card(id: 'cp-two-walls');
+                if (c != null) openCard(context, c);
+              },
+              icon: const Icon(Icons.shield_outlined),
+              label: Text(tr('Правило двох стін', 'The two-wall rule')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _PoiSearch extends StatefulWidget {
