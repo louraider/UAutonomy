@@ -23,16 +23,23 @@
   status.after(box);
 
   function say(t) { status.textContent = t; box.hidden = true; }
-  function gap(status, title) {
+  function gap(status, title, city) {
     say(status);
     box.textContent = '';
     var p = el('p');
     p.appendChild(el('strong', null, title));
     p.appendChild(document.createTextNode(tr(
-      ' Це не означає, що укриттів там немає: громада могла не опублікувати їх у відкритих даних. ' +
-      'Знайдіть найближче заздалегідь через сайт або гарячу лінію своєї громади.',
-      ' It does not mean there are no shelters: the community may not have published them as open data. ' +
-      'Find the nearest one in advance on your community’s website or hotline.')));
+      ' Це не означає, що укриттів там немає: просто їх немає у відкритих даних, які ми можемо додати.',
+      ' It does not mean there are no shelters: they are just not in the open data we are able to add.')));
+    box.appendChild(p);
+    p = el('p', null, tr('Шукайте на офіційній мапі: ', 'Look on the official map: '));
+    if (city && city.official) {
+      p.appendChild(link(city.official, tr(city.uk + ', міська рада', city.en + ' city council')));
+      p.appendChild(document.createTextNode(tr(' або ', ' or ')));
+    }
+    p.appendChild(link(window.shelterSearch.dsns, tr('укриття всієї України, ДСНС', 'shelters across Ukraine, State Emergency Service')));
+    p.appendChild(document.createTextNode(tr('. Зробіть це заздалегідь: для цих мап потрібен інтернет.',
+      '. Do it in advance: these maps need the internet.')));
     box.appendChild(p);
     p = el('p', null, tr('Якщо тривога вже триває, а укриття поруч ви не знаєте: ',
       'If an alert is on and you know no shelter nearby: '));
@@ -45,6 +52,7 @@
     // На телефоні блок опиняється під формою, за краєм екрана.
     box.scrollIntoView({ block: 'nearest' });
   }
+  function link(href, text) { var a = el('a', null, text); a.href = href; a.rel = 'noopener'; return a; }
   function dist(lat1, lon1, lat2, lon2) {
     var r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
     var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
@@ -141,7 +149,7 @@
     if (city && !res.inCity) {
       hideMap();
       gap('', tr(city.uk + ': у наших даних немає ' + (cat() === 'resilience' ? 'пунктів незламності й обігріву' : cat() === 'shelter' ? 'укриттів' : 'ні укриттів, ні пунктів незламності') + ' цього міста.',
-        city.en + ': our data has no ' + (cat() === 'resilience' ? 'invincibility or heating points' : cat() === 'shelter' ? 'shelters' : 'shelters or invincibility points') + ' in this city.'));
+        city.en + ': our data has no ' + (cat() === 'resilience' ? 'invincibility or heating points' : cat() === 'shelter' ? 'shelters' : 'shelters or invincibility points') + ' in this city.'), city);
       return;
     }
     if (!found.length) {

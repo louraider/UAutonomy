@@ -46,6 +46,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from xml.etree import ElementTree
 
 UA = "uautonomy-maps-importer/1 (+https://github.com/louraider/UAutonomy)"
 TIMEOUT = 90
@@ -269,6 +270,50 @@ def geojson_rows(doc):
     return out
 
 
+def read_kml(data):
+    """Публічна мапа Google My Maps (kml?mid=…&forcekml=1) -> словники.
+
+    Стовпці: поля ExtendedData, а також kml_folder, kml_name, kml_desc і
+    kml_address. Межі громад та інші полігони без точки й адреси пропускаємо.
+    """
+    root = ElementTree.fromstring(data)
+    out = []
+
+    def tag(e):
+        return e.tag.rsplit("}", 1)[-1]
+
+    def walk(node, folder):
+        for ch in node:
+            t = tag(ch)
+            if t == "Folder":
+                name = next((c.text for c in ch if tag(c) == "name"), "")
+                walk(ch, clean(name))
+            elif t == "Document":
+                walk(ch, folder)
+            elif t == "Placemark":
+                row, area = {"kml_folder": folder}, False
+                for c in ch:
+                    ct = tag(c)
+                    if ct in ("name", "address"):
+                        row["kml_" + ct] = clean(c.text)
+                    elif ct == "description":
+                        row["kml_desc"] = clean(re.sub(r"<[^>]+>", " ", c.text or ""))
+                    elif ct == "ExtendedData":
+                        for d in c:
+                            row[d.get("name") or ""] = clean("".join(d.itertext()))
+                    elif ct == "Point":
+                        xy = "".join(c.itertext()).split(",")
+                        if len(xy) >= 2:
+                            row["__geom_lon"], row["__geom_lat"] = xy[0].strip(), xy[1].strip()
+                    elif ct in ("Polygon", "LineString", "MultiGeometry"):
+                        area = True
+                if not area:
+                    out.append(row)
+
+    walk(root, "")
+    return out
+
+
 def read_xlsx(data):
     try:
         import openpyxl
@@ -293,6 +338,8 @@ def parse_file(data, fmt="", url=""):
         return read_xlsx(data)
     if head.startswith(b"\xd0\xcf\x11\xe0"):
         raise SkipFile("старий бінарний XLS не підтримується")
+    if b"<kml" in head.lower():
+        return read_kml(data)
     if head[:1] in (b"<",) and b"html" in head.lower():
         raise SkipFile("замість даних HTML-сторінка (мертве посилання?)")
     if head[:1] in (b"[", b"{") or "json" in hint:
@@ -524,6 +571,15 @@ def normalize(rec, src):
     act = src.get("active")
     if act and clean(row.d.get(norm_key(act["column"]))) in act["drop"]:
         return None
+    folders = src.get("folders")
+    folder_kind = None
+    if folders is not None:
+        folder_kind = folders.get(row.get("kml_folder"))
+        if not folder_kind:
+            return None
+    for col, bad in (src.get("drop") or {}).items():
+        if re.search(bad, row.get([col]), re.IGNORECASE):
+            return None
     p = row_coords(row, cols)
     geo = False
     if not p:
@@ -534,7 +590,7 @@ def normalize(rec, src):
     lon, lat = p
     cat = src["category"]
     raw_type = row.get(cols.get("type"))
-    kind = normalize_kind(raw_type, src.get("default_kind", "Укриття"))
+    kind = normalize_kind(raw_type, folder_kind or src.get("default_kind", "Укриття"))
     notes = []
     if cat == "shelter" and kind in ("Пункт незламності", "Пункт обігріву"):
         # Укриття, де також працює пункт: тип споруди з решти тексту.
