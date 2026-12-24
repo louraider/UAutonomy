@@ -25,10 +25,12 @@ class UnsavedGuard extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(tr('Зберегти зміни?', 'Save changes?')),
-        content: Text(
-          tr(
-            'Якщо вийти без збереження, введене зникне.',
-            'If you leave without saving, what you typed will be lost.',
+        content: SingleChildScrollView(
+          child: Text(
+            tr(
+              'Якщо вийти без збереження, введене зникне.',
+              'If you leave without saving, what you typed will be lost.',
+            ),
           ),
         ),
         actions: [
