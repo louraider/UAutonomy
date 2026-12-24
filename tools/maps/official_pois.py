@@ -482,7 +482,7 @@ STREET_TYPES = (
     "провулок", "пров", "пров-к", "площа", "пл", "майдан", "узвіз", "шосе",
     "набережна", "наб", "тупик", "проїзд", "алея", "в'їзд", "лінія", "квартал",
     "мікрорайон", "мкр", "м-н", "тракт", "спуск", "провул", "б-р", "пр-кт", "мкрн", "кв-л",
-    "узв", "прос", "шоссе",
+    "узв", "прос", "шоссе", "увіз",
 )
 _TYPE_RE = re.compile(
     r"(?<![\w'])(" + "|".join(re.escape(t) for t in sorted(STREET_TYPES, key=len, reverse=True))
@@ -514,7 +514,7 @@ _TYPE_CANON = {
     "квартал": "квартал", "мікрорайон": "мкр", "мкр": "мкр", "м-н": "мкр",
     "тракт": "тракт", "спуск": "спуск", "провул": "пров", "б-р": "бул", "пр-кт": "просп",
     "мкрн": "мкр", "кв-л": "квартал", "узв": "узвіз",
-    "прос": "просп", "шоссе": "шосе",
+    "прос": "просп", "шоссе": "шосе", "увіз": "узвіз",
 }
 
 
@@ -557,12 +557,31 @@ def street_variants(s):
     return list(dict.fromkeys(out))
 
 
+_ORDINAL = re.compile(r"\b(\d+) (?:[аяйеє]|ша|га|тя|та|ма|ий|ше|ге|тє|те|ме|ої|ї|го)\b")
+
+
+def canon_street(s):
+    """Тип і назва без різнобою в написанні, але без жодних скорочень.
+
+    «28-ї бригади» і «28 бригади», «7-а» і «7-ма Пересипська», «Старопорто-
+    Франківська» і «Старопортофранківська», «вул. Фонтанська дорога» і
+    «Фонтанська дорога» - ті самі вулиці.
+    """
+    t, name = split_type(re.sub(r"(?<=[^\W\d_]{3})[-‑–](?=[^\W\d_]{3})", "", clean(s)))
+    name = _ORDINAL.sub(r"\1", name)
+    if t == "вул" and re.search(r"\w (дорога|плато)$", name):
+        t = ""
+    return f"{t} {name}".strip()
+
+
 def norm_house(h):
     h = norm_text(h).translate(_LAT2CYR).replace("\\", "/")
     h = re.sub(r"^(буд\.?|будинок|№)[\s,]*", "", h)
     h = re.sub(r"[\s,]+(корп|під'їзд|прим|секц|п\.).*$|\(.*$", "", h)
     h = re.sub(r"[\s\"«»]+", "", h)
-    h = re.sub(r"(?<=\d)[-,](?=[а-яіїєґ]$)", "", h)  # «12-а», «12, а» -> «12а»
+    h = re.sub(r"(?<=\d)[-,]?([а-яіїєґ]?),?к\.?(?=\d+$)", r"\1к", h)  # «29,к.1», «12-а,к.1» -> «29к1», «12ак1»
+    h = re.sub(r"(?<=\d)[-,](?=[а-яіїєґ](?:$|/))", "", h)  # «12-а», «12, а» -> «12а»
+    h = re.sub(r"^(\d+)/([а-яіїєґ])$", r"\1\2", h)  # «61/а» -> «61а»
     return h if re.match(r"^\d", h) else ""
 
 
@@ -582,7 +601,7 @@ _ADDR_SETTLEMENT = re.compile(
     rf"\s*{_CAP}(?:\s+(?!(?:Вул|Вулиця|Пров|Провулок|Просп|Проспект|Пр|Бул|Бульв|Бульвар|Пл|Площа|Майдан|Шосе|Узвіз|Наб|Набережна)\b){_CAP}){{0,2}}")
 _ADDR_HOUSE = re.compile(
     r"[\s,]+(?:(?:буд(?:инок|\.)?|№)[\s,]*)?"
-    r"(?P<house>\d+(?:\s*-?\s*[^\W\d_](?![\w'’\-]))?(?:\s*[/\\]\s*\d+(?:\s*-?\s*[^\W\d_](?![\w'’\-]))?)*)"
+    r"(?P<house>\d+(?:\s*-?\s*[^\W\d_](?![\w'’\-]))?(?:\s*[/\\]\s*\d+(?:\s*-?\s*[^\W\d_](?![\w'’\-]))?|/[^\W\d_](?![\w'’\-]))*)"
     r"(?P<tail>\s*(?:$|[,;(].*$|\s(?:корп|під|прим|секц|літ).*$))", re.IGNORECASE)
 
 
@@ -668,6 +687,9 @@ def address_keys(settlement, street, house, area=""):
         nt = street_type(name) or t
         prefix = f"{nt} " if nt else ""
         out += [f"{s}|{prefix}{v}|{h}" for v in street_variants(name)]
+        # Канонічний запис - після давніших ключів, щоб вони лишалися чинними.
+        if street_variants(name):
+            out.append(f"{s}|{canon_street(name if street_type(name) else f'{nt} {name}')}|{h}")
     return list(dict.fromkeys(out))
 
 
@@ -677,9 +699,17 @@ def swap_name(street):
     return f"{words[1]} {words[0]}" if len(words) == 2 and not split_type(street)[0] else ""
 
 
+def house_with_block(text, house):
+    """«вул. Івана Франка, 40, корп. 1» -> «40к1»: так корпус записано в OSM."""
+    m = re.match(r"корп(?:ус|\.)?\s*(\d+|[^\W\d_]\d?)\b", split_address(text)[3], re.IGNORECASE)
+    return f"{house}к{m.group(1)}" if m else house
+
+
 def geocode_row(row, cols, src):
     """Координати за адресою (lon, lat) або None; без GEO нічого не шукаємо."""
     settlement, street, house = address_parts(row, cols, src.get("city", ""))
+    if src.get("blocks"):
+        house = house_with_block(row.get(cols.get("address")), house)
     area = src.get("area", "")
     keys = address_keys(settlement, street, house, area)
     if src.get("surname_first") and swap_name(street):
@@ -687,6 +717,9 @@ def geocode_row(row, cols, src):
     new_name = (src.get("renamed") or {}).get(re.sub(r"^м\.\s*", "", clean(settlement)))
     if new_name:  # місто перейменували, а в наборі стара назва
         keys += address_keys(new_name, street, house, area)
+    for wrong, right in (src.get("street_names") or {}).items():
+        if wrong in street:  # у джерелі вулицю записано інакше, ніж в OSM
+            keys += address_keys(settlement, street.replace(wrong, right), house, area)
     if not keys:
         return None
     if GEO:
