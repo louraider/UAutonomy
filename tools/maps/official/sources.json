@@ -208,7 +208,7 @@
       "title_pattern": "захисн\\w*\\s+споруд|укритт|сховищ",
       "licenses": ["cc-by", "CC-BY-4.0"],
       "skip_hosts": ["data.loda.gov.ua", "gis.kyivcity.gov.ua", "opendata.city-adm.lviv.ua", "data.dniprorada.gov.ua"],
-      "skip_packages": ["16026e7a-65dc-48cb-98ec-51fd702b8ef8", "b1e080c9-f5e8-413e-b6fc-7a755ed367c0"],
+      "skip_packages": ["16026e7a-65dc-48cb-98ec-51fd702b8ef8", "b1e080c9-f5e8-413e-b6fc-7a755ed367c0", "2ef8f351-94b8-44f9-b9a3-af06e1df7cc6", "uns-16"],
       "license": "CC-BY-4.0",
       "category": "shelter",
       "default_kind": "Укриття",
@@ -230,6 +230,304 @@
       "default_kind": "Укриття",
       "columns": "standard",
       "notes": "Портал Львівської ОДА, 70 наборів громад, 10 з них notspecified - пропускаємо. Частина файлів у стилі ОДА (settlement, address Name, object Type) без координат - дадуть 0 записів."
+    },
+    {
+      "id": "kropyvnytskyi-simple",
+      "title": "Перелік найпростіших укриттів Кропивницької міської територіальної громади",
+      "publisher": "Виконавчий комітет Кропивницької міської ради",
+      "kind": "ckan-package",
+      "url": "https://data.kr-rada.gov.ua/api/3/action/package_show?id=26baf7c7-9853-4c78-a38e-9bbdde69dd5c",
+      "page": "https://data.kr-rada.gov.ua/dataset/78a2221f-a06b-42b8-bb9e-f5f32c79cd26",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Найпростіше укриття",
+      "city": "Кропивницький",
+      "area": "Кіровоградська",
+      "columns": "standard",
+      "notes": "Стандартна схема без lat/lon: прив'язка за адресою."
+    },
+    {
+      "id": "kropyvnytskyi-zs",
+      "title": "Дані про розташування захисних споруд цивільного захисту (м. Кропивницький)",
+      "publisher": "Виконавчий комітет Кропивницької міської ради",
+      "kind": "ckan-package",
+      "url": "https://data.kr-rada.gov.ua/api/3/action/package_show?id=6c4f01a1-a5c2-4196-9ce8-d067911a3e2b",
+      "page": "https://data.kr-rada.gov.ua/dataset/e424fd30-b41e-41ec-93ee-abc71d9847f6",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Сховище",
+      "city": "Кропивницький",
+      "area": "Кіровоградська",
+      "columns": "standard",
+      "notes": "responsiblePersonName (ПІБ) не читаємо."
+    },
+    {
+      "id": "nikopol",
+      "title": "Дані про розташування захисних споруд цивільного захисту (м. Нікополь)",
+      "publisher": "Нікопольська міська рада",
+      "kind": "ckan-package",
+      "url": "https://data.gov.ua/api/3/action/package_show?id=2ef8f351-94b8-44f9-b9a3-af06e1df7cc6",
+      "page": "https://data.gov.ua/dataset/2ef8f351-94b8-44f9-b9a3-af06e1df7cc6",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Укриття",
+      "city": "Нікополь",
+      "area": "Дніпропетровська",
+      "tidy": true,
+      "columns": "standard",
+      "notes": "Лише адреси без міста, тому не в dgu, а окремо з city."
+    },
+    {
+      "id": "zhytomyr-zs",
+      "title": "Перелік захисних споруд цивільного захисту населення м. Житомир та с. Вереси",
+      "publisher": "Управління з питань надзвичайних ситуацій та цивільного захисту населення Житомирської міської ради",
+      "kind": "ckan-package",
+      "url": "https://data.gov.ua/api/3/action/package_show?id=uns-16",
+      "page": "https://data.gov.ua/dataset/uns-16",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Сховище",
+      "city": "Житомир",
+      "area": "Житомирська",
+      "tidy": true,
+      "as_of": "02.2023",
+      "skip_known": true,
+      "columns": {
+        "address": ["АДРЕСА СХОВИЩА"],
+        "org": ["НАЗВА ПІДПРИЄМСТВА"],
+        "status": ["СТАН"]
+      },
+      "drop": {
+        "СТАН": "не\\s*готов|непридат",
+        "ПРИМІТКА": "затопл|підтопл|розукомплект|зруйн|непридат|закрит"
+      },
+      "notes": "Перелік від 01.02.2023. Не готові, затоплені й розукомплектовані не беремо."
+    },
+    {
+      "id": "shostka",
+      "title": "Перелік найпростіших укриттів (підвалів) та протирадіаційних укриттів Шосткинської громади",
+      "publisher": "Шосткинська міська рада",
+      "kind": "ckan-package",
+      "url": "https://data.gov.ua/api/3/action/package_show?id=17cdf244-a7f0-46eb-9b13-e594c7146bff",
+      "page": "https://data.gov.ua/dataset/17cdf244-a7f0-46eb-9b13-e594c7146bff",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "formats": ["pdf"],
+      "default_kind": "Найпростіше укриття",
+      "area": "Сумська",
+      "tidy": true,
+      "columns": {
+        "type": ["Тип"],
+        "address": ["Адреса"]
+      },
+      "notes": "PDF, нумерований список: спершу найпростіші, далі протирадіаційні укриття."
+    },
+    {
+      "id": "vinnytsia",
+      "title": "Укриття Вінниці: фонд захисних споруд",
+      "publisher": "Вінницька міська рада",
+      "kind": "file",
+      "url": "https://www.google.com/maps/d/kml?mid=1aMckS0gVf0OWlmMM_7T5tFixKDeZZCU&forcekml=1",
+      "page": "https://www.vmr.gov.ua/shelter",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Укриття",
+      "area": "Вінницька",
+      "tidy": true,
+      "folders": {
+        "Фонд захисних споруд": {
+          "kind": "Укриття",
+          "city": "Вінниця"
+        }
+      },
+      "skip_names": "фонду ЗС ЦЗ|^комунальний заклад$",
+      "columns": {
+        "type": ["Вид укриття"],
+        "name": ["kml_name"],
+        "address": ["Адреса"],
+        "subtype": ["Приміщення"],
+        "hours": ["Час роботи"],
+        "capacity": ["Кількість місць"],
+        "org": ["Балансоутримувач"]
+      },
+      "notes": "Мапа, на яку веде shelter.vmr.gov.ua. Решта папок це кафе, магазини й під'їзди «для тимчасового перебування», не укриття. Ліцензія CC BY за тим самим набором 2.69 на data.gov.ua."
+    },
+    {
+      "id": "cherkasy-oblast",
+      "title": "Перелік захисних споруд Черкаської області",
+      "publisher": "Черкаська обласна військова адміністрація",
+      "kind": "file",
+      "url": "https://www.google.com/maps/d/kml?mid=1yIp24STUHP99iOwfs7xPsUUB57Mdlhc&forcekml=1",
+      "page": "https://ck-oda.gov.ua/perelik-zaxisnix-sporud-cherkaskoyi-oblasti/",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Укриття",
+      "area": "Черкаська",
+      "tidy": true,
+      "skip_known": true,
+      "folders": {
+        "Захисні споруди": "Укриття"
+      },
+      "bad_points": [[48.74601, 30.21161, "Маньківка"], [48.75177, 30.22857, "Нагірна"], [48.80603, 29.97318, "Заячківка"], [48.859647, 30.183842, "Березівка"], [48.88426, 29.75498, "Заячківка"], [49.00995, 30.08701, "Бузівка"], [49.02149, 31.47236, "Мартинівка"], [49.135519, 31.950678, "Сунки"], [49.21724, 31.27722, "Сегединці"], [49.21734, 31.27774, "Діброва"], [49.2353, 30.11115, "Побійна"], [49.23778, 31.649364, "Хацьки"], [49.404178, 31.594114, "Дубіївка"], [49.521299, 31.730655, "Кумейки"], [49.541239, 32.445951, "Лящівка"], [49.550851, 32.093511, "Кропивна"], [49.607291, 32.361668, "Бурімка"], [49.610712, 32.637171, "Чорнобай"], [49.675272, 32.313677, "Пальміра"], [50.082611, 32.058907, "Кононівка"], [50.176933, 32.14968, "Виграїв"]],
+      "columns": {
+        "type": ["Вид укриття"],
+        "address": ["kml_name"],
+        "settlement": ["Населений пункт"],
+        "capacity": ["Місткість укриття, осіб"],
+        "access": ["Доступ для людей з інвалідністю"],
+        "hours": ["Доступу до укриття"]
+      },
+      "notes": "Мапа Google My Maps зі сторінки ОВА, координати є."
+    },
+    {
+      "id": "khmelnytskyi-oblast",
+      "title": "Захисні споруди та найпростіші укриття Хмельницької області",
+      "publisher": "Хмельницька обласна військова адміністрація",
+      "kind": "file",
+      "url": "https://www.google.com/maps/d/kml?mid=15NSLcOIYzWeSf46DD_Sd8iJJcKM&forcekml=1",
+      "page": "https://www.adm-km.gov.ua/?p=109430",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Укриття",
+      "area": "Хмельницька",
+      "tidy": true,
+      "skip_known": true,
+      "folders": {
+        "Захисні споруди на території області": "Укриття",
+        "найпростіші укриття на території області": "Найпростіше укриття",
+        "Захисні споруди цивільного захисту з доступом моломобільних груп населення": "Укриття",
+        "Найпростіші укриття м.Хмельницький": {
+          "kind": "Найпростіше укриття",
+          "city": "Хмельницький"
+        },
+        "Найпростіші укриття м. Кам'янець-Подільський": {
+          "kind": "Найпростіше укриття",
+          "city": "Кам'янець-Подільський"
+        }
+      },
+      "folder_notes": {
+        "Захисні споруди цивільного захисту з доступом моломобільних груп населення": "доступно на візку"
+      },
+      "bad_points": [[49.400401, 26.945446, "Лозове"], [49.424205, 26.959288, "Наркевичі"], [49.424237, 26.959231, "Наркевичі"], [49.428819, 26.981746, "Летичів"], [49.434534, 27.062367, "Малиничі"], [50.105191, 27.337286, "Червоне"]],
+      "columns": {
+        "type": ["kml_desc"],
+        "address": ["kml_name"]
+      },
+      "notes": "Мапа Google My Maps зі сторінки ОВА, координати є. Вид і обліковий номер в описі: «ПРУ 84968»."
+    },
+    {
+      "id": "poltava-oblast",
+      "title": "Перелік укриттів Полтавської області",
+      "publisher": "Полтавська обласна військова адміністрація",
+      "kind": "file",
+      "url": "https://poda.gov.ua/page/poltavskyy-rayon2",
+      "urls": ["https://poda.gov.ua/page/poltavskyy-rayon2", "https://poda.gov.ua/page/kremenchutskyy-rayon", "https://poda.gov.ua/page/lubenskyy-rayon", "https://poda.gov.ua/page/myrgorodskyy-rayon"],
+      "page": "https://poda.gov.ua/blocks-page/perelik-ukryttiv",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Укриття",
+      "area": "Полтавська",
+      "tidy": true,
+      "skip_known": true,
+      "settlement_map": {
+        "Гадяцька|місто": "Гадяч",
+        "Миргородська|місто": "Миргород",
+        "Лохвицька|місто": "Лохвиця",
+        "Заводська|місто": "Заводське"
+      },
+      "columns": {
+        "type": ["Тип захисної споруди цивільного захисту"],
+        "community": ["Громада"],
+        "settlement_type": ["Тип населеного пункту"],
+        "settlement": ["Населений пункт"],
+        "address": ["Адреса"],
+        "capacity": ["Місткість, осіб"],
+        "org": ["Балансоутримувач"]
+      },
+      "notes": "HTML-таблиці чотирьох районів, лише адреси. У Миргородському районі замість назви міста стоїть «місто»: назву беремо з громади."
+    },
+    {
+      "id": "kyiv-oblast",
+      "title": "Перелік об'єктів фонду захисних споруд цивільного захисту Київської області",
+      "publisher": "Київська обласна військова адміністрація",
+      "kind": "file",
+      "url": "https://koda.gov.ua/wp-content/uploads/2026/09/tablyczya-ukryttiv-dlya-naselennya-10.09.xlsx",
+      "page": "https://koda.gov.ua/czyvilnyj-front/zahysni-sporudy-tochky-obigrivu/zahysni-sporudy/",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Укриття",
+      "area": "Київська",
+      "tidy": true,
+      "skip_known": true,
+      "surname_first": true,
+      "drop": {
+        "Можливість оприлюднення інформації": "^\\s*ні"
+      },
+      "columns": {
+        "type": ["Вид споруди"],
+        "settlement": ["Назва населеного пункту"],
+        "street": ["Назва вулиці"],
+        "house": ["Інші реквізити адреси"],
+        "capacity": ["Місткість осіб"],
+        "access": ["Наявність доступу маломобільних верств населення"],
+        "org": ["Інформація про власників"]
+      },
+      "notes": "XLSX від 10.09.2026, координат немає. Дата є в назві файлу: коли ОВА викладе новий, адресу треба оновити зі сторінки. Вулиці без типу й прізвищем уперед («Петлюри Симона»)."
+    },
+    {
+      "id": "mykolaiv",
+      "title": "Перелік споруд для укриття населення, м. Миколаїв і Миколаївський район",
+      "publisher": "Миколаївська районна військова адміністрація",
+      "kind": "file",
+      "url": "https://mykolayiv.mk.gov.ua/store/files/file/%D0%A3%D0%BA%D1%80%D0%B8%D1%82%D1%82%D1%8F%20%D0%9C%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%97%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9%20%D1%80-%D0%BD.pdf",
+      "page": "https://mykolayiv.mk.gov.ua/",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Укриття",
+      "area": "Миколаївська",
+      "tidy": true,
+      "skip_known": true,
+      "as_of": "12.2025",
+      "drop": {
+        "Площа": "відбудов|зруйн"
+      },
+      "columns": {
+        "type": ["Тип"],
+        "address": ["Адреса"],
+        "capacity": ["Місткість"],
+        "org": ["Балансоутримувач"]
+      },
+      "notes": "PDF з таблицями громад, потрібен pymupdf. Дати в тексті немає, 12.2025 - дата створення файлу. Стовпця з адресами й іменами тих, хто укривається, не читаємо."
+    },
+    {
+      "id": "dnipro-oblast",
+      "title": "Захисні споруди та найпростіші укриття Дніпропетровської області",
+      "publisher": "Дніпропетровська обласна військова адміністрація",
+      "kind": "file",
+      "url": "https://www.google.com/maps/d/kml?mid=1VT7MBpAXCVfa3_ToOzlovSpW5RRO3lWZ&forcekml=1",
+      "page": "https://adm.dp.gov.ua/news/de-meshkanci-dnipropetrovshchini-mozhut-podivitisya-adresu-najblizhchogo-ukrittya",
+      "license": "CC-BY-4.0",
+      "category": "shelter",
+      "default_kind": "Укриття",
+      "area": "Дніпропетровська",
+      "tidy": true,
+      "skip_known": true,
+      "renamed": {"Першотравенськ": "Шахтарське", "Новомосковськ": "Самар"},
+      "folders": {
+        "НАЙПРОСТІШІ УКРИТТЯ": "Найпростіше укриття",
+        "ПРОТИРАДІАЦІЙНІ УКРИТТЯ": "Протирадіаційне укриття",
+        "СХОВИЩА": "Сховище"
+      },
+      "drop": {
+        "Чи придатна або непридатна для укриття населення?": "непридатн",
+        "Чи забезпечено безперешкодний доступ?": "^\\s*ні",
+        "Причина непридатності та/або відсутності доступу за результатами проведених оперативних обстежень": "\\S"
+      },
+      "columns": {
+        "address": ["Повна адреса розташування (область (м. Київ), район області (м. Києва), населений пункт, тип вулиці (проспект, вулиця, тощо), номер будинку, тощо)", "Повна адреса розташування", "kml_address"],
+        "surveyed": ["Дата оперативного обстеження", "Дата оперативного обстеження (лише після 31.05.2023, у форматі ДД.ММ.РРРР)"]
+      },
+      "notes": "Мапа Google My Maps, обстеження червня 2023. Точок майже немає, прив'язка за адресою. Переходи й метро задано Plus Code без адрес, їх не беремо."
     }
   ]
 }
