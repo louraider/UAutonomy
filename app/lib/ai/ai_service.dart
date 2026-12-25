@@ -202,7 +202,17 @@ class AiService {
         gpuError = '$e';
       }
     }
-    return LlamaEngine.load(model, params: params(ComputeDevice.auto));
+    final auto = params(ComputeDevice.auto);
+    try {
+      return await LlamaEngine.load(model, params: auto);
+    } catch (e) {
+      // Робочий потік llama.cpp має 30 с, щоб запуститися. На повільному
+      // пристрої (і на симуляторі iOS у CI) цього інколи не вистачає з першої
+      // спроби, а з другої потік стартує: пробуємо ще раз, а не показуємо
+      // помилку.
+      if (!isWorkerStartTimeout(e)) rethrow;
+      return LlamaEngine.load(model, params: auto);
+    }
   }
 
   /// Де працює модель (для діагностики): назва бекенда llama.cpp
@@ -327,3 +337,9 @@ class AiService {
     _current = null;
   }
 }
+
+/// Чи це помилка «робочий потік llama.cpp не запустився вчасно». llamadart
+/// загортає її в [LlamaModelException], лишаючи текст причини в `details`,
+/// тож шукаємо в повному тексті винятку.
+bool isWorkerStartTimeout(Object e) =>
+    e is LlamaException && '$e'.contains('waiting for the llama.cpp worker');
