@@ -428,8 +428,6 @@ Privacy: this program will not transfer any information to other networked syste
 
 ## На що йдуть гроші
 
-- Перевірка карток фахівцями: медичних лікарем, мінної безпеки сапером.
-
 - Сервери, з яких завантажуються карти, енциклопедії й модель ШІ.
 
 - Акаунти розробника в магазинах застосунків, щоб «Автономія» з'явилася в Google Play і App Store.
@@ -445,8 +443,6 @@ Privacy: this program will not transfer any information to other networked syste
 - Покажіть застосунок рідним і сусідам. Через «Обмін» його можна передати без інтернету.
 
 - Знайшли помилку в картці чи застосунку? Напишіть на [GitHub](https://github.com/louraider/UAutonomy/issues) або в [Telegram-канал](https://t.me/uatonomy).
-
-- Ви лікар, рятувальник чи сапер і готові перевірити картки? Напишіть на [support@uautonomy.app](mailto:support@uautonomy.app).
 
 ---
 
@@ -1306,8 +1302,6 @@ The monobank jar “UAtonomy — підтримка”. Any bank card works, not
 
 ## What the money is for
 
-- Having specialists check the cards: a doctor for the medical ones, a deminer for mine safety.
-
 - The servers that maps, encyclopedias and the AI model are downloaded from.
 
 - Developer accounts in app stores, so Autonomy can appear on Google Play and the App Store.
@@ -1323,8 +1317,6 @@ The Google Play and App Store versions will not have this button: store rules do
 - Show the app to your family and neighbours. With Share you can pass it on without the internet.
 
 - Found a mistake in a card or in the app? Write on [GitHub](https://github.com/louraider/UAutonomy/issues) or in the [Telegram channel](https://t.me/uatonomy) (in Ukrainian).
-
-- Are you a doctor, rescuer or deminer and willing to check the cards? Write to [support@uautonomy.app](mailto:support@uautonomy.app).
 
 ---
 
