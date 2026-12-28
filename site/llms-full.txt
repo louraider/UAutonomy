@@ -444,8 +444,6 @@ Privacy: this program will not transfer any information to other networked syste
 
 - Знайшли помилку в картці чи застосунку? Напишіть на [GitHub](https://github.com/louraider/UAutonomy/issues) або в [Telegram-канал](https://t.me/uatonomy).
 
-- Ви лікар, рятувальник чи сапер і готові перевірити картки? Напишіть на [support@uautonomy.app](mailto:support@uautonomy.app).
-
 ---
 
 Сторінка: https://uautonomy.app/pamiatka
@@ -1319,8 +1317,6 @@ The Google Play and App Store versions will not have this button: store rules do
 - Show the app to your family and neighbours. With Share you can pass it on without the internet.
 
 - Found a mistake in a card or in the app? Write on [GitHub](https://github.com/louraider/UAutonomy/issues) or in the [Telegram channel](https://t.me/uatonomy) (in Ukrainian).
-
-- Are you a doctor, rescuer or deminer and willing to check the cards? Write to [support@uautonomy.app](mailto:support@uautonomy.app).
 
 ---
 
