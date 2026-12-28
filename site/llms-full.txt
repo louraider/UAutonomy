@@ -428,8 +428,6 @@ Privacy: this program will not transfer any information to other networked syste
 
 ## На що йдуть гроші
 
-- Перевірка карток фахівцями: медичних лікарем, мінної безпеки сапером.
-
 - Сервери, з яких завантажуються карти, енциклопедії й модель ШІ.
 
 - Акаунти розробника в магазинах застосунків, щоб «Автономія» з'явилася в Google Play і App Store.
@@ -1305,8 +1303,6 @@ The monobank jar “UAtonomy — підтримка”. Any bank card works, not
 [Open the jar](https://send.monobank.ua/jar/7HtfaVHep9)
 
 ## What the money is for
-
-- Having specialists check the cards: a doctor for the medical ones, a deminer for mine safety.
 
 - The servers that maps, encyclopedias and the AI model are downloaded from.
 
